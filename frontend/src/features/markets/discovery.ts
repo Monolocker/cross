@@ -236,30 +236,11 @@ export function filterByVenue(
 
 // --- Categories (Milestone 20.1c) ----------------------------------
 
-// Markets without a template category (Hyperliquid's own recurring
-// markets) are grouped as "uncategorized", the same name the backend's
-// deployer stats use, so the two views count identically.
-const UNCATEGORIZED = 'uncategorized'
-const categoryOf: MarketKey = (market) => market.category ?? UNCATEGORIZED
-
-// "sports" -> "Sports"
+// "sports" -> "Sports". Markets without a template category
+// (Hyperliquid's own recurring markets) are labelled "uncategorized",
+// the same name the backend's deployer stats use.
 export function categoryLabel(category: string): string {
   return category.charAt(0).toUpperCase() + category.slice(1)
-}
-
-export function countByCategory(markets: OutcomeMarket[]): Map<string, number> {
-  return countByKey(markets, categoryOf)
-}
-
-export function listCategories(markets: OutcomeMarket[]): string[] {
-  return listKeys(markets, categoryOf)
-}
-
-export function filterByCategory(
-  markets: OutcomeMarket[],
-  category: string | null,
-): OutcomeMarket[] {
-  return filterByKey(markets, categoryOf, category)
 }
 
 // ---------------------------------------------------------------

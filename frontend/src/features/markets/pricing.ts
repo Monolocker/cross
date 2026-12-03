@@ -1,4 +1,4 @@
-import type { OutcomeMarket, OutcomeSide } from '../../types/market'
+import type { OutcomeMarket } from '../../types/market'
 
 // Market-implied probability (Milestone 18.4).
 //
@@ -10,24 +10,15 @@ import type { OutcomeMarket, OutcomeSide } from '../../types/market'
 //     proportionally; the price is not a probability of anything),
 //   - the book is not unreliable (the midpoint of a 0.1c / 99.9c book is
 //     an artifact, not a market opinion),
-//   - there is a price at all.
-export function impliedProbability(
-  market: OutcomeMarket,
-  side: OutcomeSide,
-): number | null {
-  return pricesAreProbabilities(market) ? side.price : null
-}
-
-// Whether this market's prices can be read as probabilities at all
-// (binary payout, usable book). Shared by implied probability and by 
-// the price chart's axis units (M19.3)
+//   - there is a price at all (callers check that side.price is set).
+// Also decides the price chart's axis units (M19.3).
 export function pricesAreProbabilities(market: OutcomeMarket): boolean {
   return market.payout === 'binary' && !isPriceUnreliable(market)
 }
 
-// One definition of "this market's price means nothing", shared by 
-// market cards, detail panel, implied prob, and sorting. No book data
-// (null) is NOT unreliable: w/o evidence, price is never greyed
+// One definition of "this market's price means nothing", shared by the
+// Discover table, the Event page, implied probability and sorting. No
+// book data (null) is NOT unreliable: w/o evidence, price is never greyed
 export function isPriceUnreliable(market: OutcomeMarket): boolean {
     return market.book?.quality === 'unreliable'
 }

@@ -1,8 +1,8 @@
-/* Cross redesign (desktop): dark terminal look for the shell, Discover
-   and the Event page. Loaded after index.css (see main.tsx), so equal-
-   specificity rules here win. Pages not redesigned yet (Portfolio,
-   Settings, Deployers, Leaderboard) sit inside .legacy-surface and keep
-   index.css's light styles. */
+/* Cross redesign (desktop): dark terminal look for every page. Loaded
+   after index.css (see main.tsx), so equal-specificity rules here win.
+   index.css still styles the older components the pages reuse (order
+   book, chart, venue links, account tables); .legacy-dark re-tints them
+   for the dark look. */
 
 /* ------------------------------------------------------------------ */
 /* Tokens                                                              */
@@ -404,10 +404,6 @@
     margin: 0 auto;
     padding: 28px 24px 0;
     box-sizing: border-box;
-  }
-  
-  .page--narrow {
-    max-width: 1040px;
   }
   
   .page-head {
@@ -1987,24 +1983,6 @@
     border-color: var(--line-strong);
   }
   
-  /* ------------------------------------------------------------------ */
-  /* Pages not redesigned yet                                            */
-  /* ------------------------------------------------------------------ */
-  
-  /* index.css's light styles, on their own light surface inside the dark
-     shell, until each page gets its redesign. */
-  .legacy-surface {
-    padding: 24px;
-    border-radius: var(--radius);
-    background: #f5f5f5;
-    color: #1f1f1f;
-  }
-  
-  .legacy-surface--bare {
-    padding: 16px;
-  }
-
-
 /* ================================================================== */
 /* Portfolio, Leaderboard, Deployers (redesign, part 2)                */
 /* ================================================================== */

@@ -299,7 +299,7 @@ function OrderBookPanel({ marketId, sides, isSettled }: OrderBookPanelProps) {
         </div>
       </div>
 
-      {/* MarketDetail already keys this whole panel by market id; this key
+      {/* EventPage already keys this whole panel by market id; this key
           adds the side and settled state, so each book gets fresh state. */}
       <OrderBookBody
         key={`${sideIndex}:${isSettled}`}
