@@ -27,9 +27,8 @@ const CLOCK_TICK_MS = 60_000
 // The redesign's shell: one header row (brand, pages, search, network,
 // wallet, settings), the feed strip, then the page. Discover shows the
 // market table, or a market's Event page when one is open (?market=).
-// Portfolio, Leaderboard and Deployers share the same dark look;
-// Settings keeps its existing component, inside a light "legacy"
-// surface, until its own redesign.
+// Every page (Discover, Event, Portfolio, Leaderboard, Deployers,
+// Settings) shares the same dark look.
 function App() {
   const [selectedMarketId, setSelectedMarketId] = useState<string | null>(() => readMarketLocation())
   const [filters, setFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS)
@@ -179,13 +178,7 @@ function App() {
   if (view === "portfolio") {
     page = <AccountPage network={TESTNET} master={wallet.address} onOpenSettings={() => handleView("settings")} />
   } else if (view === "settings") {
-    page = (
-      <div className="page page--narrow">
-        <div className="legacy-surface">
-          <SettingsPage network={TESTNET} wallet={wallet} />
-        </div>
-      </div>
-    )
+    page = <SettingsPage network={TESTNET} wallet={wallet} />
   } else if (view === "deployers") {
     page = <DeployerDirectory activeVenue={filters.deployer} onSelectVenue={handleSelectDeployer} />
   } else if (view === "leaderboard") {
