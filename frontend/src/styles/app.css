@@ -2003,3 +2003,505 @@
   .legacy-surface--bare {
     padding: 16px;
   }
+
+
+/* ================================================================== */
+/* Portfolio, Leaderboard, Deployers (redesign, part 2)                */
+/* ================================================================== */
+
+/* ---- Shared additions --------------------------------------------- */
+
+/* A stats strip directly under a page head (no head row above it). */
+.stats--flush {
+  margin: 0 0 20px;
+}
+
+.stat-value--text {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.stat-link {
+  flex-basis: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stat-link:hover {
+  text-decoration: underline;
+}
+
+.updating,
+.dt-scroll--updating {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.pnl {
+  font-weight: 600;
+}
+
+.pnl--up {
+  color: var(--up);
+}
+
+.pnl--down {
+  color: var(--down);
+}
+
+.tag--accent {
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+}
+
+.rail-bullets {
+  margin: 10px 0 0;
+  padding-left: 16px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.rail-bullets li + li {
+  margin-top: 6px;
+}
+
+/* Rows that are not one big link (the leaderboard: its address cell
+   holds its own buttons). */
+.dt-row--static {
+  cursor: default;
+}
+
+.dt-row--static:hover .dt-title {
+  color: var(--text);
+}
+
+.dt-row--open td {
+  border-bottom: 0;
+  background: var(--row-hover);
+}
+
+.dt-row--active,
+.dt-row--active:hover {
+  background: #121c2e;
+}
+
+.dt-detail-row td {
+  background: var(--row-hover);
+}
+
+/* ---- Leaderboard -------------------------------------------------- */
+
+.rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.rank--1 {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.rank--2 {
+  background: var(--ks-soft);
+  color: var(--ks);
+}
+
+.rank--3 {
+  background: var(--pm-soft);
+  color: #e0a35c;
+}
+
+.lb-details {
+  padding: 2px 0 6px 40px;
+}
+
+.lb-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.lb-breakdown b {
+  margin-left: 4px;
+  font-family: var(--mono);
+}
+
+.lb-details-note {
+  margin: 8px 0 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+/* ---- Trader dashboard --------------------------------------------- */
+
+.trader-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.trader-layout .card-title {
+  margin-bottom: 12px;
+}
+
+.kv--stats {
+  margin-top: 12px;
+}
+
+.kv--stats dd {
+  font-family: var(--mono);
+  text-align: right;
+}
+
+.trader-activity-card {
+  margin-top: 20px;
+}
+
+/* ---- Deployers ---------------------------------------------------- */
+
+.dt-quality {
+  min-width: 160px;
+}
+
+.dt-top {
+  max-width: 280px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cat-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--text-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.cat-chip b {
+  margin-left: 2px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.quality-bar {
+  display: flex;
+  width: 140px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--raised);
+}
+
+.quality-bar-segment--tight {
+  background: var(--up);
+}
+
+.quality-bar-segment--wide {
+  background: var(--warn);
+}
+
+.quality-bar-segment--unreliable {
+  background: var(--down);
+}
+
+.quality-bar-segment--unknown {
+  background: #4a5160;
+}
+
+/* ---- Portfolio ---------------------------------------------------- */
+
+.account-callout {
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+
+.account-callout .link-button {
+  padding: 0;
+  font-size: 13px;
+}
+
+.account-card {
+  overflow-x: auto;
+}
+
+.account-close {
+  padding: 0 18px 12px;
+}
+
+.account-ticket-fold {
+  margin-top: 20px;
+}
+
+/* ---- Reused components on dark cards ------------------------------ */
+
+/* PositionsTable, OpenOrdersTable, HistoryTables */
+.legacy-dark .account-table {
+  font-size: 13px;
+}
+
+.legacy-dark .account-table th {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-4);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The sort and Close All controls sit inside header cells. */
+.legacy-dark .account-table th button {
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.legacy-dark .account-table td {
+  padding: 12px 8px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.legacy-dark .account-table th:first-child,
+.legacy-dark .account-table td:first-child {
+  padding-left: 18px;
+}
+
+.legacy-dark .account-table th:last-child,
+.legacy-dark .account-table td:last-child {
+  padding-right: 18px;
+}
+
+.legacy-dark .account-table tbody tr:hover {
+  background: var(--row-hover);
+}
+
+.legacy-dark .account-table .num {
+  font-family: var(--mono);
+}
+
+.legacy-dark .account-icon {
+  background: var(--raised);
+  color: var(--text-2);
+}
+
+.legacy-dark .account-sub,
+.legacy-dark .account-muted {
+  color: var(--text-3);
+}
+
+.legacy-dark .account-badge {
+  background: var(--up-soft);
+  color: var(--up-text);
+}
+
+.legacy-dark .account-link {
+  color: var(--up-text);
+}
+
+.legacy-dark .account-link:disabled {
+  color: var(--text-4);
+}
+
+.legacy-dark .account-sell {
+  background: #b9434f;
+}
+
+.legacy-dark .account-sell:disabled {
+  background: var(--raised);
+  color: var(--text-4);
+}
+
+.legacy-dark .history-buy {
+  color: var(--up);
+}
+
+.legacy-dark .history-sell {
+  color: var(--down);
+}
+
+/* ClosePanel */
+.legacy-dark .close-panel {
+  margin: 12px 0 0;
+  border-color: #5a2a2e;
+  background: var(--down-soft);
+}
+
+/* OrderTicket */
+.legacy-dark .order-ticket {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legacy-dark .order-ticket-dry,
+.legacy-dark .order-ticket-results small,
+.legacy-dark .order-ticket-market small,
+.legacy-dark .order-ticket-results-heading {
+  color: var(--text-3);
+}
+
+.legacy-dark .order-ticket-results,
+.legacy-dark .order-ticket-results-heading,
+.legacy-dark .order-ticket-results button {
+  border-color: var(--line);
+}
+
+.legacy-dark .order-ticket-results button {
+  color: var(--text);
+}
+
+.legacy-dark .order-ticket-results button:hover {
+  background: var(--raised);
+}
+
+.legacy-dark .order-ticket-row label {
+  color: var(--text-3);
+}
+
+.legacy-dark .order-ticket-row button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.legacy-dark .order-ticket-preview pre {
+  background: var(--bg-sunk);
+  color: var(--text-2);
+}
+
+.legacy-dark .order-ticket-confirm {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+}
+
+.legacy-dark .order-ticket-errors,
+.legacy-dark .wallet-error {
+  color: var(--down-text);
+}
+
+.legacy-dark .trading-key-network {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.legacy-dark .wallet-secondary {
+  padding: 6px 12px;
+  border: 1px solid #262b35;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+/* TraderAddress */
+.legacy-dark .trader-address code {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.legacy-dark .trader-address-open {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.legacy-dark .trader-address-open:hover {
+  color: var(--accent-text);
+}
+
+.legacy-dark .trader-address-button {
+  padding: 2px 7px;
+  border: 1px solid #262b35;
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.legacy-dark .trader-address-button:hover {
+  color: var(--text);
+}
+
+.legacy-dark .trader-address-link {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+/* TraderActivity, TraderPnlChart */
+.legacy-dark .trader-activity {
+  margin: 0;
+}
+
+.legacy-dark .leaderboard-table th,
+.legacy-dark .leaderboard-table td {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.legacy-dark .leaderboard-table th {
+  color: var(--text-4);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.legacy-dark .leaderboard-table .leaderboard-num {
+  font-family: var(--mono);
+}
+
+.legacy-dark .leaderboard-muted,
+.legacy-dark .trader-tab-count {
+  color: var(--text-3);
+}
+
+.legacy-dark .trader-market-link {
+  color: var(--accent-text);
+}
+
+.legacy-dark .trader-chart-line {
+  stroke: var(--hl);
+}
+
+.legacy-dark .trader-chart-zero {
+  stroke: #4a5160;
+}
+
+.legacy-dark .trader-chart-readout {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.legacy-dark .trader-chart .price-chart-label {
+  font-size: 7px;
+}

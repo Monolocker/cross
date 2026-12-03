@@ -7,8 +7,7 @@ import DeployerDirectory from "./components/DeployerDirectory"
 import DiscoverPage from "./components/discover/DiscoverPage"
 import EventPage from "./components/event/EventPage"
 import FeedTicker from "./components/FeedTicker"
-import LeaderboardPanel from "./components/LeaderboardPanel"
-import LeaderboardTable from "./components/LeaderboardTable"
+import LeaderboardPage from "./components/LeaderboardPage"
 import SettingsPage from "./components/SettingsPage"
 import TraderDashboard from "./components/TraderDashboard"
 import { groupByMarket } from "./features/markets/crossVenue"
@@ -28,8 +27,9 @@ const CLOCK_TICK_MS = 60_000
 // The redesign's shell: one header row (brand, pages, search, network,
 // wallet, settings), the feed strip, then the page. Discover shows the
 // market table, or a market's Event page when one is open (?market=).
-// Portfolio, Leaderboard, Deployers and Settings keep their existing
-// components for now, inside a light "legacy" surface.
+// Portfolio, Leaderboard and Deployers share the same dark look;
+// Settings keeps its existing component, inside a light "legacy"
+// surface, until its own redesign.
 function App() {
   const [selectedMarketId, setSelectedMarketId] = useState<string | null>(() => readMarketLocation())
   const [filters, setFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS)
@@ -177,13 +177,7 @@ function App() {
 
   let page
   if (view === "portfolio") {
-    page = (
-      <div className="page">
-        <div className="legacy-surface">
-          <AccountPage network={TESTNET} master={wallet.address} onOpenSettings={() => handleView("settings")} />
-        </div>
-      </div>
-    )
+    page = <AccountPage network={TESTNET} master={wallet.address} onOpenSettings={() => handleView("settings")} />
   } else if (view === "settings") {
     page = (
       <div className="page page--narrow">
@@ -193,44 +187,24 @@ function App() {
       </div>
     )
   } else if (view === "deployers") {
-    page = (
-      <div className="page page--narrow">
-        <div className="page-head">
-          <div>
-            <h1 className="page-title">Deployers</h1>
-            <p className="page-subtitle">Who lists HIP-4 markets. Choose one to see its markets in Discover.</p>
-          </div>
-        </div>
-        <div className="legacy-surface">
-          <DeployerDirectory activeVenue={filters.deployer} onSelectVenue={handleSelectDeployer} />
-        </div>
-      </div>
-    )
+    page = <DeployerDirectory activeVenue={filters.deployer} onSelectVenue={handleSelectDeployer} />
   } else if (view === "leaderboard") {
-    page = (
-      <div className="page">
-        <div className="legacy-surface legacy-surface--bare">
-          <div className="terminal-layout">
-            <aside className="market-sidebar">
-              <LeaderboardPanel timeWindow={leaderboardWindow} onWindowChange={setLeaderboardWindow} />
-            </aside>
-            <section className="market-workspace">
-              {selectedTrader !== null ? (
-                <TraderDashboard
-                  address={selectedTrader}
-                  timeWindow={traderWindow}
-                  onWindowChange={handleTraderWindowChange}
-                  onClose={handleCloseTrader}
-                  onOpenMarket={openMarket}
-                />
-              ) : (
-                <LeaderboardTable timeWindow={leaderboardWindow} onSelectTrader={handleOpenTrader} />
-              )}
-            </section>
-          </div>
-        </div>
-      </div>
-    )
+    page =
+      selectedTrader !== null ? (
+        <TraderDashboard
+          address={selectedTrader}
+          timeWindow={traderWindow}
+          onWindowChange={handleTraderWindowChange}
+          onClose={handleCloseTrader}
+          onOpenMarket={openMarket}
+        />
+      ) : (
+        <LeaderboardPage
+          timeWindow={leaderboardWindow}
+          onWindowChange={setLeaderboardWindow}
+          onSelectTrader={handleOpenTrader}
+        />
+      )
   } else if (selectedMarketId !== null && selectedMarket !== null) {
     page = (
       <EventPage
