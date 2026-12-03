@@ -4,3 +4,5 @@
 # Editor: share the project's settings, keep personal editor files local
 .vscode/*
 !.vscode/settings.json
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

@@ -685,6 +685,35 @@ async def market_elsewhere(market_id: str) -> list[ElsewhereEntry]:
     return entries
 
 
+# Discover's cross-venue columns (redesign): every confirmed link with
+# its live quote in one request, instead of one /elsewhere call per row.
+# Quotes go through the same 30 s venue_quote cache, a few at a time, so
+# a cold cache never fires dozens of requests at Polymarket and Kalshi.
+ALL_ELSEWHERE_CONCURRENCY = 6
+
+
+@app.get("/elsewhere")
+async def all_elsewhere() -> list[ElsewhereEntry]:
+    """Every confirmed link of every outcome, each with its live quote.
+
+    Same per-entry error rule as /markets/{id}/elsewhere: one venue
+    failing only marks its own entries.
+    """
+    store: LinkStore = app.state.link_store
+    links = await asyncio.to_thread(store.all_links)
+    gate = asyncio.Semaphore(ALL_ELSEWHERE_CONCURRENCY)
+
+    async def entry_for(link: VenueLink) -> ElsewhereEntry:
+        async with gate:
+            try:
+                quote = await venue_quote(link.venue, link.external_id)
+                error = None if quote is not None else "Market no longer listed on this venue"
+            except (PolymarketError, KalshiError) as exc:
+                quote, error = None, str(exc)
+        return ElsewhereEntry(link=link, quote=quote, error=error)
+
+    return list(await asyncio.gather(*(entry_for(link) for link in links)))
+
 @app.get("/questions/{question_id}/suggestions")
 async def question_suggestions(question_id: str) -> list[Suggestion]:
     """Candidate matches on other venues for one football question.

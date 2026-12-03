@@ -109,6 +109,14 @@ class LinkStore:
                 (market_id,),
             ).fetchall()
         return [_row_to_link(row) for row in rows]
+    
+    def all_links(self) -> list[VenueLink]:
+        """Every confirmed link, for Discover's cross-venue columns."""
+        with closing(self._connect()) as connection:
+            rows = connection.execute(
+                f"SELECT {COLUMNS} FROM venue_links ORDER BY market_id, venue"
+            ).fetchall()
+        return [_row_to_link(row) for row in rows]
 
     def delete(self, link_id: int) -> bool:
         """Remove one link; False if it did not exist."""
