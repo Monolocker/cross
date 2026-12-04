@@ -99,7 +99,7 @@ interface FeedRowProps {
 // copies join seamlessly and -50% is exactly one copy.
 function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
   return (
-    <ul className={cn('flex gap-8 pr-8', duplicate && 'motion-reduce:hidden')} aria-hidden={duplicate || undefined}>
+    <ul className="flex gap-8 pr-8" aria-hidden={duplicate || undefined}>
       {items.map((item, index) => (
         <li key={`${item.kind}-${item.url ?? item.marketId ?? ''}-${index}`} className="flex">
           <FeedEntry item={item} duplicate={duplicate} onSelectMarket={onSelectMarket} />
@@ -130,7 +130,8 @@ interface FeedTickerProps {
 // the track slides left by exactly one copy (-50%), so the end of the
 // first copy meets the start of the second without a visible jump.
 // Hovering or focusing the strip pauses it, which is what makes an item
-// clickable. With reduced motion it stands still and scrolls sideways.
+// clickable. It scrolls whatever the system's reduced-motion setting
+// (owner's call: the strip is meant to move; hover or focus stops it).
 // Loading, empty and error each keep the strip's height, so the page
 // never jumps when the feed arrives.
 function FeedTicker({ onSelectMarket }: FeedTickerProps) {
@@ -184,9 +185,9 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
 
   return (
     <FeedFrame label={label}>
-      <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]">
+      <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)]">
         <div
-          className="flex w-max animate-feed group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:animate-none"
+          className="flex w-max animate-feed group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]"
           style={trackStyle}
         >
           <FeedRow items={data.items} duplicate={false} onSelectMarket={onSelectMarket} />
