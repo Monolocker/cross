@@ -1,0 +1,548 @@
+{
+ "events": [
+  {
+   "category": "Sports",
+   "collateral_return_type": "MECNET",
+   "event_ticker": "KXBUNDESLIGAGAME-26DEC06SCHBVB",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:35:59.88429Z",
+   "markets": [
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-08T14:30:00Z",
+     "created_time": "2026-11-22T00:27:25.401421Z",
+     "custom_strike": {
+      "soccer_team": "4d7f3dc3-83df-4548-8738-69148d2fa3b9"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC06SCHBVB",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-06T17:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.1900",
+     "latest_expiration_time": "2026-12-08T14:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.8300",
+     "no_bid_dollars": "0.8200",
+     "no_sub_title": "Schalke",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-06T17:30:00Z",
+     "open_interest_fp": "233.62",
+     "open_time": "2026-11-22T00:34:00Z",
+     "previous_price_dollars": "0.1900",
+     "previous_yes_ask_dollars": "0.1900",
+     "previous_yes_bid_dollars": "0.1800",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Schalke wins the Schalke vs Dortmund professional Bundesliga soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Schalke vs Dortmund professional Bundesliga soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC06SCHBVB-SCH",
+     "title": "Schalke wins",
+     "updated_time": "2026-11-30T23:35:59.889326Z",
+     "volume_24h_fp": "9.94",
+     "volume_fp": "319.62",
+     "yes_ask_dollars": "0.1800",
+     "yes_ask_size_fp": "131.96",
+     "yes_bid_dollars": "0.1700",
+     "yes_bid_size_fp": "5901.70",
+     "yes_sub_title": "Schalke"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-08T14:30:00Z",
+     "created_time": "2026-11-22T00:27:25.401421Z",
+     "custom_strike": {
+      "soccer_team": "d08e9809-a307-4a53-921c-a29a78486f7c"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC06SCHBVB",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-06T17:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.6100",
+     "latest_expiration_time": "2026-12-08T14:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.4000",
+     "no_bid_dollars": "0.3900",
+     "no_sub_title": "Dortmund",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-06T17:30:00Z",
+     "open_interest_fp": "1465.39",
+     "open_time": "2026-11-22T00:34:00Z",
+     "previous_price_dollars": "0.6000",
+     "previous_yes_ask_dollars": "0.6100",
+     "previous_yes_bid_dollars": "0.5900",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Dortmund wins the Schalke vs Dortmund professional Bundesliga soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Schalke vs Dortmund professional Bundesliga soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC06SCHBVB-BVB",
+     "title": "Dortmund wins",
+     "updated_time": "2026-11-30T23:35:59.889326Z",
+     "volume_24h_fp": "184.90",
+     "volume_fp": "1602.46",
+     "yes_ask_dollars": "0.6100",
+     "yes_ask_size_fp": "8226.27",
+     "yes_bid_dollars": "0.6000",
+     "yes_bid_size_fp": "706.63",
+     "yes_sub_title": "Dortmund"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-08T14:30:00Z",
+     "created_time": "2026-11-22T00:27:25.401421Z",
+     "custom_strike": {
+      "soccer_team": "111193d4-9b1f-4bd8-ab7c-9de252737f05"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC06SCHBVB",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-06T17:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.2100",
+     "latest_expiration_time": "2026-12-08T14:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.7900",
+     "no_bid_dollars": "0.7800",
+     "no_sub_title": "Tie",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-06T17:30:00Z",
+     "open_interest_fp": "20.00",
+     "open_time": "2026-11-22T00:34:00Z",
+     "previous_price_dollars": "0.0000",
+     "previous_yes_ask_dollars": "0.2200",
+     "previous_yes_bid_dollars": "0.2100",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Tie is the result of the Schalke vs Dortmund professional Bundesliga soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Schalke vs Dortmund professional Bundesliga soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC06SCHBVB-TIE",
+     "title": "Tie is the result",
+     "updated_time": "2026-11-30T23:35:59.889326Z",
+     "volume_24h_fp": "40.00",
+     "volume_fp": "40.00",
+     "yes_ask_dollars": "0.2200",
+     "yes_ask_size_fp": "7233.32",
+     "yes_bid_dollars": "0.2100",
+     "yes_bid_size_fp": "5563.22",
+     "yes_sub_title": "Tie"
+    }
+   ],
+   "mutually_exclusive": true,
+   "product_metadata": {
+    "competition": "Bundesliga",
+    "competition_scope": "Game"
+   },
+   "series_ticker": "KXBUNDESLIGAGAME",
+   "settlement_sources": [
+    {
+     "name": "ESPN",
+     "url": "https://www.espn.com/"
+    },
+    {
+     "name": "Fox Sports",
+     "url": "https://www.foxsports.com/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "SCH vs BVB (Dec 6)",
+   "title": "Schalke vs Dortmund"
+  },
+  {
+   "category": "Sports",
+   "collateral_return_type": "MECNET",
+   "event_ticker": "KXBUNDESLIGAGAME-26DEC11HSVSCH",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:35:37.41441Z",
+   "markets": [
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-13T19:30:00Z",
+     "created_time": "2026-11-27T00:27:46.239873Z",
+     "custom_strike": {
+      "soccer_team": "619b5caa-bfa4-4c96-a510-837e1f5ab0df"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC11HSVSCH",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-11T22:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.3700",
+     "latest_expiration_time": "2026-12-13T19:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.5800",
+     "no_bid_dollars": "0.5600",
+     "no_sub_title": "Hamburg",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-11T22:30:00Z",
+     "open_interest_fp": "26.00",
+     "open_time": "2026-11-27T00:34:00Z",
+     "previous_price_dollars": "0.3700",
+     "previous_yes_ask_dollars": "0.4400",
+     "previous_yes_bid_dollars": "0.4200",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Hamburg wins the Hamburg vs Schalke professional Bundesliga soccer game originally scheduled for Dec 11, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Hamburg vs Schalke professional Bundesliga soccer game originally scheduled for Dec 11, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC11HSVSCH-HSV",
+     "title": "Hamburg wins",
+     "updated_time": "2026-11-30T23:35:37.42137Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "35.00",
+     "yes_ask_dollars": "0.4400",
+     "yes_ask_size_fp": "2894.30",
+     "yes_bid_dollars": "0.4200",
+     "yes_bid_size_fp": "568.70",
+     "yes_sub_title": "Hamburg"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-13T19:30:00Z",
+     "created_time": "2026-11-27T00:27:46.239873Z",
+     "custom_strike": {
+      "soccer_team": "4d7f3dc3-83df-4548-8738-69148d2fa3b9"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC11HSVSCH",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-11T22:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.3400",
+     "latest_expiration_time": "2026-12-13T19:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.7000",
+     "no_bid_dollars": "0.6900",
+     "no_sub_title": "Schalke",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-11T22:30:00Z",
+     "open_interest_fp": "12.00",
+     "open_time": "2026-11-27T00:34:00Z",
+     "previous_price_dollars": "0.3400",
+     "previous_yes_ask_dollars": "0.3100",
+     "previous_yes_bid_dollars": "0.3000",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Schalke wins the Hamburg vs Schalke professional Bundesliga soccer game originally scheduled for Dec 11, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Hamburg vs Schalke professional Bundesliga soccer game originally scheduled for Dec 11, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC11HSVSCH-SCH",
+     "title": "Schalke wins",
+     "updated_time": "2026-11-30T23:35:37.42137Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "31.00",
+     "yes_ask_dollars": "0.3100",
+     "yes_ask_size_fp": "2405.00",
+     "yes_bid_dollars": "0.3000",
+     "yes_bid_size_fp": "1056.80",
+     "yes_sub_title": "Schalke"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-13T19:30:00Z",
+     "created_time": "2026-11-27T00:27:46.239873Z",
+     "custom_strike": {
+      "soccer_team": "111193d4-9b1f-4bd8-ab7c-9de252737f05"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC11HSVSCH",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-11T22:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.2700",
+     "latest_expiration_time": "2026-12-13T19:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.7400",
+     "no_bid_dollars": "0.7300",
+     "no_sub_title": "Tie",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-11T22:30:00Z",
+     "open_interest_fp": "37.05",
+     "open_time": "2026-11-27T00:34:00Z",
+     "previous_price_dollars": "0.2700",
+     "previous_yes_ask_dollars": "0.2700",
+     "previous_yes_bid_dollars": "0.2600",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Tie is the result of the Hamburg vs Schalke professional Bundesliga soccer game originally scheduled for Dec 11, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Hamburg vs Schalke professional Bundesliga soccer game originally scheduled for Dec 11, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC11HSVSCH-TIE",
+     "title": "Tie is the result",
+     "updated_time": "2026-11-30T23:35:37.42137Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "52.05",
+     "yes_ask_dollars": "0.2700",
+     "yes_ask_size_fp": "2387.41",
+     "yes_bid_dollars": "0.2600",
+     "yes_bid_size_fp": "1075.66",
+     "yes_sub_title": "Tie"
+    }
+   ],
+   "mutually_exclusive": true,
+   "product_metadata": {
+    "competition": "Bundesliga",
+    "competition_scope": "Game"
+   },
+   "series_ticker": "KXBUNDESLIGAGAME",
+   "settlement_sources": [
+    {
+     "name": "ESPN",
+     "url": "https://www.espn.com/"
+    },
+    {
+     "name": "Fox Sports",
+     "url": "https://www.foxsports.com/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "HSV vs SCH (Dec 11)",
+   "title": "Hamburg vs Schalke"
+  },
+  {
+   "category": "Sports",
+   "collateral_return_type": "MECNET",
+   "event_ticker": "KXBUNDESLIGAGAME-26DEC12BVBFCA",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:35:34.758455Z",
+   "markets": [
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-14T14:30:00Z",
+     "created_time": "2026-11-28T00:28:47.622288Z",
+     "custom_strike": {
+      "soccer_team": "d08e9809-a307-4a53-921c-a29a78486f7c"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC12BVBFCA",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-12T17:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.0000",
+     "latest_expiration_time": "2026-12-14T14:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.3400",
+     "no_bid_dollars": "0.3200",
+     "no_sub_title": "Dortmund",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-12T17:30:00Z",
+     "open_interest_fp": "0.00",
+     "open_time": "2026-11-28T00:35:00Z",
+     "previous_price_dollars": "0.0000",
+     "previous_yes_ask_dollars": "0.6800",
+     "previous_yes_bid_dollars": "0.6700",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Dortmund wins the Dortmund vs Augsburg professional Bundesliga soccer game originally scheduled for Dec 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Dortmund vs Augsburg professional Bundesliga soccer game originally scheduled for Dec 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC12BVBFCA-BVB",
+     "title": "Dortmund wins",
+     "updated_time": "2026-11-30T23:35:34.762719Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "0.00",
+     "yes_ask_dollars": "0.6800",
+     "yes_ask_size_fp": "5271.73",
+     "yes_bid_dollars": "0.6600",
+     "yes_bid_size_fp": "2277.80",
+     "yes_sub_title": "Dortmund"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-14T14:30:00Z",
+     "created_time": "2026-11-28T00:28:47.622288Z",
+     "custom_strike": {
+      "soccer_team": "6fa9028d-b76a-48fb-8ab3-9ff16535fa76"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC12BVBFCA",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-12T17:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.0000",
+     "latest_expiration_time": "2026-12-14T14:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.8500",
+     "no_bid_dollars": "0.8400",
+     "no_sub_title": "Augsburg",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-12T17:30:00Z",
+     "open_interest_fp": "0.00",
+     "open_time": "2026-11-28T00:35:00Z",
+     "previous_price_dollars": "0.0000",
+     "previous_yes_ask_dollars": "0.1500",
+     "previous_yes_bid_dollars": "0.1400",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Augsburg wins the Dortmund vs Augsburg professional Bundesliga soccer game originally scheduled for Dec 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Dortmund vs Augsburg professional Bundesliga soccer game originally scheduled for Dec 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC12BVBFCA-FCA",
+     "title": "Augsburg wins",
+     "updated_time": "2026-11-30T23:35:34.762719Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "0.00",
+     "yes_ask_dollars": "0.1600",
+     "yes_ask_size_fp": "5273.84",
+     "yes_bid_dollars": "0.1500",
+     "yes_bid_size_fp": "2306.59",
+     "yes_sub_title": "Augsburg"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-14T14:30:00Z",
+     "created_time": "2026-11-28T00:28:47.622288Z",
+     "custom_strike": {
+      "soccer_team": "111193d4-9b1f-4bd8-ab7c-9de252737f05"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXBUNDESLIGAGAME-26DEC12BVBFCA",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-12T17:30:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.0000",
+     "latest_expiration_time": "2026-12-14T14:30:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.8300",
+     "no_bid_dollars": "0.8200",
+     "no_sub_title": "Tie",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-12T17:30:00Z",
+     "open_interest_fp": "0.00",
+     "open_time": "2026-11-28T00:35:00Z",
+     "previous_price_dollars": "0.0000",
+     "previous_yes_ask_dollars": "0.1800",
+     "previous_yes_bid_dollars": "0.1700",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Tie is the result of the Dortmund vs Augsburg professional Bundesliga soccer game originally scheduled for Dec 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Dortmund vs Augsburg professional Bundesliga soccer game originally scheduled for Dec 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXBUNDESLIGAGAME-26DEC12BVBFCA-TIE",
+     "title": "Tie is the result",
+     "updated_time": "2026-11-30T23:35:34.762719Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "0.00",
+     "yes_ask_dollars": "0.1800",
+     "yes_ask_size_fp": "4767.00",
+     "yes_bid_dollars": "0.1700",
+     "yes_bid_size_fp": "2305.57",
+     "yes_sub_title": "Tie"
+    }
+   ],
+   "mutually_exclusive": true,
+   "product_metadata": {
+    "competition": "Bundesliga",
+    "competition_scope": "Game"
+   },
+   "series_ticker": "KXBUNDESLIGAGAME",
+   "settlement_sources": [
+    {
+     "name": "ESPN",
+     "url": "https://www.espn.com/"
+    },
+    {
+     "name": "Fox Sports",
+     "url": "https://www.foxsports.com/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "BVB vs FCA (Dec 12)",
+   "title": "Dortmund vs Augsburg"
+  }
+ ],
+ "cursor": ""
+}

@@ -1,0 +1,548 @@
+{
+ "events": [
+  {
+   "category": "Sports",
+   "collateral_return_type": "MECNET",
+   "event_ticker": "KXSERIEAGAME-26DEC05FROINT",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:36:09.201508Z",
+   "markets": [
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-07T17:00:00Z",
+     "created_time": "2026-11-21T00:30:45.125933Z",
+     "custom_strike": {
+      "soccer_team": "58215c67-3aad-42de-a00d-c2596704384f"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC05FROINT",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-05T20:00:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.1700",
+     "latest_expiration_time": "2026-12-07T17:00:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.8400",
+     "no_bid_dollars": "0.8300",
+     "no_sub_title": "Frosinone",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-05T20:00:00Z",
+     "open_interest_fp": "618.66",
+     "open_time": "2026-11-21T00:36:00Z",
+     "previous_price_dollars": "0.1700",
+     "previous_yes_ask_dollars": "0.1700",
+     "previous_yes_bid_dollars": "0.1600",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Frosinone wins the Frosinone vs Inter professional Serie A soccer game originally scheduled for Dec 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Frosinone vs Inter professional Serie A soccer game originally scheduled for Dec 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC05FROINT-FRO",
+     "title": "Frosinone wins",
+     "updated_time": "2026-11-30T23:36:09.206764Z",
+     "volume_24h_fp": "200.12",
+     "volume_fp": "707.66",
+     "yes_ask_dollars": "0.1700",
+     "yes_ask_size_fp": "25.00",
+     "yes_bid_dollars": "0.1600",
+     "yes_bid_size_fp": "53455.91",
+     "yes_sub_title": "Frosinone"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-07T17:00:00Z",
+     "created_time": "2026-11-21T00:30:45.125933Z",
+     "custom_strike": {
+      "soccer_team": "8c7d0d19-56bc-4fd2-86ac-df5eaca951b2"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC05FROINT",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-05T20:00:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.6700",
+     "latest_expiration_time": "2026-12-07T17:00:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.3400",
+     "no_bid_dollars": "0.3300",
+     "no_sub_title": "Inter",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-05T20:00:00Z",
+     "open_interest_fp": "23759.33",
+     "open_time": "2026-11-21T00:36:00Z",
+     "previous_price_dollars": "0.6700",
+     "previous_yes_ask_dollars": "0.6700",
+     "previous_yes_bid_dollars": "0.6600",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Inter wins the Frosinone vs Inter professional Serie A soccer game originally scheduled for Dec 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Frosinone vs Inter professional Serie A soccer game originally scheduled for Dec 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC05FROINT-INT",
+     "title": "Inter wins",
+     "updated_time": "2026-11-30T23:36:09.206764Z",
+     "volume_24h_fp": "444.41",
+     "volume_fp": "24234.94",
+     "yes_ask_dollars": "0.6700",
+     "yes_ask_size_fp": "62950.72",
+     "yes_bid_dollars": "0.6600",
+     "yes_bid_size_fp": "25.00",
+     "yes_sub_title": "Inter"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-07T17:00:00Z",
+     "created_time": "2026-11-21T00:30:45.125933Z",
+     "custom_strike": {
+      "soccer_team": "111193d4-9b1f-4bd8-ab7c-9de252737f05"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC05FROINT",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-05T20:00:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.1800",
+     "latest_expiration_time": "2026-12-07T17:00:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.8300",
+     "no_bid_dollars": "0.8200",
+     "no_sub_title": "Tie",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-05T20:00:00Z",
+     "open_interest_fp": "186.30",
+     "open_time": "2026-11-21T00:36:00Z",
+     "previous_price_dollars": "0.1800",
+     "previous_yes_ask_dollars": "0.1800",
+     "previous_yes_bid_dollars": "0.1700",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Tie is the result of the Frosinone vs Inter professional Serie A soccer game originally scheduled for Dec 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Frosinone vs Inter professional Serie A soccer game originally scheduled for Dec 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC05FROINT-TIE",
+     "title": "Tie is the result",
+     "updated_time": "2026-11-30T23:36:09.206764Z",
+     "volume_24h_fp": "68.98",
+     "volume_fp": "186.30",
+     "yes_ask_dollars": "0.1800",
+     "yes_ask_size_fp": "27771.61",
+     "yes_bid_dollars": "0.1700",
+     "yes_bid_size_fp": "7004.51",
+     "yes_sub_title": "Tie"
+    }
+   ],
+   "mutually_exclusive": true,
+   "product_metadata": {
+    "competition": "Serie A",
+    "competition_scope": "Game"
+   },
+   "series_ticker": "KXSERIEAGAME",
+   "settlement_sources": [
+    {
+     "name": "ESPN",
+     "url": "https://www.espn.com/"
+    },
+    {
+     "name": "Fox Sports",
+     "url": "https://www.foxsports.com/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "FRO vs INT (Dec 5)",
+   "title": "Frosinone vs Inter"
+  },
+  {
+   "category": "Sports",
+   "collateral_return_type": "MECNET",
+   "event_ticker": "KXSERIEAGAME-26DEC06JUVUDI",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:35:58.071228Z",
+   "markets": [
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-08T17:00:00Z",
+     "created_time": "2026-11-22T00:28:05.946267Z",
+     "custom_strike": {
+      "soccer_team": "725973ad-cad9-4446-aad3-446461b374f0"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC06JUVUDI",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-06T20:00:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.6800",
+     "latest_expiration_time": "2026-12-08T17:00:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.3300",
+     "no_bid_dollars": "0.3200",
+     "no_sub_title": "Juventus",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-06T20:00:00Z",
+     "open_interest_fp": "969.41",
+     "open_time": "2026-11-22T00:35:00Z",
+     "previous_price_dollars": "0.6800",
+     "previous_yes_ask_dollars": "0.6800",
+     "previous_yes_bid_dollars": "0.6700",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Juventus wins the Juventus vs Udinese professional Serie A soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Juventus vs Udinese professional Serie A soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC06JUVUDI-JUV",
+     "title": "Juventus wins",
+     "updated_time": "2026-11-30T23:35:58.077284Z",
+     "volume_24h_fp": "630.28",
+     "volume_fp": "1053.44",
+     "yes_ask_dollars": "0.6800",
+     "yes_ask_size_fp": "12112.84",
+     "yes_bid_dollars": "0.6700",
+     "yes_bid_size_fp": "361.03",
+     "yes_sub_title": "Juventus"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-08T17:00:00Z",
+     "created_time": "2026-11-22T00:28:05.946267Z",
+     "custom_strike": {
+      "soccer_team": "695c1113-de03-4b68-a3b7-660c4f60b0c7"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC06JUVUDI",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-06T20:00:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.1200",
+     "latest_expiration_time": "2026-12-08T17:00:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.8900",
+     "no_bid_dollars": "0.8800",
+     "no_sub_title": "Udinese",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-06T20:00:00Z",
+     "open_interest_fp": "146.77",
+     "open_time": "2026-11-22T00:35:00Z",
+     "previous_price_dollars": "0.1200",
+     "previous_yes_ask_dollars": "0.1200",
+     "previous_yes_bid_dollars": "0.1100",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Udinese wins the Juventus vs Udinese professional Serie A soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Juventus vs Udinese professional Serie A soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC06JUVUDI-UDI",
+     "title": "Udinese wins",
+     "updated_time": "2026-11-30T23:35:58.077284Z",
+     "volume_24h_fp": "131.93",
+     "volume_fp": "146.77",
+     "yes_ask_dollars": "0.1200",
+     "yes_ask_size_fp": "126.00",
+     "yes_bid_dollars": "0.1100",
+     "yes_bid_size_fp": "9027.91",
+     "yes_sub_title": "Udinese"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-08T17:00:00Z",
+     "created_time": "2026-11-22T00:28:05.946267Z",
+     "custom_strike": {
+      "soccer_team": "111193d4-9b1f-4bd8-ab7c-9de252737f05"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC06JUVUDI",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-06T20:00:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.0000",
+     "latest_expiration_time": "2026-12-08T17:00:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.8000",
+     "no_bid_dollars": "0.7900",
+     "no_sub_title": "Tie",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-06T20:00:00Z",
+     "open_interest_fp": "0.00",
+     "open_time": "2026-11-22T00:35:00Z",
+     "previous_price_dollars": "0.0000",
+     "previous_yes_ask_dollars": "0.2100",
+     "previous_yes_bid_dollars": "0.2000",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Tie is the result of the Juventus vs Udinese professional Serie A soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Juventus vs Udinese professional Serie A soccer game originally scheduled for Dec 6, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC06JUVUDI-TIE",
+     "title": "Tie is the result",
+     "updated_time": "2026-11-30T23:35:58.077284Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "0.00",
+     "yes_ask_dollars": "0.2100",
+     "yes_ask_size_fp": "14274.05",
+     "yes_bid_dollars": "0.2000",
+     "yes_bid_size_fp": "1875.46",
+     "yes_sub_title": "Tie"
+    }
+   ],
+   "mutually_exclusive": true,
+   "product_metadata": {
+    "competition": "Serie A",
+    "competition_scope": "Game"
+   },
+   "series_ticker": "KXSERIEAGAME",
+   "settlement_sources": [
+    {
+     "name": "ESPN",
+     "url": "https://www.espn.com/"
+    },
+    {
+     "name": "Fox Sports",
+     "url": "https://www.foxsports.com/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "JUV vs UDI (Dec 6)",
+   "title": "Juventus vs Udinese"
+  },
+  {
+   "category": "Sports",
+   "collateral_return_type": "MECNET",
+   "event_ticker": "KXSERIEAGAME-26DEC14JUVMON",
+   "exchange_index": 0,
+   "last_updated_ts": "2026-11-30T23:35:29.704834Z",
+   "markets": [
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-16T19:45:00Z",
+     "created_time": "2026-11-30T00:27:17.846601Z",
+     "custom_strike": {
+      "soccer_team": "725973ad-cad9-4446-aad3-446461b374f0"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC14JUVMON",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-14T22:45:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.7300",
+     "latest_expiration_time": "2026-12-16T19:45:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.2900",
+     "no_bid_dollars": "0.2600",
+     "no_sub_title": "Juventus",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-14T22:45:00Z",
+     "open_interest_fp": "1.00",
+     "open_time": "2026-11-30T00:35:00Z",
+     "previous_price_dollars": "0.7300",
+     "previous_yes_ask_dollars": "0.7300",
+     "previous_yes_bid_dollars": "0.7100",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Juventus wins the Juventus vs Monza professional Serie A soccer game originally scheduled for Dec 14, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Juventus vs Monza professional Serie A soccer game originally scheduled for Dec 14, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC14JUVMON-JUV",
+     "title": "Juventus wins",
+     "updated_time": "2026-11-30T23:35:29.709478Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "1.00",
+     "yes_ask_dollars": "0.7400",
+     "yes_ask_size_fp": "455.00",
+     "yes_bid_dollars": "0.7100",
+     "yes_bid_size_fp": "267.00",
+     "yes_sub_title": "Juventus"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-16T19:45:00Z",
+     "created_time": "2026-11-30T00:27:17.846601Z",
+     "custom_strike": {
+      "soccer_team": "da2081c3-6922-47a2-b05e-5474c4705815"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC14JUVMON",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-14T22:45:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.1100",
+     "latest_expiration_time": "2026-12-16T19:45:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.9100",
+     "no_bid_dollars": "0.8900",
+     "no_sub_title": "Monza",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-14T22:45:00Z",
+     "open_interest_fp": "8.00",
+     "open_time": "2026-11-30T00:35:00Z",
+     "previous_price_dollars": "0.1100",
+     "previous_yes_ask_dollars": "0.1100",
+     "previous_yes_bid_dollars": "0.0900",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Monza wins the Juventus vs Monza professional Serie A soccer game originally scheduled for Dec 14, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Juventus vs Monza professional Serie A soccer game originally scheduled for Dec 14, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC14JUVMON-MON",
+     "title": "Monza wins",
+     "updated_time": "2026-11-30T23:35:29.709478Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "8.00",
+     "yes_ask_dollars": "0.1100",
+     "yes_ask_size_fp": "2023.00",
+     "yes_bid_dollars": "0.0900",
+     "yes_bid_size_fp": "152.00",
+     "yes_sub_title": "Monza"
+    },
+    {
+     "can_close_early": true,
+     "close_time": "2026-12-16T19:45:00Z",
+     "created_time": "2026-11-30T00:27:17.846601Z",
+     "custom_strike": {
+      "soccer_team": "111193d4-9b1f-4bd8-ab7c-9de252737f05"
+     },
+     "early_close_condition": "This market will close and expire after a winner is declared.",
+     "event_ticker": "KXSERIEAGAME-26DEC14JUVMON",
+     "exchange_index": 0,
+     "expected_expiration_time": "2026-12-14T22:45:00Z",
+     "expiration_value": "",
+     "last_price_dollars": "0.0000",
+     "latest_expiration_time": "2026-12-16T19:45:00Z",
+     "market_type": "binary",
+     "no_ask_dollars": "0.8400",
+     "no_bid_dollars": "0.8300",
+     "no_sub_title": "Tie",
+     "notional_value_dollars": "1.0000",
+     "occurrence_datetime": "2026-12-14T22:45:00Z",
+     "open_interest_fp": "0.00",
+     "open_time": "2026-11-30T00:35:00Z",
+     "previous_price_dollars": "0.0000",
+     "previous_yes_ask_dollars": "0.1700",
+     "previous_yes_bid_dollars": "0.1600",
+     "price_level_structure": "linear_cent",
+     "price_ranges": [
+      {
+       "end": "1.0000",
+       "start": "0.0000",
+       "step": "0.0100"
+      }
+     ],
+     "result": "",
+     "rules_primary": "If Tie is the result of the Juventus vs Monza professional Serie A soccer game originally scheduled for Dec 14, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.",
+     "rules_secondary": "The following market refers to the Juventus vs Monza professional Serie A soccer game originally scheduled for Dec 14, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Lega Serie A. All trademarks, logos, and brand names are the property of their respective owners.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+     "settlement_bounds_type": "default",
+     "settlement_timer_seconds": 0,
+     "status": "active",
+     "strike_type": "structured",
+     "ticker": "KXSERIEAGAME-26DEC14JUVMON-TIE",
+     "title": "Tie is the result",
+     "updated_time": "2026-11-30T23:35:29.709478Z",
+     "volume_24h_fp": "0.00",
+     "volume_fp": "0.00",
+     "yes_ask_dollars": "0.1700",
+     "yes_ask_size_fp": "3277.00",
+     "yes_bid_dollars": "0.1600",
+     "yes_bid_size_fp": "130.00",
+     "yes_sub_title": "Tie"
+    }
+   ],
+   "mutually_exclusive": true,
+   "product_metadata": {
+    "competition": "Serie A",
+    "competition_scope": "Game"
+   },
+   "series_ticker": "KXSERIEAGAME",
+   "settlement_sources": [
+    {
+     "name": "ESPN",
+     "url": "https://www.espn.com/"
+    },
+    {
+     "name": "Fox Sports",
+     "url": "https://www.foxsports.com/"
+    }
+   ],
+   "strike_period": "",
+   "sub_title": "JUV vs MON (Dec 14)",
+   "title": "Juventus vs Monza"
+  }
+ ],
+ "cursor": ""
+}
