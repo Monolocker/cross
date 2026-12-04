@@ -47,3 +47,42 @@ export function timeDomain(series: ChartPoint[][]): [number, number] | null {
   if (times.length === 0) return null
   return [Math.min(...times), Math.max(...times)]
 }
+
+export type TrendDirection = 'up' | 'down' | 'flat'
+
+// Which way a series moved from its first point to its last. Moves under
+// a tenth of a cent (the smallest step a price label shows) are flat.
+export function trendDirection(points: ChartPoint[]): TrendDirection {
+  const first = points[0]
+  const last = points[points.length - 1]
+  if (first === undefined || last === undefined) return 'flat'
+  const move = last.value - first.value
+  return Math.abs(move) < 0.001 ? 'flat' : move > 0 ? 'up' : 'down'
+}
+
+// The filled area under a line, closed down to `baseline` (an SVG y).
+// Gap-aware like linePath: each continuous run gets its own shape, and a
+// lone point (a run of one) gets none, so a gap stays empty.
+export function areaPath(
+  points: ChartPoint[],
+  x: (time: number) => number,
+  y: (value: number) => number,
+  maxStepMs: number,
+  baseline: number,
+): string {
+  const runs: ChartPoint[][] = []
+  points.forEach((point, index) => {
+    const previous = points[index - 1]
+    if (previous === undefined || point.time - previous.time > maxStepMs) runs.push([point])
+    else runs[runs.length - 1].push(point)
+  })
+  return runs
+    .filter((run) => run.length > 1)
+    .map((run) => {
+      const line = run.map((point, index) => `${index === 0 ? 'M' : 'L'}${x(point.time).toFixed(1)},${y(point.value).toFixed(1)}`)
+      const start = x(run[0].time).toFixed(1)
+      const end = x(run[run.length - 1].time).toFixed(1)
+      return `${line.join(' ')} L${end},${baseline.toFixed(1)} L${start},${baseline.toFixed(1)} Z`
+    })
+    .join(' ')
+}

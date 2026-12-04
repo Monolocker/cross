@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { ListEntry, QuestionEntry } from '../../features/markets/grouping'
 import type { BookSummary, OutcomeMarket } from '../../types/market'
-import { entryVolume, featuredCandidates, featuredOutcomes, formatMultiple, payoutMultiple } from './featured'
+import {
+  entryVolume,
+  featuredCandidates,
+  featuredOutcomes,
+  formatMultiple,
+  payoutMultiple,
+  withoutFeatured,
+} from './featured'
 
 function book(bid: number, ask: number): BookSummary {
   return { quality: 'tight', source: 'sweep', bid, ask, spread: ask - bid, checkedAt: null }
@@ -65,6 +72,16 @@ describe('featuredCandidates', () => {
   })
 })
 
+describe('withoutFeatured', () => {
+  it('drops featured entries, and a featured question’s flat outcomes', () => {
+    const parent = { id: '300', title: 'Q', role: 'named' as const, outcomeLabel: 'A' }
+    const featuredQuestion = question('300', [market('31', { parent })])
+    const rest = [single(market('31', { parent })), single(market('40')), single(market('41'))]
+    const kept = withoutFeatured([...rest, featuredQuestion], [featuredQuestion, single(market('41'))])
+    expect(kept.map((entry) => entry.key)).toEqual(['40'])
+  })
+})
+
 describe('featuredOutcomes', () => {
   it('charts both named sides of a game, the second mirrored', () => {
     const game = market('7', {
@@ -106,6 +123,15 @@ describe('featuredOutcomes', () => {
     const result = featuredOutcomes(question('9', named), new Map())
     expect(result.outcomes.map((o) => o.label)).toEqual(['Team 1', 'Team 2', 'Team 4'])
     expect(result.hidden).toBe(2)
+  })
+
+  it('puts an outcome with no usable book after the priced ones', () => {
+    const parent = (label: string) => ({ id: '9', title: 'Q', role: 'named' as const, outcomeLabel: label })
+    const named = [
+      market('1', { sides: [{ index: 0, label: 'Yes', coin: '#10', price: 0.6 }], parent: parent('Shaky'), book: { ...book(0.1, 0.9), quality: 'unreliable' } }),
+      market('2', { sides: [{ index: 0, label: 'Yes', coin: '#20', price: 0.2 }], parent: parent('Priced') }),
+    ]
+    expect(featuredOutcomes(question('9', named), new Map()).outcomes.map((o) => o.label)).toEqual(['Priced', 'Shaky'])
   })
 
   it('has no ask for an unreliable book', () => {

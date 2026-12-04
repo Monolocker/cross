@@ -1,6 +1,6 @@
 # Milestone 2c roadmap: Discover buckets and a clickable featured panel
 
-Status: **waiting on your decisions below.** This builds on M2b, which is uncommitted. M3 waits until M2c is done.
+Status: **done, waiting on your review.** All four decisions approved as recommended. M3 starts after your review.
 
 ## Goal
 
@@ -66,34 +66,38 @@ On `?category=sports`: the featured panel (top 5 sports markets), then the M2 ta
 ## Steps
 
 ### 1. Exclusion
-- [ ] A pure helper next to the panel: entries minus the featured candidates, matched by entry key and question. Unit-tested.
-- [ ] Footer count: "Showing N outcomes (5 featured above)".
+- [x] A pure helper next to the panel: entries minus the featured candidates, matched by entry key and question. Unit-tested.
+- [x] Footer count: "Showing N outcomes (5 featured above)".
 
 ### 2. Featured panel clicks
-- [ ] Panel-level click handler. Pager, range and chart keys stop propagation; the cursor and hover state show the panel is clickable.
+- [x] Panel-level click handler. Pager, range and chart keys stop propagation; the cursor and hover state show the panel is clickable.
 
 ### 3. Buckets
-- [ ] `bucketEntries(entries)` (pure, tested): groups by category in the fixed order Sports, Crypto, Econ, Tradfi, then "Other" if any are uncategorized. It keeps the current sort and takes 6 per bucket.
-- [ ] `MarketCard` (`src/components/discover/`), as in decision 3: the card is a `Panel`, its rows reuse `featuredOutcomes` and `payoutMultiple`, and its trend reuses `Sparkline`.
-- [ ] Bucket header: an `<a href="?category=…">` (so Cmd-click opens a tab) with the count. A plain click goes through `onFiltersChange`, the same as the category chip.
-- [ ] States:
+- [x] `bucketEntries(entries)` (pure, tested): groups by category in the fixed order Sports, Crypto, Econ, Tradfi, then "Other" if any are uncategorized. It keeps the current sort and takes 6 per bucket.
+- [x] `MarketCard` (`src/components/discover/`), as in decision 3: the card is a `Panel`, its rows reuse `featuredOutcomes` and `payoutMultiple`, and its trend reuses `Sparkline`.
+- [x] Bucket header: an `<a href="?category=…">` (so Cmd-click opens a tab) with the count. A plain click goes through `onFiltersChange`, the same as the category chip.
+- [x] States:
   - loading: card skeletons in bucket shape
   - empty: the M2 empty state with Clear filters
   - error: the M2 error state
   - stale: buckets dim to 80% with the stale callout
 
 ### 4. Docs
-- [ ] DESIGN.md: Discover layout, bucket and card notes.
-- [ ] REDESIGN_AUDIT.md and this file ticked.
+- [x] DESIGN.md: Discover layout, bucket and card notes.
+- [x] REDESIGN_AUDIT.md and this file ticked.
 
 ### 5. Verify
-- [ ] Build, lint and tests pass.
-- [ ] Screenshots: Discover All (buckets), a category page (table minus featured), filtered buckets, bucket loading, empty, error and stale, all diffed against the M2b shots.
-- [ ] Keyboard: Tab reaches the featured title, pager, range, then each bucket header and card in order; Enter opens. The table's arrow keys still work on category pages.
-- [ ] Contrast check on cards and price bars; design critique pass.
+- [x] Build, lint and tests pass.
+- [x] Screenshots: Discover All (buckets), a category page (table minus featured), filtered buckets, bucket loading, empty, error and stale, all diffed against the M2b shots.
+- [x] Keyboard: Tab reaches the featured title, pager, range, then each bucket header and card in order; Enter opens. The table's arrow keys still work on category pages.
+- [x] Contrast check on cards and price bars; design critique pass.
 
 ### 6. Hand-off
-- [ ] Report with screenshots and a suggested commit message (one message can cover M2b and M2c if you haven't committed M2b yet). I don't commit.
+- [x] Report with screenshots and a suggested commit message (one message can cover M2b and M2c if you haven't committed M2b yet). I don't commit.
+
+## Added after review (still M2c)
+- [x] Price gaps drops the featured panel; its table shows every gap again.
+- [x] Card sparklines (Yes/No cards only) are green when the 7-day line ends higher than it started, red when lower, with a fading fill under the line. Table sparklines stay grey.
 
 ## Out of scope
 - Trade buttons on cards (M4), team colors (M4), market logos, "Upcoming" and "Highest OI" rows, phone layouts.

@@ -289,6 +289,7 @@ function App() {
         onFiltersChange={updateFilters}
         onRetry={() => void marketsQuery.refetch()}
         onRemoveUnlisted={watchlist.remove}
+        onToggleWatch={watchlist.toggle}
         onOpenMarket={openMarket}
       />
     )

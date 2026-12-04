@@ -1,7 +1,7 @@
 import { bestNoAsk, crossVenueView } from '../../features/markets/crossVenue'
 import { sortEntries } from '../../features/markets/discovery'
 import { entryMembers, type ListEntry } from '../../features/markets/grouping'
-import { visibleChange } from '../../features/markets/pricing'
+import { isPriceUnreliable, visibleChange } from '../../features/markets/pricing'
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
 import { MAX_SERIES } from '../charts/series'
@@ -16,6 +16,16 @@ export const FEATURED_COUNT = 5
 function questionKey(entry: ListEntry): string {
   if (entry.kind === 'question') return `q:${entry.id}`
   return entry.market.parent !== null ? `q:${entry.market.parent.id}` : `m:${entry.market.id}`
+}
+
+// The entries the list below the panel shows: everything except the
+// featured ones (M2c decision 1), so no market is listed twice. Matched
+// by question, so a question featured whole also drops its outcomes
+// where they are listed flat.
+export function withoutFeatured(entries: ListEntry[], featured: ListEntry[]): ListEntry[] {
+  if (featured.length === 0) return entries
+  const keys = new Set(featured.map(questionKey))
+  return entries.filter((entry) => !keys.has(questionKey(entry)))
 }
 
 // The busiest entries (24h volume) among those the table shows, with the
@@ -97,7 +107,12 @@ export function featuredOutcomes(
     return { outcomes, hidden: 0 }
   }
 
-  const byPrice = [...entry.named].sort((a, b) => (b.sides[0]?.price ?? -1) - (a.sides[0]?.price ?? -1))
+  // Usable prices first, then by price: an outcome with no usable book
+  // has no ask to show, so it never leads.
+  const byPrice = [...entry.named].sort(
+    (a, b) =>
+      Number(isPriceUnreliable(a)) - Number(isPriceUnreliable(b)) || (b.sides[0]?.price ?? -1) - (a.sides[0]?.price ?? -1),
+  )
   const shown = byPrice.slice(0, MAX_SERIES)
   return {
     outcomes: shown.map((market) => ({

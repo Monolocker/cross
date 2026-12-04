@@ -44,8 +44,11 @@ import { formatPrice } from '../../utils/format'
 import ChangeValue from '../market/ChangeValue'
 import GapBadge from '../market/GapBadge'
 import DiscoverTable from './DiscoverTable'
-import { featuredCandidates } from './featured'
+import { BUCKET_SIZE, bucketEntries } from './buckets'
+import DiscoverBuckets, { BucketsSkeleton } from './DiscoverBuckets'
+import { featuredCandidates, withoutFeatured } from './featured'
 import FeaturedPanel, { FeaturedSkeleton } from './FeaturedPanel'
+import { discoverHref } from '../shell/location'
 import { isStale, STALE_AFTER_MS, utcClock } from './staleness'
 
 const RAIL_ITEMS = 5
@@ -178,6 +181,7 @@ interface DiscoverPageProps {
   onFiltersChange: (patch: Partial<DiscoverFilters>) => void
   onRetry: () => void
   onRemoveUnlisted: (marketIds: string[]) => void
+  onToggleWatch: (marketId: string) => void
   onOpenMarket: (marketId: string) => void
 }
 
@@ -201,6 +205,7 @@ function DiscoverPage({
   onFiltersChange,
   onRetry,
   onRemoveUnlisted,
+  onToggleWatch,
   onOpenMarket,
 }: DiscoverPageProps) {
   const clock = useNow(STALE_TICK_MS)
@@ -244,7 +249,18 @@ function DiscoverPage({
     empty = { title: 'No markets match', body: 'No markets match these filters.' }
   }
 
-  const shownOutcomes = entries.reduce((total, entry) => total + entryMembers(entry).length, 0)
+  // The featured panel shows the busiest of the view; the list below
+  // leaves them out, so nothing is listed twice (M2c). Price gaps has no
+  // featured panel: the gap table is the whole point of that tab.
+  const featuredView = filters.tab !== 'gaps'
+  const candidates = noList || !featuredView ? [] : featuredCandidates(entries, now)
+  const listed = withoutFeatured(entries, candidates)
+  // All markets with no category picked: the list is category buckets
+  // of cards (M2c). Every other view keeps the table.
+  const bucketView = filters.tab === 'all' && filters.category === 'all'
+  const bucketsShown = bucketView && !noList && listed.length > 0
+
+  const shownOutcomes = listed.reduce((total, entry) => total + entryMembers(entry).length, 0)
 
   const tabCounts: Record<DiscoverTab, number> = {
     all: visible.length,
@@ -315,11 +331,13 @@ function DiscoverPage({
         <p>{empty.body}</p>
       </EmptyState>
     )
+  } else if (listed.length === 0) {
+    body = <p className="px-4 py-6 text-sm text-fg-3">Every matching market is featured above.</p>
   } else {
     body = (
       <div className={cn('transition-opacity duration-200', stale && 'opacity-80')}>
         <DiscoverTable
-          entries={entries}
+          entries={listed}
           elsewhereByMarket={elsewhereByMarket}
           now={now}
           gapsTab={filters.tab === 'gaps'}
@@ -336,10 +354,9 @@ function DiscoverPage({
   // shows. It hides on error and when there is nothing to feature, so the
   // table's own empty or error state does the talking.
   let featured: ReactNode = null
-  if (loading) {
+  if (loading && featuredView) {
     featured = <FeaturedSkeleton />
   } else if (error === null) {
-    const candidates = featuredCandidates(entries, now)
     if (candidates.length > 0) {
       featured = (
         <FeaturedPanel
@@ -354,6 +371,21 @@ function DiscoverPage({
       )
     }
   }
+
+  const staleNote = stale ? (
+    <Callout variant="warn" role="status" className={bucketView ? undefined : 'rounded-none border-x-0 border-t-0'}>
+      Prices from <span className="font-mono tabular-nums">{utcClock(updatedAt)}</span>, retrying. The market list has not
+      refreshed for over <span className="font-mono tabular-nums">{STALE_AFTER_MS / 1000}</span> seconds.
+    </Callout>
+  ) : null
+  const updated =
+    updatedAt > 0 ? (
+      <span className="flex shrink-0 items-center gap-1.5" title={new Date(updatedAt).toISOString()}>
+        Updated <span className="font-mono text-fg-2 tabular-nums">{utcClock(updatedAt)}</span>
+        <span className="font-mono tabular-nums">({new Date(updatedAt).toLocaleTimeString()})</span>
+        <span className={cn('size-1.5 rounded-full', stale ? 'bg-warn' : 'bg-up')} aria-hidden="true" />
+      </span>
+    ) : null
 
   return (
     <div className="mx-auto max-w-[1440px] px-6 pt-6">
@@ -491,14 +523,39 @@ function DiscoverPage({
 
           <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
             <div className="flex min-w-0 flex-col gap-4">
+            {bucketsShown && staleNote}
             {featured}
+            {bucketView && loading ? (
+              <BucketsSkeleton />
+            ) : bucketsShown ? (
+              <>
+                <DiscoverBuckets
+                  buckets={bucketEntries(listed)}
+                  counts={categoryCounts}
+                  categoryHref={(category) => discoverHref({ ...filters, category }, window.location.pathname)}
+                  onOpenCategory={(category) => {
+                    onFiltersChange({ category })
+                    window.scrollTo({ top: 0 })
+                  }}
+                  stale={stale}
+                  elsewhereByMarket={elsewhereByMarket}
+                  sparklines={sparklines.data}
+                  now={now}
+                  watchedIds={watched}
+                  onToggleWatch={onToggleWatch}
+                  onOpenMarket={onOpenMarket}
+                />
+                <div className="flex items-center justify-between gap-4 border-t border-line pt-3 text-sm text-fg-3">
+                  <span>
+                    Each category shows its first <span className="font-mono tabular-nums">{BUCKET_SIZE}</span> by the current
+                    sort; open a category for all of them · Hyperliquid asks come from a book check minutes old
+                  </span>
+                  {updated}
+                </div>
+              </>
+            ) : (
             <Panel aria-label="Markets" className="overflow-clip">
-              {stale && (
-                <Callout variant="warn" role="status" className="rounded-none border-x-0 border-t-0">
-                  Prices from <span className="font-mono tabular-nums">{utcClock(updatedAt)}</span>, retrying. The market list
-                  has not refreshed for over <span className="font-mono tabular-nums">{STALE_AFTER_MS / 1000}</span> seconds.
-                </Callout>
-              )}
+              {stale && staleNote}
               {body}
               {!noList && (
                 <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2 text-sm text-fg-3">
@@ -506,21 +563,23 @@ function DiscoverPage({
                     {shownOutcomes > 0 && (
                       <>
                         Showing <span className="font-mono tabular-nums">{shownOutcomes}</span>{' '}
-                        {shownOutcomes === 1 ? 'outcome' : 'outcomes'} · greyed prices have no
+                        {shownOutcomes === 1 ? 'outcome' : 'outcomes'}
+                        {candidates.length > 0 && (
+                          <>
+                            {' '}
+                            (<span className="font-mono tabular-nums">{candidates.length}</span> featured above)
+                          </>
+                        )}{' '}
+                        · greyed prices have no
                         usable order book · Hyperliquid asks come from a book check minutes old
                       </>
                     )}
                   </span>
-                  {updatedAt > 0 && (
-                    <span className="flex shrink-0 items-center gap-1.5" title={new Date(updatedAt).toISOString()}>
-                      Updated <span className="font-mono text-fg-2 tabular-nums">{utcClock(updatedAt)}</span>
-                      <span className="font-mono tabular-nums">({new Date(updatedAt).toLocaleTimeString()})</span>
-                      <span className={cn('size-1.5 rounded-full', stale ? 'bg-warn' : 'bg-up')} aria-hidden="true" />
-                    </span>
-                  )}
+                  {updated}
                 </footer>
               )}
             </Panel>
+            )}
             </div>
 
             <aside className="sticky top-4 flex flex-col gap-4">

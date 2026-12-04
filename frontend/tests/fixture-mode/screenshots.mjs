@@ -94,6 +94,10 @@ const SHOTS = [
     query: '',
     before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ marketId: '0', coin: '', range: '1w', interval: '1h', candles: [] }) }));`,
   },
+  // M2c buckets with a filter applied (All markets, closes in 1–7 days).
+  { name: 'discover-buckets-filtered', query: '?closes=1-7d' },
+  // A category page, as the "Crypto ›" bucket title opens it.
+  { name: 'discover-category', query: '?category=crypto' },
   // The header search, focused with "/" (trending list open).
   { name: 'search-open', query: '', action: `await page.keyboard.press('/'); await page.waitForTimeout(200);` },
   { name: 'event-tight-sports', query: `?market=${m.tightSports}` },

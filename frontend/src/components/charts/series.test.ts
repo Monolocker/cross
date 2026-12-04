@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { ChartPoint } from '../../features/markets/chart'
-import { mirrorPoints, sharedDomain, sparklineMaxStepMs, sparklineToPoints, timeDomain } from './series'
+import {
+  areaPath,
+  mirrorPoints,
+  sharedDomain,
+  sparklineMaxStepMs,
+  sparklineToPoints,
+  timeDomain,
+  trendDirection,
+} from './series'
 
 const point = (time: number, value: number): ChartPoint => ({ time, value, trades: null, volume: null })
 
@@ -29,5 +37,20 @@ describe('series helpers', () => {
   it('spans every series in time', () => {
     expect(timeDomain([[point(5, 0.1)], [point(2, 0.1), point(9, 0.1)]])).toEqual([2, 9])
     expect(timeDomain([])).toBeNull()
+  })
+
+  it('reads the direction from first to last point, flat under 0.1¢', () => {
+    expect(trendDirection([point(1, 0.4), point(2, 0.1), point(3, 0.5)])).toBe('up')
+    expect(trendDirection([point(1, 0.4), point(2, 0.39)])).toBe('down')
+    expect(trendDirection([point(1, 0.4), point(2, 0.4005)])).toBe('flat')
+    expect(trendDirection([])).toBe('flat')
+  })
+
+  it('closes each continuous run down to the baseline and skips lone points', () => {
+    const identity = (value: number) => value
+    const points = [point(0, 1), point(1, 2), point(10, 3), point(20, 4), point(21, 5)]
+    expect(areaPath(points, identity, identity, 2, 0)).toBe(
+      'M0.0,1.0 L1.0,2.0 L1.0,0.0 L0.0,0.0 Z M20.0,4.0 L21.0,5.0 L21.0,0.0 L20.0,0.0 Z',
+    )
   })
 })

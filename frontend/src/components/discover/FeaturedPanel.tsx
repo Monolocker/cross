@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Panel } from '@/components/ui/panel'
@@ -24,6 +24,7 @@ import {
   payoutMultiple,
   type FeaturedOutcome,
 } from './featured'
+import { isSurfaceClick } from './panelClick'
 
 const RANGES: SegmentedOption<CandleRange>[] = [
   { value: '1d', label: '1D' },
@@ -68,15 +69,28 @@ export default function FeaturedPanel({ candidates, elsewhereByMarket, now, stal
   const first = members[0]
   const closes = closesLabel(first, now)
   const { outcomes, hidden } = featuredOutcomes(entry, elsewhereByMarket)
+  // The market the panel opens: its first outcome.
+  const primaryId = outcomes[0]?.marketId ?? first.id
+
+  function handleSurfaceClick(event: MouseEvent<HTMLElement>) {
+    if (isSurfaceClick(event)) onOpenMarket(primaryId)
+  }
 
   return (
-    <Panel aria-label="Featured market" className={cn('transition-opacity duration-200', stale && 'opacity-80')}>
+    <Panel
+      aria-label="Featured market"
+      onClick={handleSurfaceClick}
+      className={cn(
+        'cursor-pointer transition-[opacity,border-color] duration-200 hover:border-line-strong',
+        stale && 'opacity-80',
+      )}
+    >
       <header className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
         <div className="min-w-0">
           <h2 className="truncate text-lg font-semibold text-fg" title={entryTitle(entry)}>
             <button
               type="button"
-              onClick={() => onOpenMarket(outcomes[0]?.marketId ?? first.id)}
+              onClick={() => onOpenMarket(primaryId)}
               className="cursor-pointer rounded-control text-left outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {entryTitle(entry)}
@@ -207,8 +221,8 @@ function OutcomeTable({
       </table>
       {hidden > 0 && (
         <p className="mt-2 text-sm text-fg-3">
-          + <span className="font-mono tabular-nums">{hidden}</span> more {hidden === 1 ? 'outcome' : 'outcomes'} in the
-          table below
+          + <span className="font-mono tabular-nums">{hidden}</span> more {hidden === 1 ? 'outcome' : 'outcomes'} on the
+          market page
         </p>
       )}
     </div>
