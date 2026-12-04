@@ -70,6 +70,9 @@ function VenueQuotes({ view, unreliable }: { view: CrossVenueView; unreliable: b
 
 // The best-venue column: the cheapest Yes ask and where it is. Falls
 // back to Hyperliquid's mid, and greys out a book with no usable price.
+// A Hyperliquid-only ask needs no note: the venue column already says
+// HL alone, and the header says it is an ask. Only the cases that differ
+// get one: which venue is cheapest, a mid, or no usable book.
 function BestCell({ market, view }: { market: OutcomeMarket; view: CrossVenueView }) {
   const unreliable = isPriceUnreliable(market)
   const price = market.sides[0]?.price ?? null
@@ -84,20 +87,20 @@ function BestCell({ market, view }: { market: OutcomeMarket; view: CrossVenueVie
         <>
           ask on <VenueBadge venue={view.best.venue} />
         </>
-      ) : (
-        'ask · HIP-4 only'
-      )
+      ) : null
     muted = false
   } else if (!unreliable && price !== null) {
     value = formatPrice(price)
-    note = view.linked > 0 ? 'mid' : 'mid · HIP-4 only'
+    note = 'mid, no ask'
     muted = false
   }
 
   return (
     <TableCell numeric>
       <div className={cn('text-base', muted ? 'text-fg-4' : 'text-fg')}>{value}</div>
-      <div className="mt-0.5 flex items-center justify-end gap-1 font-sans text-sm text-fg-3">{note}</div>
+      {note !== null && (
+        <div className="mt-0.5 flex items-center justify-end gap-1 font-sans text-sm text-fg-3">{note}</div>
+      )}
     </TableCell>
   )
 }
@@ -139,7 +142,7 @@ function MarketRow({ market, entries, now, nested, activeKey, onFocusRow, onOpen
   const question = !nested && market.parent !== null ? ` · ${market.parent.title ?? `Question ${market.parent.id}`}` : ''
   const meta = nested
     ? `#${market.id}`
-    : `${categoryLabel(market.category ?? 'uncategorized')} · ${venueLabel(market.venue)}${question}`
+    : `${categoryLabel(market.category ?? 'uncategorized')} · Deployer: ${venueLabel(market.venue)}${question}`
 
   function handleKeyDown(event: KeyboardEvent<HTMLTableRowElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -214,7 +217,7 @@ function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpe
           <div className="font-semibold text-fg">{entry.title}</div>
           <div className="mt-0.5 text-sm text-fg-3">
             <span className="font-mono tabular-nums">{entry.totalNamed}</span> outcomes ·{' '}
-            {categoryLabel(first.category ?? 'uncategorized')} · {venueLabel(first.venue)}
+            {categoryLabel(first.category ?? 'uncategorized')} · Deployer: {venueLabel(first.venue)}
           </div>
         </TableCell>
         <TableCell numeric className="pt-3">
@@ -342,7 +345,7 @@ function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sort, onSort,
         <TableRow>
           <TableHead>Market</TableHead>
           <TableHead>Yes ask by venue</TableHead>
-          <TableHead numeric>Best Yes</TableHead>
+          <TableHead numeric>Best Yes ask</TableHead>
           <SortableHead numeric sorted={gapsTab ? 'descending' : null}>
             Gap
           </SortableHead>
