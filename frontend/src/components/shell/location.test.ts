@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { isModifiedClick, readView, viewHref } from './location'
+import { DEFAULT_DISCOVER_FILTERS } from '../../features/markets/discoverView'
+import { discoverHref, isModifiedClick, readDiscoverFilters, readView, viewHref } from './location'
 
 const TRADER = '0x64ff3e95f57fe707fd9970a9b0fb8e84d3bb7f38'
 
@@ -60,5 +61,49 @@ describe('isModifiedClick', () => {
     expect(isModifiedClick({ ...plain, ctrlKey: true })).toBe(true)
     expect(isModifiedClick({ ...plain, shiftKey: true })).toBe(true)
     expect(isModifiedClick({ ...plain, altKey: true })).toBe(true)
+  })
+})
+
+describe('Discover filters in the URL', () => {
+  it('reads the defaults from a bare or junk URL', () => {
+    expect(readDiscoverFilters('')).toEqual(DEFAULT_DISCOVER_FILTERS)
+    expect(readDiscoverFilters('?tab=nope&category=x&closes=soon&sort=random')).toEqual(DEFAULT_DISCOVER_FILTERS)
+  })
+
+  it('reads every filter', () => {
+    expect(readDiscoverFilters('?tab=gaps&category=sports&deployer=out&closes=under-24h&sort=movers')).toEqual({
+      tab: 'gaps',
+      category: 'sports',
+      deployer: 'out',
+      close: 'under-24h',
+      sort: 'movers',
+    })
+  })
+
+  it("keeps Hyperliquid's own deployer (the empty name) apart from no filter", () => {
+    expect(readDiscoverFilters('?deployer=').deployer).toBe('')
+    expect(readDiscoverFilters('').deployer).toBeNull()
+    expect(discoverHref({ ...DEFAULT_DISCOVER_FILTERS, deployer: '' }, '/')).toBe('/?deployer=')
+  })
+
+  it('ignores an absurdly long deployer', () => {
+    expect(readDiscoverFilters(`?deployer=${'x'.repeat(101)}`).deployer).toBeNull()
+  })
+
+  it('writes only what differs from the defaults', () => {
+    expect(discoverHref(DEFAULT_DISCOVER_FILTERS, '/')).toBe('/')
+    expect(discoverHref({ ...DEFAULT_DISCOVER_FILTERS, tab: 'watchlist' }, '/')).toBe('/?tab=watchlist')
+    expect(discoverHref({ ...DEFAULT_DISCOVER_FILTERS, close: '1-7d', sort: 'soonest' }, '/')).toBe(
+      '/?closes=1-7d&sort=soonest',
+    )
+  })
+
+  it('round-trips', () => {
+    const filters = { tab: 'all', category: 'crypto', deployer: 'out', close: 'awaiting', sort: 'newest' } as const
+    expect(readDiscoverFilters(discoverHref(filters, '/').slice(1))).toEqual(filters)
+  })
+
+  it('leaves a filtered Discover URL on Discover', () => {
+    expect(readView('?tab=gaps&category=sports')).toBe('discover')
   })
 })

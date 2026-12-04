@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": 35,
+    "marketId": "1488",
+    "venue": "polymarket",
+    "externalId": "1357374",
+    "matchLevel": "comparable",
+    "note": "Same Super Bowl winner. Edge cases differ: Polymarket resolves Other if the championship game is cancelled, postponed past Mar 31, 2027 ET, or has no winner by then; Hyperliquid follows its question's fallback rules.",
+    "createdAt": "2026-12-04T14:35:17.724857Z"
+  }
+]

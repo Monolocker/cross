@@ -468,10 +468,6 @@
     color: var(--text-3);
   }
   
-  .select-field--end {
-    margin-left: auto;
-  }
-  
   /* ------------------------------------------------------------------ */
   /* Discover                                                            */
   /* ------------------------------------------------------------------ */
@@ -513,66 +509,12 @@
     font-size: 11px;
   }
   
-  .tab-count--warn {
-    background: var(--warn-soft);
-    color: var(--warn);
-  }
-  
   .filter-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
     margin: 16px 0;
-  }
-  
-  .chip-group {
-    display: flex;
-    gap: 6px;
-  }
-  
-  .chip {
-    height: 34px;
-    padding: 0 13px;
-    border: 1px solid #262b35;
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text-2);
-    font-size: 13px;
-    cursor: pointer;
-  }
-  
-  .chip:hover:not(:disabled) {
-    border-color: var(--line-strong);
-    color: var(--text);
-  }
-  
-  .chip:disabled {
-    color: var(--text-4);
-    cursor: not-allowed;
-  }
-  
-  .chip--active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: #c3d1ff;
-  }
-  
-  .chip-count {
-    margin-left: 6px;
-    color: var(--text-4);
-    font-family: var(--mono);
-    font-size: 11px;
-  }
-  
-  .chip--active .chip-count {
-    color: var(--accent-text);
-  }
-  
-  .filter-divider {
-    width: 1px;
-    height: 22px;
-    background: #262b35;
   }
   
   .discover-layout {
@@ -664,14 +606,6 @@
     cursor: pointer;
   }
   
-  .dt-row--nested .dt-market {
-    padding-left: 32px;
-  }
-  
-  .dt-row--nested .dt-title {
-    font-size: 13px;
-  }
-  
   .dt-meta {
     display: flex;
     flex-wrap: wrap;
@@ -689,100 +623,15 @@
     font-size: 11px;
   }
   
-  .tag--warn {
-    border-color: var(--warn-line);
-    color: var(--warn);
-  }
-  
-  .venue-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  
-  .venue-chip {
-    padding: 3px 7px;
-    border-radius: 5px;
-    font-family: var(--mono);
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  
-  .venue-chip b {
-    font-weight: 600;
-  }
-  
-  .venue-chip--hyperliquid {
-    background: var(--hl-soft);
-    color: var(--hl);
-  }
-  
-  .venue-chip--polymarket {
-    background: var(--pm-soft);
-    color: var(--pm);
-  }
-  
-  .venue-chip--kalshi {
-    background: var(--ks-soft);
-    color: var(--ks);
-  }
-  
-  .dt-best {
-    font-family: var(--mono);
-    font-size: 15px;
-    font-weight: 500;
-  }
-  
-  .dt-best--muted {
-    color: var(--text-4);
-  }
-  
   .dt-sub {
     margin-top: 2px;
     color: var(--text-3);
     font-size: 11px;
   }
   
-  .gap {
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-size: 13px;
-  }
-  
-  .gap--large {
-    background: var(--warn-soft);
-    color: var(--warn);
-  }
-  
-  .gap--notable {
-    background: var(--accent-soft);
-    color: var(--accent-text);
-  }
-  
-  .gap--small {
-    color: var(--text-2);
-  }
-  
   .dt-closes {
     font-size: 13px;
     white-space: nowrap;
-  }
-  
-  .dt-group td {
-    padding-top: 14px;
-    padding-bottom: 6px;
-    border-bottom: 0;
-    background: var(--bg-sunk);
-  }
-  
-  .dt-group-title {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  
-  .dt-more td {
-    padding: 2px 16px 8px 32px;
   }
   
   .dt-empty {
@@ -848,68 +697,10 @@
   }
   
   /* Rail */
-  .rail-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-  }
-  
   .rail-title {
     margin: 0;
     font-size: 14px;
     font-weight: 600;
-  }
-  
-  .rail-list {
-    margin: 10px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  
-  .rail-item {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    padding: 9px 0;
-    border: 0;
-    border-top: 1px solid var(--line-soft);
-    background: none;
-    color: var(--text);
-    text-align: left;
-    cursor: pointer;
-  }
-  
-  .rail-item:hover .rail-item-title {
-    color: var(--accent-text);
-  }
-  
-  .rail-item-text {
-    min-width: 0;
-  }
-  
-  .rail-item-title {
-    display: block;
-    font-size: 13px;
-    line-height: 1.35;
-  }
-  
-  .rail-item-sub {
-    display: block;
-    margin-top: 3px;
-    color: var(--text-3);
-    font-family: var(--mono);
-    font-size: 11px;
-  }
-  
-  .rail-item-value {
-    font-family: var(--mono);
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  
-  .rail-item-value--warn {
-    color: var(--warn);
   }
   
   .rail-note {
@@ -917,10 +708,6 @@
     color: var(--text-3);
     font-size: 11px;
     line-height: 1.5;
-  }
-  
-  .rail-note--error {
-    color: var(--down-text);
   }
   
   /* ------------------------------------------------------------------ */

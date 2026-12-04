@@ -1,7 +1,7 @@
 {
-  "marketId": "49300",
+  "marketId": "58047",
   "size": 500,
-  "settlesAt": "2026-12-04T08:00:00Z",
+  "settlesAt": "2026-12-05T06:00:00Z",
   "assumptions": [
     "Buying the outcome's Yes side by crossing the book now (taker orders).",
     "Each venue's base fee rate; your own tier or discounts may be lower.",
@@ -12,21 +12,21 @@
     {
       "venue": "hyperliquid",
       "externalId": null,
-      "title": "ETH above 1850 at Dec 04, 2026 08:00 UTC?",
+      "title": "Will HYPE be above 61.877 at Dec 05, 2026 06:00 UTC?",
       "matchLevel": null,
       "filled": 500,
       "unfilled": 0,
-      "bestAsk": 0.99611,
-      "mid": 0.49821000000000004,
-      "averagePrice": 0.99611,
+      "bestAsk": 0.99666,
+      "mid": 0.79833,
+      "averagePrice": 0.99666,
       "slippage": 0,
       "feeNow": 0,
-      "feeIfWins": 0.6,
-      "costPerContract": 0.99611,
-      "breakEven": 0.9973067681217461,
-      "feeBasis": "No fee to open; 12 bps on the payout at settlement, only if it wins (base 6 bps x2 for deployerFeeScale 1) (base tier)",
+      "feeIfWins": 0.35,
+      "costPerContract": 0.99666,
+      "breakEven": 0.9973581507054938,
+      "feeBasis": "No fee to open; 7 bps on the payout at settlement, only if it wins (base tier)",
       "warnings": [],
-      "bookTime": "2026-12-03T23:48:46.451000Z",
+      "bookTime": "2026-12-04T14:37:12.800000Z",
       "error": null
     }
   ]

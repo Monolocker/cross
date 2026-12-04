@@ -13,25 +13,25 @@
       "index": 0,
       "label": "Yes",
       "coin": "#14890",
-      "price": 0.006375
+      "price": 0.497165
     },
     {
       "index": 1,
       "label": "No",
       "coin": "#14891",
-      "price": 0.993625
+      "price": 0.502835
     }
   ],
   "volume24h": 0,
   "price24hAgo": 0.00333,
-  "change24h": 0.003045,
+  "change24h": 0.493835,
   "book": {
-    "quality": "tight",
+    "quality": "unreliable",
     "source": "sweep",
-    "bid": 0.0015,
-    "ask": 0.01125,
-    "spread": 0.00975,
-    "checkedAt": "2026-12-03T23:47:10.498191Z"
+    "bid": null,
+    "ask": 0.991,
+    "spread": null,
+    "checkedAt": "2026-12-04T14:34:41.204975Z"
   },
   "payout": "binary",
   "parent": {

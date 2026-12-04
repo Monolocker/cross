@@ -1242,11 +1242,11 @@
     "payout": "binary"
   },
   {
-    "id": "27590",
-    "title": "NFL Week 13: Kansas City Chiefs v Los Angeles Rams",
+    "id": "28201",
+    "title": "Will ZEC be above 138.65 at Dec 05, 2026 03:00 UTC?",
     "sides": [
-      "KC",
-      "LAR"
+      "Yes",
+      "No"
     ],
     "payout": "binary"
   },
@@ -1908,13 +1908,13 @@
     "payout": "binary"
   },
   {
-    "id": "27789",
-    "title": "Tottenham Hotspur — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "id": "28213",
+    "title": "PGL Major Singapore: Nemiga to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "28087",
@@ -2007,13 +2007,13 @@
     "payout": "binary"
   },
   {
-    "id": "27790",
-    "title": "Draw — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "id": "28215",
+    "title": "PGL Major Singapore: Legacy to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "26267",
@@ -2763,8 +2763,8 @@
     "payout": "binary"
   },
   {
-    "id": "12663",
-    "title": "BTC above 70000 at Sep 30, 2026 12:00 UTC?",
+    "id": "28207",
+    "title": "Above 53,842 - BTC price range at Dec 05, 2026 06:00 UTC",
     "sides": [
       "Yes",
       "No"
@@ -2772,13 +2772,13 @@
     "payout": "binary"
   },
   {
-    "id": "27788",
-    "title": "Fallback — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "id": "28216",
+    "title": "PGL Major Singapore: G2 to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "26920",
@@ -4707,8 +4707,8 @@
     "payout": "binary"
   },
   {
-    "id": "18607",
-    "title": "Statsminister 2026: Magdalena Andersson v Ulf Kristersson",
+    "id": "28206",
+    "title": "51,731 – 53,842 - BTC price range at Dec 05, 2026 06:00 UTC",
     "sides": [
       "Yes",
       "No"
@@ -5319,11 +5319,11 @@
     "payout": "binary"
   },
   {
-    "id": "28102",
-    "title": "Will ZEC be above 138.65 at Dec 04, 2026 03:00 UTC?",
+    "id": "28196",
+    "title": "NFL Week 14: Minnesota Vikings v New England Patriots",
     "sides": [
-      "Yes",
-      "No"
+      "MIN",
+      "NE"
     ],
     "payout": "binary"
   },
@@ -5364,8 +5364,8 @@
     "payout": "binary"
   },
   {
-    "id": "28106",
-    "title": "Below 56,414 - BTC price range at Dec 04, 2026 06:00 UTC",
+    "id": "28199",
+    "title": "Will SOL be above 66.832 at Dec 05, 2026 03:00 UTC?",
     "sides": [
       "Yes",
       "No"
@@ -5481,13 +5481,13 @@
     "payout": "binary"
   },
   {
-    "id": "27791",
-    "title": "Fulham — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "id": "28214",
+    "title": "PGL Major Singapore: Falcons to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "28009",
@@ -5499,8 +5499,8 @@
     "payout": "binary"
   },
   {
-    "id": "28101",
-    "title": "Will HYPE be above 58.254 at Dec 04, 2026 03:00 UTC?",
+    "id": "28165",
+    "title": "Inter Milan — Italian Serie A Matchday 14: Frosinone v Inter Milan",
     "sides": [
       "Yes",
       "No"
@@ -5553,8 +5553,8 @@
     "payout": "binary"
   },
   {
-    "id": "28100",
-    "title": "Will SOL be above 67.064 at Dec 04, 2026 03:00 UTC?",
+    "id": "28164",
+    "title": "Draw — Italian Serie A Matchday 14: Frosinone v Inter Milan",
     "sides": [
       "Yes",
       "No"
@@ -5697,8 +5697,8 @@
     "payout": "binary"
   },
   {
-    "id": "28108",
-    "title": "Above 58,717 - BTC price range at Dec 04, 2026 06:00 UTC",
+    "id": "28200",
+    "title": "Will HYPE be above 59.227 at Dec 05, 2026 03:00 UTC?",
     "sides": [
       "Yes",
       "No"
@@ -5787,8 +5787,8 @@
     "payout": "binary"
   },
   {
-    "id": "28099",
-    "title": "Will ETH be above 1654 at Dec 04, 2026 03:00 UTC?",
+    "id": "28163",
+    "title": "Frosinone — Italian Serie A Matchday 14: Frosinone v Inter Milan",
     "sides": [
       "Yes",
       "No"
@@ -5913,8 +5913,8 @@
     "payout": "binary"
   },
   {
-    "id": "28098",
-    "title": "Will BTC be above 60066 at Dec 04, 2026 03:00 UTC?",
+    "id": "28162",
+    "title": "Fallback — Italian Serie A Matchday 14: Frosinone v Inter Milan",
     "sides": [
       "Yes",
       "No"
@@ -5967,8 +5967,8 @@
     "payout": "binary"
   },
   {
-    "id": "27835",
-    "title": "Fallback — Coppa Italia Round of 16: Juventus v Sassuolo",
+    "id": "28166",
+    "title": "Fallback — Italian Serie A Matchday 14: Monza v Como",
     "sides": [
       "Yes",
       "No"
@@ -5976,35 +5976,35 @@
     "payout": "binary"
   },
   {
-    "id": "27836",
-    "title": "Juventus — Coppa Italia Round of 16: Juventus v Sassuolo",
+    "id": "28219",
+    "title": "PGL Major Singapore: 100 Thieves to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
-    "id": "27837",
-    "title": "Draw — Coppa Italia Round of 16: Juventus v Sassuolo",
+    "id": "28217",
+    "title": "PGL Major Singapore: Astralis to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
-    "id": "27838",
-    "title": "Sassuolo — Coppa Italia Round of 16: Juventus v Sassuolo",
+    "id": "28218",
+    "title": "PGL Major Singapore: Aurora to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
-    "id": "28107",
-    "title": "56,414 – 58,717 - BTC price range at Dec 04, 2026 06:00 UTC",
+    "id": "28231",
+    "title": "BTC above 53300 at Dec 04, 2026 16:00 UTC?",
     "sides": [
       "Yes",
       "No"
@@ -6030,8 +6030,8 @@
     "payout": "binary"
   },
   {
-    "id": "28105",
-    "title": "Fallback — BTC price range at Dec 04, 2026 06:00 UTC",
+    "id": "28198",
+    "title": "Will ETH be above 1593.9 at Dec 05, 2026 03:00 UTC?",
     "sides": [
       "Yes",
       "No"
@@ -6246,8 +6246,8 @@
     "payout": "binary"
   },
   {
-    "id": "28186",
-    "title": "BTC above 55000 at Dec 04, 2026 00:00 UTC?",
+    "id": "28197",
+    "title": "Will BTC be above 53066 at Dec 05, 2026 03:00 UTC?",
     "sides": [
       "Yes",
       "No"
@@ -6498,8 +6498,8 @@
     "payout": "binary"
   },
   {
-    "id": "28162",
-    "title": "Fallback — Italian Serie A Matchday 14: Frosinone v Inter Milan",
+    "id": "28204",
+    "title": "Fallback — BTC price range at Dec 05, 2026 06:00 UTC",
     "sides": [
       "Yes",
       "No"
@@ -6507,8 +6507,8 @@
     "payout": "binary"
   },
   {
-    "id": "28163",
-    "title": "Frosinone — Italian Serie A Matchday 14: Frosinone v Inter Milan",
+    "id": "28205",
+    "title": "Below 51,731 - BTC price range at Dec 05, 2026 06:00 UTC",
     "sides": [
       "Yes",
       "No"
@@ -6516,92 +6516,119 @@
     "payout": "binary"
   },
   {
-    "id": "28164",
-    "title": "Draw — Italian Serie A Matchday 14: Frosinone v Inter Milan",
+    "id": "28208",
+    "title": "PGL Major Singapore: Spirit to make playoffs from 0.5 to 0.5",
+    "sides": [
+      "Over",
+      "Under"
+    ],
+    "payout": "scalar"
+  },
+  {
+    "id": "28209",
+    "title": "PGL Major Singapore: FURIA to make playoffs from 0.5 to 0.5",
+    "sides": [
+      "Over",
+      "Under"
+    ],
+    "payout": "scalar"
+  },
+  {
+    "id": "28210",
+    "title": "PGL Major Singapore: MOUZ to make playoffs from 0.5 to 0.5",
+    "sides": [
+      "Over",
+      "Under"
+    ],
+    "payout": "scalar"
+  },
+  {
+    "id": "28211",
+    "title": "PGL Major Singapore: FUT to make playoffs from 0.5 to 0.5",
+    "sides": [
+      "Over",
+      "Under"
+    ],
+    "payout": "scalar"
+  },
+  {
+    "id": "28212",
+    "title": "PGL Major Singapore: Vitality to make playoffs from 0.5 to 0.5",
+    "sides": [
+      "Over",
+      "Under"
+    ],
+    "payout": "scalar"
+  },
+  {
+    "id": "28221",
+    "title": "BTC from 51000 to 52000 at Dec 04, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28222",
+    "title": "BTC from 52000 to 53000 at Dec 04, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28223",
+    "title": "BTC from 50000 to 51000 at Dec 04, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28224",
+    "title": "BTC from 53000 to 54000 at Dec 04, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28225",
+    "title": "BTC from 49000 to 50000 at Dec 04, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28226",
+    "title": "BTC from 54000 to 55000 at Dec 04, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28227",
+    "title": "BTC from 48000 to 49000 at Dec 04, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28232",
+    "title": "BTC above 53500 at Dec 04, 2026 15:00 UTC?",
     "sides": [
       "Yes",
       "No"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28165",
-    "title": "Inter Milan — Italian Serie A Matchday 14: Frosinone v Inter Milan",
-    "sides": [
-      "Yes",
-      "No"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28166",
-    "title": "Fallback — Italian Serie A Matchday 14: Monza v Como",
-    "sides": [
-      "Yes",
-      "No"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28177",
-    "title": "BTC from 55000 to 56000 at Dec 04, 2026 00:00 UTC",
-    "sides": [
-      "Long",
-      "Short"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28178",
-    "title": "BTC from 56000 to 57000 at Dec 04, 2026 00:00 UTC",
-    "sides": [
-      "Long",
-      "Short"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28179",
-    "title": "BTC from 54000 to 55000 at Dec 04, 2026 00:00 UTC",
-    "sides": [
-      "Long",
-      "Short"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28180",
-    "title": "BTC from 57000 to 58000 at Dec 04, 2026 00:00 UTC",
-    "sides": [
-      "Long",
-      "Short"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28181",
-    "title": "BTC from 53000 to 54000 at Dec 04, 2026 00:00 UTC",
-    "sides": [
-      "Long",
-      "Short"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28182",
-    "title": "BTC from 58000 to 59000 at Dec 04, 2026 00:00 UTC",
-    "sides": [
-      "Long",
-      "Short"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28183",
-    "title": "BTC from 52000 to 53000 at Dec 04, 2026 00:00 UTC",
-    "sides": [
-      "Long",
-      "Short"
     ],
     "payout": "binary"
   }

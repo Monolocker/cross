@@ -22,13 +22,15 @@ const OUT = dirname(fileURLToPath(import.meta.url))
 const MARKETS = {
   // Open binary, tight book, sports (team colors: ATL vs DET).
   tightSports: '53183',
-  // Open binary, tight book, price market.
-  tightPrice: '53892',
-  // Open binary, wide (2–10¢) book.
-  wide: '49844',
-  // Open binary, unreliable book (bid/ask ~99¢ apart).
-  unreliable: '49300',
+  // Open binary, tight book, price market (re-picked in M2: 53892 went wide).
+  tightPrice: '53910',
+  // Open binary, wide (2–10¢) book (re-picked in M2: 49844 went tight).
+  wide: '53907',
+  // Open binary, unreliable book (> 10¢ spread; re-picked in M2: 49300 settled).
+  unreliable: '58047',
   // One outcome of a multi-outcome question (2027 NFL winner, question 200).
+  // Linked to Polymarket (comparable) in M2, so open-market venue
+  // comparisons and price gaps have real data.
   multiOutcome: '1488',
   // Sibling outcome of the same question.
   multiOutcomeSibling: '1489',
@@ -36,7 +38,8 @@ const MARKETS = {
   settledLinked: '23276',
   // Settled HL market whose Polymarket link is still active.
   linkedActiveElsewhere: '39901',
-  // Open market with lookalikes.
+  // Market with lookalikes. None is open with lookalikes at the M2
+  // capture (49388 has settled); kept so the route stays covered.
   lookalikes: '49388',
 }
 

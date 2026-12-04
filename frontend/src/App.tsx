@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Panel } from "@/components/ui/panel"
 import { Skeleton } from "@/components/ui/skeleton"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import AccountPage from "./components/AccountPage"
 import DeployerDirectory from "./components/DeployerDirectory"
 import DiscoverPage from "./components/discover/DiscoverPage"
@@ -13,7 +14,7 @@ import LeaderboardPage from "./components/LeaderboardPage"
 import SettingsPage from "./components/SettingsPage"
 import AppHeader from "./components/shell/AppHeader"
 import FeedTicker from "./components/shell/FeedTicker"
-import { readView, viewHref, type AppView } from "./components/shell/location"
+import { discoverHref, readDiscoverFilters, readView, viewHref, type AppView } from "./components/shell/location"
 import TraderDashboard from "./components/TraderDashboard"
 import { groupByMarket } from "./features/markets/crossVenue"
 import { DEFAULT_DISCOVER_FILTERS, type DiscoverFilters } from "./features/markets/discoverView"
@@ -36,7 +37,8 @@ const CLOCK_TICK_MS = 60_000
 // Back and shared links land on the same page.
 function App() {
   const [selectedMarketId, setSelectedMarketId] = useState<string | null>(() => readMarketLocation())
-  const [filters, setFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS)
+  // Discover's filters live in its URL too (?tab=…&category=…, M2).
+  const [filters, setFilters] = useState<DiscoverFilters>(() => readDiscoverFilters(window.location.search))
   // ?trader= opens the Leaderboard, ?market= Discover, ?view= its page.
   const [view, setView] = useState<AppView>(() => readView(window.location.search))
   // Leaderboard kept here, not inside the view, b/c sidebar and workspace
@@ -58,8 +60,14 @@ function App() {
         setView("leaderboard")
         return
       }
-      setSelectedMarketId(readMarketLocation())
-      setView(readView(window.location.search))
+      const market = readMarketLocation()
+      const next = readView(window.location.search)
+      setSelectedMarketId(market)
+      setView(next)
+      // Back to Discover's table brings back the filters it had.
+      if (next === "discover" && market === null) {
+        setFilters(readDiscoverFilters(window.location.search))
+      }
     }
     window.addEventListener("popstate", handlePopState)
     return () => window.removeEventListener("popstate", handlePopState)
@@ -98,27 +106,30 @@ function App() {
     }
   }
 
+  // Back to Discover's table, with its filters.
   function closeMarket() {
     setSelectedMarketId(null)
     if (readMarketLocation() !== null) {
-      window.history.pushState(null, "", marketHref(null))
+      window.history.pushState(null, "", discoverHref(filters, window.location.pathname))
     }
   }
 
   // Each page change is a history entry, so Back returns to the page
   // before. The Leaderboard link keeps an open trader dashboard (and its
   // URL) as it is.
-  function handleView(next: AppView) {
+  // Discover lands on its table (never an open market) with the given
+  // filters, by default the ones it had.
+  function handleView(next: AppView, nextFilters: DiscoverFilters = filters) {
     if (next !== "leaderboard") {
       closeTraderUrl()
     }
-    // The Discover link always lands on the table, not an open market.
-    if (next === "discover" && selectedMarketId !== null) {
-      closeMarket()
+    if (next === "discover") {
+      setSelectedMarketId(null)
     }
     setView(next)
     if (!(next === "leaderboard" && selectedTrader !== null)) {
-      const href = viewHref(next, window.location.pathname)
+      const pathname = window.location.pathname
+      const href = next === "discover" ? discoverHref(nextFilters, pathname) : viewHref(next, pathname)
       if (href !== window.location.pathname + window.location.search) {
         window.history.pushState(null, "", href)
       }
@@ -173,17 +184,22 @@ function App() {
   // market, busiest first, no filters, no market open.
   function handleHome() {
     setFilters(DEFAULT_DISCOVER_FILTERS)
-    handleView("discover")
+    handleView("discover", DEFAULT_DISCOVER_FILTERS)
   }
 
   // Choosing a deployer reuses the 17.4 deployer filter on Discover.
   function handleSelectDeployer(deployer: string) {
-    setFilters({ ...DEFAULT_DISCOVER_FILTERS, deployer })
-    handleView("discover")
+    const next = { ...DEFAULT_DISCOVER_FILTERS, deployer }
+    setFilters(next)
+    handleView("discover", next)
   }
 
+  // A filter change rewrites the current history entry rather than
+  // adding one, so Back leaves Discover instead of undoing filters.
   function updateFilters(patch: Partial<DiscoverFilters>) {
-    setFilters((current) => ({ ...current, ...patch }))
+    const next = { ...filters, ...patch }
+    setFilters(next)
+    window.history.replaceState(null, "", discoverHref(next, window.location.pathname))
   }
 
   let page
@@ -271,6 +287,7 @@ function App() {
         watchedIds={watchlist.ids}
         filters={filters}
         onFiltersChange={updateFilters}
+        onRetry={() => void marketsQuery.refetch()}
         onRemoveUnlisted={watchlist.remove}
         onOpenMarket={openMarket}
       />
@@ -278,20 +295,22 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-bg text-fg">
-      <AppHeader
-        view={view}
-        markets={markets}
-        network={TESTNET}
-        wallet={wallet}
-        onView={handleView}
-        onHome={handleHome}
-        onSearchSelect={openMarket}
-        onOpenDashboard={handleOpenMyDashboard}
-      />
-      <FeedTicker onSelectMarket={openMarket} />
-      <main className="pb-14">{page}</main>
-    </div>
+    <TooltipProvider>
+      <div className="min-h-screen bg-bg text-fg">
+        <AppHeader
+          view={view}
+          markets={markets}
+          network={TESTNET}
+          wallet={wallet}
+          onView={handleView}
+          onHome={handleHome}
+          onSearchSelect={openMarket}
+          onOpenDashboard={handleOpenMyDashboard}
+        />
+        <FeedTicker onSelectMarket={openMarket} />
+        <main className="pb-14">{page}</main>
+      </div>
+    </TooltipProvider>
   )
 }
 

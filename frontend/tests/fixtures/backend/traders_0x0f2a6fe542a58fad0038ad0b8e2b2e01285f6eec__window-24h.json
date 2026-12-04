@@ -1,0 +1,128 @@
+{
+  "address": "0x0f2a6fe542a58fad0038ad0b8e2b2e01285f6eec",
+  "window": "24h",
+  "windowStart": "2026-12-03T14:37:40.376000Z",
+  "generatedAt": "2026-12-04T14:37:40.376241Z",
+  "complete": true,
+  "historyFrom": "2026-12-03T14:37:40.376000Z",
+  "fillsThrough": "2026-12-04T12:30:06.022000Z",
+  "stats": {
+    "netPnl": 4042.7647199999997,
+    "grossPnl": 4053.08272,
+    "fees": 10.318,
+    "volume": 3472.93203,
+    "markets": 2,
+    "wins": 1,
+    "losses": 0,
+    "accuracy": 1
+  },
+  "biggestWin": {
+    "marketId": "51876",
+    "title": "Tottenham Hotspur — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "netPnl": 4042.7647199999997
+  },
+  "pnlSeries": [
+    {
+      "time": "2026-12-03T14:37:40.376000Z",
+      "pnl": 0
+    },
+    {
+      "time": "2026-12-03T18:37:40.376000Z",
+      "pnl": 0
+    },
+    {
+      "time": "2026-12-03T18:52:40.376000Z",
+      "pnl": 0
+    },
+    {
+      "time": "2026-12-04T01:37:40.376000Z",
+      "pnl": 4042.7647199999997
+    },
+    {
+      "time": "2026-12-04T02:07:40.376000Z",
+      "pnl": 4042.7647199999997
+    },
+    {
+      "time": "2026-12-04T04:07:40.376000Z",
+      "pnl": 4042.7647199999997
+    },
+    {
+      "time": "2026-12-04T04:22:40.376000Z",
+      "pnl": 4042.7647199999997
+    },
+    {
+      "time": "2026-12-04T05:07:40.376000Z",
+      "pnl": 4042.7647199999997
+    },
+    {
+      "time": "2026-12-04T06:07:40.376000Z",
+      "pnl": 4042.7647199999997
+    },
+    {
+      "time": "2026-12-04T06:22:40.376000Z",
+      "pnl": 4042.7647199999997
+    },
+    {
+      "time": "2026-12-04T14:37:40.376000Z",
+      "pnl": 4042.7647199999997
+    }
+  ],
+  "resolved": [
+    {
+      "marketId": "51876",
+      "title": "Tottenham Hotspur — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+      "netPnl": 4042.7647199999997,
+      "fees": 10.318,
+      "volume": 3316.91728,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-12-04T01:34:35.043000Z"
+    }
+  ],
+  "positions": {
+    "value": 168.843205,
+    "unpriced": 0,
+    "count": 1,
+    "biggest": {
+      "coin": "#569221",
+      "marketId": "56922",
+      "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+      "sideLabel": "No",
+      "shares": 1069,
+      "onHold": 0,
+      "entryNotional": 156.01475,
+      "price": 0.157945,
+      "value": 168.843205
+    },
+    "items": [
+      {
+        "coin": "#569221",
+        "marketId": "56922",
+        "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+        "sideLabel": "No",
+        "shares": 1069,
+        "onHold": 0,
+        "entryNotional": 156.01475,
+        "price": 0.157945,
+        "value": 168.843205
+      }
+    ]
+  },
+  "orders": [
+    {
+      "coin": "#569221",
+      "marketId": "56922",
+      "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+      "sideLabel": "No",
+      "direction": "buy",
+      "price": 0.146,
+      "size": 11941,
+      "originalSize": 13010,
+      "placedAt": "2026-12-04T02:07:38.734000Z",
+      "orderType": "Limit",
+      "tif": "Gtc",
+      "reduceOnly": false
+    }
+  ],
+  "liveError": null
+}

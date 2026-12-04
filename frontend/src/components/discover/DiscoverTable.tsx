@@ -1,25 +1,30 @@
-import { useState } from 'react'
-import { categoryLabel, venueLabel } from '../../features/markets/discovery'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { SortableHead, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
 import {
   crossVenueView,
-  formatGap,
-  gapTone,
   VENUE_FULL,
-  VENUE_SHORT,
   type CrossVenueView,
   type VenueQuoteView,
 } from '../../features/markets/crossVenue'
+import { categoryLabel, venueLabel, type SortMode } from '../../features/markets/discovery'
 import { closesLabel, formatUsdVolume } from '../../features/markets/discoverView'
 import { entryMembers, type ListEntry, type QuestionEntry } from '../../features/markets/grouping'
 import { isPriceUnreliable, visibleChange } from '../../features/markets/pricing'
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
 import { formatPrice } from '../../utils/format'
-import ChangeBadge from '../ChangeBadge'
+import ChangeValue from '../market/ChangeValue'
+import GapBadge from '../market/GapBadge'
+import VenueBadge from '../market/VenueBadge'
 
 // A question shows this many outcomes until "Show all" is pressed.
 const QUESTION_PREVIEW = 4
 const COLUMNS = 7
+
+const DASH = <span className="text-fg-4">—</span>
 
 // --- Cells ------------------------------------------------------------
 
@@ -41,38 +46,47 @@ function chipTitle(quote: VenueQuoteView): string {
     return `${name}: ${quote.error}`
   }
   const parts = [quote.ask !== null ? `${name} best ask` : `${name} price (no ask)`]
-  if (quote.matchLevel === 'comparable') {
-    parts.push(`comparable link: ${quote.note}`)
-  } else if (quote.matchLevel === 'identical') {
+  if (quote.matchLevel === 'identical') {
     parts.push('identical rules')
   }
   return parts.join(' · ')
 }
 
-function VenueChips({ view, unreliable }: { view: CrossVenueView; unreliable: boolean }) {
+function VenueQuotes({ view, unreliable }: { view: CrossVenueView; unreliable: boolean }) {
   return (
-    <div className="venue-chips">
+    <div className="flex flex-wrap gap-1">
       {view.quotes.map((quote) => (
-        <span key={quote.venue} className={`venue-chip venue-chip--${quote.venue}`} title={chipTitle(quote)}>
-          <b>{VENUE_SHORT[quote.venue]}</b>
-          {quote.matchLevel === 'comparable' ? ' ≈' : ' '}
-          {chipValue(quote, unreliable)}
-        </span>
+        <VenueBadge
+          key={quote.venue}
+          venue={quote.venue}
+          value={chipValue(quote, unreliable)}
+          comparableNote={quote.matchLevel === 'comparable' ? quote.note : undefined}
+          title={chipTitle(quote)}
+        />
       ))}
     </div>
   )
 }
 
+// The best-venue column: the cheapest Yes ask and where it is. Falls
+// back to Hyperliquid's mid, and greys out a book with no usable price.
 function BestCell({ market, view }: { market: OutcomeMarket; view: CrossVenueView }) {
   const unreliable = isPriceUnreliable(market)
   const price = market.sides[0]?.price ?? null
   let value = '—'
-  let note = 'No usable book'
+  let note: ReactNode = 'No usable book'
   let muted = true
 
   if (view.best !== null && view.best.ask !== null) {
     value = formatPrice(view.best.ask)
-    note = view.linked > 0 ? `ask on ${VENUE_SHORT[view.best.venue]}` : 'ask · HIP-4 only'
+    note =
+      view.linked > 0 ? (
+        <>
+          ask on <VenueBadge venue={view.best.venue} />
+        </>
+      ) : (
+        'ask · HIP-4 only'
+      )
     muted = false
   } else if (!unreliable && price !== null) {
     value = formatPrice(price)
@@ -81,14 +95,32 @@ function BestCell({ market, view }: { market: OutcomeMarket; view: CrossVenueVie
   }
 
   return (
-    <td className="num">
-      <div className={muted ? 'dt-best dt-best--muted' : 'dt-best'}>{value}</div>
-      <div className="dt-sub">{note}</div>
-    </td>
+    <TableCell numeric>
+      <div className={cn('text-base', muted ? 'text-fg-4' : 'text-fg')}>{value}</div>
+      <div className="mt-0.5 flex items-center justify-end gap-1 font-sans text-sm text-fg-3">{note}</div>
+    </TableCell>
   )
 }
 
-interface MarketRowProps {
+function ClosesCell({ market, now }: { market: OutcomeMarket; now: number }) {
+  const closes = closesLabel(market, now)
+  return (
+    <TableCell numeric title={closes.full ?? undefined}>
+      <div className="text-sm text-fg-2">{closes.when}</div>
+      <div className="mt-0.5 text-sm text-fg-3">{closes.relative}</div>
+    </TableCell>
+  )
+}
+
+// --- Rows -------------------------------------------------------------
+
+interface RowNav {
+  // The row that holds the table's one tab stop (roving tabindex).
+  activeKey: string | null
+  onFocusRow: (key: string) => void
+}
+
+interface MarketRowProps extends RowNav {
   market: OutcomeMarket
   entries: ElsewhereEntry[] | undefined
   now: number
@@ -97,11 +129,10 @@ interface MarketRowProps {
   onOpenMarket: (marketId: string) => void
 }
 
-function MarketRow({ market, entries, now, nested, onOpenMarket }: MarketRowProps) {
+function MarketRow({ market, entries, now, nested, activeKey, onFocusRow, onOpenMarket }: MarketRowProps) {
   const view = crossVenueView(market, entries)
   const unreliable = isPriceUnreliable(market)
   const change = visibleChange(market)
-  const closes = closesLabel(market, now)
   const title = nested ? (market.parent?.outcomeLabel ?? market.question) : market.question
   // Outside its question (the Price gaps tab lists outcomes flat), an
   // outcome names its question in the meta line.
@@ -110,46 +141,56 @@ function MarketRow({ market, entries, now, nested, onOpenMarket }: MarketRowProp
     ? `#${market.id}`
     : `${categoryLabel(market.category ?? 'uncategorized')} · ${venueLabel(market.venue)}${question}`
 
+  function handleKeyDown(event: KeyboardEvent<HTMLTableRowElement>) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      onOpenMarket(market.id)
+    }
+  }
+
   return (
-    // The whole row opens the market. The title is a real button, so the
-    // keyboard reaches it; its click bubbles up to the row's handler.
-    <tr className={nested ? 'dt-row dt-row--nested' : 'dt-row'} onClick={() => onOpenMarket(market.id)}>
-      <td className="dt-market">
-        <button type="button" className="dt-title">
+    // The whole row opens the market: click, or Enter / Space when it has
+    // focus. Arrow keys move between rows (see DiscoverTable).
+    <TableRow
+      data-nav-row={market.id}
+      tabIndex={activeKey === market.id ? 0 : -1}
+      aria-label={`${title}, open market`}
+      onFocus={() => onFocusRow(market.id)}
+      onClick={() => onOpenMarket(market.id)}
+      onKeyDown={handleKeyDown}
+      className="cursor-pointer transition-colors duration-100 outline-none hover:bg-row-hover focus-visible:bg-row-hover focus-visible:shadow-[inset_2px_0_0_var(--color-primary)]"
+    >
+      <TableCell className={cn('w-[34%] max-w-0', nested && 'pl-8 first:pl-8')}>
+        <div className={cn('truncate', nested ? 'text-fg-2' : 'font-medium text-fg')} title={title}>
           {title}
-        </button>
-        <div className="dt-meta">
-          <span>{meta}</span>
-          {market.lookalikes.length > 0 && (
-            <span className="tag tag--warn" title="Another market has this title with different rules">
-              Lookalike
-            </span>
-          )}
-          {market.book?.quality === 'wide' && <span className="tag tag--warn">Wide spread</span>}
         </div>
-      </td>
-      <td>
-        <VenueChips view={view} unreliable={unreliable} />
-      </td>
+        <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-fg-3">
+          <span className={cn('truncate', nested && 'font-mono tabular-nums')}>{meta}</span>
+          {market.lookalikes.length > 0 && (
+            <Badge variant="warn" title="Another market has this title with different rules">
+              Lookalike
+            </Badge>
+          )}
+          {market.book?.quality === 'wide' && (
+            <Badge variant="warn" title="Bid and ask are 2–10¢ apart">
+              Wide spread
+            </Badge>
+          )}
+        </div>
+      </TableCell>
+      <TableCell>
+        <VenueQuotes view={view} unreliable={unreliable} />
+      </TableCell>
       <BestCell market={market} view={view} />
-      <td className="num">
-        {view.gap !== null ? (
-          <span className={`gap gap--${gapTone(view.gap)}`}>+{formatGap(view.gap)}</span>
-        ) : (
-          <span className="muted">—</span>
-        )}
-      </td>
-      <td className="num mono">{change !== null ? <ChangeBadge change={change} /> : <span className="muted">—</span>}</td>
-      <td className="num mono">{formatUsdVolume(market.volume24h)}</td>
-      <td className="num dt-closes" title={closes.full ?? undefined}>
-        <div>{closes.when}</div>
-        <div className="dt-sub">{closes.relative}</div>
-      </td>
-    </tr>
+      <TableCell numeric>{view.gap !== null ? <GapBadge gap={view.gap} /> : DASH}</TableCell>
+      <TableCell numeric>{change !== null ? <ChangeValue change={change} /> : DASH}</TableCell>
+      <TableCell numeric>{formatUsdVolume(market.volume24h)}</TableCell>
+      <ClosesCell market={market} now={now} />
+    </TableRow>
   )
 }
 
-interface QuestionRowsProps {
+interface QuestionRowsProps extends RowNav {
   entry: QuestionEntry
   expanded: boolean
   onToggle: () => void
@@ -158,32 +199,29 @@ interface QuestionRowsProps {
   onOpenMarket: (marketId: string) => void
 }
 
-function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpenMarket }: QuestionRowsProps) {
+function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpenMarket, ...nav }: QuestionRowsProps) {
   const members = entryMembers(entry)
   const first = members[0]
   const named = expanded ? entry.named : entry.named.slice(0, QUESTION_PREVIEW)
   const hidden = entry.named.length - named.length
   const volumes = members.map((market) => market.volume24h).filter((volume): volume is number => volume !== null)
   const volume = volumes.length > 0 ? volumes.reduce((total, value) => total + value, 0) : null
-  const closes = closesLabel(first, now)
 
   return (
     <>
-      <tr className="dt-group">
-        <td colSpan={COLUMNS - 2}>
-          <div className="dt-group-title">{entry.title}</div>
-          <div className="dt-meta">
-            <span>
-              {entry.totalNamed} outcomes · {categoryLabel(first.category ?? 'uncategorized')} · {venueLabel(first.venue)}
-            </span>
+      <TableRow className="border-t border-line">
+        <TableCell colSpan={COLUMNS - 2} className="pt-3">
+          <div className="font-semibold text-fg">{entry.title}</div>
+          <div className="mt-0.5 text-sm text-fg-3">
+            <span className="font-mono tabular-nums">{entry.totalNamed}</span> outcomes ·{' '}
+            {categoryLabel(first.category ?? 'uncategorized')} · {venueLabel(first.venue)}
           </div>
-        </td>
-        <td className="num mono">{formatUsdVolume(volume)}</td>
-        <td className="num dt-closes" title={closes.full ?? undefined}>
-          <div>{closes.when}</div>
-          <div className="dt-sub">{closes.relative}</div>
-        </td>
-      </tr>
+        </TableCell>
+        <TableCell numeric className="pt-3">
+          {formatUsdVolume(volume)}
+        </TableCell>
+        <ClosesCell market={first} now={now} />
+      </TableRow>
       {named.map((market) => (
         <MarketRow
           key={market.id}
@@ -192,6 +230,7 @@ function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpe
           now={now}
           nested
           onOpenMarket={onOpenMarket}
+          {...nav}
         />
       ))}
       {entry.fallback !== null && (expanded || hidden === 0) && (
@@ -201,16 +240,17 @@ function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpe
           now={now}
           nested
           onOpenMarket={onOpenMarket}
+          {...nav}
         />
       )}
       {(hidden > 0 || (expanded && entry.named.length > QUESTION_PREVIEW)) && (
-        <tr className="dt-more">
-          <td colSpan={COLUMNS}>
-            <button type="button" className="link-button" onClick={onToggle}>
+        <TableRow>
+          <TableCell colSpan={COLUMNS} className="py-1 pl-8 first:pl-8">
+            <Button variant="link" size="sm" onClick={onToggle} aria-expanded={expanded}>
               {expanded ? 'Show fewer' : `Show all ${entry.named.length + (entry.fallback !== null ? 1 : 0)} outcomes`}
-            </button>
-          </td>
-        </tr>
+            </Button>
+          </TableCell>
+        </TableRow>
       )}
     </>
   )
@@ -218,16 +258,56 @@ function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpe
 
 // --- Table ------------------------------------------------------------
 
+// Column headers that sort by an existing Sort mode (M2 decision 2).
+// Other columns are not sortable.
+const SORT_COLUMNS: { mode: SortMode; direction: 'ascending' | 'descending'; title: string }[] = [
+  { mode: 'movers', direction: 'descending', title: 'Sort by biggest move in 24h' },
+  { mode: 'trending', direction: 'descending', title: 'Sort by 24h volume' },
+  { mode: 'soonest', direction: 'ascending', title: 'Sort by soonest' },
+]
+
 interface DiscoverTableProps {
   entries: ListEntry[]
   elsewhereByMarket: Map<string, ElsewhereEntry[]>
   now: number
-  emptyMessage: string
+  // The Price gaps tab has a fixed sort: biggest gap first.
+  gapsTab: boolean
+  sort: SortMode
+  onSort: (mode: SortMode) => void
   onOpenMarket: (marketId: string) => void
 }
 
-function DiscoverTable({ entries, elsewhereByMarket, now, emptyMessage, onOpenMarket }: DiscoverTableProps) {
+// Up/Down move focus between market rows, Home/End jump to the ends.
+function moveFocus(event: KeyboardEvent<HTMLTableSectionElement>) {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+  if (step === undefined && event.key !== 'Home' && event.key !== 'End') {
+    return
+  }
+  const rows = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[data-nav-row]'))
+  const current = (event.target as HTMLElement).closest<HTMLElement>('[data-nav-row]')
+  if (current === null || rows.length === 0) {
+    return
+  }
+  event.preventDefault()
+  const index = rows.indexOf(current)
+  const next =
+    event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1 : Math.min(rows.length - 1, Math.max(0, index + (step ?? 0)))
+  rows[next].focus()
+  rows[next].scrollIntoView({ block: 'nearest' })
+}
+
+function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sort, onSort, onOpenMarket }: DiscoverTableProps) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
+  const [focusedKey, setFocusedKey] = useState<string | null>(null)
+
+  // The first market row holds the tab stop until a row gets focus.
+  const firstKey = (() => {
+    const first = entries[0]
+    if (first === undefined) return null
+    return first.kind === 'market' ? first.market.id : (entryMembers(first)[0]?.id ?? null)
+  })()
+  const activeKey = focusedKey ?? firstKey
+  const nav: RowNav = { activeKey, onFocusRow: setFocusedKey }
 
   function toggle(questionId: string) {
     setExpanded((current) => {
@@ -241,54 +321,63 @@ function DiscoverTable({ entries, elsewhereByMarket, now, emptyMessage, onOpenMa
     })
   }
 
+  function sortHead(label: string, mode: SortMode) {
+    const column = SORT_COLUMNS.find((candidate) => candidate.mode === mode)
+    const active = !gapsTab && sort === mode && column !== undefined
+    return (
+      <SortableHead
+        numeric
+        sorted={active ? column.direction : null}
+        onSort={gapsTab ? undefined : () => onSort(mode)}
+        title={column?.title}
+      >
+        {label}
+      </SortableHead>
+    )
+  }
+
   return (
-    <div className="dt-scroll">
-      <table className="dt">
-        <thead>
-          <tr>
-            <th>Market</th>
-            <th>Yes ask by venue</th>
-            <th className="num">Best Yes</th>
-            <th className="num">Gap</th>
-            <th className="num">24h</th>
-            <th className="num">Vol 24h</th>
-            <th className="num">Closes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.length === 0 ? (
-            <tr>
-              <td colSpan={COLUMNS} className="dt-empty">
-                {emptyMessage}
-              </td>
-            </tr>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Market</TableHead>
+          <TableHead>Yes ask by venue</TableHead>
+          <TableHead numeric>Best Yes</TableHead>
+          <SortableHead numeric sorted={gapsTab ? 'descending' : null}>
+            Gap
+          </SortableHead>
+          {sortHead('24h', 'movers')}
+          {sortHead('Vol 24h', 'trending')}
+          {sortHead('Closes', 'soonest')}
+        </TableRow>
+      </TableHeader>
+      <TableBody onKeyDown={moveFocus}>
+        {entries.map((entry) =>
+          entry.kind === 'market' ? (
+            <MarketRow
+              key={entry.key}
+              market={entry.market}
+              entries={elsewhereByMarket.get(entry.market.id)}
+              now={now}
+              nested={false}
+              onOpenMarket={onOpenMarket}
+              {...nav}
+            />
           ) : (
-            entries.map((entry) =>
-              entry.kind === 'market' ? (
-                <MarketRow
-                  key={entry.key}
-                  market={entry.market}
-                  entries={elsewhereByMarket.get(entry.market.id)}
-                  now={now}
-                  nested={false}
-                  onOpenMarket={onOpenMarket}
-                />
-              ) : (
-                <QuestionRows
-                  key={entry.key}
-                  entry={entry}
-                  expanded={expanded.has(entry.id)}
-                  onToggle={() => toggle(entry.id)}
-                  elsewhereByMarket={elsewhereByMarket}
-                  now={now}
-                  onOpenMarket={onOpenMarket}
-                />
-              ),
-            )
-          )}
-        </tbody>
-      </table>
-    </div>
+            <QuestionRows
+              key={entry.key}
+              entry={entry}
+              expanded={expanded.has(entry.id)}
+              onToggle={() => toggle(entry.id)}
+              elsewhereByMarket={elsewhereByMarket}
+              now={now}
+              onOpenMarket={onOpenMarket}
+              {...nav}
+            />
+          ),
+        )}
+      </TableBody>
+    </Table>
   )
 }
 

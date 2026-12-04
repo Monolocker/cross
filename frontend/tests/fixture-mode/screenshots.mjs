@@ -37,13 +37,40 @@ const only = process.argv.flatMap((value, index) => (process.argv[index - 1] ===
 const outDir = resolve(arg('out', 'tests/screenshots/latest'))
 const base = arg('base', 'http://localhost:4173').replace(/\/$/, '')
 
-const { manifest } = await loadConfig()
+const { manifest, config } = await loadConfig()
 const m = manifest.markets
 
+// The market list endpoint, for the shots that make it slow or fail.
+const MARKETS_URL = JSON.stringify(`${config.apiBase}/markets`)
+
 // name -> the URL query that opens it (every page has one since M1),
-// plus an optional action to run before the shot.
+// plus optional code to run before loading (`before`, e.g. a page.route
+// that overrides a fixture) and before the shot (`action`). Page routes
+// win over the fixture's context routes and are removed after each shot.
 const SHOTS = [
   { name: 'discover', query: '' },
+  // M2 Discover states.
+  { name: 'discover-gaps', query: '?tab=gaps' },
+  { name: 'discover-filtered', query: '?category=sports&closes=1-7d&sort=soonest' },
+  { name: 'discover-watchlist-empty', query: '?tab=watchlist' },
+  { name: 'discover-loading', query: '', before: `await page.route(${MARKETS_URL}, () => {});` },
+  {
+    name: 'discover-error',
+    query: '',
+    before: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Upstream timeout' }) }));`,
+    // The query retries once before showing the error.
+    action: `await page.waitForTimeout(2500);`,
+  },
+  {
+    // Loaded fine, then every refresh fails and 2 minutes pass: the
+    // stale check (15 s tick) dims the table and says how old it is.
+    name: 'discover-stale',
+    query: '',
+    action: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 503, body: 'down' }));
+      await page.clock.setFixedTime(${config.frozenAtMs} + 120000);
+      await page.waitForTimeout(16000);`,
+    after: `await page.clock.setFixedTime(${config.frozenAtMs});`,
+  },
   // The header search, focused with "/" (trending list open).
   { name: 'search-open', query: '', action: `await page.keyboard.press('/'); await page.waitForTimeout(200);` },
   { name: 'event-tight-sports', query: `?market=${m.tightSports}` },
@@ -90,6 +117,7 @@ for (const viewport of VIEWPORTS) {
     const url = base + '/' + shot.query
     // Navigate, settle, optionally act, shoot.
     runCode(`async (page) => {
+      ${shot.before ?? ''}
       await page.goto(${JSON.stringify(url)});
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
       ${shot.action ?? ''}
@@ -106,6 +134,8 @@ for (const viewport of VIEWPORTS) {
         animations: 'disabled',
         caret: 'hide',
       });
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      ${shot.after ?? ''}
       return 'ok';
     }`)
     console.log(`shot ${shot.name}@${viewport.width}`)

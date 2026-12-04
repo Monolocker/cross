@@ -1,0 +1,712 @@
+{
+  "address": "0x0f2a6fe542a58fad0038ad0b8e2b2e01285f6eec",
+  "window": "30d",
+  "windowStart": "2026-11-04T14:37:40.859000Z",
+  "generatedAt": "2026-12-04T14:37:40.859972Z",
+  "complete": true,
+  "historyFrom": "2026-11-04T14:37:40.859000Z",
+  "fillsThrough": "2026-12-04T12:30:06.022000Z",
+  "stats": {
+    "netPnl": 44248.35796,
+    "grossPnl": 44403.75796,
+    "fees": 155.4,
+    "volume": 66752.25679,
+    "markets": 42,
+    "wins": 17,
+    "losses": 24,
+    "accuracy": 0.4146341463414634
+  },
+  "biggestWin": {
+    "marketId": "48109",
+    "title": null,
+    "netPnl": 30915.658410000004
+  },
+  "pnlSeries": [
+    {
+      "time": "2026-11-04T14:37:40.859000Z",
+      "pnl": 0
+    },
+    {
+      "time": "2026-11-16T22:37:40.859000Z",
+      "pnl": 0
+    },
+    {
+      "time": "2026-11-17T02:37:40.859000Z",
+      "pnl": 2.0952
+    },
+    {
+      "time": "2026-11-17T06:37:40.859000Z",
+      "pnl": 6.43863
+    },
+    {
+      "time": "2026-11-18T02:37:40.859000Z",
+      "pnl": 6.43863
+    },
+    {
+      "time": "2026-11-18T06:37:40.859000Z",
+      "pnl": -19.00393
+    },
+    {
+      "time": "2026-11-20T18:37:40.859000Z",
+      "pnl": -19.00393
+    },
+    {
+      "time": "2026-11-20T22:37:40.859000Z",
+      "pnl": 20714.36934
+    },
+    {
+      "time": "2026-11-21T02:37:40.859000Z",
+      "pnl": 20714.36934
+    },
+    {
+      "time": "2026-11-21T06:37:40.859000Z",
+      "pnl": 20603.36934
+    },
+    {
+      "time": "2026-11-21T14:37:40.859000Z",
+      "pnl": 20603.36934
+    },
+    {
+      "time": "2026-11-21T18:37:40.859000Z",
+      "pnl": 22117.2675
+    },
+    {
+      "time": "2026-11-21T22:37:40.859000Z",
+      "pnl": 29691.869960000004
+    },
+    {
+      "time": "2026-11-22T02:37:40.859000Z",
+      "pnl": 27912.263410000003
+    },
+    {
+      "time": "2026-11-22T06:37:40.859000Z",
+      "pnl": 28960.582570000002
+    },
+    {
+      "time": "2026-11-22T10:37:40.859000Z",
+      "pnl": 28960.582570000002
+    },
+    {
+      "time": "2026-11-22T14:37:40.859000Z",
+      "pnl": 26132.253480000003
+    },
+    {
+      "time": "2026-11-22T18:37:40.859000Z",
+      "pnl": 20380.832790000004
+    },
+    {
+      "time": "2026-11-23T18:37:40.859000Z",
+      "pnl": 20380.832790000004
+    },
+    {
+      "time": "2026-11-23T22:37:40.859000Z",
+      "pnl": 20380.832790000004
+    },
+    {
+      "time": "2026-11-24T02:37:40.859000Z",
+      "pnl": 20380.832790000004
+    },
+    {
+      "time": "2026-11-24T06:37:40.859000Z",
+      "pnl": 20265.481380000005
+    },
+    {
+      "time": "2026-11-24T10:37:40.859000Z",
+      "pnl": 22578.985370000006
+    },
+    {
+      "time": "2026-11-24T18:37:40.859000Z",
+      "pnl": 22578.985370000006
+    },
+    {
+      "time": "2026-11-24T22:37:40.859000Z",
+      "pnl": 21491.914140000004
+    },
+    {
+      "time": "2026-11-25T02:37:40.859000Z",
+      "pnl": 18517.389890000006
+    },
+    {
+      "time": "2026-11-25T10:37:40.859000Z",
+      "pnl": 18527.365490000007
+    },
+    {
+      "time": "2026-11-25T18:37:40.859000Z",
+      "pnl": 18527.365490000007
+    },
+    {
+      "time": "2026-11-25T22:37:40.859000Z",
+      "pnl": 18527.365490000007
+    },
+    {
+      "time": "2026-11-26T02:37:40.859000Z",
+      "pnl": 18525.66945000001
+    },
+    {
+      "time": "2026-11-26T18:37:40.859000Z",
+      "pnl": 18525.66945000001
+    },
+    {
+      "time": "2026-11-26T22:37:40.859000Z",
+      "pnl": 18436.09656000001
+    },
+    {
+      "time": "2026-11-27T10:37:40.859000Z",
+      "pnl": 18436.09656000001
+    },
+    {
+      "time": "2026-11-27T14:37:40.859000Z",
+      "pnl": 18535.465260000008
+    },
+    {
+      "time": "2026-11-28T14:37:40.859000Z",
+      "pnl": 18535.465260000008
+    },
+    {
+      "time": "2026-11-28T18:37:40.859000Z",
+      "pnl": 18535.465260000008
+    },
+    {
+      "time": "2026-11-28T22:37:40.859000Z",
+      "pnl": 16527.84616000001
+    },
+    {
+      "time": "2026-11-29T02:37:40.859000Z",
+      "pnl": 47794.177660000016
+    },
+    {
+      "time": "2026-11-29T06:37:40.859000Z",
+      "pnl": 47794.177660000016
+    },
+    {
+      "time": "2026-11-29T10:37:40.859000Z",
+      "pnl": 47794.177660000016
+    },
+    {
+      "time": "2026-11-29T14:37:40.859000Z",
+      "pnl": 47794.177660000016
+    },
+    {
+      "time": "2026-11-29T18:37:40.859000Z",
+      "pnl": 45716.74960000002
+    },
+    {
+      "time": "2026-11-29T22:37:40.859000Z",
+      "pnl": 45755.195000000014
+    },
+    {
+      "time": "2026-12-01T02:37:40.859000Z",
+      "pnl": 45755.195000000014
+    },
+    {
+      "time": "2026-12-01T06:37:40.859000Z",
+      "pnl": 43039.305240000016
+    },
+    {
+      "time": "2026-12-01T14:37:40.859000Z",
+      "pnl": 43039.305240000016
+    },
+    {
+      "time": "2026-12-02T02:37:40.859000Z",
+      "pnl": 43039.305240000016
+    },
+    {
+      "time": "2026-12-02T06:37:40.859000Z",
+      "pnl": 42465.89754000001
+    },
+    {
+      "time": "2026-12-02T18:37:40.859000Z",
+      "pnl": 42465.89754000001
+    },
+    {
+      "time": "2026-12-02T22:37:40.859000Z",
+      "pnl": 40643.238890000015
+    },
+    {
+      "time": "2026-12-03T02:37:40.859000Z",
+      "pnl": 40347.15424000002
+    },
+    {
+      "time": "2026-12-03T06:37:40.859000Z",
+      "pnl": 40205.59324000002
+    },
+    {
+      "time": "2026-12-03T18:37:40.859000Z",
+      "pnl": 40205.59324000002
+    },
+    {
+      "time": "2026-12-03T22:37:40.859000Z",
+      "pnl": 40205.59324000002
+    },
+    {
+      "time": "2026-12-04T02:37:40.859000Z",
+      "pnl": 44248.357960000016
+    },
+    {
+      "time": "2026-12-04T06:37:40.859000Z",
+      "pnl": 44248.357960000016
+    },
+    {
+      "time": "2026-12-04T14:37:40.859000Z",
+      "pnl": 44248.357960000016
+    }
+  ],
+  "resolved": [
+    {
+      "marketId": "51876",
+      "title": "Tottenham Hotspur — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+      "netPnl": 4042.7647199999997,
+      "fees": 10.318,
+      "volume": 3316.91728,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-12-04T01:34:35.043000Z"
+    },
+    {
+      "marketId": "52594",
+      "title": "NBA Regular Season: San Antonio Spurs v Toronto Raptors",
+      "netPnl": -141.561,
+      "fees": 0,
+      "volume": 141.56099999999998,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-12-03T04:39:03.948000Z"
+    },
+    {
+      "marketId": "52507",
+      "title": "FC Barcelona — Spanish La Liga Matchday 23: FC Barcelona v Atletico Madrid",
+      "netPnl": -296.08465,
+      "fees": 0,
+      "volume": 296.08465,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-12-02T23:30:03.739000Z"
+    },
+    {
+      "marketId": "51836",
+      "title": "Manchester City — English Premier League Matchday 13: Manchester City v Leeds United",
+      "netPnl": -1709.24465,
+      "fees": 0,
+      "volume": 1709.24465,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-12-02T22:23:02.412000Z"
+    },
+    {
+      "marketId": "52505",
+      "title": "Real Madrid — Spanish La Liga Matchday 23: Real Sociedad v Real Madrid",
+      "netPnl": -113.414,
+      "fees": 0,
+      "volume": 113.414,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-12-02T20:55:03.131000Z"
+    },
+    {
+      "marketId": "52516",
+      "title": null,
+      "netPnl": -573.4077,
+      "fees": 0,
+      "volume": 573.4077,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-12-02T03:25:18.991000Z"
+    },
+    {
+      "marketId": "50611",
+      "title": null,
+      "netPnl": -2715.88976,
+      "fees": 0,
+      "volume": 2715.88976,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-12-01T03:30:05.704000Z"
+    },
+    {
+      "marketId": "48101",
+      "title": null,
+      "netPnl": 38.4454,
+      "fees": 0.1372,
+      "volume": 59.417399999999994,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-29T19:32:00.161000Z"
+    },
+    {
+      "marketId": "48116",
+      "title": null,
+      "netPnl": -2000.93842,
+      "fees": 0,
+      "volume": 2000.93842,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-29T18:13:59.737000Z"
+    },
+    {
+      "marketId": "48084",
+      "title": null,
+      "netPnl": -198.6243,
+      "fees": 0,
+      "volume": 198.6243,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-29T17:04:00.291000Z"
+    },
+    {
+      "marketId": "48079",
+      "title": null,
+      "netPnl": 122.13466000000001,
+      "fees": 0.3346,
+      "volume": 116.53074,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-29T14:54:00.305000Z"
+    },
+    {
+      "marketId": "48109",
+      "title": null,
+      "netPnl": 30915.658410000004,
+      "fees": 52.206,
+      "volume": 6322.13559,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-28T22:58:00.339000Z"
+    },
+    {
+      "marketId": "48111",
+      "title": null,
+      "netPnl": 4886.9919,
+      "fees": 7.182,
+      "volume": 235.82609999999997,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-28T22:58:00.339000Z"
+    },
+    {
+      "marketId": "49342",
+      "title": null,
+      "netPnl": -4521.19881,
+      "fees": 0,
+      "volume": 4521.19881,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-28T22:43:59.705000Z"
+    },
+    {
+      "marketId": "49322",
+      "title": null,
+      "netPnl": -15.12,
+      "fees": 0,
+      "volume": 15.120000000000001,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-28T22:39:00.150000Z"
+    },
+    {
+      "marketId": "48121",
+      "title": null,
+      "netPnl": -2007.6191,
+      "fees": 0,
+      "volume": 2007.6191,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-28T20:27:00.152000Z"
+    },
+    {
+      "marketId": "48453",
+      "title": null,
+      "netPnl": 99.3687,
+      "fees": 0.3612,
+      "volume": 158.2701,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-27T12:44:51.341000Z"
+    },
+    {
+      "marketId": "45913",
+      "title": "NFL Regular Season: Detroit Lions v Chicago Bears",
+      "netPnl": 332.5668,
+      "fees": 0.5222,
+      "volume": 39.911,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-26T22:36:15.453000Z"
+    },
+    {
+      "marketId": "44711",
+      "title": "Bournemouth AFC — UEFA Europa League Matchday 5: RC Celta v Bournemouth AFC",
+      "netPnl": -422.13969,
+      "fees": 0,
+      "volume": 422.13969000000003,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-26T20:40:16.805000Z"
+    },
+    {
+      "marketId": "43678",
+      "title": "Paris Saint Germain — UEFA Champions League Matchday 5: Paris Saint Germain v AS Roma",
+      "netPnl": 1355.90776,
+      "fees": 2.9512,
+      "volume": 749.14104,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-25T22:56:16.185000Z"
+    },
+    {
+      "marketId": "43684",
+      "title": "Atletico Madrid — UEFA Champions League Matchday 5: Atletico Madrid v Viking",
+      "netPnl": -1357.6038,
+      "fees": 0,
+      "volume": 1357.6037999999999,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-25T22:53:13.920000Z"
+    },
+    {
+      "marketId": "46090",
+      "title": "CS2: PGL Major Singapore S1 Round 3: Wildcard v Lynn Vision",
+      "netPnl": 9.9756,
+      "fees": 0.028,
+      "volume": 9.9964,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-25T08:54:41.647000Z"
+    },
+    {
+      "marketId": "43660",
+      "title": "Como — UEFA Champions League Matchday 5: Como v AEK Athens",
+      "netPnl": -42.90608,
+      "fees": 0,
+      "volume": 42.906079999999996,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-24T23:08:02.020000Z"
+    },
+    {
+      "marketId": "42664",
+      "title": "Real Madrid — UEFA Champions League Matchday 5: Real Madrid v PSV Eindhoven",
+      "netPnl": -2931.61817,
+      "fees": 0,
+      "volume": 2931.61817,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-24T22:54:10.280000Z"
+    },
+    {
+      "marketId": "43648",
+      "title": "Draw — UEFA Champions League Matchday 5: FK Bodo/Glimt v LASK Linz",
+      "netPnl": -1087.07123,
+      "fees": 0,
+      "volume": 1087.07123,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-24T20:38:02.295000Z"
+    },
+    {
+      "marketId": "40371",
+      "title": "CS2: PGL Major Singapore Stage 1 Round 1: PVISION v DENDELE CS",
+      "netPnl": 2313.50399,
+      "fees": 8.1522,
+      "volume": 3501.34381,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-24T08:07:23.622000Z"
+    },
+    {
+      "marketId": "44781",
+      "title": "NBA Regular Season: Sacramento Kings v San Antonio Spurs",
+      "netPnl": -2785.00555,
+      "fees": 0,
+      "volume": 2785.00555,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-24T06:26:23.524000Z"
+    },
+    {
+      "marketId": "40373",
+      "title": "CS2: PGL Major Singapore Stage 1: 9z v Lynn Vision",
+      "netPnl": -5553.81583,
+      "fees": 0,
+      "volume": 5553.8158300000005,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-24T06:13:24.848000Z"
+    },
+    {
+      "marketId": "39400",
+      "title": "NFL Regular Season: Washington Commanders v Cincinnati Bengals",
+      "netPnl": 8223.46997,
+      "fees": 15.6814,
+      "volume": 2961.84863,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-24T05:21:23.971000Z"
+    },
+    {
+      "marketId": "37330",
+      "title": "FC Barcelona — Spanish La Liga Matchday 13: FC Barcelona v Villarreal CF",
+      "netPnl": -5751.42069,
+      "fees": 0,
+      "volume": 5751.42069,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-22T16:03:22.508000Z"
+    },
+    {
+      "marketId": "38333",
+      "title": "Juventus — Italian Serie A Matchday 12: Juventus v Venezia",
+      "netPnl": -2828.32909,
+      "fees": 0,
+      "volume": 2828.32909,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-22T14:24:24.265000Z"
+    },
+    {
+      "marketId": "39419",
+      "title": "NBA Regular Season: New York Knicks v Portland Trail Blazers",
+      "netPnl": 1048.31916,
+      "fees": 3.5868,
+      "volume": 1510.0940400000002,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-22T03:57:22.225000Z"
+    },
+    {
+      "marketId": "37325",
+      "title": "Real Madrid — Spanish La Liga Matchday 13: Real Madrid v RC Celta",
+      "netPnl": -1779.60655,
+      "fees": 0,
+      "volume": 1779.60655,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-21T23:04:21.891000Z"
+    },
+    {
+      "marketId": "37303",
+      "title": "Arsenal — English Premier League Matchday 11: Newcastle United v Arsenal",
+      "netPnl": 7602.26646,
+      "fees": 16.4696,
+      "volume": 4145.26394,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-21T20:31:21.767000Z"
+    },
+    {
+      "marketId": "37345",
+      "title": "Paris Saint Germain — French Ligue 1 Matchday 11: OGC Nice v Paris Saint Germain",
+      "netPnl": -27.664,
+      "fees": 0,
+      "volume": 27.663999999999998,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-21T19:21:21.777000Z"
+    },
+    {
+      "marketId": "37275",
+      "title": "Manchester City — English Premier League Matchday 11: Manchester City v Fulham",
+      "netPnl": 1513.89816,
+      "fees": 5.3592,
+      "volume": 2308.74264,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-21T15:24:22.014000Z"
+    },
+    {
+      "marketId": "39401",
+      "title": "NBA Regular Season: Atlanta Hawks v Charlotte Hornets",
+      "netPnl": -111,
+      "fees": 0,
+      "volume": 111,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-21T03:20:22.663000Z"
+    },
+    {
+      "marketId": "38314",
+      "title": "FC Bayern Munich — Bundesliga Matchday 10: FC Bayern Munich v FC Köln",
+      "netPnl": 20733.37327,
+      "fees": 32.0544,
+      "volume": 2130.57233,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-20T22:27:21.924000Z"
+    },
+    {
+      "marketId": "35447",
+      "title": "NBA Regular Season: Toronto Raptors v New York Knicks",
+      "netPnl": -25.44256,
+      "fees": 0,
+      "volume": 25.44256,
+      "result": "loss",
+      "settled": true,
+      "lastFillAt": "2026-11-18T04:00:18.420000Z"
+    },
+    {
+      "marketId": "34495",
+      "title": "NBA Regular Season: Brooklyn Nets v Philadelphia 76ers",
+      "netPnl": 4.34343,
+      "fees": 0.0182,
+      "volume": 8.63837,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-17T04:16:42.415000Z"
+    },
+    {
+      "marketId": "34479",
+      "title": "Greece — UEFA Nations League A, Matchday 6: Greece v Serbia",
+      "netPnl": 2.0952,
+      "fees": 0.0378,
+      "volume": 24.867,
+      "result": "win",
+      "settled": true,
+      "lastFillAt": "2026-11-16T22:41:36.439000Z"
+    }
+  ],
+  "positions": {
+    "value": 168.843205,
+    "unpriced": 0,
+    "count": 1,
+    "biggest": {
+      "coin": "#569221",
+      "marketId": "56922",
+      "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+      "sideLabel": "No",
+      "shares": 1069,
+      "onHold": 0,
+      "entryNotional": 156.01475,
+      "price": 0.157945,
+      "value": 168.843205
+    },
+    "items": [
+      {
+        "coin": "#569221",
+        "marketId": "56922",
+        "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+        "sideLabel": "No",
+        "shares": 1069,
+        "onHold": 0,
+        "entryNotional": 156.01475,
+        "price": 0.157945,
+        "value": 168.843205
+      }
+    ]
+  },
+  "orders": [
+    {
+      "coin": "#569221",
+      "marketId": "56922",
+      "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+      "sideLabel": "No",
+      "direction": "buy",
+      "price": 0.146,
+      "size": 11941,
+      "originalSize": 13010,
+      "placedAt": "2026-12-04T02:07:38.734000Z",
+      "orderType": "Limit",
+      "tif": "Gtc",
+      "reduceOnly": false
+    }
+  ],
+  "liveError": null
+}

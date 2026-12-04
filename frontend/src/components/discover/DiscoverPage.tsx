@@ -1,4 +1,15 @@
-import { crossVenueView, dearestQuote, formatGap, VENUE_SHORT } from '../../features/markets/crossVenue'
+import type { ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
+import { EmptyState } from '@/components/ui/empty-state'
+import { ActiveFilter, FilterChip } from '@/components/ui/filter-chip'
+import { PageHeader } from '@/components/ui/page-header'
+import { Panel, PanelHeader, PanelTitle } from '@/components/ui/panel'
+import { Select, type SelectOption } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
+import { crossVenueView, dearestQuote, VENUE_SHORT } from '../../features/markets/crossVenue'
 import {
   CLOSE_FILTER_LABELS,
   CLOSE_FILTERS,
@@ -13,6 +24,7 @@ import {
   sortEntries,
   venueLabel,
   type CloseFilter,
+  type SortMode,
 } from '../../features/markets/discovery'
 import {
   CATEGORY_FILTERS,
@@ -22,18 +34,36 @@ import {
   type DiscoverTab,
 } from '../../features/markets/discoverView'
 import { entryMembers, groupEntries, type ListEntry } from '../../features/markets/grouping'
-import { formatChange, isMoverEligible } from '../../features/markets/pricing'
+import { isMoverEligible } from '../../features/markets/pricing'
 import { countByTab, filterByTab } from '../../features/markets/tabs'
+import { useNow } from '../../hooks/useNow'
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
 import { formatPrice } from '../../utils/format'
+import ChangeValue from '../market/ChangeValue'
+import GapBadge from '../market/GapBadge'
 import DiscoverTable from './DiscoverTable'
+import { isStale, STALE_AFTER_MS, utcClock } from './staleness'
 
 const RAIL_ITEMS = 5
-const ALL_DEPLOYERS = '__all__'
-const SKELETON_ROWS = 8
+const SKELETON_ROWS = 10
+// The stale check needs a finer clock than App's minute tick.
+const STALE_TICK_MS = 15_000
 
-// Type predicate for the Closes <select>, same pattern as isSortMode.
+// Radix Select reserves "" for "no value", and "" is a real deployer
+// (Hyperliquid's own markets), so both map to sentinels here.
+const ALL_DEPLOYERS = '__all__'
+const HYPERLIQUID_DEPLOYER = '__hyperliquid__'
+
+function deployerValue(deployer: string | null): string {
+  return deployer === null ? ALL_DEPLOYERS : deployer === '' ? HYPERLIQUID_DEPLOYER : deployer
+}
+
+function deployerFromValue(value: string): string | null {
+  return value === ALL_DEPLOYERS ? null : value === HYPERLIQUID_DEPLOYER ? '' : value
+}
+
+// Type predicate for the Closes select, same pattern as isSortMode.
 function isCloseFilter(value: string): value is CloseFilter {
   return (CLOSE_FILTERS as readonly string[]).includes(value)
 }
@@ -66,6 +96,72 @@ function railTitle(market: OutcomeMarket): string {
   return market.parent !== null ? `${market.parent.title ?? market.question} — ${market.parent.outcomeLabel}` : market.question
 }
 
+// --- Loading ------------------------------------------------------------
+
+function TableSkeleton() {
+  return (
+    <div role="status" className="flex flex-col">
+      <span className="sr-only">Loading markets…</span>
+      <div className="h-8 border-b border-line" />
+      {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+        <div key={index} className="flex items-center gap-6 border-b border-line-soft px-4 py-3">
+          <div className="flex w-[34%] flex-col gap-1.5">
+            <Skeleton className="h-3.5 w-4/5" />
+            <Skeleton className="h-3 w-2/5" />
+          </div>
+          <Skeleton className="h-5 w-16" />
+          <Skeleton className="ml-auto h-3.5 w-12" />
+          <Skeleton className="h-3.5 w-10" />
+          <Skeleton className="h-3.5 w-14" />
+          <Skeleton className="h-3.5 w-20" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function RailSkeleton() {
+  return (
+    <div className="flex flex-col gap-3 p-4" aria-hidden="true">
+      {Array.from({ length: 4 }, (_, index) => (
+        <div key={index} className="flex items-center justify-between gap-4">
+          <Skeleton className="h-3.5 w-3/4" />
+          <Skeleton className="h-3.5 w-10" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// --- Rail ---------------------------------------------------------------
+
+interface RailRowProps {
+  title: string
+  sub?: string
+  value: ReactNode
+  onClick: () => void
+}
+
+function RailRow({ title, sub, value, onClick }: RailRowProps) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-control px-2 py-2 text-left transition-colors duration-100 hover:bg-row-hover"
+      >
+        <span className="min-w-0">
+          <span className="line-clamp-2 text-base text-fg-2">{title}</span>
+          {sub !== undefined && <span className="mt-0.5 block font-mono text-sm text-fg-3 tabular-nums">{sub}</span>}
+        </span>
+        <span className="shrink-0 pt-0.5">{value}</span>
+      </button>
+    </li>
+  )
+}
+
+// --- Page ---------------------------------------------------------------
+
 interface DiscoverPageProps {
   markets: OutcomeMarket[]
   loading: boolean
@@ -77,14 +173,15 @@ interface DiscoverPageProps {
   watchedIds: string[]
   filters: DiscoverFilters
   onFiltersChange: (patch: Partial<DiscoverFilters>) => void
+  onRetry: () => void
   onRemoveUnlisted: (marketIds: string[]) => void
   onOpenMarket: (marketId: string) => void
 }
 
-// The redesign's landing page: tabs, filters, the market table and a
-// rail with the largest price gaps and biggest movers.
+// The landing page: tabs, filters, the market table and a rail with the
+// largest price gaps and biggest movers.
 //
-// Pipeline (all derived on every render, like the old App):
+// Pipeline (all derived on every render):
 //   category -> deployer -> close time (on outcomes) -> tab -> group -> sort
 // Facet counts: each filter's options count the markets that pass the
 // OTHER filters, so a count is what you get by picking that option.
@@ -99,9 +196,16 @@ function DiscoverPage({
   watchedIds,
   filters,
   onFiltersChange,
+  onRetry,
   onRemoveUnlisted,
   onOpenMarket,
 }: DiscoverPageProps) {
+  const clock = useNow(STALE_TICK_MS)
+  const stale = !loading && error === null && isStale(updatedAt, clock)
+  // No list to count: still loading, or the fetch failed. Counts and
+  // rail notes would read as "nothing there", which is not what we know.
+  const noList = loading || error !== null
+
   const byCategory = filters.category === 'all' ? markets : filterByTab(markets, filters.category)
   const byDeployer = filterByVenue(byCategory, filters.deployer)
   const visible = filterByCloseBucket(byDeployer, filters.close, now)
@@ -115,17 +219,25 @@ function DiscoverPage({
   const visibleGaps = gapRows(visible, elsewhereByMarket)
   const watched = new Set(watchedIds)
   const unlistedWatched = loading ? [] : watchedIds.filter((id) => !markets.some((market) => market.id === id))
+  const filtered = filters.category !== 'all' || filters.deployer !== null || filters.close !== 'all'
 
   let entries: ListEntry[]
-  let emptyMessage = 'No markets match these filters.'
+  let empty: { title: string; body: string }
   if (filters.tab === 'gaps') {
     entries = visibleGaps.map((row): ListEntry => ({ kind: 'market', key: row.market.id, market: row.market }))
-    emptyMessage = 'No outcome is quoted on two venues yet. Link a market to Polymarket or Kalshi from its Event page.'
+    empty = {
+      title: 'No price gaps',
+      body: 'No outcome is quoted on two venues yet. Link a market to Polymarket or Kalshi from its Event page.',
+    }
   } else if (filters.tab === 'watchlist') {
     entries = sortEntries(groupEntries(visible.filter((market) => watched.has(market.id)), markets), filters.sort, now)
-    emptyMessage = watchedIds.length === 0 ? 'No markets on your watchlist yet. Open a market and press Watch.' : emptyMessage
+    empty =
+      watchedIds.length === 0
+        ? { title: 'Your watchlist is empty', body: 'Open a market and press Watch to follow it here.' }
+        : { title: 'No watched markets match', body: 'No markets match these filters.' }
   } else {
     entries = sortEntries(groupEntries(visible, markets), filters.sort, now)
+    empty = { title: 'No markets match', body: 'No markets match these filters.' }
   }
 
   const shownOutcomes = entries.reduce((total, entry) => total + entryMembers(entry).length, 0)
@@ -143,8 +255,6 @@ function DiscoverPage({
     .sort((a, b) => Math.abs(b.change24h ?? 0) - Math.abs(a.change24h ?? 0))
     .slice(0, RAIL_ITEMS)
 
-  const filtered = filters.category !== 'all' || filters.deployer !== null || filters.close !== 'all'
-
   function clearFilters() {
     onFiltersChange({
       category: DEFAULT_DISCOVER_FILTERS.category,
@@ -153,236 +263,310 @@ function DiscoverPage({
     })
   }
 
+  const deployerOptions: SelectOption[] = [
+    { value: ALL_DEPLOYERS, label: 'All' },
+    ...deployers.map((deployer) => ({
+      value: deployerValue(deployer),
+      label: venueLabel(deployer),
+      count: noList ? undefined : (deployerCounts.get(deployer) ?? 0),
+    })),
+  ]
+  const closeOptions: SelectOption[] = CLOSE_FILTERS.map((option) => ({
+    value: option,
+    label: CLOSE_FILTER_LABELS[option],
+    count: noList ? undefined : closeCounts[option],
+  }))
+  const sortOptions: SelectOption[] = SORT_MODES.map((mode) => ({ value: mode, label: SORT_MODE_LABELS[mode] }))
+
+  const categoryLabel = CATEGORY_FILTERS.find((option) => option.value === filters.category)?.label ?? filters.category
+
+  let body: ReactNode
+  if (error !== null) {
+    body = (
+      <EmptyState
+        title="Markets unavailable"
+        action={
+          <Button variant="secondary" onClick={onRetry}>
+            Retry
+          </Button>
+        }
+      >
+        <p>{error}</p>
+      </EmptyState>
+    )
+  } else if (loading) {
+    body = <TableSkeleton />
+  } else if (entries.length === 0) {
+    body = (
+      <EmptyState
+        title={empty.title}
+        action={
+          filtered && filters.tab !== 'gaps' ? (
+            <Button variant="secondary" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          ) : undefined
+        }
+      >
+        <p>{empty.body}</p>
+      </EmptyState>
+    )
+  } else {
+    body = (
+      <div className={cn('transition-opacity duration-200', stale && 'opacity-80')}>
+        <DiscoverTable
+          entries={entries}
+          elsewhereByMarket={elsewhereByMarket}
+          now={now}
+          gapsTab={filters.tab === 'gaps'}
+          sort={filters.sort}
+          onSort={(mode: SortMode) => onFiltersChange({ sort: mode })}
+          onOpenMarket={onOpenMarket}
+        />
+      </div>
+    )
+  }
+
   return (
-    <div className="page">
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">Discover</h1>
-          <p className="page-subtitle">
-            {loading
-              ? 'Loading markets…'
-              : `${markets.length} open outcomes · ${elsewhereByMarket.size} linked to Polymarket or Kalshi · prices are market-implied, in cents`}
-          </p>
-        </div>
-      </div>
-
-      <div className="tabs" role="tablist" aria-label="Market views">
-        {DISCOVER_TABS.map((tab) => {
-          const active = filters.tab === tab.value
-          return (
-            <button
-              key={tab.value}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={active ? 'tab tab--active' : 'tab'}
-              onClick={() => onFiltersChange({ tab: tab.value })}
-            >
-              {tab.label}
-              {!loading && (
-                <span className={tab.value === 'gaps' ? 'tab-count tab-count--warn' : 'tab-count'}>{tabCounts[tab.value]}</span>
-              )}
-            </button>
-          )
-        })}
-      </div>
-
-      <div className="filter-bar">
-        <div className="chip-group" role="group" aria-label="Category">
-          {CATEGORY_FILTERS.map((option) => {
-            const active = filters.category === option.value
-            const count = option.value === 'all' ? categoryCounts.trending : categoryCounts[option.value]
-            return (
-              <button
-                key={option.value}
-                type="button"
-                className={active ? 'chip chip--active' : 'chip'}
-                aria-pressed={active}
-                disabled={!active && count === 0}
-                onClick={() => onFiltersChange({ category: option.value })}
-              >
-                {option.label}
-                {!loading && <span className="chip-count">{count}</span>}
-              </button>
-            )
-          })}
-        </div>
-
-        <span className="filter-divider" aria-hidden="true" />
-
-        <label className="select-field">
-          Deployer
-          <select
-            value={filters.deployer ?? ALL_DEPLOYERS}
-            onChange={(event) => onFiltersChange({ deployer: event.target.value === ALL_DEPLOYERS ? null : event.target.value })}
-          >
-            <option value={ALL_DEPLOYERS}>All deployers</option>
-            {deployers.map((deployer) => (
-              <option key={deployer} value={deployer}>
-                {venueLabel(deployer)} ({deployerCounts.get(deployer) ?? 0})
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="select-field">
-          Closes
-          <select
-            value={filters.close}
-            onChange={(event) => {
-              if (isCloseFilter(event.target.value)) {
-                onFiltersChange({ close: event.target.value })
-              }
-            }}
-          >
-            {CLOSE_FILTERS.map((option) => (
-              <option key={option} value={option}>
-                {CLOSE_FILTER_LABELS[option]} ({closeCounts[option]})
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {filtered && (
-          <button type="button" className="link-button" onClick={clearFilters}>
-            Clear filters
-          </button>
-        )}
-
-        <label className="select-field select-field--end">
-          Sort
-          {filters.tab === 'gaps' ? (
-            <select value="gap" disabled>
-              <option value="gap">Biggest price gap</option>
-            </select>
+    <div className="mx-auto max-w-[1440px] px-6 pt-6">
+      <PageHeader
+        title="Discover"
+        subtitle={
+          loading ? (
+            'Loading markets…'
+          ) : error !== null ? (
+            'Market list unavailable'
           ) : (
-            <select
-              value={filters.sort}
-              onChange={(event) => {
-                if (isSortMode(event.target.value)) {
-                  onFiltersChange({ sort: event.target.value })
+            <>
+              <span className="font-mono tabular-nums">{markets.length}</span> open outcomes ·{' '}
+              <span className="font-mono tabular-nums">{elsewhereByMarket.size}</span> linked to Polymarket or Kalshi · prices
+              are market-implied, in cents
+            </>
+          )
+        }
+      />
+
+      <Tabs
+        value={filters.tab}
+        onValueChange={(value) => {
+          const tab = DISCOVER_TABS.find((candidate) => candidate.value === value)
+          if (tab !== undefined) {
+            onFiltersChange({ tab: tab.value })
+          }
+        }}
+        className="mt-6 gap-0"
+      >
+        <TabsList aria-label="Market views">
+          {DISCOVER_TABS.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+              {!noList && <span className="font-mono text-sm text-fg-3 tabular-nums">{tabCounts[tab.value]}</span>}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        {/* The panel opens with focusable filter chips, so it needs no tab stop of its own. */}
+        <TabsContent value={filters.tab} tabIndex={-1} className="flex flex-col gap-4 pt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label="Category" className="flex flex-wrap gap-2">
+              {CATEGORY_FILTERS.map((option) => {
+                const active = filters.category === option.value
+                const count = option.value === 'all' ? categoryCounts.trending : categoryCounts[option.value]
+                return (
+                  <FilterChip
+                    key={option.value}
+                    label={option.label}
+                    count={noList ? undefined : count}
+                    active={active}
+                    disabled={!active && !noList && count === 0}
+                    onClick={() => onFiltersChange({ category: option.value })}
+                  />
+                )
+              })}
+            </div>
+            <span className="mx-2 h-5 w-px bg-line-strong" aria-hidden="true" />
+            <Select
+              label="Deployer"
+              value={deployerValue(filters.deployer)}
+              options={deployerOptions}
+              onValueChange={(value) => onFiltersChange({ deployer: deployerFromValue(value) })}
+            />
+            <Select
+              label="Closes"
+              value={filters.close}
+              options={closeOptions}
+              onValueChange={(value) => {
+                if (isCloseFilter(value)) {
+                  onFiltersChange({ close: value })
                 }
               }}
-            >
-              {SORT_MODES.map((mode) => (
-                <option key={mode} value={mode}>
-                  {SORT_MODE_LABELS[mode]}
-                </option>
-              ))}
-            </select>
-          )}
-        </label>
-      </div>
-
-      {filters.tab === 'watchlist' && unlistedWatched.length > 0 && (
-        <p className="notice">
-          {unlistedWatched.length} watched market{unlistedWatched.length === 1 ? ' is' : 's are'} no longer listed (settled or
-          removed).{' '}
-          <button type="button" className="link-button" onClick={() => onRemoveUnlisted(unlistedWatched)}>
-            Remove {unlistedWatched.length === 1 ? 'it' : 'them'}
-          </button>
-        </p>
-      )}
-
-      <div className="discover-layout">
-        <section className="card discover-main" aria-label="Markets">
-          {error !== null ? (
-            <div className="empty-state">
-              <h2>Markets unavailable</h2>
-              <p className="muted">{error}</p>
-            </div>
-          ) : loading ? (
-            <div className="dt-skeleton" aria-label="Loading markets">
-              {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-                <div key={index} className="skeleton-row">
-                  <span className="skeleton skeleton--wide" />
-                  <span className="skeleton" />
-                  <span className="skeleton skeleton--short" />
-                  <span className="skeleton skeleton--short" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <DiscoverTable
-              entries={entries}
-              elsewhereByMarket={elsewhereByMarket}
-              now={now}
-              emptyMessage={emptyMessage}
-              onOpenMarket={onOpenMarket}
             />
-          )}
-          <div className="card-footer">
-            <span>
-              {loading ? '' : `Showing ${shownOutcomes} outcomes · greyed prices have no usable order book · Hyperliquid asks come from a book check minutes old`}
-            </span>
-            {updatedAt > 0 && (
-              <span className="live">
-                Updated {new Date(updatedAt).toLocaleTimeString()} <span className="live-dot-on" aria-hidden="true" />
-              </span>
-            )}
-          </div>
-        </section>
-
-        <aside className="discover-rail">
-          <section className="card card--padded">
-            <div className="rail-head">
-              <h2 className="rail-title">Largest price gaps</h2>
-              {topGaps.length > 0 && (
-                <button type="button" className="link-button" onClick={() => onFiltersChange({ tab: 'gaps' })}>
-                  See all
-                </button>
+            <div className="ml-auto">
+              {filters.tab === 'gaps' ? (
+                <Select
+                  label="Sort"
+                  value="gap"
+                  options={[{ value: 'gap', label: 'Biggest price gap' }]}
+                  onValueChange={() => undefined}
+                  disabled
+                  title="The Price gaps tab is always sorted by gap"
+                />
+              ) : (
+                <Select
+                  label="Sort"
+                  value={filters.sort}
+                  options={sortOptions}
+                  align="end"
+                  onValueChange={(value) => {
+                    if (isSortMode(value)) {
+                      onFiltersChange({ sort: value })
+                    }
+                  }}
+                />
               )}
             </div>
-            {elsewhereError !== null ? (
-              <p className="rail-note rail-note--error">Linked venues unavailable: {elsewhereError}</p>
-            ) : topGaps.length === 0 ? (
-              <p className="rail-note">No outcome is quoted on two venues yet.</p>
-            ) : (
-              <ol className="rail-list">
-                {topGaps.map((row) => (
-                  <li key={row.market.id}>
-                    <button type="button" className="rail-item" onClick={() => onOpenMarket(row.market.id)}>
-                      <span className="rail-item-text">
-                        <span className="rail-item-title">{railTitle(row.market)}</span>
-                        <span className="rail-item-sub">{row.span}</span>
-                      </span>
-                      <span className="rail-item-value rail-item-value--warn">+{formatGap(row.gap)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
-            <p className="rail-note">
-              Gap = dearest minus cheapest Yes ask across linked venues. ≈ marks comparable links, which can pay differently at the
-              edges.
-            </p>
-          </section>
+          </div>
 
-          <section className="card card--padded">
-            <h2 className="rail-title">Biggest movers · 24h</h2>
-            {movers.length === 0 ? (
-              <p className="rail-note">No qualifying moves yet.</p>
-            ) : (
-              <ol className="rail-list">
-                {movers.map((market) => {
-                  const change = market.change24h ?? 0
-                  return (
-                    <li key={market.id}>
-                      <button type="button" className="rail-item" onClick={() => onOpenMarket(market.id)}>
-                        <span className="rail-item-text">
-                          <span className="rail-item-title">{railTitle(market)}</span>
-                        </span>
-                        <span className={change > 0 ? 'rail-item-value up' : 'rail-item-value down'}>{formatChange(change)}</span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ol>
-            )}
-            <p className="rail-note">Usable book and at least 1,000 contracts traded only.</p>
-          </section>
-        </aside>
-      </div>
+          {filtered && (
+            <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
+              <span className="text-sm text-fg-3">Filtered by</span>
+              {filters.category !== 'all' && (
+                <ActiveFilter label={categoryLabel} onRemove={() => onFiltersChange({ category: 'all' })} />
+              )}
+              {filters.deployer !== null && (
+                <ActiveFilter
+                  label={`Deployer: ${venueLabel(filters.deployer)}`}
+                  onRemove={() => onFiltersChange({ deployer: null })}
+                />
+              )}
+              {filters.close !== 'all' && (
+                <ActiveFilter
+                  label={`Closes: ${CLOSE_FILTER_LABELS[filters.close]}`}
+                  onRemove={() => onFiltersChange({ close: 'all' })}
+                />
+              )}
+              <Button variant="link" size="sm" onClick={clearFilters}>
+                Clear all
+              </Button>
+            </div>
+          )}
+
+          {filters.tab === 'watchlist' && unlistedWatched.length > 0 && (
+            <Callout>
+              <span className="font-mono tabular-nums">{unlistedWatched.length}</span> watched market
+              {unlistedWatched.length === 1 ? ' is' : 's are'} no longer listed (settled or removed).{' '}
+              <Button variant="link" size="sm" className="h-auto text-sm" onClick={() => onRemoveUnlisted(unlistedWatched)}>
+                Remove {unlistedWatched.length === 1 ? 'it' : 'them'}
+              </Button>
+            </Callout>
+          )}
+
+          <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
+            <Panel aria-label="Markets" className="overflow-clip">
+              {stale && (
+                <Callout variant="warn" role="status" className="rounded-none border-x-0 border-t-0">
+                  Prices from <span className="font-mono tabular-nums">{utcClock(updatedAt)}</span>, retrying. The market list
+                  has not refreshed for over <span className="font-mono tabular-nums">{STALE_AFTER_MS / 1000}</span> seconds.
+                </Callout>
+              )}
+              {body}
+              {!noList && (
+                <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2 text-sm text-fg-3">
+                  <span>
+                    {shownOutcomes > 0 && (
+                      <>
+                        Showing <span className="font-mono tabular-nums">{shownOutcomes}</span>{' '}
+                        {shownOutcomes === 1 ? 'outcome' : 'outcomes'} · greyed prices have no
+                        usable order book · Hyperliquid asks come from a book check minutes old
+                      </>
+                    )}
+                  </span>
+                  {updatedAt > 0 && (
+                    <span className="flex shrink-0 items-center gap-1.5" title={new Date(updatedAt).toISOString()}>
+                      Updated <span className="font-mono text-fg-2 tabular-nums">{utcClock(updatedAt)}</span>
+                      <span className="font-mono tabular-nums">({new Date(updatedAt).toLocaleTimeString()})</span>
+                      <span className={cn('size-1.5 rounded-full', stale ? 'bg-warn' : 'bg-up')} aria-hidden="true" />
+                    </span>
+                  )}
+                </footer>
+              )}
+            </Panel>
+
+            <aside className="sticky top-4 flex flex-col gap-4">
+              <Panel>
+                <PanelHeader>
+                  <PanelTitle>Largest price gaps</PanelTitle>
+                  {topGaps.length > 0 && (
+                    <Button variant="link" size="sm" onClick={() => onFiltersChange({ tab: 'gaps' })}>
+                      See all
+                    </Button>
+                  )}
+                </PanelHeader>
+                {loading ? (
+                  <RailSkeleton />
+                ) : (
+                  <div className="flex flex-col gap-3 p-2 pb-4">
+                    {elsewhereError !== null ? (
+                      <Callout variant="error" className="mx-2">
+                        Linked venues unavailable: {elsewhereError}
+                      </Callout>
+                    ) : error !== null ? (
+                      <p className="px-2 pt-2 text-sm text-fg-3">Waiting for the market list.</p>
+                    ) : topGaps.length === 0 ? (
+                      <p className="px-2 pt-2 text-sm text-fg-3">No outcome is quoted on two venues yet.</p>
+                    ) : (
+                      <ol>
+                        {topGaps.map((row) => (
+                          <RailRow
+                            key={row.market.id}
+                            title={railTitle(row.market)}
+                            sub={row.span}
+                            value={<GapBadge gap={row.gap} />}
+                            onClick={() => onOpenMarket(row.market.id)}
+                          />
+                        ))}
+                      </ol>
+                    )}
+                    <p className="px-2 text-sm text-fg-3">
+                      Gap = dearest minus cheapest Yes ask across linked venues. ≈ marks comparable links, which can pay
+                      differently at the edges.
+                    </p>
+                  </div>
+                )}
+              </Panel>
+
+              <Panel>
+                <PanelHeader>
+                  <PanelTitle>Biggest movers · 24h</PanelTitle>
+                </PanelHeader>
+                {loading ? (
+                  <RailSkeleton />
+                ) : (
+                  <div className="flex flex-col gap-3 p-2 pb-4">
+                    {error !== null ? (
+                      <p className="px-2 pt-2 text-sm text-fg-3">Waiting for the market list.</p>
+                    ) : movers.length === 0 ? (
+                      <p className="px-2 pt-2 text-sm text-fg-3">No qualifying moves yet.</p>
+                    ) : (
+                      <ol>
+                        {movers.map((market) => (
+                          <RailRow
+                            key={market.id}
+                            title={railTitle(market)}
+                            value={<ChangeValue change={market.change24h ?? 0} />}
+                            onClick={() => onOpenMarket(market.id)}
+                          />
+                        ))}
+                      </ol>
+                    )}
+                    <p className="px-2 text-sm text-fg-3">Usable book and at least 1,000 contracts traded only.</p>
+                  </div>
+                )}
+              </Panel>
+            </aside>
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }

@@ -1,0 +1,52 @@
+{
+  "id": "58047",
+  "name": "Recurring",
+  "question": "Will HYPE be above 61.877 at Dec 05, 2026 06:00 UTC?",
+  "description": "class:priceBinary|underlying:HYPE|expiry:20261205-0600|targetPrice:61.877|period:1d",
+  "status": "open",
+  "eventAt": "2026-12-05T06:00:00Z",
+  "resolvesBy": "2026-12-05T06:00:00Z",
+  "quoteToken": "USDC",
+  "venue": "",
+  "sides": [
+    {
+      "index": 0,
+      "label": "Yes",
+      "coin": "#580470",
+      "price": 0.79833
+    },
+    {
+      "index": 1,
+      "label": "No",
+      "coin": "#580471",
+      "price": 0.20167
+    }
+  ],
+  "volume24h": 16278,
+  "price24hAgo": 0.47724,
+  "change24h": 0.32109,
+  "book": {
+    "quality": "unreliable",
+    "source": "sweep",
+    "bid": 0.60001,
+    "ask": 0.99666,
+    "spread": 0.39665,
+    "checkedAt": "2026-12-04T14:35:03.647872Z"
+  },
+  "payout": "binary",
+  "parent": null,
+  "category": null,
+  "underlying": "HYPE",
+  "lookalikes": [],
+  "spec": {
+    "class": "priceBinary",
+    "underlying": "HYPE",
+    "expiry": "20261205-0600",
+    "targetPrice": "61.877",
+    "period": "1d"
+  },
+  "deployer": null,
+  "questionGroup": null,
+  "settlement": null,
+  "rules": null
+}

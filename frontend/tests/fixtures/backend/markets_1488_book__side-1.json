@@ -1,75 +1,75 @@
 {
   "coin": "#14881",
   "sideIndex": 1,
-  "fetchedAt": "2026-12-03T23:48:48.581000Z",
+  "fetchedAt": "2026-12-04T14:37:15.652000Z",
   "bids": [
     {
-      "price": 0.82266,
-      "size": 157,
-      "orders": 2
+      "price": 0.81825,
+      "size": 970,
+      "orders": 13
     },
     {
-      "price": 0.82264,
-      "size": 1127,
+      "price": 0.81804,
+      "size": 424,
       "orders": 1
     },
     {
-      "price": 0.82255,
-      "size": 447,
+      "price": 0.81784,
+      "size": 243,
       "orders": 1
     },
     {
-      "price": 0.82227,
-      "size": 138,
+      "price": 0.81775,
+      "size": 86,
       "orders": 1
     },
     {
-      "price": 0.82217,
-      "size": 95,
+      "price": 0.81672,
+      "size": 47,
       "orders": 1
     },
     {
-      "price": 0.8208,
+      "price": 0.81663,
+      "size": 160,
+      "orders": 1
+    },
+    {
+      "price": 0.81625,
       "size": 134,
       "orders": 1
     },
     {
-      "price": 0.82025,
-      "size": 31,
+      "price": 0.81622,
+      "size": 477,
       "orders": 1
     },
     {
-      "price": 0.8202,
-      "size": 36,
+      "price": 0.81534,
+      "size": 77,
       "orders": 1
     },
     {
-      "price": 0.81986,
-      "size": 846,
-      "orders": 2
-    },
-    {
-      "price": 0.81893,
-      "size": 79,
+      "price": 0.81526,
+      "size": 66,
       "orders": 1
     },
     {
-      "price": 0.81843,
-      "size": 122,
+      "price": 0.81459,
+      "size": 50,
       "orders": 1
     },
     {
-      "price": 0.81643,
-      "size": 428,
+      "price": 0.81334,
+      "size": 291,
       "orders": 1
     },
     {
-      "price": 0.81,
+      "price": 0.8,
       "size": 2000,
       "orders": 1
     },
     {
-      "price": 0.80986,
+      "price": 0.79995,
       "size": 95,
       "orders": 1
     },
@@ -106,83 +106,63 @@
   ],
   "asks": [
     {
-      "price": 0.82268,
-      "size": 2177,
+      "price": 0.81826,
+      "size": 2007,
       "orders": 6
     },
     {
-      "price": 0.82294,
+      "price": 0.81847,
+      "size": 425,
+      "orders": 1
+    },
+    {
+      "price": 0.81867,
+      "size": 1101,
+      "orders": 1
+    },
+    {
+      "price": 0.81873,
+      "size": 83,
+      "orders": 2
+    },
+    {
+      "price": 0.81876,
+      "size": 387,
+      "orders": 1
+    },
+    {
+      "price": 0.82026,
+      "size": 611,
+      "orders": 1
+    },
+    {
+      "price": 0.82027,
+      "size": 2169,
+      "orders": 1
+    },
+    {
+      "price": 0.82073,
+      "size": 49,
+      "orders": 1
+    },
+    {
+      "price": 0.82122,
+      "size": 302,
+      "orders": 1
+    },
+    {
+      "price": 0.82123,
       "size": 83,
       "orders": 1
     },
     {
-      "price": 0.82296,
-      "size": 423,
+      "price": 0.82275,
+      "size": 23,
       "orders": 1
     },
     {
-      "price": 0.82299,
-      "size": 84,
-      "orders": 1
-    },
-    {
-      "price": 0.82309,
-      "size": 646,
-      "orders": 1
-    },
-    {
-      "price": 0.82317,
-      "size": 439,
-      "orders": 1
-    },
-    {
-      "price": 0.82318,
-      "size": 396,
-      "orders": 1
-    },
-    {
-      "price": 0.82344,
-      "size": 146,
-      "orders": 1
-    },
-    {
-      "price": 0.82364,
-      "size": 183,
-      "orders": 1
-    },
-    {
-      "price": 0.8237,
-      "size": 39,
-      "orders": 1
-    },
-    {
-      "price": 0.824,
-      "size": 152,
-      "orders": 1
-    },
-    {
-      "price": 0.82481,
-      "size": 627,
-      "orders": 1
-    },
-    {
-      "price": 0.8254,
-      "size": 107,
-      "orders": 1
-    },
-    {
-      "price": 0.82544,
-      "size": 881,
-      "orders": 1
-    },
-    {
-      "price": 0.82545,
-      "size": 3742,
-      "orders": 1
-    },
-    {
-      "price": 0.8256,
-      "size": 309,
+      "price": 0.82323,
+      "size": 358,
       "orders": 1
     },
     {
@@ -191,12 +171,12 @@
       "orders": 1
     },
     {
-      "price": 0.83494,
+      "price": 0.83001,
       "size": 50,
       "orders": 1
     },
     {
-      "price": 0.84492,
+      "price": 0.84001,
       "size": 100,
       "orders": 1
     },
@@ -204,9 +184,29 @@
       "price": 0.8452,
       "size": 83,
       "orders": 1
+    },
+    {
+      "price": 0.849,
+      "size": 52,
+      "orders": 1
+    },
+    {
+      "price": 0.85,
+      "size": 166,
+      "orders": 1
+    },
+    {
+      "price": 0.86,
+      "size": 2000,
+      "orders": 1
+    },
+    {
+      "price": 0.88701,
+      "size": 200,
+      "orders": 1
     }
   ],
-  "bestBid": 0.82266,
-  "bestAsk": 0.82268,
-  "spread": 0.00002
+  "bestBid": 0.81825,
+  "bestAsk": 0.81826,
+  "spread": 0.00001
 }

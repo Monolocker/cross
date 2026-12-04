@@ -3,7 +3,7 @@
   "name": "template:binaryPrice",
   "question": "BTC above 56000 at Dec 04, 2026 08:00 UTC?",
   "description": "perp:BTC|priceDescription:the Hyperliquid BTC perp trade (weekly)|seconds:90|threshold:56000|time:20261204-0800",
-  "status": "open",
+  "status": "settled",
   "eventAt": "2026-12-04T08:00:00Z",
   "resolvesBy": "2026-12-04T08:00:00Z",
   "quoteToken": "USDC",
@@ -13,26 +13,19 @@
       "index": 0,
       "label": "Yes",
       "coin": "#493880",
-      "price": 0.49972
+      "price": null
     },
     {
       "index": 1,
       "label": "No",
       "coin": "#493881",
-      "price": 0.50028
+      "price": null
     }
   ],
-  "volume24h": 0,
-  "price24hAgo": 0.99667,
-  "change24h": -0.49695,
-  "book": {
-    "quality": "unreliable",
-    "source": "sweep",
-    "bid": 0.00333,
-    "ask": 0.99611,
-    "spread": 0.99278,
-    "checkedAt": "2026-12-03T23:45:13.522751Z"
-  },
+  "volume24h": null,
+  "price24hAgo": null,
+  "change24h": null,
+  "book": null,
   "payout": "binary",
   "parent": null,
   "category": "price",
@@ -47,6 +40,10 @@
   },
   "deployer": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
   "questionGroup": null,
-  "settlement": null,
+  "settlement": {
+    "settleFraction": 0,
+    "details": "template",
+    "winningSideIndex": 1
+  },
   "rules": "The market resolves to Yes if the BTC price is above 56000 at Dec 04, 2026 08:00 UTC, and otherwise resolves to No. Settlement is according to the 90-second TWAP of the Hyperliquid BTC perp trade (weekly) price ending at Dec 04, 2026 08:00 UTC. If BTC is delisted before this market settles, settlement is instead according to the BTC settlement price at delisting."
 }
