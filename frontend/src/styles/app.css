@@ -22,7 +22,8 @@
     --text: #e7e9ee;
     --text-2: #c9cdd4;
     --text-3: #9aa1ad;
-    --text-4: #7c8492;
+    /* Lightened in M1 (was #7c8492) so it passes AA on every surface. */
+    --text-4: #8a92a0;
   
     --accent: #6e8bff;
     --accent-text: #9db5ff;
@@ -44,16 +45,19 @@
   
     --hl: #9db5ff;
     --hl-soft: #1e2a4a;
-    --pm: #f5b54a;
-    --pm-soft: #3a2a12;
+    /* Polymarket: its own cyan since M1 (was the warning amber), so
+       amber means warnings only. */
+    --pm: #5ec8e0;
+    --pm-soft: #0f2a30;
     --ks: #d3d7de;
     --ks-soft: #262a31;
   
     --font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   
-    --radius: 12px;
-    --radius-sm: 8px;
+    /* DESIGN.md radii since M1 (were 12px / 8px): panel and control. */
+    --radius: 6px;
+    --radius-sm: 4px;
     --page-width: 1440px;
   }
   
@@ -70,11 +74,34 @@
     -webkit-font-smoothing: antialiased;
   }
   
-  .shell :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  /* Preflight compatibility (Milestone 1). Tailwind's base reset is on,
+     and these rules give the components that have not migrated yet
+     back what the browser defaults used to give them, so their look does
+     not change. Unlayered rules beat every Tailwind utility, so each one
+     here matches only legacy class names (body's line-height is
+     inherited, and migrated components set their own through the text-*
+     scale). Each rule goes when its component migrates; the block is
+     gone by M8. */
+  body {
+    line-height: normal;
   }
-  
+
+  :where(.empty-state h2) {
+    font-weight: 700;
+  }
+
+  :where(p.muted, p.elsewhere-muted) {
+    margin-block: 1em;
+  }
+
+  :where(.rail-bullets) {
+    list-style: disc;
+  }
+
+  :where(.trader-address-link) {
+    text-decoration: underline;
+  }
+
   .muted {
     color: var(--text-3);
   }
@@ -117,133 +144,7 @@
   /* Shell: header, feed, main                                           */
   /* ------------------------------------------------------------------ */
   
-  .shell {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
-  }
-  
-  .shell-header {
-    border-bottom: 1px solid var(--line);
-    background: var(--bg);
-  }
-  
-  .shell-header-row {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    max-width: var(--page-width);
-    margin: 0 auto;
-    padding: 10px 24px;
-    box-sizing: border-box;
-  }
-  
-  .shell-brand {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    cursor: pointer;
-  }
-  
-  .shell-nav {
-    display: flex;
-    gap: 2px;
-  }
-  
-  .shell-nav-link {
-    padding: 8px 12px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    color: var(--text-3);
-    cursor: pointer;
-  }
-  
-  .shell-nav-link:hover {
-    color: var(--text);
-  }
-  
-  .shell-nav-link--active {
-    background: var(--raised);
-    color: var(--text);
-    font-weight: 500;
-  }
-  
-  .shell-search {
-    position: relative;
-    flex: 1 1 280px;
-    max-width: 440px;
-  }
-  
-  .shell-search-icon {
-    position: absolute;
-    top: 50%;
-    left: 12px;
-    z-index: 1;
-    color: var(--text-4);
-    transform: translateY(-50%);
-    pointer-events: none;
-  }
-  
-  .shell-search .nav-search {
-    max-width: none;
-    flex-basis: auto;
-  }
-  
-  .shell-search .nav-search input {
-    box-sizing: border-box;
-    width: 100%;
-    height: 38px;
-    padding: 0 12px 0 34px;
-    border: 1px solid #262b35;
-    border-radius: 9px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: 14px;
-  }
-  
-  .shell-search .nav-search input::placeholder {
-    color: var(--text-4);
-  }
-  
-  .shell-search .nav-search input:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-  
-  .shell-search .nav-search-results {
-    width: 520px;
-    background: var(--surface);
-    border-color: var(--line-strong);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  }
-  
-  .shell-search .nav-search-results button {
-    color: var(--text);
-  }
-  
-  .shell-search .nav-search-results button:hover,
-  .shell-search .nav-search-results button:focus-visible {
-    background: var(--raised);
-  }
-  
-  .shell-search .nav-search-results small,
-  .shell-search .nav-search-empty,
-  .shell-search .nav-search-heading {
-    color: var(--text-3);
-  }
-  
-  .shell-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-  }
-  
+  /* Network pill (Settings, Portfolio; the header uses NetworkBadge). */
   .pill {
     padding: 4px 10px;
     border-radius: 999px;
@@ -255,144 +156,6 @@
     border: 1px solid var(--warn-line);
     background: var(--warn-soft);
     color: var(--warn);
-  }
-  
-  .icon-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border: 1px solid #262b35;
-    border-radius: 9px;
-    background: var(--surface);
-    color: var(--text-2);
-    cursor: pointer;
-  }
-  
-  .icon-button:hover,
-  .icon-button--active {
-    border-color: var(--line-strong);
-    background: var(--raised);
-    color: var(--text);
-  }
-  
-  /* WalletButton keeps its markup; only its look changes here. */
-  .shell-actions .wallet-control {
-    flex-wrap: nowrap;
-  }
-  
-  .shell-actions .wallet-control button {
-    height: 38px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 9px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  
-  .shell-actions .wallet-control button.wallet-secondary {
-    border: 1px solid #262b35;
-    background: var(--surface);
-    color: var(--text-2);
-    font-weight: 500;
-  }
-  
-  .shell-actions .wallet-account {
-    color: var(--text-2);
-    font-family: var(--mono);
-    font-size: 12px;
-  }
-  
-  .shell-actions .wallet-status {
-    color: var(--text-3);
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  
-  .shell-actions .wallet-picker {
-    border-color: var(--line-strong);
-    background: var(--surface);
-  }
-  
-  .shell-actions .wallet-picker button {
-    height: auto;
-    padding: 8px 10px;
-    background: none;
-    color: var(--text);
-    font-weight: 500;
-  }
-  
-  .shell-actions .wallet-picker button:hover {
-    background: var(--raised);
-  }
-  
-  .shell-actions .wallet-error {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    width: max-content;
-    max-width: 320px;
-    color: var(--down-text);
-  }
-  
-  /* Feed strip, full width under the header. */
-  .shell-feed {
-    border-bottom: 1px solid #1a1e26;
-    background: var(--bg-sunk);
-  }
-  
-  .shell-feed .feed-strip {
-    max-width: var(--page-width);
-    margin: 0 auto;
-    padding: 0 24px;
-    box-sizing: border-box;
-    height: 34px;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    font-family: var(--mono);
-    font-size: 12px;
-  }
-  
-  .shell-feed .feed-label {
-    color: var(--text-4);
-    font-family: var(--font);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  
-  .shell-feed .feed-item {
-    color: var(--text-2);
-  }
-  
-  .shell-feed .feed-item--ticker .feed-text {
-    color: var(--text);
-    font-weight: 500;
-  }
-  
-  .shell-feed .feed-item--trending .feed-value {
-    color: var(--accent-text);
-  }
-  
-  .shell-feed .feed-change--up {
-    color: var(--up);
-  }
-  
-  .shell-feed .feed-change--down {
-    color: var(--down);
-  }
-  
-  .shell-feed .feed-warning {
-    color: var(--warn);
-  }
-  
-  .shell-main {
-    padding-bottom: 56px;
   }
   
   /* ------------------------------------------------------------------ */
@@ -2104,7 +1867,9 @@
 }
 
 .rank--3 {
-  background: var(--pm-soft);
+  /* Bronze; was var(--pm-soft) until Polymarket got its own color (M1).
+     The leaderboard is restyled in M7. */
+  background: #3a2a12;
   color: #e0a35c;
 }
 

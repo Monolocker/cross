@@ -5,11 +5,10 @@
    legacy rules always win while both exist. A component that moves to
    Tailwind must drop its legacy classes at the same time.
 
-   Tailwind's base reset (preflight) is deliberately NOT imported yet:
-   it changes heading sizes, margins, list styles, button backgrounds and
-   default borders across the legacy components. It comes in with the
-   shell rebuild in Milestone 1. See REDESIGN_AUDIT.md, "Tailwind base
-   reset".
+   Tailwind's base reset (preflight) is on since Milestone 1. The legacy
+   components that relied on browser defaults it removes get them back
+   from the "Preflight compatibility" block in app.css, so they look the
+   same until they migrate. See REDESIGN_AUDIT.md, "Tailwind base reset".
 
    Every color, font and radius below points at the tokens defined in
    styles/app.css (:root), so there is one source of truth. Tailwind's
@@ -18,6 +17,7 @@
 @layer theme, base, components, utilities;
 
 @import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
 /* Scan only src/ for class names: not the docs, the fixture JSON or the
    test scripts, whose words would otherwise become (unused) utilities. */
 @import 'tailwindcss/utilities.css' layer(utilities) source('../');
@@ -103,8 +103,9 @@
   --font-sans: var(--font);
   --font-mono: var(--mono);
 
-  /* The fixed five-step type scale (DESIGN.md). Defined now, adopted
-     from Milestone 1 on; the legacy CSS still uses its own sizes. */
+  /* The fixed five-step type scale (DESIGN.md). The shell and every
+     ui/ primitive use it; legacy components keep their own sizes until
+     they migrate. */
   --text-xs: 11px;
   --text-xs--line-height: 16px;
   --text-sm: 12px;
@@ -116,8 +117,33 @@
   --text-xl: 24px;
   --text-xl--line-height: 32px;
 
-  /* Radii (app.css --radius-sm / --radius). Named to avoid clashing
-     with those variables. */
+  /* Radii (app.css --radius-sm / --radius, 4px / 6px). Named to avoid
+     clashing with those variables. */
   --radius-control: var(--radius-sm);
   --radius-panel: var(--radius);
+}
+
+@theme {
+  /* The feed strip's endless scroll (shell/FeedTicker.tsx): the track
+     holds two copies of the row and slides by exactly one. */
+  --animate-feed: feed-scroll var(--feed-duration, 120s) linear infinite;
+
+  @keyframes feed-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer base {
+  /* Focus is always visible (DESIGN.md, Keyboard): 2px Signal Blue,
+     2px offset. In the base layer so a component can still adjust it,
+     and global so it also covers menus portalled outside the app root. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }

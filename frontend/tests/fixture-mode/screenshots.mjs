@@ -40,9 +40,12 @@ const base = arg('base', 'http://localhost:4173').replace(/\/$/, '')
 const { manifest } = await loadConfig()
 const m = manifest.markets
 
-// name -> how to reach it: a URL query, or a nav button to click from Discover.
+// name -> the URL query that opens it (every page has one since M1),
+// plus an optional action to run before the shot.
 const SHOTS = [
   { name: 'discover', query: '' },
+  // The header search, focused with "/" (trending list open).
+  { name: 'search-open', query: '', action: `await page.keyboard.press('/'); await page.waitForTimeout(200);` },
   { name: 'event-tight-sports', query: `?market=${m.tightSports}` },
   { name: 'event-tight-price', query: `?market=${m.tightPrice}` },
   { name: 'event-wide', query: `?market=${m.wide}` },
@@ -51,11 +54,11 @@ const SHOTS = [
   { name: 'event-settled-linked', query: `?market=${m.settledLinked}` },
   { name: 'event-lookalikes', query: `?market=${m.lookalikes}` },
   { name: 'event-unknown', query: '?market=999999999' },
-  { name: 'portfolio', nav: 'Portfolio' },
-  { name: 'leaderboard', nav: 'Leaderboard' },
+  { name: 'portfolio', query: '?view=portfolio' },
+  { name: 'leaderboard', query: '?view=leaderboard' },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },
-  { name: 'deployers', nav: 'Deployers' },
-  { name: 'settings', nav: 'Settings' },
+  { name: 'deployers', query: '?view=deployers' },
+  { name: 'settings', query: '?view=settings' },
 ].filter((shot) => only.length === 0 || only.includes(shot.name))
 
 function cli(...args) {
@@ -84,19 +87,12 @@ for (const viewport of VIEWPORTS) {
   cli('resize', String(viewport.width), String(viewport.height))
   for (const shot of SHOTS) {
     const target = `${outDir}/${shot.name}@${viewport.width}.png`
-    const url = base + '/' + (shot.query ?? '')
-    // Navigate, settle, optionally click a nav entry, settle, shoot.
-    const clickNav =
-      shot.nav === undefined
-        ? ''
-        : `
-        const byRole = page.getByRole('button', { name: ${JSON.stringify(shot.nav)}, exact: true });
-        await byRole.first().click();
-        await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});`
+    const url = base + '/' + shot.query
+    // Navigate, settle, optionally act, shoot.
     runCode(`async (page) => {
       await page.goto(${JSON.stringify(url)});
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
-      ${clickNav}
+      ${shot.action ?? ''}
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(600);
       const size = await page.evaluate(() => ({

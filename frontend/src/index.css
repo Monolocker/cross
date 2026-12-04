@@ -2,17 +2,6 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  background: #f5f5f5;
-  color: #1f1f1f;
-  font-family: Arial, sans-serif;
-}
-
-button {
-  font: inherit;
-}
-
 .market-metadata {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -167,10 +156,6 @@ button {
 }
 
 /* Milestone 18.2: UTC-first times with local time underneath */
-
-.time-utc {
-  display: block;
-}
 
 .time-local {
   display: block;
@@ -667,118 +652,6 @@ button {
 
 
 
-/* Milestone 24.3: feed strip */
-
-.feed-strip {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-  padding: 0.45rem 0.75rem;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  background: #fafafa;
-  font-size: 0.85rem;
-}
-
-.feed-label {
-  flex: none;
-  color: #555;
-  font-weight: 600;
-  cursor: help;
-}
-
-.feed-warning {
-  color: #9a6b00;
-}
-
-.feed-viewport {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  /* Fade the edges so items glide in and out instead of being cut. */
-  mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
-}
-
-.feed-track {
-  display: flex;
-  width: max-content;
-  animation: feed-scroll var(--feed-duration, 120s) linear infinite;
-}
-
-/* Pausing is what makes an item clickable (decision 4). */
-.feed-strip:hover .feed-track,
-.feed-strip:focus-within .feed-track {
-  animation-play-state: paused;
-}
-
-/* Each row ends with the same gap that separates its items, so the two
-   copies join seamlessly and -50% is exactly one copy. */
-.feed-row {
-  display: flex;
-  gap: 1.75rem;
-  margin: 0;
-  padding: 0 1.75rem 0 0;
-  list-style: none;
-}
-
-@keyframes feed-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.feed-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  max-width: 44ch;
-  padding: 0;
-  border: none;
-  background: none;
-  color: #333;
-  font: inherit;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.feed-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.feed-item:hover .feed-text,
-.feed-item:focus-visible .feed-text {
-  text-decoration: underline;
-}
-
-.feed-item--ticker .feed-text {
-  font-weight: 600;
-}
-
-.feed-value {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.feed-item--trending .feed-value {
-  color: #2a5885;
-}
-
-.feed-change--up {
-  color: #2e7d44;
-}
-
-.feed-change--down {
-  color: #b33a3a;
-}
-
-
-
 /* Milestone 26.3: trader dashboard (layout only; colours come later) */
 
 .trader-address-open {
@@ -843,56 +716,10 @@ button {
 }
 
 
-/* Milestone 27.2: wallet connection (read-only) */
-.wallet-control {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.wallet-account {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.wallet-icon {
-  width: 18px;
-  height: 18px;
-}
-
+/* Milestone 27.2: secondary and error text, still used by ClosePanel and
+   OrderTicket (the header wallet moved to shell/WalletButton.tsx). */
 .wallet-secondary {
   color: #555;
-}
-
-.wallet-status {
-  color: #666;
-  font-size: 0.9rem;
-}
-
-.wallet-picker {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 10;
-  min-width: 200px;
-  margin: 0.25rem 0 0;
-  padding: 0.25rem;
-  list-style: none;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-
-.wallet-picker button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  text-align: left;
 }
 
 .wallet-error {
@@ -1107,71 +934,6 @@ button {
   letter-spacing: 0.12em;
 }
 
-.nav-search {
-  position: relative;
-  flex: 1 1 220px;
-  max-width: 360px;
-}
-
-.nav-search input {
-  width: 100%;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 0.9rem;
-}
-
-.nav-search-results {
-  position: absolute;
-  top: calc(100% + 0.25rem);
-  left: 0;
-  z-index: 20;
-  width: min(480px, 90vw);
-  max-height: 420px;
-  overflow-y: auto;
-  padding: 0.25rem;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-}
-
-.nav-search-results ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.nav-search-results button {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  width: 100%;
-  padding: 0.45rem 0.5rem;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-
-.nav-search-results button:hover,
-.nav-search-results button:focus-visible {
-  background: #f2f2f2;
-}
-
-.nav-search-results small,
-.nav-search-empty {
-  color: #666;
-  font-size: 0.8rem;
-}
-
-.nav-search-empty {
-  margin: 0.35rem 0.5rem;
-}
-
 /* Portfolio history tables: buy and sell colours */
 
 .history-buy {
@@ -1182,24 +944,9 @@ button {
   color: #b00020;
 }
 
-@media (max-width: 800px) {
-
-  .nav-search {
-    max-width: none;
-    flex-basis: 100%;
-  }
-}
 
 
 /* Milestone 29.1: CROSS home button, trending search, Active positions layout */
-
-.nav-search-heading {
-  margin: 0.35rem 0.5rem 0.25rem;
-  color: #888;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
 
 .account-table {
   width: 100%;

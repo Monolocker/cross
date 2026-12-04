@@ -14,7 +14,7 @@ colors:
   fg: "#e7e9ee"
   fg-2: "#c9cdd4"
   fg-3: "#9aa1ad"
-  fg-4: "#7c8492"
+  fg-4: "#8a92a0"
   primary: "#6e8bff"
   primary-text: "#9db5ff"
   primary-soft: "#1e2a4a"
@@ -33,8 +33,8 @@ colors:
   warn-line: "#4a3a17"
   venue-hl: "#9db5ff"
   venue-hl-soft: "#1e2a4a"
-  venue-pm: "#f5b54a"
-  venue-pm-soft: "#3a2a12"
+  venue-pm: "#5ec8e0"
+  venue-pm-soft: "#0f2a30"
   venue-ks: "#d3d7de"
   venue-ks-soft: "#262a31"
 typography:
@@ -121,7 +121,7 @@ components:
 
 # Design System: Cross
 
-Status: written in Milestone 0 of the frontend redesign from the owner's brief, on top of the incumbent tokens in `frontend/src/styles/app.css`. Colors are the incumbent values (still the source of truth; `frontend/src/styles/tailwind.css` maps them into Tailwind). The type scale, radii and spacing grid are the target the redesign adopts from Milestone 1 on; the legacy CSS still uses its own sizes until each component migrates. Product truth lives in `PRODUCT.md`.
+Status: written in Milestone 0 of the frontend redesign from the owner's brief, on top of the incumbent tokens in `frontend/src/styles/app.css`. Colors are the incumbent values (still the source of truth; `frontend/src/styles/tailwind.css` maps them into Tailwind). Since Milestone 1 the radii are live everywhere (the incumbent tokens were changed), and the shell plus every primitive in `frontend/src/components/ui/` use the type scale and spacing grid; legacy components keep their own font sizes until they migrate. Product truth lives in `PRODUCT.md`.
 
 ## Overview
 
@@ -154,7 +154,7 @@ Near-black neutrals with three meaning colors and one interactive accent. No gra
 - **Caution Amber** (#f5b54a, `warn`; text #e4d3b0 `warn-text`; fill #2e2410 `warn-soft`; border #4a3a17 `warn-line`): warnings only: wide or unreliable books, stale data, lookalikes, testnet, comparable-link notes.
 
 ### Venue identity
-- **Hyperliquid** (#9db5ff on #1e2a4a), **Polymarket** (#f5b54a on #3a2a12), **Kalshi** (#d3d7de on #262a31). Used only for the small venue badge next to a venue name.
+- **Hyperliquid** (#9db5ff on #1e2a4a), **Polymarket** (#5ec8e0 on #0f2a30), **Kalshi** (#d3d7de on #262a31). Used only for the small venue badge next to a venue name.
 
 ### Sports team colors
 Sports markets color their outcome buttons with each team's own color (for example Detroit Lions vs Atlanta Falcons: buying DET is the Lions' Honolulu blue, buying ATL is the Falcons' red). Team colors are used only as button and badge fills, with white or near-black text chosen to pass AA against that fill (white on #0076B6 is 4.9:1, white on #A71930 is 7.4:1). They are never used as text on the page background (Falcons red on `bg` is 2.6:1). A team with no known color falls back to the green/red buy/sell treatment.
@@ -163,14 +163,14 @@ Sports markets color their outcome buttons with each team's own color (for examp
 - **Terminal Black** (#0e1014, `bg`): page background. **Well** (#0b0d11, `bg-sunk`): inputs and recessed areas.
 - **Panel** (#15181e, `surface`): the one panel level. **Raised** (#1b1f27, `raised`) and **Raised 2** (#1f2430, `raised-2`): controls, hover, menus. **Row Hover** (#181c24, `row-hover`).
 - **Hairline** (#222731, `line`), **Soft Hairline** (#1d2129, `line-soft`), **Strong Hairline** (#2e3440, `line-strong`): borders and dividers.
-- **Ink** (#e7e9ee, `fg`), **Ink 2** (#c9cdd4, `fg-2`), **Ink 3** (#9aa1ad, `fg-3`), **Ink 4** (#7c8492, `fg-4`): text, strongest to faintest.
+- **Ink** (#e7e9ee, `fg`), **Ink 2** (#c9cdd4, `fg-2`), **Ink 3** (#9aa1ad, `fg-3`), **Ink 4** (#8a92a0, `fg-4`): text, strongest to faintest.
 
 ### Named Rules
 **The Meaning Rule.** Green and red mean up/down or buy/sell; amber means warning; Signal Blue means interactive or selected. Sports team colors replace green/red on that market's outcome buttons only. No color is ever decorative.
 
-**The AA Rule.** Every text/background pair meets WCAG AA (4.5:1, or 3:1 for text ≥ 18.66px bold / 24px). Measured on the incumbent tokens: `fg-4` passes on `bg` (5.1:1) and `surface` (4.7:1) but fails on `raised` (4.4:1) and `raised-2` (4.1:1), so `fg-4` is not used on raised surfaces.
+**The AA Rule.** Every text/background pair meets WCAG AA (4.5:1, or 3:1 for text ≥ 18.66px bold / 24px). `fg-4` was lightened in Milestone 1 (from #7c8492) and now passes on every surface: `bg` 6.1:1, `surface` 5.7:1, `raised` 5.3:1, `raised-2` 5.0:1, `primary-soft` 4.5:1.
 
-**The One Amber Rule.** Amber belongs to warnings. Polymarket's incumbent venue color is the same amber; it is limited to the venue badge, and a distinct Polymarket hue is an open decision for Milestone 1.
+**The One Amber Rule.** Amber belongs to warnings. Polymarket used to share it; since Milestone 1 Polymarket is cyan (#5ec8e0), so amber on screen always means "be careful".
 
 ## Typography
 
@@ -208,7 +208,7 @@ Flat. Depth comes from tonal steps (`bg` → `surface` → `raised` → `raised-
 
 ## Shapes
 
-Two radii: **control** 4px (buttons, inputs, badges, segments) and **panel** 6px (panels, dialogs, popovers). Pills are fully rounded only for status dots and count badges. Borders are 1px hairlines. (Incumbent CSS uses 8px and 12px; they move to 4px and 6px when the shell is rebuilt.)
+Two radii: **control** 4px (buttons, inputs, badges, segments) and **panel** 6px (panels, dialogs, popovers). Pills are fully rounded only for status dots and count badges. Borders are 1px hairlines. (Since Milestone 1 the incumbent `--radius-sm` / `--radius` tokens are 4px / 6px too, so legacy components already match.)
 
 ## Components
 

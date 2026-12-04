@@ -116,7 +116,7 @@ Legend for CSS columns: **old** = classes defined only in index.css; **both** = 
 
 ## 5. Tailwind + shadcn setup (done in M0)
 
-- `tailwindcss` 4.3.5 + `@tailwindcss/vite` 4.3.5; shadcn's base dependencies `clsx` 2.1.1, `tailwind-merge` 3.7.3, `class-variance-authority` 0.7.1, `tw-animate-css` 1.4.0. No shadcn component is added yet. `lucide-react` (shadcn's icon set) and `radix-ui` arrive with the first components in M1.
+- `tailwindcss` 4.3.5 + `@tailwindcss/vite` 4.3.5; shadcn's base dependencies `clsx` 2.1.1, `tailwind-merge` 3.7.3, `class-variance-authority` 0.7.1, `tw-animate-css` 1.4.0. No shadcn component is added in M0. M1 added `radix-ui` 1.8.1, `cmdk` 1.1.1 (shadcn's Command) and `lucide-react` 1.87.0 (icons), all pinned; the shadcn CLI also tried to install an unrelated npm package named `cn` and rewrote the `cn()` import to it, so that package was removed and every primitive was rewritten by hand against `@/lib/utils`.
 - `@/…` → `src/…` in `vite.config.ts`, `tsconfig.app.json` and `tsconfig.json` (the shadcn CLI reads the latter).
 - `components.json`: style new-york, CSS `src/styles/tailwind.css`, components in `src/components/ui`, utils `@/lib/utils` (`cn()`), shadcn hooks in `src/lib/hooks` (kept out of `src/hooks`, which this redesign must not change). Verified with `npx shadcn@4.24.0 add button --dry-run`.
 - `tsconfig.app.json` now states `"strict": true` (the code already compiled under `--strict`).
@@ -133,7 +133,7 @@ Legend for CSS columns: **old** = classes defined only in index.css; **both** = 
 | shadcn names: `background`, `foreground`, `card`, `popover`, `secondary`, `muted`, `accent` (= hover surface), `destructive`, `border`, `input`, `ring` | mapped onto the same tokens | `bg-popover` |
 | `font-sans`, `font-mono` | `--font`, `--mono` | `font-mono` |
 | `text-xs/sm/base/lg/xl` | 11 / 12 / 13 / 16 / 24px (new scale, DESIGN.md) | `text-sm` |
-| `rounded-control`, `rounded-panel` | `--radius-sm` (8px), `--radius` (12px) today; 4px / 6px from M1 | `rounded-control` |
+| `rounded-control`, `rounded-panel` | `--radius-sm`, `--radius` (4px / 6px since M1; were 8px / 12px) | `rounded-control` |
 
   Our accent is exposed as `primary` because shadcn reserves `accent` for hover surfaces. Radius keys avoid the names `--radius-sm`/`--radius`, which app.css already defines.
 
@@ -146,7 +146,7 @@ All Tailwind CSS sits in cascade layers (`theme`, `base`, `components`, `utiliti
 - Screenshots: the baseline was shot from a build byte-identical to the pre-M0 build (same `index-BRuJzeQT.js` and `index-DieMih9v.css`). The M0 build's 28 shots match it at `--threshold 8`. The only sub-threshold differences are 1–2-level channel deltas on rounded corners, which also appear between two runs of the same build.
 - Tailwind's automatic source detection is limited to `src/` (`source('../')`); left on, it scanned the docs and fixture JSON and added ~3 kB of unused utilities.
 
-### Tailwind base reset (preflight): not imported in M0
+### Tailwind base reset (preflight): measured in M0, on since M1
 Measured by building with preflight on and diffing computed styles against the current build at 1440×900. It would change:
 
 | Change | Where | Visible effect |
@@ -159,7 +159,9 @@ Measured by building with preflight on and diffing computed styles against the c
 | `svg` `display: inline` → `block`, `vertical-align: middle` | icons | icon alignment shifts |
 | `appearance`, `tab-size`, `text-size-adjust` | all | none visible |
 
-Side-by-side Settings comparison: `tests/screenshots/notes/preflight-settings.png`. Plan: import preflight in M1 together with the shell rebuild, setting `line-height` explicitly through the type-scale tokens so rows keep their density.
+Side-by-side Settings comparison: `tests/screenshots/notes/preflight-settings.png`.
+
+**M1:** preflight is imported (`layer(base)`). A "Preflight compatibility" block in app.css gives unmigrated components back what they relied on: `body { line-height: normal }` (migrated components set line-height through the `text-*` scale), `.empty-state h2` weight, `p.muted` / `p.elsewhere-muted` margins, `.rail-bullets` bullets, `.trader-address-link` underline. Re-measured with the same computed-style diff on 10 pages: what remains is invisible (`tab-size`, `text-size-adjust`, `appearance`, `<option>` padding, icon `vertical-align`) plus one chart svg that became `display: block` and lost its 3px inline gap. The legacy `button { font: inherit }` and `body` rules in index.css were deleted: unlayered element rules beat Tailwind utilities (they made the new buttons ignore `text-*`), and preflight already does both.
 
 ## 6. Routing
 
@@ -167,7 +169,7 @@ Side-by-side Settings comparison: `tests/screenshots/notes/preflight-settings.pn
 
 URLs that must keep working: `/`, `/?market=<id>`, `/?trader=<0x…>` (defaults to `window=30d`), `/?trader=<0x…>&window=<24h|7d|30d|all>`.
 
-**Options for the shell (decision needed before M1):**
+**Options for the shell (decided: A, with `?view=`):**
 
 | Option | Gains | Costs |
 |---|---|---|
@@ -177,13 +179,15 @@ URLs that must keep working: `/`, `/?market=<id>`, `/?trader=<0x…>` (defaults 
 
 Path URLs (`/portfolio`) read better than `?view=` but need an SPA fallback on whatever serves the built app (Vite dev and preview already do). With option A I would use `?view=` unless you confirm the host can fall back to `index.html`.
 
+**M1:** option A with `?view=` is in `src/components/shell/location.ts` (tested in `location.test.ts`). `/?view=portfolio|leaderboard|deployers|settings` are new; `/`, `/?market=`, `/?trader=&window=` behave as before. Header links are real `<a href>`s (Cmd/Ctrl-click opens a new tab). Back/Forward drive the page from the URL. Closing a trader dashboard now returns to `?view=leaderboard` instead of the bare URL.
+
 ## 7. Contrast and token findings
 
 Measured on the incumbent tokens (WCAG ratios):
 
 - `fg`/`fg-2`/`fg-3`, `primary`, `primary-text`, `up*`, `down*`, `warn` pass AA on every surface.
-- `fg-4` (#7c8492) passes on `bg` (5.05) and `surface` (4.72) but **fails on `raised` (4.38) and `raised-2` (4.12)**. DESIGN.md bans it there; M1 either lightens it or audits its uses.
-- Polymarket's venue color `--pm` is the same amber as `--warn`, which conflicts with "amber only for warnings". Open decision for M1 (see DESIGN.md, The One Amber Rule).
+- `fg-4` (#7c8492) passed on `bg` (5.05) and `surface` (4.72) but failed on `raised` (4.38) and `raised-2` (4.12). **M1: lightened to #8a92a0**: `bg` 6.07, `surface` 5.67, `raised` 5.27, `raised-2` 4.95, `primary-soft` 4.51.
+- Polymarket's venue color `--pm` was the warning amber. **M1: Polymarket is cyan #5ec8e0 on #0f2a30** (7.8:1). Leaderboard rank 3 (bronze) used `--pm-soft` and now has its own value until M7.
 - Team colors work as fills (white on Lions #0076B6 = 4.9, white on Falcons #A71930 = 7.4) but not as text on the background (Falcons red on `bg` = 2.6).
 
 ## 8. Migration plan (proposed order)
@@ -192,7 +196,7 @@ Each step: build the shared primitives it needs in `src/components/ui/`, move th
 
 | Step | Scope | Impeccable passes |
 |---|---|---|
-| M1 Shell + foundations | Preflight on; type scale and radii adopted; `Button`, `Badge`, `Tabs`, `SegmentedControl`, `Input`, `Panel`, `Callout`, `Skeleton`, `DropdownMenu`, `Command`; header (primary/secondary nav, network badge, wallet), search with "/", feed strip restyle, `TimeValue`; routing per section 6 | critique shell |
+| M1 Shell + foundations (done) | Preflight on; type scale and radii adopted; `Button`, `Badge`, `Tabs`, `SegmentedControl`, `Input`, `Panel`, `Callout`, `Skeleton`, `DropdownMenu`, `Command`; header (primary/secondary nav, network badge, wallet), search with "/", feed strip restyle, `TimeValue`; routing per section 6 | critique shell |
 | M2 Discover | Filters/sort/search bar, active-filter chips, `DataTable` with best-venue column and gap badge, rail, every state | critique discover, audit |
 | M3 Event page (read side) | Header, price + chart, venue comparison with cheapest highlight, order book with depth bars, book quality, live/stale | critique event, harden |
 | M4 Trading | TradePanel and OrderTicket on the new primitives, team-color outcome buttons, safeguards visible | audit, harden |

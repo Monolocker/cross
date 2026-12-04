@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useState } from "react"
 import { useAllElsewhere } from "./api/allElsewhere"
 import { useMarketDetail, useMarkets } from "./api/queries"
+import { Button } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { Panel } from "@/components/ui/panel"
+import { Skeleton } from "@/components/ui/skeleton"
 import AccountPage from "./components/AccountPage"
-import AppHeader, { type AppView } from "./components/AppHeader"
 import DeployerDirectory from "./components/DeployerDirectory"
 import DiscoverPage from "./components/discover/DiscoverPage"
 import EventPage from "./components/event/EventPage"
-import FeedTicker from "./components/FeedTicker"
 import LeaderboardPage from "./components/LeaderboardPage"
 import SettingsPage from "./components/SettingsPage"
+import AppHeader from "./components/shell/AppHeader"
+import FeedTicker from "./components/shell/FeedTicker"
+import { readView, viewHref, type AppView } from "./components/shell/location"
 import TraderDashboard from "./components/TraderDashboard"
 import { groupByMarket } from "./features/markets/crossVenue"
 import { DEFAULT_DISCOVER_FILTERS, type DiscoverFilters } from "./features/markets/discoverView"
@@ -24,16 +29,16 @@ import type { LeaderboardWindow } from "./types/leaderboard"
 // a minute is far more precise than they need.
 const CLOCK_TICK_MS = 60_000
 
-// The redesign's shell: one header row (brand, pages, search, network,
-// wallet, settings), the feed strip, then the page. Discover shows the
-// market table, or a market's Event page when one is open (?market=).
-// Every page (Discover, Event, Portfolio, Leaderboard, Deployers,
-// Settings) shares the same dark look.
+// The app shell: one header row (brand, primary and secondary pages,
+// search, network, wallet), the feed strip, then the page. Discover
+// shows the market table, or a market's Event page when one is open
+// (?market=). Every page has a URL (see shell/location.ts), so refresh,
+// Back and shared links land on the same page.
 function App() {
   const [selectedMarketId, setSelectedMarketId] = useState<string | null>(() => readMarketLocation())
   const [filters, setFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS)
-  // A shared ?trader= link opens straight into the Leaderboard (26.3).
-  const [view, setView] = useState<AppView>(() => (readTraderLocation() !== null ? "leaderboard" : "discover"))
+  // ?trader= opens the Leaderboard, ?market= Discover, ?view= its page.
+  const [view, setView] = useState<AppView>(() => readView(window.location.search))
   // Leaderboard kept here, not inside the view, b/c sidebar and workspace
   // table both need it
   const [leaderboardWindow, setLeaderboardWindow] = useState<LeaderboardWindow>("7d")
@@ -53,11 +58,8 @@ function App() {
         setView("leaderboard")
         return
       }
-      const market = readMarketLocation()
-      setSelectedMarketId(market)
-      if (market !== null) {
-        setView("discover")
-      }
+      setSelectedMarketId(readMarketLocation())
+      setView(readView(window.location.search))
     }
     window.addEventListener("popstate", handlePopState)
     return () => window.removeEventListener("popstate", handlePopState)
@@ -87,11 +89,12 @@ function App() {
   // page populated.
   const selectedMarket = markets.find((market) => market.id === selectedMarketId) ?? detail
 
-  // Leaving the leaderboard closes an open trader dashboard and its URL.
+  // Leaving the leaderboard closes an open trader dashboard. Its history
+  // entry becomes the Leaderboard table, so Back returns there.
   function closeTraderUrl() {
     if (selectedTrader !== null) {
       setSelectedTrader(null)
-      window.history.replaceState(null, "", traderHref(null))
+      window.history.replaceState(null, "", viewHref("leaderboard", window.location.pathname))
     }
   }
 
@@ -102,6 +105,9 @@ function App() {
     }
   }
 
+  // Each page change is a history entry, so Back returns to the page
+  // before. The Leaderboard link keeps an open trader dashboard (and its
+  // URL) as it is.
   function handleView(next: AppView) {
     if (next !== "leaderboard") {
       closeTraderUrl()
@@ -111,6 +117,12 @@ function App() {
       closeMarket()
     }
     setView(next)
+    if (!(next === "leaderboard" && selectedTrader !== null)) {
+      const href = viewHref(next, window.location.pathname)
+      if (href !== window.location.pathname + window.location.search) {
+        window.history.pushState(null, "", href)
+      }
+    }
     window.scrollTo({ top: 0 })
   }
 
@@ -154,7 +166,7 @@ function App() {
 
   function handleCloseTrader() {
     setSelectedTrader(null)
-    window.history.pushState(null, "", traderHref(null))
+    window.history.pushState(null, "", viewHref("leaderboard", window.location.pathname))
   }
 
   // The CROSS brand returns to Discover as it first opens: every
@@ -216,14 +228,34 @@ function App() {
   } else if (selectedMarketId !== null) {
     // An Event page link whose market is still loading, or unknown.
     page = (
-      <div className="page">
-        <div className="card card--padded empty-state">
-          <h2>{detailError !== null ? "Market unavailable" : "Loading market…"}</h2>
-          <p className="muted">{detailError ?? `Fetching market ${selectedMarketId}.`}</p>
-          <button type="button" className="button button--secondary" onClick={closeMarket}>
-            Back to Discover
-          </button>
-        </div>
+      <div className="mx-auto max-w-[1440px] px-6 pt-6">
+        {detailError !== null ? (
+          <Panel>
+            <EmptyState
+              title="Market unavailable"
+              action={
+                <Button variant="secondary" onClick={closeMarket}>
+                  Back to Discover
+                </Button>
+              }
+            >
+              <p>{detailError}</p>
+            </EmptyState>
+          </Panel>
+        ) : (
+          // Shaped like the Event page: header, then the main column and
+          // the ticket rail.
+          <div role="status" className="flex flex-col gap-4">
+            <span className="sr-only">Loading market {selectedMarketId}…</span>
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-8 w-2/3" />
+            <Skeleton className="h-4 w-1/3" />
+            <div className="mt-4 grid grid-cols-[minmax(0,1fr)_360px] gap-6">
+              <Skeleton className="h-80" />
+              <Skeleton className="h-80" />
+            </div>
+          </div>
+        )}
       </div>
     )
   } else {
@@ -246,7 +278,7 @@ function App() {
   }
 
   return (
-    <div className="shell">
+    <div className="min-h-screen bg-bg text-fg">
       <AppHeader
         view={view}
         markets={markets}
@@ -257,10 +289,8 @@ function App() {
         onSearchSelect={openMarket}
         onOpenDashboard={handleOpenMyDashboard}
       />
-      <div className="shell-feed">
-        <FeedTicker onSelectMarket={openMarket} />
-      </div>
-      <main className="shell-main">{page}</main>
+      <FeedTicker onSelectMarket={openMarket} />
+      <main className="pb-14">{page}</main>
     </div>
   )
 }

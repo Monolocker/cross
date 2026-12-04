@@ -5,7 +5,8 @@ interface TimeValueProps {
 }
 
 // One market time, displayed the same way everywhere: UTC first (matching
-// titles and resolution rules), the viewer's local time underneath.
+// titles and resolution rules), the viewer's local time underneath,
+// fainter and smaller. Times are numbers, so they use the mono face.
 function TimeValue({ value }: TimeValueProps) {
   const time = formatTime(value)
 
@@ -15,10 +16,8 @@ function TimeValue({ value }: TimeValueProps) {
 
   return (
     <>
-      <span className="time-utc">{time.utc}</span>
-      {time.local !== null && (
-        <span className="time-local">{time.local}</span>
-      )}
+      <span className="block font-mono tabular-nums">{time.utc}</span>
+      {time.local !== null && <span className="mt-0.5 block font-mono text-xs text-fg-3 tabular-nums">{time.local}</span>}
     </>
   )
 }
