@@ -1,0 +1,33 @@
+{
+  "marketId": "53892",
+  "size": 500,
+  "settlesAt": "2027-01-01T00:00:00Z",
+  "assumptions": [
+    "Buying the outcome's Yes side by crossing the book now (taker orders).",
+    "Each venue's base fee rate; your own tier or discounts may be lower.",
+    "Books as of the times shown; prices can move before an order arrives.",
+    "Prices and fees in dollars per $1 contract."
+  ],
+  "venues": [
+    {
+      "venue": "hyperliquid",
+      "externalId": null,
+      "title": "HYPE touches 80 by Jan 01, 2027 00:00 UTC",
+      "matchLevel": null,
+      "filled": 500,
+      "unfilled": 0,
+      "bestAsk": 0.42378,
+      "mid": 0.42257999999999996,
+      "averagePrice": 0.42894215999999996,
+      "slippage": 0.005162159999999971,
+      "feeNow": 0,
+      "feeIfWins": 0.6,
+      "costPerContract": 0.42894215999999996,
+      "breakEven": 0.4294575090108129,
+      "feeBasis": "No fee to open; 12 bps on the payout at settlement, only if it wins (base 6 bps x2 for deployerFeeScale 1) (base tier)",
+      "warnings": [],
+      "bookTime": "2026-12-03T23:48:43.719000Z",
+      "error": null
+    }
+  ]
+}

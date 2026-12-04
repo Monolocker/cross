@@ -1,0 +1,235 @@
+{
+  "marketId": "39901",
+  "coin": "#399010",
+  "range": "1w",
+  "interval": "1h",
+  "candles": [
+    {
+      "time": "2026-11-18T21:00:00Z",
+      "open": 0.456415,
+      "high": 0.456415,
+      "low": 0.456415,
+      "close": 0.456415,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-18T22:00:00Z",
+      "open": 0.446215,
+      "high": 0.455885,
+      "low": 0.414945,
+      "close": 0.41712,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-18T23:00:00Z",
+      "open": 0.42726,
+      "high": 0.5796,
+      "low": 0.42726,
+      "close": 0.56418,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T00:00:00Z",
+      "open": 0.565835,
+      "high": 0.61905,
+      "low": 0.5648,
+      "close": 0.6088,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T01:00:00Z",
+      "open": 0.629915,
+      "high": 0.6625,
+      "low": 0.52255,
+      "close": 0.60528,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T02:00:00Z",
+      "open": 0.645465,
+      "high": 0.6525,
+      "low": 0.6075,
+      "close": 0.615,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T03:00:00Z",
+      "open": 0.59255,
+      "high": 0.6376,
+      "low": 0.5475,
+      "close": 0.6376,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T04:00:00Z",
+      "open": 0.650005,
+      "high": 0.67885,
+      "low": 0.648345,
+      "close": 0.655005,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T05:00:00Z",
+      "open": 0.645,
+      "high": 0.67705,
+      "low": 0.6375,
+      "close": 0.669105,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T06:00:00Z",
+      "open": 0.68525,
+      "high": 0.748995,
+      "low": 0.68525,
+      "close": 0.748235,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T07:00:00Z",
+      "open": 0.766255,
+      "high": 0.79303,
+      "low": 0.765785,
+      "close": 0.775365,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T08:00:00Z",
+      "open": 0.784695,
+      "high": 0.801285,
+      "low": 0.77864,
+      "close": 0.79,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T09:00:00Z",
+      "open": 0.79,
+      "high": 0.81341,
+      "low": 0.7675,
+      "close": 0.8116,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T10:00:00Z",
+      "open": 0.8011,
+      "high": 0.85909,
+      "low": 0.8011,
+      "close": 0.8503,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T11:00:00Z",
+      "open": 0.8503,
+      "high": 0.89965,
+      "low": 0.8503,
+      "close": 0.89965,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T12:00:00Z",
+      "open": 0.889345,
+      "high": 0.889345,
+      "low": 0.85933,
+      "close": 0.870835,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T13:00:00Z",
+      "open": 0.87116,
+      "high": 0.88095,
+      "low": 0.84007,
+      "close": 0.859785,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T14:00:00Z",
+      "open": 0.8654,
+      "high": 0.96,
+      "low": 0.8625,
+      "close": 0.95428,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T15:00:00Z",
+      "open": 0.96615,
+      "high": 0.9782,
+      "low": 0.665005,
+      "close": 0.70797,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T16:00:00Z",
+      "open": 0.825005,
+      "high": 0.92,
+      "low": 0.71,
+      "close": 0.71,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T17:00:00Z",
+      "open": 0.53305,
+      "high": 0.54,
+      "low": 0.2575,
+      "close": 0.54,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T18:00:00Z",
+      "open": 0.4,
+      "high": 0.535,
+      "low": 0.4,
+      "close": 0.535,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T19:00:00Z",
+      "open": 0.3375,
+      "high": 0.4325,
+      "low": 0.2563,
+      "close": 0.27,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T20:00:00Z",
+      "open": 0.085,
+      "high": 0.1575,
+      "low": 0.00605,
+      "close": 0.00605,
+      "volume": null,
+      "trades": null
+    },
+    {
+      "time": "2026-11-19T21:00:00Z",
+      "open": 0.02,
+      "high": 0.02,
+      "low": 0.02,
+      "close": 0.02,
+      "volume": null,
+      "trades": null
+    }
+  ],
+  "fetchedAt": "2026-12-03T23:48:53.514770Z",
+  "source": "recorded"
+}

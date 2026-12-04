@@ -1,0 +1,250 @@
+---
+name: Cross
+description: A dark, dense trading terminal for comparing and trading prediction markets across HIP-4, Polymarket and Kalshi.
+colors:
+  bg: "#0e1014"
+  bg-sunk: "#0b0d11"
+  surface: "#15181e"
+  raised: "#1b1f27"
+  raised-2: "#1f2430"
+  row-hover: "#181c24"
+  line: "#222731"
+  line-soft: "#1d2129"
+  line-strong: "#2e3440"
+  fg: "#e7e9ee"
+  fg-2: "#c9cdd4"
+  fg-3: "#9aa1ad"
+  fg-4: "#7c8492"
+  primary: "#6e8bff"
+  primary-text: "#9db5ff"
+  primary-soft: "#1e2a4a"
+  primary-tint: "#142036"
+  primary-line: "#27407a"
+  on-primary: "#0b0d12"
+  up: "#3fcf8e"
+  up-text: "#5fdca2"
+  up-soft: "#13291f"
+  down: "#f07167"
+  down-text: "#f59a92"
+  down-soft: "#311816"
+  warn: "#f5b54a"
+  warn-text: "#e4d3b0"
+  warn-soft: "#2e2410"
+  warn-line: "#4a3a17"
+  venue-hl: "#9db5ff"
+  venue-hl-soft: "#1e2a4a"
+  venue-pm: "#f5b54a"
+  venue-pm-soft: "#3a2a12"
+  venue-ks: "#d3d7de"
+  venue-ks-soft: "#262a31"
+typography:
+  title:
+    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "24px"
+    fontWeight: 600
+    lineHeight: "32px"
+  heading:
+    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "16px"
+    fontWeight: 600
+    lineHeight: "24px"
+  body:
+    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: "20px"
+  dense:
+    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: "16px"
+  label:
+    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontSize: "11px"
+    fontWeight: 500
+    lineHeight: "16px"
+    letterSpacing: "0.04em"
+  number:
+    fontFamily: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace"
+    fontFeature: "'tnum' 1"
+rounded:
+  control: "4px"
+  panel: "6px"
+spacing:
+  half: "4px"
+  "1": "8px"
+  "2": "16px"
+  "3": "24px"
+  "4": "32px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.control}"
+    height: "32px"
+    padding: "0 12px"
+  button-secondary:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.control}"
+    height: "32px"
+    padding: "0 12px"
+  button-buy:
+    backgroundColor: "{colors.up}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.control}"
+    height: "36px"
+  button-sell:
+    backgroundColor: "{colors.down}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.control}"
+    height: "36px"
+  table-row:
+    height: "32px"
+    padding: "0 8px"
+  table-header:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.fg-3}"
+    typography: "{typography.label}"
+    height: "32px"
+  panel:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.panel}"
+    padding: "16px"
+  input:
+    backgroundColor: "{colors.bg-sunk}"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.control}"
+    height: "32px"
+    padding: "0 8px"
+---
+
+# Design System: Cross
+
+Status: written in Milestone 0 of the frontend redesign from the owner's brief, on top of the incumbent tokens in `frontend/src/styles/app.css`. Colors are the incumbent values (still the source of truth; `frontend/src/styles/tailwind.css` maps them into Tailwind). The type scale, radii and spacing grid are the target the redesign adopts from Milestone 1 on; the legacy CSS still uses its own sizes until each component migrates. Product truth lives in `PRODUCT.md`.
+
+## Overview
+
+**Creative North Star: "The Quiet Terminal"**
+
+Cross is a trading tool, not a showroom. It reads like a good terminal: dark, dense, calm, every number in the same place every time. Reference points are Hyperliquid's app, Polymarket, Kalshi and bet.hypurr.fun (its news-feed strip and leaderboard): take their information density and clarity, never their branding.
+
+Calm means color carries meaning and nothing else. Green and red say up/down and buy/sell, amber says "be careful", the accent says "you can press this" or "this is selected". Everything else is greyscale on near-black. Decoration that does not help a trader read a number or trust it is removed.
+
+The comparison is the product. Wherever a market appears, its cross-venue price, gap and cost-to-buy should be one glance away, and the data's freshness and book quality are always shown next to the number they qualify.
+
+**Key Characteristics:**
+- Dark, near-black surfaces separated by hairlines, not shadows.
+- Tables as the primary layout pattern.
+- Inter for words, JetBrains Mono with tabular figures for every number.
+- Five type sizes, an 8px grid, two radii.
+- Every data view has a designed loading, empty, error and stale state.
+- Desktop-only by the owner's current preference.
+
+## Colors
+
+Near-black neutrals with three meaning colors and one interactive accent. No gradients, no glow, no purple-AI look.
+
+### Primary
+- **Signal Blue** (#6e8bff, `primary`): interactive and selected states only: primary buttons, focus rings, the selected tab or segment, links. Text-weight variant **Signal Blue Light** (#9db5ff, `primary-text`); selected-row fills **Signal Wash** (#1e2a4a, `primary-soft`) and **Signal Tint** (#142036, `primary-tint`); selected borders `primary-line` (#27407a). Text on a Signal Blue fill is `on-primary` (#0b0d12).
+
+### Meaning colors
+- **Market Green** (#3fcf8e, `up`; text #5fdca2 `up-text`; fill #13291f `up-soft`): price up, positive PnL, buy.
+- **Market Red** (#f07167, `down`; text #f59a92 `down-text`; fill #311816 `down-soft`): price down, negative PnL, sell.
+- **Caution Amber** (#f5b54a, `warn`; text #e4d3b0 `warn-text`; fill #2e2410 `warn-soft`; border #4a3a17 `warn-line`): warnings only: wide or unreliable books, stale data, lookalikes, testnet, comparable-link notes.
+
+### Venue identity
+- **Hyperliquid** (#9db5ff on #1e2a4a), **Polymarket** (#f5b54a on #3a2a12), **Kalshi** (#d3d7de on #262a31). Used only for the small venue badge next to a venue name.
+
+### Sports team colors
+Sports markets color their outcome buttons with each team's own color (for example Detroit Lions vs Atlanta Falcons: buying DET is the Lions' Honolulu blue, buying ATL is the Falcons' red). Team colors are used only as button and badge fills, with white or near-black text chosen to pass AA against that fill (white on #0076B6 is 4.9:1, white on #A71930 is 7.4:1). They are never used as text on the page background (Falcons red on `bg` is 2.6:1). A team with no known color falls back to the green/red buy/sell treatment.
+
+### Neutral
+- **Terminal Black** (#0e1014, `bg`): page background. **Well** (#0b0d11, `bg-sunk`): inputs and recessed areas.
+- **Panel** (#15181e, `surface`): the one panel level. **Raised** (#1b1f27, `raised`) and **Raised 2** (#1f2430, `raised-2`): controls, hover, menus. **Row Hover** (#181c24, `row-hover`).
+- **Hairline** (#222731, `line`), **Soft Hairline** (#1d2129, `line-soft`), **Strong Hairline** (#2e3440, `line-strong`): borders and dividers.
+- **Ink** (#e7e9ee, `fg`), **Ink 2** (#c9cdd4, `fg-2`), **Ink 3** (#9aa1ad, `fg-3`), **Ink 4** (#7c8492, `fg-4`): text, strongest to faintest.
+
+### Named Rules
+**The Meaning Rule.** Green and red mean up/down or buy/sell; amber means warning; Signal Blue means interactive or selected. Sports team colors replace green/red on that market's outcome buttons only. No color is ever decorative.
+
+**The AA Rule.** Every text/background pair meets WCAG AA (4.5:1, or 3:1 for text ≥ 18.66px bold / 24px). Measured on the incumbent tokens: `fg-4` passes on `bg` (5.1:1) and `surface` (4.7:1) but fails on `raised` (4.4:1) and `raised-2` (4.1:1), so `fg-4` is not used on raised surfaces.
+
+**The One Amber Rule.** Amber belongs to warnings. Polymarket's incumbent venue color is the same amber; it is limited to the venue badge, and a distinct Polymarket hue is an open decision for Milestone 1.
+
+## Typography
+
+**UI Font:** Inter (with system-ui, -apple-system, Segoe UI, sans-serif)
+**Number Font:** JetBrains Mono (with ui-monospace, SF Mono, Menlo, monospace), always with `font-variant-numeric: tabular-nums`
+
+**Character:** A neutral grotesk for words and a monospaced face for every figure, so columns of prices, sizes and PnL line up digit for digit.
+
+### Hierarchy (the five sizes; nothing else)
+- **Title** (600, 24px / 32px, `text-xl`): page titles and the headline price on an Event page.
+- **Heading** (600, 16px / 24px, `text-lg`): section and panel headings.
+- **Body** (400, 13px / 20px, `text-base`): default UI text, table cells on comfortable tables.
+- **Dense** (400, 12px / 16px, `text-sm`): dense table cells, meta lines, hints.
+- **Label** (500, 11px / 16px, 0.04em tracking, `text-xs`): table headers, field labels, badges. Uppercase only for table headers.
+
+### Named Rules
+**The Mono Number Rule.** Every number (prices, sizes, PnL, volume, percentages, times, addresses) is JetBrains Mono with tabular figures, right-aligned in tables.
+
+**The Cents Rule.** Prices are cents (63¢). A market price is labelled "implied probability", never "probability" or "chance", and only where the existing logic already shows it (binary payouts with usable books).
+
+**The UTC Rule.** Times show UTC first and the viewer's local time second (the existing `TimeValue` behavior).
+
+## Layout
+
+- **Desktop-only for now.** Designed for 1280–1920px wide browser windows, content max width 1440px with 24px side gutters. Phone widths (390px) are screenshot-tracked so regressions are visible, but mobile layouts are not a goal until the owner asks for them.
+- **8px grid.** Spacing steps are 8 / 16 / 24 / 32px; 4px is allowed only inside dense components (badge padding, icon gaps, table cell padding).
+- **Tables are the main pattern**: sticky headers, right-aligned numbers, row hover (`row-hover`), clear sort indicators, 32px rows (28px allowed for the order book).
+- **Event page**: main column plus a sticky right rail holding the order ticket. Top to bottom in the main column: header (question, rules summary, times, deployer, status), price and chart, venue comparison, order book with depth bars, then lookalikes, linking tools and trader activity.
+- **Shell**: header (brand, primary nav Discover and Portfolio, search, network indicator, wallet; Leaderboard, Deployers and Settings in secondary navigation), then the feed ticker strip (auto-scroll, pauses on hover), then the page.
+- **No cards inside cards.** A panel holds content directly; grouping inside a panel uses hairlines and spacing.
+
+## Elevation & Depth
+
+Flat. Depth comes from tonal steps (`bg` → `surface` → `raised` → `raised-2`) and 1px hairlines, never from shadows. The one exception is floating UI (menus, popovers, dialogs, toasts), which may use a single small shadow so it separates from the content under it.
+
+## Shapes
+
+Two radii: **control** 4px (buttons, inputs, badges, segments) and **panel** 6px (panels, dialogs, popovers). Pills are fully rounded only for status dots and count badges. Borders are 1px hairlines. (Incumbent CSS uses 8px and 12px; they move to 4px and 6px when the shell is rebuilt.)
+
+## Components
+
+Built on shadcn/ui primitives restyled with these tokens (shipping shadcn's default look is a failure), living in `frontend/src/components/ui/`.
+
+- **Buttons**: primary (Signal Blue fill), secondary (raised fill, hairline border), ghost (text only), buy (green or team color), sell (red or team color), danger. 32px tall, 36px for trade actions. Disabled buttons say why (title or adjacent text).
+- **Tabs and segmented controls**: one shared component. Selected = Signal Blue text with a 2px underline (tabs) or `primary-soft` fill (segments).
+- **Tables**: one shared table with sticky header, sortable columns (`aria-sort`), right-aligned numeric columns, keyboard row navigation with arrow keys where rows open something.
+- **Inputs**: `bg-sunk` well, hairline border, Signal Blue focus ring, always a visible `<label>`. Numeric inputs use the number font.
+- **Panels**: `surface` fill, hairline border, 6px radius, 16px padding, heading in the Heading size.
+- **Badges**: label size, control radius. Variants: neutral, venue (HL/PM/KS), link type ("identical", "comparable" + note), book quality, live/stale, warning.
+- **Book quality** (keep all three treatments): tight (≤ 2¢ spread) shows the price normally; wide (2–10¢) shows the price plus a spread hint; unreliable (> 10¢, empty or one-sided) greys the price out and shows an amber warning.
+- **Live / stale badge**: green dot + "Live" while the socket is fresh; amber "Stale" or "Reconnecting" otherwise, with the last update time.
+- **Lookalike warning**: amber notice naming the near-duplicate markets.
+- **Network indicator**: always in the header, impossible to miss. Testnet is an amber badge; mainnet gets its own unmistakable treatment.
+- **Order ticket**: sticky in the Event page's right rail. Its safeguards are visible, not hidden in a tooltip: max order value, the price band around best bid/ask, agent-key expiry, and the active network.
+- **Venue comparison**: each venue's price, link-type badge and cost to buy N contracts side by side, cheapest highlighted (Signal Blue outline and a "Cheapest" badge, not a color fill).
+- **States**: every data view has a skeleton loading state shaped like its content, an empty state that says what to do next, an error state with the reason and a retry, and a stale state that dims the data and says how old it is.
+- **Keyboard**: "/" focuses search, Esc closes panels and dialogs, arrow keys move through tables where it makes sense. Focus rings are always visible (2px Signal Blue, 2px offset).
+
+## Do's and Don'ts
+
+**Do**
+- Use only the tokens in this file (Tailwind exposes nothing else: its default palette, radii and sizes are removed).
+- Right-align numbers and set them in the number font with tabular figures.
+- Put the freshness and book quality next to the number they qualify.
+- Keep the order ticket's safeguards and the network indicator visible at all times.
+- Keep every URL that works today working.
+
+**Don't**
+- Don't use gradients, glow, glassmorphism or purple-AI styling.
+- Don't use shadows for depth on in-page content.
+- Don't nest a panel inside a panel.
+- Don't use color decoratively, or amber for anything but warnings.
+- Don't call a price a "probability" or "chance".
+- Don't add a sixth type size, a third radius, or off-grid spacing.
+- Don't change behavior in `src/features/`, `src/api/`, `src/hooks/`, `src/types/` or `src/utils/`. A new derived value goes in a small pure function next to the component (or ask first).
+- Don't weaken trading safeguards, move the agent key out of sessionStorage, or send a private key to the backend.
+- Don't add Next.js, Redux or another state library; ask before adding any dependency not already approved.

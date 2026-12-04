@@ -1,0 +1,40 @@
+{
+  "address": "0x64ff3e95f57fe707fd9970a9b0fb8e84d3bb7f38",
+  "window": "24h",
+  "windowStart": "2026-12-02T23:49:12.865000Z",
+  "generatedAt": "2026-12-03T23:49:12.865408Z",
+  "complete": true,
+  "historyFrom": "2026-12-02T23:49:12.865000Z",
+  "fillsThrough": "2026-12-03T21:03:30.629000Z",
+  "stats": {
+    "netPnl": 0,
+    "grossPnl": 0,
+    "fees": 0,
+    "volume": 0,
+    "markets": 0,
+    "wins": 0,
+    "losses": 0,
+    "accuracy": null
+  },
+  "biggestWin": null,
+  "pnlSeries": [
+    {
+      "time": "2026-12-02T23:49:12.865000Z",
+      "pnl": 0
+    },
+    {
+      "time": "2026-12-03T23:49:12.865000Z",
+      "pnl": 0
+    }
+  ],
+  "resolved": [],
+  "positions": {
+    "value": 0,
+    "unpriced": 0,
+    "count": 0,
+    "biggest": null,
+    "items": []
+  },
+  "orders": [],
+  "liveError": null
+}

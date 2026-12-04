@@ -1,0 +1,33 @@
+{
+  "marketId": "49300",
+  "size": 500,
+  "settlesAt": "2026-12-04T08:00:00Z",
+  "assumptions": [
+    "Buying the outcome's Yes side by crossing the book now (taker orders).",
+    "Each venue's base fee rate; your own tier or discounts may be lower.",
+    "Books as of the times shown; prices can move before an order arrives.",
+    "Prices and fees in dollars per $1 contract."
+  ],
+  "venues": [
+    {
+      "venue": "hyperliquid",
+      "externalId": null,
+      "title": "ETH above 1850 at Dec 04, 2026 08:00 UTC?",
+      "matchLevel": null,
+      "filled": 500,
+      "unfilled": 0,
+      "bestAsk": 0.99611,
+      "mid": 0.49821000000000004,
+      "averagePrice": 0.99611,
+      "slippage": 0,
+      "feeNow": 0,
+      "feeIfWins": 0.6,
+      "costPerContract": 0.99611,
+      "breakEven": 0.9973067681217461,
+      "feeBasis": "No fee to open; 12 bps on the payout at settlement, only if it wins (base 6 bps x2 for deployerFeeScale 1) (base tier)",
+      "warnings": [],
+      "bookTime": "2026-12-03T23:48:46.451000Z",
+      "error": null
+    }
+  ]
+}

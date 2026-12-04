@@ -1,0 +1,123 @@
+/* Tailwind CSS v4 + shadcn/ui theme (Milestone 0 of the redesign).
+
+   Loaded BEFORE index.css and app.css (see main.tsx). Everything here
+   lives in cascade layers, and the legacy stylesheets are unlayered, so
+   legacy rules always win while both exist. A component that moves to
+   Tailwind must drop its legacy classes at the same time.
+
+   Tailwind's base reset (preflight) is deliberately NOT imported yet:
+   it changes heading sizes, margins, list styles, button backgrounds and
+   default borders across the legacy components. It comes in with the
+   shell rebuild in Milestone 1. See REDESIGN_AUDIT.md, "Tailwind base
+   reset".
+
+   Every color, font and radius below points at the tokens defined in
+   styles/app.css (:root), so there is one source of truth. Tailwind's
+   default palette, radii and type sizes are removed: only these exist. */
+
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+/* Scan only src/ for class names: not the docs, the fixture JSON or the
+   test scripts, whose words would otherwise become (unused) utilities. */
+@import 'tailwindcss/utilities.css' layer(utilities) source('../');
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Only our tokens: no stray red-500 or rounded-2xl. */
+  --color-*: initial;
+  --radius-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+
+  /* Surfaces, darkest to lightest. */
+  --color-bg: var(--bg);
+  --color-bg-sunk: var(--bg-sunk);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-raised-2: var(--raised-2);
+  --color-row-hover: var(--row-hover);
+
+  /* Hairlines. */
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+
+  /* Text, strongest to faintest: text-fg, text-fg-2 ... text-fg-4. */
+  --color-fg: var(--text);
+  --color-fg-2: var(--text-2);
+  --color-fg-3: var(--text-3);
+  --color-fg-4: var(--text-4);
+
+  /* Interactive / selected (app.css --accent). Named "primary" because
+     shadcn/ui reserves "accent" for hover surfaces (below). */
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-primary-text: var(--accent-text);
+  --color-primary-soft: var(--accent-soft);
+  --color-primary-tint: var(--accent-tint);
+  --color-primary-line: var(--accent-line);
+
+  /* Up / buy, down / sell, warning. */
+  --color-up: var(--up);
+  --color-up-text: var(--up-text);
+  --color-up-soft: var(--up-soft);
+  --color-down: var(--down);
+  --color-down-text: var(--down-text);
+  --color-down-soft: var(--down-soft);
+  --color-warn: var(--warn);
+  --color-warn-text: var(--warn-text);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+
+  /* Venue identity. */
+  --color-venue-hl: var(--hl);
+  --color-venue-hl-soft: var(--hl-soft);
+  --color-venue-pm: var(--pm);
+  --color-venue-pm-soft: var(--pm-soft);
+  --color-venue-ks: var(--ks);
+  --color-venue-ks-soft: var(--ks-soft);
+
+  /* shadcn/ui semantic names, mapped onto the same tokens so its
+     components pick up our look instead of shipping its defaults. */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--raised);
+  --color-popover-foreground: var(--text);
+  --color-secondary: var(--raised);
+  --color-secondary-foreground: var(--text-2);
+  --color-muted: var(--raised);
+  --color-muted-foreground: var(--text-3);
+  --color-accent: var(--raised-2);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--down);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--accent);
+
+  /* Type. Both families are loaded in index.html. */
+  --font-sans: var(--font);
+  --font-mono: var(--mono);
+
+  /* The fixed five-step type scale (DESIGN.md). Defined now, adopted
+     from Milestone 1 on; the legacy CSS still uses its own sizes. */
+  --text-xs: 11px;
+  --text-xs--line-height: 16px;
+  --text-sm: 12px;
+  --text-sm--line-height: 16px;
+  --text-base: 13px;
+  --text-base--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 24px;
+  --text-xl--line-height: 32px;
+
+  /* Radii (app.css --radius-sm / --radius). Named to avoid clashing
+     with those variables. */
+  --radius-control: var(--radius-sm);
+  --radius-panel: var(--radius);
+}

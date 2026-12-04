@@ -1,0 +1,45 @@
+{
+  "id": "23276",
+  "name": "template:sportsContestParticipant2",
+  "question": "Crystal Palace",
+  "description": "participant:Crystal Palace",
+  "status": "settled",
+  "eventAt": null,
+  "resolvesBy": null,
+  "quoteToken": "USDC",
+  "venue": "out",
+  "sides": [
+    {
+      "index": 0,
+      "label": "Yes",
+      "coin": "#232760",
+      "price": null
+    },
+    {
+      "index": 1,
+      "label": "No",
+      "coin": "#232761",
+      "price": null
+    }
+  ],
+  "volume24h": null,
+  "price24hAgo": null,
+  "change24h": null,
+  "book": null,
+  "payout": "binary",
+  "parent": null,
+  "category": null,
+  "underlying": null,
+  "lookalikes": [],
+  "spec": {
+    "participant": "Crystal Palace"
+  },
+  "deployer": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+  "questionGroup": null,
+  "settlement": {
+    "settleFraction": 0,
+    "details": "template",
+    "winningSideIndex": 1
+  },
+  "rules": "This outcome resolves to Yes if Crystal Palace is the sole winner of the Contest under the parent question's rules, and otherwise resolves to No."
+}

@@ -1,0 +1,191 @@
+// Captures real responses from the local backend (and the few Hyperliquid
+// calls the browser makes itself) into tests/fixtures/, for repeatable
+// Playwright screenshots in fixture mode (see tests/fixture-mode/).
+//
+// Run with the backend up:   node tests/fixtures/capture.mjs
+//
+// Read-only: it never calls POST /links or DELETE /links/{id}. Fixture
+// mode answers those with canned responses instead.
+
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const API = 'http://127.0.0.1:8000'
+const HL_MAINNET = 'https://api.hyperliquid.xyz/info'
+const HL_TESTNET = 'https://api.hyperliquid-testnet.xyz/info'
+const OUT = dirname(fileURLToPath(import.meta.url))
+
+// Markets chosen for the states the redesign has to cover. Ids are from
+// the live backend at capture time; if one disappears, pick a new one
+// with the same property and update this list.
+const MARKETS = {
+  // Open binary, tight book, sports (team colors: ATL vs DET).
+  tightSports: '53183',
+  // Open binary, tight book, price market.
+  tightPrice: '53892',
+  // Open binary, wide (2–10¢) book.
+  wide: '49844',
+  // Open binary, unreliable book (bid/ask ~99¢ apart).
+  unreliable: '49300',
+  // One outcome of a multi-outcome question (2027 NFL winner, question 200).
+  multiOutcome: '1488',
+  // Sibling outcome of the same question.
+  multiOutcomeSibling: '1489',
+  // Settled, linked to both Kalshi and Polymarket ("comparable").
+  settledLinked: '23276',
+  // Settled HL market whose Polymarket link is still active.
+  linkedActiveElsewhere: '39901',
+  // Open market with lookalikes.
+  lookalikes: '49388',
+}
+
+// Multi-outcome questions whose suggestions are captured.
+const QUESTIONS = ['200', '769']
+
+const CANDLE_RANGES = ['1d', '1w', '1m', 'all']
+const DEFAULT_RANGE = '1w'
+const DEFAULT_SIZE = 500
+const LEADERBOARD_WINDOWS = ['24h', '7d', '30d', 'all']
+const LEADERBOARD_LIMIT = 100
+
+const routes = {}
+const failures = []
+
+function fileFor(path) {
+  // "/markets/53183/book?side=0" -> "backend/markets_53183_book__side-0.json"
+  const name = path
+    .replace(/^\//, '')
+    .replace(/\?/, '__')
+    .replace(/[=]/g, '-')
+    .replace(/[&]/g, '_')
+    .replace(/[^a-zA-Z0-9_.-]/g, '_')
+  return `backend/${name || 'root'}.json`
+}
+
+async function save(relative, data) {
+  const target = join(OUT, relative)
+  await mkdir(dirname(target), { recursive: true })
+  await writeFile(target, JSON.stringify(data, null, 2) + '\n')
+}
+
+async function capture(path, timeoutMs = 60_000) {
+  if (path in routes) return routes[path].body
+  try {
+    const response = await fetch(API + path, { signal: AbortSignal.timeout(timeoutMs) })
+    const body = await response.json()
+    const file = fileFor(path)
+    await save(file, body)
+    routes[path] = { status: response.status, file, body }
+    const mark = response.ok ? 'ok ' : `${response.status}`
+    console.log(`${mark}  ${path}`)
+    return body
+  } catch (error) {
+    failures.push(`${path}: ${error.message}`)
+    console.log(`ERR  ${path}: ${error.message}`)
+    return null
+  }
+}
+
+async function postInfo(url, body) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(60_000),
+  })
+  if (!response.ok) throw new Error(`${url} ${body.type}: HTTP ${response.status}`)
+  return response.json()
+}
+
+const capturedAt = new Date().toISOString()
+
+// Shared lists.
+await capture('/health')
+const markets = (await capture('/markets')) ?? []
+await capture('/elsewhere')
+await capture('/deployers')
+await capture('/feed')
+await capture('/testnet/outcomes')
+
+// Per-market endpoints.
+for (const id of Object.values(MARKETS)) {
+  const detail = await capture(`/markets/${id}`)
+  await capture(`/markets/${id}/elsewhere`)
+  await capture(`/markets/${id}/links`)
+  const open = detail !== null && detail.status === 'open'
+  const ranges = id === MARKETS.tightSports ? CANDLE_RANGES : [DEFAULT_RANGE]
+  for (const range of ranges) await capture(`/markets/${id}/candles?range=${range}`)
+  if (open) {
+    await capture(`/markets/${id}/execution?size=${DEFAULT_SIZE}`)
+    for (const side of [0, 1]) await capture(`/markets/${id}/book?side=${side}`)
+  }
+}
+// One extra execution size, to show a size change.
+await capture(`/markets/${MARKETS.tightSports}/execution?size=100`)
+
+// Multi-outcome suggestions (slow: the backend searches two venues).
+for (const question of QUESTIONS) await capture(`/questions/${question}/suggestions`, 120_000)
+
+// Manual-link lookups.
+await capture(`/venues/kalshi/lookup?ref=${encodeURIComponent('Atlanta Falcons Detroit Lions')}`, 120_000)
+await capture(`/venues/polymarket/lookup?ref=${encodeURIComponent('Atlanta Falcons Detroit Lions')}`, 120_000)
+
+// Leaderboard (every window) and the top trader's dashboard.
+let topTrader = null
+for (const window of LEADERBOARD_WINDOWS) {
+  const board = await capture(`/leaderboard?window=${window}&limit=${LEADERBOARD_LIMIT}`)
+  if (window === '7d' && board?.rows?.length > 0) topTrader = board.rows[0].address
+}
+if (topTrader !== null) {
+  for (const window of LEADERBOARD_WINDOWS) await capture(`/traders/${topTrader}?window=${window}`)
+}
+
+// Hyperliquid: the l2Book snapshots the WebSocket stub replays (mainnet
+// book socket), and the testnet /info calls the order ticket makes.
+const wsBooks = {}
+for (const id of [MARKETS.tightSports, MARKETS.tightPrice, MARKETS.wide, MARKETS.unreliable, MARKETS.multiOutcome]) {
+  const market = markets.find((m) => m.id === id)
+  if (market === undefined) continue
+  for (const side of market.sides) {
+    try {
+      wsBooks[side.coin] = await postInfo(HL_MAINNET, { type: 'l2Book', coin: side.coin })
+      console.log(`ok   ws l2Book ${side.coin}`)
+    } catch (error) {
+      failures.push(`ws l2Book ${side.coin}: ${error.message}`)
+    }
+  }
+}
+await save('hyperliquid/ws-l2book.json', wsBooks)
+
+const testnetInfo = {}
+try {
+  testnetInfo.spotMetaAndAssetCtxs = 'hyperliquid/testnet-spotMetaAndAssetCtxs.json'
+  await save(testnetInfo.spotMetaAndAssetCtxs, await postInfo(HL_TESTNET, { type: 'spotMetaAndAssetCtxs' }))
+  console.log('ok   testnet spotMetaAndAssetCtxs')
+} catch (error) {
+  failures.push(`testnet spotMetaAndAssetCtxs: ${error.message}`)
+}
+
+const manifest = {
+  capturedAt,
+  // Fixture mode freezes the page clock here, after every timestamp in
+  // the fixtures, so no "updated … ago" reads as being in the future.
+  finishedAt: new Date().toISOString(),
+  apiBase: API,
+  markets: MARKETS,
+  questions: QUESTIONS,
+  topTrader,
+  routes: Object.fromEntries(Object.entries(routes).map(([path, { status, file }]) => [path, { status, file }])),
+  hyperliquid: {
+    wsBooks: 'hyperliquid/ws-l2book.json',
+    testnetInfo,
+  },
+}
+await save('manifest.json', manifest)
+
+console.log(`\n${Object.keys(routes).length} backend responses saved, captured at ${capturedAt}`)
+if (failures.length > 0) {
+  console.log(`${failures.length} failures:\n  ${failures.join('\n  ')}`)
+  process.exitCode = 1
+}

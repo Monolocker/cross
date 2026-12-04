@@ -23,3 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
+
+# Fixture mode: generated playwright-cli installer, throwaway screenshots
+tests/fixture-mode/.generated/
+tests/screenshots/latest/
+tests/screenshots/diff/

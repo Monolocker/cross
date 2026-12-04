@@ -1,0 +1,20 @@
+[
+  {
+    "id": 7,
+    "marketId": "23276",
+    "venue": "kalshi",
+    "externalId": "KXUELGAME-26NOV05CRYTSG-CRY",
+    "matchLevel": "comparable",
+    "note": "Cancelled or moved >48h: Kalshi settles at a 'fair price'; Hyperliquid's Draw resolves Yes.",
+    "createdAt": "2026-11-04T21:23:26.829590Z"
+  },
+  {
+    "id": 4,
+    "marketId": "23276",
+    "venue": "polymarket",
+    "externalId": "6061110",
+    "matchLevel": "comparable",
+    "note": "Cancelled match: Hyperliquid's Draw resolves Yes; Polymarket resolves every market No. No result within 24h: Polymarket 50-50 or Draw; Hyperliquid waits 7 days.",
+    "createdAt": "2026-11-04T21:23:26.817263Z"
+  }
+]

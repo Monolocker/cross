@@ -1,0 +1,102 @@
+[
+  {
+    "venue": "out",
+    "address": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+    "operatorCount": 3,
+    "marketCount": 199,
+    "questionCount": 30,
+    "volume24h": 23282490,
+    "bookQuality": {
+      "tight": 152,
+      "wide": 8,
+      "unreliable": 36,
+      "unknown": 3
+    },
+    "categories": {
+      "price": 29,
+      "sports": 166,
+      "economics": 4
+    },
+    "nextEventAt": "2026-12-04T00:00:00Z",
+    "topMarketId": "53191",
+    "topMarketQuestion": "NFL Regular Season: New England Patriots v Buffalo Bills"
+  },
+  {
+    "venue": "",
+    "address": null,
+    "operatorCount": 0,
+    "marketCount": 8,
+    "questionCount": 1,
+    "volume24h": 218514,
+    "bookQuality": {
+      "tight": 1,
+      "wide": 3,
+      "unreliable": 4,
+      "unknown": 0
+    },
+    "categories": {
+      "uncategorized": 8
+    },
+    "nextEventAt": "2026-12-04T06:00:00Z",
+    "topMarketId": "56673",
+    "topMarketQuestion": "Will BTC be above 56796 at Dec 04, 2026 06:00 UTC?"
+  },
+  {
+    "venue": "skew",
+    "address": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
+    "operatorCount": 1,
+    "marketCount": 107,
+    "questionCount": 0,
+    "volume24h": 2319,
+    "bookQuality": {
+      "tight": 2,
+      "wide": 35,
+      "unreliable": 70,
+      "unknown": 0
+    },
+    "categories": {
+      "price": 107
+    },
+    "nextEventAt": "2026-12-04T00:00:00Z",
+    "topMarketId": "56203",
+    "topMarketQuestion": "xyz:XYZ100 above 26915 at Dec 09, 2026 21:00 UTC?"
+  },
+  {
+    "venue": "fox",
+    "address": "0x10f32d13169dace9fa37ad7dcdc9071c290f3c11",
+    "operatorCount": 1,
+    "marketCount": 10,
+    "questionCount": 0,
+    "volume24h": 2116,
+    "bookQuality": {
+      "tight": 0,
+      "wide": 3,
+      "unreliable": 5,
+      "unknown": 2
+    },
+    "categories": {
+      "price": 10
+    },
+    "nextEventAt": "2026-12-03T23:50:00Z",
+    "topMarketId": "57505",
+    "topMarketQuestion": "BTC above 51300 at Dec 04, 2026 21:00 UTC?"
+  },
+  {
+    "venue": "txyz",
+    "address": "0x7aca09667816a4817b8bc697fb239ad42ff9f553",
+    "operatorCount": 2,
+    "marketCount": 0,
+    "questionCount": 0,
+    "volume24h": 0,
+    "bookQuality": {
+      "tight": 0,
+      "wide": 0,
+      "unreliable": 0,
+      "unknown": 0
+    },
+    "categories": {},
+    "nextEventAt": null,
+    "topMarketId": null,
+    "topMarketQuestion": null
+  }
+]

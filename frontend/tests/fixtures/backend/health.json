@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "bookSweep": {
+    "coinsTracked": 326,
+    "lastCompletedAt": "2026-12-03T23:47:02.777325Z",
+    "lastFailures": 3
+  },
+  "history": {
+    "lastRecordedAt": "2026-12-03T23:45:00Z",
+    "lastBatch": 329,
+    "slotsRecorded": 38,
+    "settlementsRecorded": 163,
+    "pendingSettlements": 0,
+    "fileBytes": 2122407936
+  },
+  "tradeWatch": {
+    "connected": true,
+    "subscriptions": 648,
+    "tradesSeen": 193446,
+    "tradersKnown": 2949,
+    "lastTradeAt": "2026-12-03T23:48:31.884000Z"
+  },
+  "fillCollect": {
+    "weightPerMinute": 500,
+    "tradersCollected": 2688,
+    "tradersDue": 46,
+    "needsBackfill": 0,
+    "largestPassFills": 15972,
+    "fillsStored": 256859,
+    "lastFetchAt": "2026-12-03T23:48:30.180918Z"
+  }
+}

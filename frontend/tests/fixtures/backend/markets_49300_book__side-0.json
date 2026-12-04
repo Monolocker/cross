@@ -1,0 +1,47 @@
+{
+  "coin": "#493000",
+  "sideIndex": 0,
+  "fetchedAt": "2026-12-03T23:48:46.451000Z",
+  "bids": [
+    {
+      "price": 0.00031,
+      "size": 3549,
+      "orders": 1
+    },
+    {
+      "price": 0.00025,
+      "size": 28000,
+      "orders": 7
+    }
+  ],
+  "asks": [
+    {
+      "price": 0.99611,
+      "size": 643,
+      "orders": 1
+    },
+    {
+      "price": 0.99667,
+      "size": 2407,
+      "orders": 7
+    },
+    {
+      "price": 0.9979,
+      "size": 953,
+      "orders": 1
+    },
+    {
+      "price": 0.999,
+      "size": 1000,
+      "orders": 1
+    },
+    {
+      "price": 0.99975,
+      "size": 28000,
+      "orders": 7
+    }
+  ],
+  "bestBid": 0.00031,
+  "bestAsk": 0.99611,
+  "spread": 0.9958
+}

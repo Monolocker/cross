@@ -1,0 +1,221 @@
+# Redesign audit (Milestone 0)
+
+Snapshot of the frontend at commit `aebb183` ("clean up dead components…"), written before any visual change. It lists every component, the CSS it depends on, the UI primitives it builds by hand, and how it migrates to Tailwind v4 + shadcn/ui. The rules the migration follows are in [../DESIGN.md](../DESIGN.md); product truth is in [../PRODUCT.md](../PRODUCT.md).
+
+## 1. Where things stand
+
+A first dark redesign already landed (commits `581bced` … `aebb183`): every page uses the dark tokens in `src/styles/app.css`, and the old light components are re-tinted with `.legacy-dark` overrides. So the app is not light-themed any more, but the jank the brief describes is real:
+
+| Problem | Evidence |
+|---|---|
+| Two stylesheets fighting | `src/index.css` (1,344 lines, old light theme: Arial, 49 unique hex colors, rem sizes) loads first; `src/styles/app.css` (2,615 lines, dark tokens) loads second and overrides it. 119 `.legacy-dark …` rules exist only to re-color index.css. |
+| Shared class names defined twice | 115 of index.css's 161 class names are styled again in app.css (most through `.legacy-dark`) (e.g. `side-toggle-button`, `detail-note`, `book-table`, `price-chart-*`, `order-ticket-*`, `account-table`, `wallet-*`). Which rule wins depends on load order and specificity. |
+| No type scale | 21 distinct font sizes: 12px ×34, 13px ×25, 11px ×22, 0.85rem ×18, 0.9rem ×12, 0.8rem ×11, 14px ×8, 15px ×5, 0.75rem ×5, 16px ×2, and 10, 18, 20, 24, 26, 28px, 1.75rem, 0.8em once each. |
+| No radius scale | 12 distinct radii: 3, 4, 5, 6, 7, 8, 9px, 50%, 999px, `--radius` (12px), `--radius-sm` (8px), 0. |
+| No shared primitives | ~14 button classes, 4 tab/segment systems, 6 table systems, ~14 notice/callout classes and ~12 badge classes (section 4). |
+| Desktop-only | 2 media queries (both `max-width: 800px`, in index.css). At 390px the page overflows to 837px wide and the Discover table collapses to a sliver (see `tests/screenshots/baseline/*@390.png`). The owner prefers desktop-only for now. |
+| Hand-rolled routing | `App.tsx` keeps the view in React state and listens to `popstate`. Only `?market=` and `?trader=&window=` are in the URL; Portfolio, Leaderboard, Deployers and Settings have no URL, so refresh or a shared link always lands on Discover (section 6). |
+| No keyboard layer | No "/" to focus search, no Esc handling, no arrow-key table navigation anywhere. |
+| Copy rule broken once | `event/EventPage.tsx:224` labels the price "Market-implied chance" (the rule is "implied probability"). |
+
+Good things to keep: the token set in app.css is coherent and passes AA almost everywhere (section 7), every number already uses JetBrains Mono, tables already right-align numbers, book-quality, live/stale, lookalike and identical/comparable treatments all exist, and loading skeletons exist on Discover, Leaderboard and Deployers.
+
+## 2. Stylesheets
+
+### src/index.css (old light theme, 1,344 lines)
+Styles the components that predate the dark redesign: market metadata, `detail-*`, `side-toggle*`, order book (`book-*`, `depth-cell`, `live-*`), price chart (`price-chart-*`), `elsewhere-*`, `lookalike-*`, `suggestion*`, `lookup-*`, feed strip internals (`feed-row`, `feed-track`, `feed-viewport`, the scroll animation), `order-ticket-*`, `trading-key-*`, `wallet-*`, `account-*`, `close-panel-*`, `leaderboard-*`, `trader-*`, `time-utc`/`time-local`. Arial body font and a light `body` background (overridden by app.css).
+
+### src/styles/app.css (dark redesign, 2,615 lines)
+| Lines | Section |
+|---|---|
+| 1–60 | Tokens (`:root`): surfaces, lines, text-1…4, accent, up/down/warn, venue colors, fonts, radii, page width |
+| 61–116 | Base: body, focus ring, `.muted` `.small` `.mono` `.num` `.up` `.down` `.warn` `.visually-hidden` |
+| 117–398 | Shell: header, nav, search, wallet, feed strip |
+| 399–712 | Page frame and shared pieces: `page`, `page-head`, `card*`, `button*`, `icon-button`, `link-button`, `pill`, `tag`, `chip*`, `segmented*`, `tabs`/`tab`, `callout*`, `stat*`, `kv`, `fold*`, `breadcrumb*`, `skeleton*` |
+| 713–1163 | Discover: filters, the market table (`dt-*`), loading, rail |
+| 1164–1711 | Event page: header, grid, sticky ticket, venue comparison (`vc-*`), ticket (`outcome*`, `trade-*`), folded sections |
+| 1712–1986 | `.legacy-dark` re-tints for PriceChart, OrderBookPanel, LookalikesSection, ElsewhereSection and its linking panels |
+| 1987–2488 | Portfolio, Leaderboard, Deployers, positions/orders/history tables, ClosePanel, OrderTicket, TraderAddress, TraderActivity, TraderPnlChart |
+| 2489–2615 | Settings |
+
+### src/styles/tailwind.css (new in M0)
+Tailwind's theme and utilities in cascade layers, `tw-animate-css`, and an `@theme inline` block that maps every app.css token into Tailwind names (section 5). Tailwind's default palette, radii, type sizes and fonts are removed, so only our tokens exist as utilities.
+
+## 3. Component inventory
+
+Legend for CSS columns: **old** = classes defined only in index.css; **both** = defined in index.css and redefined in app.css; **new** = app.css only. "Primitives" lists what the component builds by hand that a shared component should own. "Target" is the milestone and shared primitives it moves to (milestones as proposed in section 8).
+
+### Shell
+| Component | Lines | Renders | CSS | Primitives built by hand | Target |
+|---|---|---|---|---|---|
+| `App.tsx` | 267 | View state, URL sync (popstate), page switch, "Loading market…" / "Market unavailable" state | new: `shell*`, `page`, `card`, `empty-state`, `button--secondary` | page frame, empty state, button | M1: shell layout, router decision, `EmptyState` |
+| `AppHeader.tsx` | 81 | Brand, nav (4 pages), search, testnet pill, wallet, settings icon | new: `shell-*`, `pill--warn`, `icon-button` | nav links, icon button, pill | M1: primary nav (Discover, Portfolio) + secondary menu (Leaderboard, Deployers, Settings), `NetworkBadge`, shadcn `DropdownMenu` |
+| `NavSearch.tsx` | 92 | Search input + result popover | both: `nav-search*` | input, popover list, no keyboard nav | M1: shadcn `Command`/`Popover`, "/" shortcut, arrow keys, Esc |
+| `WalletButton.tsx` | 80 | Connect / account / picker | old: `wallet-icon`; both: `wallet-*` | buttons ×5, popover picker | M1: `Button`, `DropdownMenu` |
+| `FeedTicker.tsx` | 157 | Auto-scrolling feed strip, pauses on hover | old: `feed-row`, `feed-track`, `feed-viewport` (+ animation); both: `feed-*` | none (keep as is) | M1: restyle only; behavior unchanged |
+
+### Discover
+| Component | Lines | Renders | CSS | Primitives built by hand | Target |
+|---|---|---|---|---|---|
+| `discover/DiscoverPage.tsx` | 389 | Tabs (All, Price gaps, Watchlist), category chips, deployer/closes/sort selects, table, rail (price gaps, movers) | new: `filter-bar`, `chip*`, `select-field*`, `tabs`, `discover-*`, `rail-*`, `skeleton*`, `notice` | tabs ×2, chips, selects ×5, skeletons, notices | M2: `Tabs`, `FilterChip`, `Select`, active-filter chips, `Skeleton` |
+| `discover/DiscoverTable.tsx` | 294 | Market table grouped by question, best-venue cell, gap badge, venue chips, "Show all" | new: `dt*`, `venue-chip*`, `tag--warn`, `gap`, `rules`; both: `num` | table, row buttons, tags | M2: shared `DataTable` (sticky header, sorting, arrow keys), `VenueBadge`, `GapBadge` |
+| `ChangeBadge.tsx` | 17 | "+5.4 pts" up/down | both: `change-badge`; new: `up`/`down` | badge | M2: `Badge` variant |
+
+### Event page
+| Component | Lines | Renders | CSS | Primitives built by hand | Target |
+|---|---|---|---|---|---|
+| `event/EventPage.tsx` | 390 | Breadcrumb, header, meta chips, stat strip, venue comparison, chart, book, rules/spec/links folds, ticket rail, "About this market" | new: `ev-*`, `breadcrumb*`, `meta-chip*`, `stat*`, `kv*`, `fold*`, `callout--warn`, `card*`, `legacy-dark` | buttons ×3, folds (details), stat strip, chips | M3: page grid (main + sticky rail), `Stat`, `Collapsible`, `Badge`; fix "Market-implied chance" → "implied probability" |
+| `event/VenueComparison.tsx` | 267 | Venue rows: price, match badge, cost to buy N, size presets, cheapest highlight | new: `vc-*`, `match--*`, `venue-badge`, `best-badge`, `segmented*`, `inline-field`, `side-pill`, `verdict`; both: `num` | table, segmented control, input, badges ×7, button | M3: `DataTable`, `SegmentedControl`, `Input`, `LinkTypeBadge`, `VenueBadge`, cheapest highlight |
+| `event/TradePanel.tsx` | 161 | Venue tabs (HL / PM soon / KS soon), Buy/Sell tabs, outcome buttons, contracts input, summary, "Mainnet orders not enabled yet", "Open the testnet ticket" | new: `trade-tab*`, `outcome*`, `segmented--full`, `stacked-field`, `summary`, `callout--*`, `button--primary/block` | tabs ×4, outcome buttons, input, button ×5 | M4: `Tabs`, `OutcomeButton` (team colors), `Input`, `Button`; safeguards and network stay visible |
+| `PriceChart.tsx` | 310 | Hand-built SVG price + volume chart, range toggle, hover readout | old: `price-chart`, `side-toggle`; both: `price-chart-*`, `detail-*`, `side-toggle-button*` | toggle group, readout | M3: restyle SVG with tokens, `SegmentedControl` for ranges |
+| `OrderBookPanel.tsx` | 314 | Snapshot then live socket book, side toggle, live badge, best bid/ask/spread, depth bars | old: `book-side`, `book-summary`, `depth-cell`, `live-dot`, `order-book-body*`, `side-toggle`; both: `book-table`, `live-*`, `market-metadata`, `order-book`, `detail-*` | table ×2, toggle, live badge, stats | M3: `DataTable` (dense), `SegmentedControl`, `LiveBadge`, `Stat`; depth bars kept (`--depth`) |
+| `BookQualityNote.tsx` | 43 | Wide spread hint / unreliable warning | both: `book-note*` | notice | M3: `BookQuality` badge + note (tight / wide / unreliable treatments kept) |
+| `TimeValue.tsx` | 25 | UTC + local time | old: `time-utc`; both: `time-local` | none | M1: restyle only |
+| `LookalikesSection.tsx` | 58 | Similar markets with differing rules | old: `lookalike-header/list`; both: `lookalike*`, `detail-*`, `side-toggle-button` | button, list | M5: `Callout` (warn), list |
+| `ElsewhereSection.tsx` | 209 | Venue links list, remove, find on other venues, manual link | old: `elsewhere-*`, `match-badge`, `side-toggle`; both: `elsewhere-*`, `detail-*`, `section-heading` | buttons ×3, badges, panel | M5: `LinkTypeBadge`, `Button`, `Dialog`/`Sheet` for the linking tools |
+| `SuggestionsPanel.tsx` | 140 | Candidate matches per venue with rules | old: `elsewhere-header`, `suggestion-rules`; both: `suggestion*` | table, buttons, panel | M5: `DataTable`, `Callout` |
+| `ManualLinkPanel.tsx` | 160 | Paste a market, look it up, confirm | old: `lookup-*`, `side-toggle`, `suggestion-rules`; both: `lookup-result*`, `suggestion*` | input, toggle, buttons ×3 | M5: `Input`, `SegmentedControl`, `Button` |
+| `LinkConfirmForm.tsx` | 85 | Pick identical/comparable, write note, confirm | old: `suggestion-note`; both: `suggestion-*`, `detail-note*` | radio inputs, button | M5: `RadioGroup`, `Textarea`, `Button` |
+
+### Portfolio and trading
+| Component | Lines | Renders | CSS | Primitives built by hand | Target |
+|---|---|---|---|---|---|
+| `AccountPage.tsx` | 312 | Portfolio: stats, tabs (Positions, Open Orders, Trade History, Order History), side/market filters, testnet ticket fold | new: `account-*`, `tabs`/`tab*`, `stat*`, `callout--warn`, `fold*`, `select-field`, `pill--warn`; both: `pnl*` | tabs, selects ×2, stats, fold | M6: `Tabs`, `Select`, `Stat`, `DataTable` |
+| `PositionsTable.tsx` | 92 | Positions, sort, Sell / Close All | old: `account-market`, `account-sort`; both: `account-*`, `history-*`, `num` | table, buttons ×3, badge | M6: `DataTable` |
+| `OpenOrdersTable.tsx` | 85 | Open orders with Cancel | old: `trading-key-message`; both: `account-*`, `history-*`, `num` | table, button | M6: `DataTable` |
+| `HistoryTables.tsx` | 86 | Trade and order history | both: `account-*`, `history-*`, `num` | table ×2 | M6: `DataTable` |
+| `ClosePanel.tsx` | 164 | Confirm Sell / Close All with exact orders and slippage | old: `close-panel-*`, `order-ticket-quote`, `trading-key-error`; both: `close-panel`, `account-*`, `wallet-*` | panel, input, buttons ×5 | M6: shadcn `Dialog` (Esc closes), `Input`, `Button`; safeguards unchanged |
+| `OrderTicket.tsx` | 326 | Testnet ticket: market search, side, price, size, review, send, results | old: `order-ticket-*` (9), `trading-key-*`; both: `order-ticket-*` (12), `wallet-*` | buttons ×12, inputs ×5, select, preview | M4: `Input`, `Select`, `Button`, `Callout`; max order value, price band, key expiry and network stay enforced and visible |
+
+### Leaderboard, Deployers, Settings
+| Component | Lines | Renders | CSS | Primitives built by hand | Target |
+|---|---|---|---|---|---|
+| `LeaderboardPage.tsx` | 262 | Window switcher, stats, ranked table with row details, rail | new: `dt*`, `segmented*`, `lb-*`, `rank`, `rail-*`, `skeleton*`, `live*`; both: `pnl*`, `num`, `visually-hidden` | table, segmented, skeletons, button | M7: `DataTable`, `SegmentedControl` (24h/7d/30d/All-time "since <date>"), `Skeleton` |
+| `TraderDashboard.tsx` | 214 | Breadcrumb, headline stats, PnL chart, activity tabs | new: `ev-*`, `breadcrumb*`, `segmented*`, `stat*`, `kv*`, `trader-*`, `callout--warn`, `legacy-dark` | segmented, stats, buttons ×3 | M7: `SegmentedControl`, `Stat`, `Breadcrumb` |
+| `TraderPnlChart.tsx` | 101 | SVG cumulative PnL chart | both: `trader-chart*`, `price-chart-*`, `pnl*` | none | M7: restyle SVG |
+| `TraderActivity.tsx` | 248 | Tabs: positions, orders, fills, markets | old: `side-toggle`, `trader-activity-table`, `trader-market-cell`; both: `leaderboard-*`, `trader-*`, `pnl*` | tables ×4, tabs ×5 | M7: `Tabs`, `DataTable` |
+| `TraderAddress.tsx` | 76 | Short address, copy, explorer link | both: `trader-address*` | buttons ×2 | M7: `AddressChip` (copy + explorer) |
+| `DeployerDirectory.tsx` | 199 | Deployer table, quality bar, category chips | new: `dt*`, `cat-chip*`, `tag--accent`, `stat*`, `skeleton*`; both: `quality-bar`, `num` | table, chips, skeletons | M7: `DataTable`, `Badge` |
+| `SettingsPage.tsx` | 157 | Wallet card, trading key, rail | old: `trading-key-heading`; new: `settings-*`, `wallet-option*`, `status-pill*`, `callout--*`, `card*`, `kv` | buttons ×2, pills ×6 | M7: `Panel`, `Badge`, `Button` |
+| `TradingKeyPanel.tsx` | 110 | Approve / check / test / forget key | old: `trading-key-heading`; new: `button--*`, `callout--*`, `status-pill*`, `settings-*` | buttons ×4, pills ×3 | M7: `Button`, `Badge`, `Callout`; expiry stays visible |
+
+## 4. Primitives re-implemented today
+
+| Primitive | Hand-built variants today | Replace with |
+|---|---|---|
+| Button | `button` (+ `--primary`, `--secondary`, `--danger`, `--sm`, `--block`, `--on`), `icon-button`, `link-button`, `side-toggle-button`, `shell-nav-link`, `breadcrumb-link`, `dt-title`, `chip`, `cat-chip`, `outcome`, `trade-tab`, `tab`, `segmented-item`, `trader-address-button`, `wallet-*`, `elsewhere-remove` | `ui/button.tsx` (shadcn, restyled): primary, secondary, ghost, buy, sell, danger, icon; sizes sm/md/lg |
+| Tabs / segments | `tabs`+`tab` (Discover, Portfolio), `trade-tabs`+`trade-tab` (ticket), `segmented`+`segmented-item` (Leaderboard, Trader, VenueComparison, TradePanel), `side-toggle`+`side-toggle-button` (book, chart, Elsewhere, Lookalikes, TraderActivity, ManualLink) | `ui/tabs.tsx` (shadcn Tabs) and one `SegmentedControl` (shadcn ToggleGroup) |
+| Table | `dt` (Discover, Leaderboard, Deployers), `book-table`, `account-table` (positions, orders, history), `leaderboard-table` (TraderActivity), `vc` (VenueComparison), `suggestion-pairs` | one `DataTable` on shadcn `Table`: sticky header, `aria-sort` sorting, right-aligned numeric columns, row hover, optional arrow-key row navigation, dense variant |
+| Notice / callout | `callout` (+`--warn`, `--info`, `--error`, `--neutral`), `notice`, `detail-note` (+`--error`), `card-message` (+`--error`), `book-note` (+`--wide`, `--unreliable`), `rail-note` (+`--error`), `trading-key-error`, `trading-key-message`, `wallet-error`, `elsewhere-note`, `suggestion-note`, `trade-note`, `vc-note`, `vc-error` | `Callout` (info, warn, error) + `InlineError` |
+| Badge / pill | `pill` (+`--warn`), `status-pill` (+`--ok`), `tag` (+`--warn`, `--accent`), `meta-chip` (+`--warn`), `match` (+`--identical`, `--comparable`, `--source`), `match-badge`, `venue-badge`, `venue-chip`, `best-badge`, `side-pill`, `change-badge`, `live-badge`, `account-badge` | shadcn `Badge` with variants: neutral, venue, link type, book quality, live/stale, warning, up/down |
+| Panel | `card` (+`--padded`), `card-head`, `card-title`, `card-subtitle`, `card-footer`, `card-footnote`, `fold`, `detail-section`, `suggestions-panel`, `close-panel`, `order-ticket` | `Panel` (one level, no nesting) + shadcn `Collapsible` for folds |
+| Input / select | `select-field` (+`--end`), `inline-field`, `stacked-field`, `lookup-input`, raw `<input>` in OrderTicket, ClosePanel, TradePanel, VenueComparison, LinkConfirmForm, NavSearch | shadcn `Input`, `Select`, `Label`, `RadioGroup`, `Textarea` |
+| Stat | `stat`, `stat-label`, `stat-value`, `stat-note`, `stats` (+`--flush`), `kv` (+`--compact`, `--stats`), `market-metadata` | `Stat` + `KeyValue` |
+| Loading | `skeleton` (+`--short`, `--wide`), `skeleton-row`, `dt-skeleton` (Discover, Leaderboard, Deployers only) | shadcn `Skeleton`, shaped per view, on every data view |
+| Overlay | NavSearch result list, WalletButton picker, ClosePanel, linking panels (all inline, no Esc, no focus trap) | shadcn `Popover`, `Command`, `DropdownMenu`, `Dialog`/`Sheet` |
+
+## 5. Tailwind + shadcn setup (done in M0)
+
+- `tailwindcss` 4.3.5 + `@tailwindcss/vite` 4.3.5; shadcn's base dependencies `clsx` 2.1.1, `tailwind-merge` 3.7.3, `class-variance-authority` 0.7.1, `tw-animate-css` 1.4.0. No shadcn component is added yet. `lucide-react` (shadcn's icon set) and `radix-ui` arrive with the first components in M1.
+- `@/…` → `src/…` in `vite.config.ts`, `tsconfig.app.json` and `tsconfig.json` (the shadcn CLI reads the latter).
+- `components.json`: style new-york, CSS `src/styles/tailwind.css`, components in `src/components/ui`, utils `@/lib/utils` (`cn()`), shadcn hooks in `src/lib/hooks` (kept out of `src/hooks`, which this redesign must not change). Verified with `npx shadcn@4.24.0 add button --dry-run`.
+- `tsconfig.app.json` now states `"strict": true` (the code already compiled under `--strict`).
+- **Token mapping** (`@theme inline` in tailwind.css, every value a `var()` of an app.css token):
+
+| Tailwind name | app.css token | Example utility |
+|---|---|---|
+| `bg`, `bg-sunk`, `surface`, `raised`, `raised-2`, `row-hover` | same names | `bg-surface` |
+| `line`, `line-soft`, `line-strong` | same | `border-line` |
+| `fg`, `fg-2`, `fg-3`, `fg-4` | `--text`, `--text-2…4` | `text-fg-3` |
+| `primary`, `primary-text`, `primary-soft`, `primary-tint`, `primary-line`, `primary-foreground` | `--accent`, `--accent-*`, `--on-accent` | `bg-primary` |
+| `up*`, `down*`, `warn*` | same | `text-up-text` |
+| `venue-hl*`, `venue-pm*`, `venue-ks*` | `--hl*`, `--pm*`, `--ks*` | `bg-venue-pm-soft` |
+| shadcn names: `background`, `foreground`, `card`, `popover`, `secondary`, `muted`, `accent` (= hover surface), `destructive`, `border`, `input`, `ring` | mapped onto the same tokens | `bg-popover` |
+| `font-sans`, `font-mono` | `--font`, `--mono` | `font-mono` |
+| `text-xs/sm/base/lg/xl` | 11 / 12 / 13 / 16 / 24px (new scale, DESIGN.md) | `text-sm` |
+| `rounded-control`, `rounded-panel` | `--radius-sm` (8px), `--radius` (12px) today; 4px / 6px from M1 | `rounded-control` |
+
+  Our accent is exposed as `primary` because shadcn reserves `accent` for hover surfaces. Radius keys avoid the names `--radius-sm`/`--radius`, which app.css already defines.
+
+### Cascade order during the migration
+All Tailwind CSS sits in cascade layers (`theme`, `base`, `components`, `utilities`); index.css and app.css are unlayered, and **unlayered rules beat layered ones regardless of specificity**. So a legacy class always wins over a utility on the same element. A component migrates in one step: it swaps its legacy classes for utilities/primitives, and the legacy rules it used are deleted in the same commit.
+
+### Verification that nothing changed
+- Built CSS with the Tailwind import commented out has the identical hash to the pre-M0 build (`index-DieMih9v.css`).
+- **Computed styles**: every element on 11 pages (Discover, five Event pages, Trader, Portfolio, Leaderboard, Deployers, Settings), compared between a no-Tailwind build and the M0 build, ignoring custom properties: **0 differences across 11,106 elements at 1440×900**. At 390×844 the only difference is a 0.016px width on the feed label on one page (font-load timing).
+- Screenshots: the baseline was shot from a build byte-identical to the pre-M0 build (same `index-BRuJzeQT.js` and `index-DieMih9v.css`). The M0 build's 28 shots match it at `--threshold 8`. The only sub-threshold differences are 1–2-level channel deltas on rounded corners, which also appear between two runs of the same build.
+- Tailwind's automatic source detection is limited to `src/` (`source('../')`); left on, it scanned the docs and fixture JSON and added ~3 kB of unused utilities.
+
+### Tailwind base reset (preflight): not imported in M0
+Measured by building with preflight on and diffing computed styles against the current build at 1440×900. It would change:
+
+| Change | Where | Visible effect |
+|---|---|---|
+| `line-height: normal` → `1.5` on everything (~10,000 elements) | all text | every row and stat taller: Discover +1,330px (+6%), Leaderboard +326px, Event page +27 to +45px, kv lists 16→19.5px rows |
+| `list-style: disc` → `none` | `ul.rail-bullets` (Settings, Leaderboard rails) | bullets disappear |
+| `text-decoration: underline` → `none` | `a.trader-address-link` (100 rows) | explorer links lose their underline |
+| button padding 1px 6px → 0 | `icon-button`, `<option>` | settings icon button and select options tighter |
+| `<p>` / `<h2>` margins → 0; `h2` weight 700 → 400 | `p.muted`, `p.elsewhere-muted`, one `h2` | paragraphs touch neighbors; one heading loses bold |
+| `svg` `display: inline` → `block`, `vertical-align: middle` | icons | icon alignment shifts |
+| `appearance`, `tab-size`, `text-size-adjust` | all | none visible |
+
+Side-by-side Settings comparison: `tests/screenshots/notes/preflight-settings.png`. Plan: import preflight in M1 together with the shell rebuild, setting `line-height` explicitly through the type-scale tokens so rows keep their density.
+
+## 6. Routing
+
+**Today.** `App.tsx` holds `view`, `selectedMarketId`, `selectedTrader`, `traderWindow` in React state, reads `?market=` and `?trader=&window=` once on load (helpers in `src/features/markets/url.ts`, `src/features/trader/url.ts`), pushes/replaces history entries by hand, and re-reads them on `popstate`. Portfolio, Leaderboard (without a trader), Deployers and Settings are not in the URL.
+
+URLs that must keep working: `/`, `/?market=<id>`, `/?trader=<0x…>` (defaults to `window=30d`), `/?trader=<0x…>&window=<24h|7d|30d|all>`.
+
+**Options for the shell (decision needed before M1):**
+
+| Option | Gains | Costs |
+|---|---|---|
+| A. No router; extract a small typed location module next to the shell (recommended) | Every page gets a URL (e.g. `?view=portfolio`, or paths) so refresh, Back and sharing work; zero dependencies; existing `url.ts` helpers stay untouched | ~80 lines we own; no route-level code splitting or loaders (not needed for five views) |
+| B. TanStack Router | Typed, validated search params (fits `?market`, `?trader`, `&window` well), route-level code splitting, devtools | New dependency and the largest bundle cost of the three; file-based routes need its Vite plugin or a hand-written route tree; more concepts for five views |
+| C. React Router v7 (library mode) | Familiar, path routes, `useSearchParams` | New dependency; search params untyped; for an app this size it gives about what A gives |
+
+Path URLs (`/portfolio`) read better than `?view=` but need an SPA fallback on whatever serves the built app (Vite dev and preview already do). With option A I would use `?view=` unless you confirm the host can fall back to `index.html`.
+
+## 7. Contrast and token findings
+
+Measured on the incumbent tokens (WCAG ratios):
+
+- `fg`/`fg-2`/`fg-3`, `primary`, `primary-text`, `up*`, `down*`, `warn` pass AA on every surface.
+- `fg-4` (#7c8492) passes on `bg` (5.05) and `surface` (4.72) but **fails on `raised` (4.38) and `raised-2` (4.12)**. DESIGN.md bans it there; M1 either lightens it or audits its uses.
+- Polymarket's venue color `--pm` is the same amber as `--warn`, which conflicts with "amber only for warnings". Open decision for M1 (see DESIGN.md, The One Amber Rule).
+- Team colors work as fills (white on Lions #0076B6 = 4.9, white on Falcons #A71930 = 7.4) but not as text on the background (Falcons red on `bg` = 2.6).
+
+## 8. Migration plan (proposed order)
+
+Each step: build the shared primitives it needs in `src/components/ui/`, move the components onto them, delete the legacy CSS they no longer use, run build/lint/test, re-shoot the fixture screenshots, run the Impeccable passes, commit.
+
+| Step | Scope | Impeccable passes |
+|---|---|---|
+| M1 Shell + foundations | Preflight on; type scale and radii adopted; `Button`, `Badge`, `Tabs`, `SegmentedControl`, `Input`, `Panel`, `Callout`, `Skeleton`, `DropdownMenu`, `Command`; header (primary/secondary nav, network badge, wallet), search with "/", feed strip restyle, `TimeValue`; routing per section 6 | critique shell |
+| M2 Discover | Filters/sort/search bar, active-filter chips, `DataTable` with best-venue column and gap badge, rail, every state | critique discover, audit |
+| M3 Event page (read side) | Header, price + chart, venue comparison with cheapest highlight, order book with depth bars, book quality, live/stale | critique event, harden |
+| M4 Trading | TradePanel and OrderTicket on the new primitives, team-color outcome buttons, safeguards visible | audit, harden |
+| M5 Event page (lower) | Lookalikes, linking tools (Elsewhere, Suggestions, ManualLink, LinkConfirm) in dialogs/sheets | polish |
+| M6 Portfolio | Tabbed tables, filters, ClosePanel as a dialog | critique portfolio |
+| M7 Leaderboard, Trader, Deployers, Settings | Ranked table, window switcher with "since <date>", address chip, dashboard, settings | polish |
+| M8 Cleanup | Delete index.css and whatever is left of app.css outside `:root` tokens; final audit/polish | audit, polish |
+
+## 9. Fixtures and visual checks (done in M0)
+
+- `tests/fixtures/capture.mjs` saves real responses from the running backend (79 routes) into `tests/fixtures/backend/`, the testnet `spotMetaAndAssetCtxs` the ticket reads, and mainnet `l2Book` snapshots for the socket stub into `tests/fixtures/hyperliquid/`, plus `manifest.json` (route → file, chosen market ids, capture time). It never calls `POST /links` or `DELETE /links/{id}`.
+- Markets captured: tight sports binary `53183` (ATL v DET), tight price `53892`, wide `49844`, unreliable `49300`, multi-outcome question 200 outcomes `1488`/`1489`, settled + linked to Kalshi and Polymarket `23276`, settled with an active Polymarket link `39901`, lookalikes `49388`; leaderboard for all four windows; top trader `0x64ff…7f38` for all four windows; deployers, feed, health, `/elsewhere`, `/testnet/outcomes`; suggestions for questions 200 and 769; Kalshi and Polymarket lookups.
+- **Gap:** no *open* market had a Polymarket or Kalshi link at capture time (all 21 linked markets are settled), so the venue comparison can only be shown with Hyperliquid alone on open markets.
+- `tests/fixture-mode/install.mjs` generates a playwright-cli `run-code` installer that serves the fixtures via `page.route`, refuses writes (503), stubs `wss://api.hyperliquid.xyz/ws` via `routeWebSocket` (fixed book per coin, empty book otherwise, `pong`), serves testnet `/info`, blocks `/exchange`, and freezes `Date` at capture time.
+- `tests/fixture-mode/screenshots.mjs` shoots 14 views × {1440×900, 390×844} (full page up to 8,000px tall; Chromium repeats tiles above ~16k). It opens Chrome with `tests/fixture-mode/cli.config.json`, which pins grayscale text antialiasing, no sub-pixel glyph positioning, no GPU, sRGB, timezone America/Chicago and locale en-US. Without those, whole pages occasionally re-rasterized their text between runs.
+- `tests/fixture-mode/png-diff.mjs` compares two folders (`--threshold` per-channel tolerance, `--diff-dir` writes magenta diff images).
+- Baselines: `tests/screenshots/baseline/`.
+
+Workflow, from `frontend/` with the backend not needed:
+
+```bash
+npm run build && npx vite preview --port 4173 --strictPort &
+npm run screenshots          # -> tests/screenshots/latest/
+npm run screenshots:diff     # vs baseline, diff images in tests/screenshots/diff/
+npm run fixtures:capture     # refresh fixtures (backend running)
+```

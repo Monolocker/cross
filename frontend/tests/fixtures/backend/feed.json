@@ -1,0 +1,215 @@
+{
+  "generatedAt": "2026-12-03T23:48:38.881323Z",
+  "items": [
+    {
+      "kind": "news",
+      "text": "Patriots Receive Sudden James Cook Illness News Ahead of Bills Rematch",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQby0xN1BrQWdsd2d3d2h4ZmhVNWZNWTRtZ0tDYUdTVmFOelYxeklQdy1KUjYtTTY3VDBlcWttRUs5T3ZWTURsTXhtMU5JWDV0Uk9JV0F3MmJpX0MxVHVkZkFHQU9wNG1CLTJMQUQ2X2RsdVFwS3p0Ymd6aFJ1cVpHZnMtbzNhWnlrN1pGN2d3dFdNNWFoYU9WY3ZhaG9YZ1RrSUdHZkJoWm5od1NMYkJyR05HYXcxSkZaelZRVGpB?oc=5",
+      "marketId": null,
+      "source": "Heavy.com",
+      "publishedAt": "2026-12-03T23:07:38Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "BTC",
+      "url": "https://app.hyperliquid.xyz/trade/BTC",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": -0.10161161856665932,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "NFL Regular Season: New England Patriots v Buffalo Bills",
+      "url": null,
+      "marketId": "53191",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.19232
+    },
+    {
+      "kind": "news",
+      "text": "Patriots expecting to get Josh Allen's best when division-leading Bills visit New England",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNOTB4SmE5bHEzUkZXYVB5dEFNUGlEZi1HSGh1cnpWR0pxUEZsemRORkVKcWYtZGRlQ0JxSXg0SUdlc2dXTElmblhURkVhU1Fsb0R0dFR2c2p4cV9jZ3huUHFHVDFwYktmVkJoOV9ENUFDaG9wcVBJVl8wTjZIUUtKUERPNElOaU5SQ0JvSW5pNHYyd21mTV9ZR1JxVzh3eVdFaTJJUmoyZGxrZmhLY0ZBTW8zTUV5STVUNURHV24wRUhjdHd5?oc=5",
+      "marketId": null,
+      "source": "FOX Sports",
+      "publishedAt": "2026-12-03T22:41:26Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "ETH",
+      "url": "https://app.hyperliquid.xyz/trade/ETH",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": -0.01808471901929843,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "NFL Regular Season: Atlanta Falcons v Detroit Lions",
+      "url": null,
+      "marketId": "53183",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.308955
+    },
+    {
+      "kind": "news",
+      "text": "Bitcoin plummets on cryptography fears sparked by AI warnings",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9WSVpjcnhFb1ZPWmpmT2loNlZ4aE56OU1rbWJPVXdKc3EwYmVlX1dkTEliRWtXamxxT0lPWWZQU25SdVBUWHJNTzhSMElqT3BMWV9WalR6VDRQMFIyZXJKSllsS01RTUF1dUI1djZ3?oc=5",
+      "marketId": null,
+      "source": "Axios",
+      "publishedAt": "2026-12-03T23:22:49Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "CL",
+      "url": "https://app.hyperliquid.xyz/trade/xyz:CL",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": -0.03327182496475692,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "NFL Regular Season: Seattle Seahawks v Dallas Cowboys",
+      "url": null,
+      "marketId": "53200",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.722905
+    },
+    {
+      "kind": "news",
+      "text": "Elon Musk Says ‘Bitcoin’s Long-Term Future Is Good’ Despite Crash",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5mX08zREZWcHdLSjZMNUE2aGNWOC0xeGVDT1NFTXB5U3ViNkUtS1dEZ2dFYVhLN09ZaVNsd2lhZlhWUmxjdDVWUUo0bENnSE1QYTg2SVVNRE82Ym9maklCNkZMSW5kemRqbUlPZjZUVU14VUdaT0E?oc=5",
+      "marketId": null,
+      "source": "Bitcoin Magazine",
+      "publishedAt": "2026-12-03T23:10:11Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "HYPE",
+      "url": "https://app.hyperliquid.xyz/trade/HYPE",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": 0.014339423315933412,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "NFL Regular Season: Tampa Bay Buccaneers v Los Angeles Chargers",
+      "url": null,
+      "marketId": "53184",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.727025
+    },
+    {
+      "kind": "news",
+      "text": "Trump says Federal Reserve chair Warsh reached out to praise economic growth",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQYTVJbVhJUl9ab1lGWkhyVkJ3eWYtTjZOUTNXdXc3SUhnTG1FSFN6dWM3OUp1azBFZWZXWHFNbHZIUEtuZVpaSmkyRGNzakZsUGYxUXcxUDBMazVySXpWbkx3V0tHdzBibkNKbmdZcTVUWDFuVlR1Uk9LTDIyQlE0bkVMSVEweUw0ZXExb09YMkhsM3I5LXNGS2hRSQ?oc=5",
+      "marketId": null,
+      "source": "Yahoo Finance",
+      "publishedAt": "2026-12-03T22:41:36Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "XYZ100",
+      "url": "https://app.hyperliquid.xyz/trade/xyz:XYZ100",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": 0.012486228424531766,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "English Premier League Matchday 13: Tottenham Hotspur v Fulham: Draw",
+      "url": null,
+      "marketId": "51877",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.990075
+    },
+    {
+      "kind": "news",
+      "text": "Trump Signs Bipartisan American Affordability and Jobs Act",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPWnpHYzRzRnlKVXhQalJxNXBNU3MxRHQ4Wlg5Vnd5cVRpSkxOZ181S09ubV9Rcy0wTUVZVlBxeWVRd0FWTERWQXV2VHB5MDI1Y0pYeDA5ZmdlYjcwZkhEaVpKTXdVV25TTDN1Mm9ndVdNYkRGMldXNE5ueWxzMkhmM0JLNGxTVmQ1eHlMaWNYT0c?oc=5",
+      "marketId": null,
+      "source": "Wisevoter",
+      "publishedAt": "2026-12-03T21:20:13Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "SP500",
+      "url": "https://app.hyperliquid.xyz/trade/xyz:SP500",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": 0.002006562000054256,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "2027 USA National Football League (NFL) winner: Buffalo Bills",
+      "url": null,
+      "marketId": "1488",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.17733
+    }
+  ],
+  "sources": [
+    {
+      "kind": "news",
+      "ok": true,
+      "items": 6,
+      "fetchedAt": "2026-12-03T23:44:04.687941Z",
+      "error": null
+    },
+    {
+      "kind": "sports",
+      "ok": false,
+      "items": 0,
+      "fetchedAt": null,
+      "error": "FeedError: NFL: HTTP 403 for https://site.api.espn.com/apis/site/v2/sports/football/nfl/news; NBA: HTTP 403 for https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news"
+    },
+    {
+      "kind": "ticker",
+      "ok": true,
+      "items": 6,
+      "fetchedAt": "2026-12-03T23:48:38.881217Z",
+      "error": null
+    },
+    {
+      "kind": "trending",
+      "ok": true,
+      "items": 6,
+      "fetchedAt": "2026-12-03T23:48:37.517242Z",
+      "error": null
+    }
+  ]
+}

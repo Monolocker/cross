@@ -1,0 +1,6608 @@
+[
+  {
+    "id": "20115",
+    "title": "BTC-USD above 100000 on Oct 01, 2026 16:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27881",
+    "title": "FC Bayern Munich — Bundesliga Matchday 12: FC Bayern Munich v SC Paderborn 07",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24274",
+    "title": "NBA Preseason: Atlanta Hawks v Dallas Mavericks",
+    "sides": [
+      "Hawks",
+      "Mavericks"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16289",
+    "title": "SMOKE 1: Smoke Team A v Smoke Team B",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10217",
+    "title": "Fallback — May CPI year-over-year",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10218",
+    "title": "Below 4.3% — May CPI year-over-year",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10219",
+    "title": "Exactly 4.3% — May CPI year-over-year",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10220",
+    "title": "Above 4.3% — May CPI year-over-year",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10225",
+    "title": "June Fed rate change",
+    "sides": [
+      "Change",
+      "No Change"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10231",
+    "title": "Fallback — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10233",
+    "title": "Argentina — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10236",
+    "title": "Belgium — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10238",
+    "title": "Brazil — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10241",
+    "title": "Colombia — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10247",
+    "title": "Egypt — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10248",
+    "title": "England — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10249",
+    "title": "France — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10258",
+    "title": "Mexico — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10259",
+    "title": "Morocco — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10262",
+    "title": "Norway — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10265",
+    "title": "Portugal — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10272",
+    "title": "Spain — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10274",
+    "title": "Switzerland — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10277",
+    "title": "USA — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10280",
+    "title": "Hypurrnation — 2026 World Cup champion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10394",
+    "title": "Fallback — World Cup: Saudi Arabia vs Uruguay",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10395",
+    "title": "Saudi Arabia — World Cup: Saudi Arabia vs Uruguay",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10396",
+    "title": "Draw — World Cup: Saudi Arabia vs Uruguay",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10397",
+    "title": "Uruguay — World Cup: Saudi Arabia vs Uruguay",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10398",
+    "title": "Fallback — World Cup: Iran vs New Zealand",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10399",
+    "title": "Iran — World Cup: Iran vs New Zealand",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10400",
+    "title": "Draw — World Cup: Iran vs New Zealand",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10401",
+    "title": "New Zealand — World Cup: Iran vs New Zealand",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10434",
+    "title": "Fallback — World Cup: Sweden vs Tunisia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10435",
+    "title": "Sweden — World Cup: Sweden vs Tunisia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10436",
+    "title": "Draw — World Cup: Sweden vs Tunisia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10437",
+    "title": "Tunisia — World Cup: Sweden vs Tunisia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10438",
+    "title": "Fallback — World Cup: Belgium vs Egypt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10439",
+    "title": "Belgium — World Cup: Belgium vs Egypt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10440",
+    "title": "Draw — World Cup: Belgium vs Egypt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10441",
+    "title": "Egypt — World Cup: Belgium vs Egypt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10442",
+    "title": "Fallback — World Cup: Spain vs Cape Verde",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10443",
+    "title": "Spain — World Cup: Spain vs Cape Verde",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10444",
+    "title": "Draw — World Cup: Spain vs Cape Verde",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10445",
+    "title": "Cape Verde — World Cup: Spain vs Cape Verde",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10473",
+    "title": "Fallback — World Cup: France vs Senegal",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10474",
+    "title": "France — World Cup: France vs Senegal",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10475",
+    "title": "Draw — World Cup: France vs Senegal",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10476",
+    "title": "Senegal — World Cup: France vs Senegal",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10477",
+    "title": "Fallback — World Cup: Iraq vs Norway",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10478",
+    "title": "Iraq — World Cup: Iraq vs Norway",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10479",
+    "title": "Draw — World Cup: Iraq vs Norway",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10480",
+    "title": "Norway — World Cup: Iraq vs Norway",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10481",
+    "title": "Fallback — World Cup: Argentina vs Algeria",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10482",
+    "title": "Argentina — World Cup: Argentina vs Algeria",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10483",
+    "title": "Draw — World Cup: Argentina vs Algeria",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10484",
+    "title": "Algeria — World Cup: Argentina vs Algeria",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10485",
+    "title": "Fallback — World Cup: Austria vs Jordan",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10486",
+    "title": "Austria — World Cup: Austria vs Jordan",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10487",
+    "title": "Draw — World Cup: Austria vs Jordan",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10488",
+    "title": "Jordan — World Cup: Austria vs Jordan",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10489",
+    "title": "Fallback — World Cup: Portugal vs Congo DR",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10490",
+    "title": "Portugal — World Cup: Portugal vs Congo DR",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10491",
+    "title": "Draw — World Cup: Portugal vs Congo DR",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10492",
+    "title": "Congo DR — World Cup: Portugal vs Congo DR",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10493",
+    "title": "Fallback — World Cup: England vs Croatia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10494",
+    "title": "England — World Cup: England vs Croatia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10495",
+    "title": "Draw — World Cup: England vs Croatia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10496",
+    "title": "Croatia — World Cup: England vs Croatia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10497",
+    "title": "Fallback — World Cup: Ghana vs Panama",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10498",
+    "title": "Ghana — World Cup: Ghana vs Panama",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10499",
+    "title": "Draw — World Cup: Ghana vs Panama",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10500",
+    "title": "Panama — World Cup: Ghana vs Panama",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10501",
+    "title": "Fallback — World Cup: Uzbekistan vs Colombia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10502",
+    "title": "Uzbekistan — World Cup: Uzbekistan vs Colombia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10503",
+    "title": "Draw — World Cup: Uzbekistan vs Colombia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10504",
+    "title": "Colombia — World Cup: Uzbekistan vs Colombia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10505",
+    "title": "Fallback — World Cup: Czechia vs South Africa",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10506",
+    "title": "Czechia — World Cup: Czechia vs South Africa",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10507",
+    "title": "Draw — World Cup: Czechia vs South Africa",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10508",
+    "title": "South Africa — World Cup: Czechia vs South Africa",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10509",
+    "title": "Fallback — World Cup: Switzerland vs Bosnia and Herzegovina",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10510",
+    "title": "Switzerland — World Cup: Switzerland vs Bosnia and Herzegovina",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10511",
+    "title": "Draw — World Cup: Switzerland vs Bosnia and Herzegovina",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10512",
+    "title": "Bosnia and Herzegovina — World Cup: Switzerland vs Bosnia and Herzegovina",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10513",
+    "title": "Fallback — World Cup: Canada vs Qatar",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10514",
+    "title": "Canada — World Cup: Canada vs Qatar",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10515",
+    "title": "Draw — World Cup: Canada vs Qatar",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10516",
+    "title": "Qatar — World Cup: Canada vs Qatar",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10517",
+    "title": "Fallback — World Cup: Mexico vs Korea Republic",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10518",
+    "title": "Mexico — World Cup: Mexico vs Korea Republic",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10519",
+    "title": "Draw — World Cup: Mexico vs Korea Republic",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10520",
+    "title": "Korea Republic — World Cup: Mexico vs Korea Republic",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10521",
+    "title": "Fallback — World Cup: USA vs Australia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10522",
+    "title": "USA — World Cup: USA vs Australia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10523",
+    "title": "Draw — World Cup: USA vs Australia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10524",
+    "title": "Australia — World Cup: USA vs Australia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10525",
+    "title": "Fallback — World Cup: Scotland vs Morocco",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10526",
+    "title": "Scotland — World Cup: Scotland vs Morocco",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10527",
+    "title": "Draw — World Cup: Scotland vs Morocco",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10528",
+    "title": "Morocco — World Cup: Scotland vs Morocco",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10529",
+    "title": "Fallback — World Cup: Brazil vs Haiti",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10530",
+    "title": "Brazil — World Cup: Brazil vs Haiti",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10531",
+    "title": "Draw — World Cup: Brazil vs Haiti",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10532",
+    "title": "Haiti — World Cup: Brazil vs Haiti",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10651",
+    "title": "World Cup Round of 32: South Africa vs Canada",
+    "sides": [
+      "South Africa",
+      "Canada"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "10724",
+    "title": "World Cup Quarterfinal: France vs Morocco",
+    "sides": [
+      "France",
+      "Morocco"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24788",
+    "title": "Fallback — Federal Reserve November 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11014",
+    "title": "PURR above 1.5225 at Jul 31, 2026 19:12 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11029",
+    "title": "BTC above 100000 at Aug 02, 2026 12:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11030",
+    "title": "BTC above 100001 at Aug 02, 2026 12:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11031",
+    "title": "BTC above 123456 at Aug 03, 2026 12:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11033",
+    "title": "BTC above 65000 at Aug 15, 2026 06:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11034",
+    "title": "xyz:XYZ100 above 30000 at Aug 15, 2026 06:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11035",
+    "title": "LIT above 2 at Sep 01, 2026 00:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11074",
+    "title": "BTC above 100000 at Dec 31, 2026 00:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11080",
+    "title": "CASHCAT above 0.041391 at Aug 02, 2027 04:26 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11086",
+    "title": "AAVE above 2 at Sep 01, 2026 00:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11087",
+    "title": "APT above 2 at Sep 01, 2026 00:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11240",
+    "title": "xyz:MU above 1000 at Aug 14, 2026 00:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11241",
+    "title": "xyz:SP500 above 8000 at Aug 31, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11242",
+    "title": "xyz:XYZ100 above 35000 at Sep 30, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11243",
+    "title": "xyz:SKHX above 1600 at Aug 07, 2026 00:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11244",
+    "title": "xyz:TSLA above 450 at Aug 31, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11245",
+    "title": "xyz:SNDK above 1500 at Aug 31, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11246",
+    "title": "xyz:NVDA above 250 at Aug 31, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11247",
+    "title": "xyz:GOLD above 4250 at Aug 31, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11248",
+    "title": "xyz:AAPL above 280 at Aug 31, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11273",
+    "title": "Hypurr Race Final: Hypurr v Usain Bolt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11274",
+    "title": "BTC above 123456 at Dec 01, 2026 00:10 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11275",
+    "title": "Fallback — Hypurr Dodgeball League Final: Cats v Humans",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11276",
+    "title": "Cats — Hypurr Dodgeball League Final: Cats v Humans",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11277",
+    "title": "Draw — Hypurr Dodgeball League Final: Cats v Humans",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11278",
+    "title": "Humans — Hypurr Dodgeball League Final: Cats v Humans",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28048",
+    "title": "Aston Villa — English Premier League Matchday 14: Aston Villa v Crystal Palace",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24273",
+    "title": "NBA Preseason: Milwaukee Bucks v Indiana Pacers",
+    "sides": [
+      "Bucks",
+      "Pacers"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11298",
+    "title": "Fallback — Friendly Match Week 1: FC Zurich v Messi's Family",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27107",
+    "title": "Fallback — Next NVIDIA Chief executive officer",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27590",
+    "title": "NFL Week 13: Kansas City Chiefs v Los Angeles Rams",
+    "sides": [
+      "KC",
+      "LAR"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "22989",
+    "title": "BTC above 86000 at Oct 06, 2026 23:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28059",
+    "title": "Fallback — English Premier League Matchday 14: Nottingham Forest v Brighton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13779",
+    "title": "xyz:SKHX above 148.72 at Aug 22, 2026 20:48 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18279",
+    "title": "Draw — MLS Regular Season: Club de Foot Montréal v Charlotte FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18446",
+    "title": "MLB Regular Season: Texas Rangers v Seattle Mariners",
+    "sides": [
+      "tex",
+      "sea"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15552",
+    "title": "DOGE above 0.084974 at Aug 29, 2026 01:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28057",
+    "title": "Draw — English Premier League Matchday 14: Bournemouth AFC v Hull City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17817",
+    "title": "Draw — Argentina Prime Round 2: CA Unión de Santa Fe v Instituto AC Córdoba",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11399",
+    "title": "Fallback — English Premier League Season: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11400",
+    "title": "Arsenal — English Premier League Season: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11401",
+    "title": "Manchester City — English Premier League Season: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11402",
+    "title": "Liverpool — English Premier League Season: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11403",
+    "title": "Manchester United — English Premier League Season: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11404",
+    "title": "Chelsea — English Premier League Season: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11405",
+    "title": "Tottenham Hotspur — English Premier League Season: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11406",
+    "title": "Others — English Premier League Season: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11417",
+    "title": "Fallback — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11418",
+    "title": "Paris Saint-Germain — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11419",
+    "title": "Bayern Munich — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11420",
+    "title": "Manchester City — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11421",
+    "title": "Real Madrid — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11422",
+    "title": "Barcelona — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11423",
+    "title": "Arsenal — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11424",
+    "title": "Liverpool — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11425",
+    "title": "Manchester United — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11426",
+    "title": "Others — UEFA Champions League Tournament: Paris Saint-Germain v Bayern Munich",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11428",
+    "title": "Fallback — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11429",
+    "title": "Los Angeles Rams — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11430",
+    "title": "Buffalo Bills — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11431",
+    "title": "Kansas City Chiefs — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11432",
+    "title": "Baltimore Ravens — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11433",
+    "title": "Seattle Seahawks — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11434",
+    "title": "Philadelphia Eagles — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11435",
+    "title": "Cincinnati Bengals — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11436",
+    "title": "Others — National Football League Super Bowl: Los Angeles Rams v Buffalo Bills",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11437",
+    "title": "Fallback — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11438",
+    "title": "Oklahoma City Thunder — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11439",
+    "title": "San Antonio Spurs — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11440",
+    "title": "Philadelphia 76ers — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11441",
+    "title": "New York Knicks — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11442",
+    "title": "Boston Celtics — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11443",
+    "title": "Toronto Raptors — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11444",
+    "title": "Cleveland Cavaliers — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11445",
+    "title": "Others — National Basketball Association NBA Finals: Oklahoma City Thunder v San Antonio Spurs",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19647",
+    "title": "BTC above 2002 at Dec 31, 2026 15:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24275",
+    "title": "LaLiga Regular Season: Deportivo v Levante",
+    "sides": [
+      "Deportivo",
+      "Levante"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15477",
+    "title": "xyz:GOLD above 2222 at Aug 29, 2026 05:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28050",
+    "title": "Crystal Palace — English Premier League Matchday 14: Aston Villa v Crystal Palace",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15358",
+    "title": "Bsain — 0.75 Mile Finals: Mionel Lessi v Bsain Uolt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26871",
+    "title": "BTC above 72000 at Nov 21, 2026 00:05 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26869",
+    "title": "BTC above 64000 at Nov 21, 2026 00:03 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28039",
+    "title": "Fallback — English Premier League Matchday 14: Chelsea v Liverpool",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26858",
+    "title": "xyz:XYZ100 above 29500 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18153",
+    "title": "VIK — UEFA Champions League Group Stage: VfB Stuttgart 1893 v Viking FK",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17183",
+    "title": "Draw — Chinese Super League Regular Season: Wuhan Three Towns FC v Qingdao We",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27920",
+    "title": "ATOM above 123 at Dec 01, 2026 11:35 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "23562",
+    "title": "BTC above 82100 at Oct 11, 2026 02:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "14534",
+    "title": "NFL Preseason Week 3: Los Angeles Rams v Los Angeles Chargers",
+    "sides": [
+      "LAR",
+      "LAC"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "14681",
+    "title": "NFL Preseason Week 3: San Francisco 49ers v Las Vegas Raiders",
+    "sides": [
+      "SF",
+      "LV"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15317",
+    "title": "NFL game: Washington Commanders v Baltimore Ravens",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15383",
+    "title": "Lontong from 1 to 2",
+    "sides": [
+      "Over",
+      "Under"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17145",
+    "title": "Draw — Eliteserien N/A: Sandefjord Fotball v Viking FK",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13795",
+    "title": "Premier League Matchday: Arsenal v Chelsea",
+    "sides": [
+      "ARS",
+      "CHE"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18152",
+    "title": "Draw — UEFA Champions League Group Stage: VfB Stuttgart 1893 v Viking FK",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11466",
+    "title": "Fallback — Formula 1 World Championship Drivers Championship: Kimi Antonelli v Lewis Hamilton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11467",
+    "title": "Kimi Antonelli — Formula 1 World Championship Drivers Championship: Kimi Antonelli v Lewis Hamilton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11468",
+    "title": "Lewis Hamilton — Formula 1 World Championship Drivers Championship: Kimi Antonelli v Lewis Hamilton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11469",
+    "title": "George Russell — Formula 1 World Championship Drivers Championship: Kimi Antonelli v Lewis Hamilton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11470",
+    "title": "Charles Leclerc — Formula 1 World Championship Drivers Championship: Kimi Antonelli v Lewis Hamilton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11471",
+    "title": "Lando Norris — Formula 1 World Championship Drivers Championship: Kimi Antonelli v Lewis Hamilton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11472",
+    "title": "Others — Formula 1 World Championship Drivers Championship: Kimi Antonelli v Lewis Hamilton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27671",
+    "title": "Draw — La Liga Matchday 15: Rayo Vallecano v Athletic Club",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27481",
+    "title": "CCT Europe Series 16 Closed Qualifier Group B: Drama v Lfo 10",
+    "sides": [
+      "DRAMA",
+      "LFO10"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27789",
+    "title": "Tottenham Hotspur — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28087",
+    "title": "Draw — Premier League Matchday 14: Nottingham Forest v Brighton & Hove Albion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13737",
+    "title": "ETH above 2398.1 at Aug 22, 2026 11:33 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24272",
+    "title": "NBA Preseason: Toronto Raptors v Detroit Pistons",
+    "sides": [
+      "Raptors",
+      "Pistons"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15360",
+    "title": "Mionel — 10 Mile Finals: Mionel Lessi v Bsain Uolt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "14560",
+    "title": "AVAX above 9 at Aug 26, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "14561",
+    "title": "BTC above 80000 at Aug 25, 2026 07:38 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "23563",
+    "title": "BTC above 82500 at Oct 11, 2026 02:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11493",
+    "title": "HYPE above 80 at Aug 31, 2026 20:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11494",
+    "title": "ETH above 2000 at Aug 31, 2026 20:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26864",
+    "title": "xyz:AAPL above 7750 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27790",
+    "title": "Draw — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26267",
+    "title": "NCAAF Week 10: Virginia Tech Hokies v SMU Mustangs",
+    "sides": [
+      "Hokies",
+      "SMU"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28008",
+    "title": "Draw — La Liga Matchday 16: Espanyol v Celta Vigo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "21406",
+    "title": "USDCBorrow above 6 on Oct 15, 2026 16:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11570",
+    "title": "Fallback — Major League Baseball World Series: Los Angeles Dodgers v New York Yankees",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11571",
+    "title": "Los Angeles Dodgers — Major League Baseball World Series: Los Angeles Dodgers v New York Yankees",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11572",
+    "title": "New York Yankees — Major League Baseball World Series: Los Angeles Dodgers v New York Yankees",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11573",
+    "title": "Milwaukee Brewers — Major League Baseball World Series: Los Angeles Dodgers v New York Yankees",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11574",
+    "title": "Atlanta Braves — Major League Baseball World Series: Los Angeles Dodgers v New York Yankees",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11575",
+    "title": "Philadelphia Phillies — Major League Baseball World Series: Los Angeles Dodgers v New York Yankees",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11576",
+    "title": "Others — Major League Baseball World Series: Los Angeles Dodgers v New York Yankees",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11629",
+    "title": "US Midterms Senate Control: Democrats v Republicans",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15631",
+    "title": "Fallback — final tugowar Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11730",
+    "title": "SAVE Act H.R. 22: Enacted v Not enacted",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11732",
+    "title": "Alchemy x Hyperliquid EOY 2026: Interview happens v No interview",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11734",
+    "title": "US Confirmation of Extraterrestrial Life Before 2027: Confirmed v Not confirmed",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11743",
+    "title": "Strait of Hormuz traffic normalization Before Jan 1, 2027: Normalized v Not normalized",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11848",
+    "title": "Fallback — Federal Reserve September 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11849",
+    "title": "No change — Federal Reserve September 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11850",
+    "title": "Decrease — Federal Reserve September 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "11851",
+    "title": "Increase — Federal Reserve September 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12110",
+    "title": "BTC above 64289.5 at Aug 10, 2026 22:38 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12238",
+    "title": "Fallback — MLB New York: New York Yankees v Seattle Mariners",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12239",
+    "title": "New York Yankees — MLB New York: New York Yankees v Seattle Mariners",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12240",
+    "title": "Seattle Mariners — MLB New York: New York Yankees v Seattle Mariners",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12241",
+    "title": "Draw — MLB New York: New York Yankees v Seattle Mariners",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12289",
+    "title": "MLB Minnesota: Minnesota Twins v Baltimore Orioles",
+    "sides": [
+      "min",
+      "bal"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17296",
+    "title": "Draw — Liga Portugal Regular Season: Club Foot Estrela v FC Famalicão",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12334",
+    "title": "US Federal Government Stake in Nvidia by 2027-01-01, mirroring Kalshi: Yes v No",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12335",
+    "title": "US Federal Government Stake in Nvidia by 2027-01-01, mirroring Polymarket: Yes v No",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19387",
+    "title": "Shaanxi Union U20 — 2026 China - League U20 Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12344",
+    "title": "BTC above 64500 at Aug 13, 2026 14:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12345",
+    "title": "BTC above 63800 at Aug 13, 2026 14:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12386",
+    "title": "Spelling Bee Grand Finals: Eeyore The Donkey v Tigger The Tenacious Love To Spell Everything Wrong Please Help",
+    "sides": [
+      "Eeyore",
+      "TTT"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15630",
+    "title": "kelly — final tugowar Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13744",
+    "title": "BTC above 77800.5 at Aug 22, 2026 17:06 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12390",
+    "title": "Push Ups Final: Spiderman - Tommy H v Spiderman - Tobey M",
+    "sides": [
+      "Tom",
+      "Tobby"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15411",
+    "title": "Hula hoop final: Speedy Gonzalez v Lightning McKing",
+    "sides": [
+      "SG",
+      "King"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12393",
+    "title": "xyz:SKHX from 1100 to 1250 at Aug 15, 2026 11:26 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15718",
+    "title": "MATIC touches 1000 by Aug 29, 2026 16:00 UTC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18277",
+    "title": "Fallback — MLS Regular Season: Club de Foot Montréal v Charlotte FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28069",
+    "title": "Liverpool — 2026/2027 English Premier League Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28060",
+    "title": "Nottingham Forest — English Premier League Matchday 14: Nottingham Forest v Brighton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17806",
+    "title": "Fallback — Argentina Primera Di Round 2: CA Barracas Central v Argentinos Juniors",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28088",
+    "title": "Brighton & Hove Albion — Premier League Matchday 14: Nottingham Forest v Brighton & Hove Albion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28045",
+    "title": "Draw — English Premier League Matchday 14: Leeds United v Ipswich Town",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26417",
+    "title": "No change — TRUF.NETWORK week of 2026-11-15 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17259",
+    "title": "Draw — Premier League Regular Season: Brentford FC v Sunderland AFC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12434",
+    "title": "BTC above 62730 at Aug 14, 2026 17:06 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12435",
+    "title": "BTC above 62730 at Aug 14, 2026 14:15 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12436",
+    "title": "BTC above 62730 at Aug 14, 2026 13:15 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12510",
+    "title": "BTC above 66303 at Aug 14, 2026 16:30 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12562",
+    "title": "MLB Regular season: Arsenal v Chelsea",
+    "sides": [
+      "{shortNameA}",
+      "{shortNameB}"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12564",
+    "title": "UEFA Champions League Regular season: Arsenal v Chelsea",
+    "sides": [
+      "ARS",
+      "CHE"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12566",
+    "title": "Goals from 1.5 to 1.5",
+    "sides": [
+      "Over",
+      "Under"
+    ],
+    "payout": "scalar"
+  },
+  {
+    "id": "12567",
+    "title": "Fallback — UEFA Champions League Matchday: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12569",
+    "title": "Chelsea — UEFA Champions League Matchday: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12570",
+    "title": "Draw — UEFA Champions League Matchday: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12572",
+    "title": "BTC above 69192.75 at Aug 22, 2026 03:39 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12573",
+    "title": "ETH above 2064.98 at Aug 29, 2026 04:43 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12574",
+    "title": "BTC above 69192.75 at Aug 22, 2026 03:45 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12575",
+    "title": "Fallback — FED FOMC rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12576",
+    "title": "Increase — FED FOMC rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12577",
+    "title": "No change — FED FOMC rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12578",
+    "title": "Decrease — FED FOMC rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12585",
+    "title": "Fallback — UEFA Champions League Regular season: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12586",
+    "title": "Arsenal — UEFA Champions League Regular season: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12587",
+    "title": "Chelsea — UEFA Champions League Regular season: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12588",
+    "title": "Draw — UEFA Champions League Regular season: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12610",
+    "title": "Fallback — Block Staking (tm) World Championship Final: Big Meng v Momo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12613",
+    "title": "Momo — Block Staking (tm) World Championship Final: Big Meng v Momo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12623",
+    "title": "RUN! IT'S GODZILLA! ~ It looks like Godzilla, but due to international copyright laws - it's not. — Block Staking (tm) World Championship Final: Big Meng v Momo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12625",
+    "title": "UEFA Champions League Regular season: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12626",
+    "title": "UEFA Champions League Regular season: Arsenal v Chelsea",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16307",
+    "title": "NCAAF 1: Morehead State v Kentucky Christian",
+    "sides": [
+      "MORE",
+      "KEN"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15357",
+    "title": "Mionel — 0.75 Mile Finals: Mionel Lessi v Bsain Uolt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12630",
+    "title": "Block Stacking (tm) World Championship Final: Big Meng v Big G",
+    "sides": [
+      "Big Meng",
+      "Big G"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12631",
+    "title": "Block Stacking (tm) World Championship 3rd Place: Rich Meng v Small G",
+    "sides": [
+      "Big Meng",
+      "Big G"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13284",
+    "title": "Fallback — MLS Regular Season: LA v SJ",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12636",
+    "title": "Ancient War Repeat: Radiant v Dire",
+    "sides": [
+      "Radiant",
+      "Dire"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19209",
+    "title": "ETH above 3000 at Oct 30, 2026 20:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20354",
+    "title": "frce:US10Y from 5.25 to 5.5 at Oct 15, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27505",
+    "title": "PGL Major Singapore S1 Match: M80 v Eternal Fire",
+    "sides": [
+      "M80",
+      "EF"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "22583",
+    "title": "BTC above 84912 at Oct 03, 2026 03:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12663",
+    "title": "BTC above 70000 at Sep 30, 2026 12:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27788",
+    "title": "Fallback — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26920",
+    "title": "No change — TRUF.NETWORK week of 2026-11-22 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18273",
+    "title": "Fallback — MLS Regular Season: Atlanta United FC v Orlando City SC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "21408",
+    "title": "USDCBorrow above 11 on Oct 15, 2026 16:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27825",
+    "title": "NFL Week 13: Philadelphia Eagles v Arizona Cardinals",
+    "sides": [
+      "PHI",
+      "ARI"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15476",
+    "title": "BTC above 70000 at Aug 29, 2026 00:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26268",
+    "title": "NCAAF Week 10: South Florida Bulls v East Carolina Pirates",
+    "sides": [
+      "Bulls",
+      "Pirates"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13269",
+    "title": "MLB Regular Season: Chicago White Sox v Chicago Cubs",
+    "sides": [
+      "CHW",
+      "CHC"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12891",
+    "title": "BTC above 100000 at Dec 31, 2026 21:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12893",
+    "title": "HYPE above 60 at Dec 31, 2026 21:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16954",
+    "title": "BTC above 86899 at Sep 05, 2026 10:06 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15633",
+    "title": "kelly — final tugowar Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12934",
+    "title": "Fallback — PoCCup1 final: AAA1 v BBB1",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18105",
+    "title": "Draw — K League 1 Regular Season: FC Pohang Steelers v Gimcheon Sangmu FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24276",
+    "title": "EPL Regular Season: Everton v Chelsea",
+    "sides": [
+      "Everton",
+      "Chelsea"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12941",
+    "title": "Fallback — PoCCup2 final: AAA2 v BBB2",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17818",
+    "title": "INS — Argentina Prime Round 2: CA Unión de Santa Fe v Instituto AC Córdoba",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15359",
+    "title": "Fallback — 10 Mile Finals: Mionel Lessi v Bsain Uolt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12946",
+    "title": "Fallback — PoCCup3 final: AAA3 v BBB3",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "14651",
+    "title": "MLB 36: Los Angeles Angels v New York Yankees",
+    "sides": [
+      "a",
+      "b"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18276",
+    "title": "ORL — MLS Regular Season: Atlanta United FC v Orlando City SC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12963",
+    "title": "Fallback — PoCCup5 final: AAA5 v BBB5",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15605",
+    "title": "ATOM above 5000 at Aug 30, 2026 11:13 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19640",
+    "title": "BTC above 1004 at Dec 31, 2026 14:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12966",
+    "title": "Fallback — PoCCup6 final: AAA6 v BBB6",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13505",
+    "title": "animal i love to eat is chicken with rice and timun — Block Staking (tm) World Championship Final: Big Meng v Momo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26266",
+    "title": "NFL Week 9: Jacksonville Jaguars v Baltimore Ravens",
+    "sides": [
+      "Jaguars",
+      "Ravens"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12970",
+    "title": "DDD6 — PoCCup6 final: AAA6 v BBB6",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12971",
+    "title": "EEE6 — PoCCup6 final: AAA6 v BBB6",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12978",
+    "title": "Fallback — PoCCup7 final: AAA7 v BBB7",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15550",
+    "title": "SUI above 0.74434 at Aug 29, 2026 01:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "12980",
+    "title": "BBB — PoCCup7 final: AAA7 v BBB7",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13063",
+    "title": "BTC above 50000 at Aug 18, 2026 15:43 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13774",
+    "title": "xyz:XYZ100 above 29415.5 at Aug 22, 2026 20:14 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27853",
+    "title": "NFL Week 13: Houston Texans v Pittsburgh Steelers",
+    "sides": [
+      "HOU",
+      "PIT"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28044",
+    "title": "Leeds United — English Premier League Matchday 14: Leeds United v Ipswich Town",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19385",
+    "title": "Fallback — 2026 China - League U20 Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15416",
+    "title": "NFL Preseason Week 3: Seattle Seahawks v Kansas City Chiefs",
+    "sides": [
+      "SEA",
+      "KC"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13775",
+    "title": "xyz:XYZ100 above 29407.5 at Aug 22, 2026 20:17 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "22499",
+    "title": "Pittsburgh Panthers v Virginia Tech Hokies: Pitt +2.5",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17209",
+    "title": "Draw — Chinese Super Leag Regular Season: Shanghai Port FC v Beijing Guoan FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18281",
+    "title": "Fallback — MLS Regular Season: Philadelphia Union v FC Cincinnati",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18275",
+    "title": "Draw — MLS Regular Season: Atlanta United FC v Orlando City SC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15415",
+    "title": "NFL Preseason Week 3: New Orleans Saints v Dallas Cowboys",
+    "sides": [
+      "NO",
+      "DAL"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15723",
+    "title": "APT from 100 to 500 at Aug 29, 2026 16:56 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15627",
+    "title": "ATOM above 5001 at Aug 30, 2026 11:13 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17837",
+    "title": "Draw — K League 1 Regular Season: Ulsan HD FC v FC Seoul",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15417",
+    "title": "NFL Preseason Week 3: Atlanta Falcons v Miami Dolphins",
+    "sides": [
+      "ATL",
+      "MIA"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27823",
+    "title": "NFL Week 13: Miami Dolphins v Denver Broncos",
+    "sides": [
+      "MIA",
+      "DEN"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24277",
+    "title": "Bundesliga Regular Season: Eintracht Frankfurt v FC Cologne",
+    "sides": [
+      "Frankfurt",
+      "Cologne"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13794",
+    "title": "xyz:GOLD above 64.54 at Aug 26, 2026 19:52 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17842",
+    "title": "BUC — K League 1 Regular Season: Incheon United FC v Bucheon FC 1995",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13734",
+    "title": "xyz:NVDA above 230 at Aug 28, 2026 23:59 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15316",
+    "title": "BTC above 80380.7 at Aug 28, 2026 00:30 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17261",
+    "title": "Fallback — Premier League Regular Season: Nottingham Fores v Tottenham Hotspur FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28052",
+    "title": "Manchester United — English Premier League Matchday 14: Manchester United v Coventry City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "13777",
+    "title": "xyz:SNDK above 1615 at Aug 22, 2026 19:33 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26870",
+    "title": "BTC above 68000 at Nov 21, 2026 00:04 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17917",
+    "title": "BET — UEFA Champions League Group Stage: Lille OSC v Real Betis Balompié",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27821",
+    "title": "NFL Week 13: Washington Commanders v Tennessee Titans",
+    "sides": [
+      "WSH",
+      "TEN"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24744",
+    "title": "NCAAF Week 8: Middle Tennessee v Florida International",
+    "sides": [
+      "MTSU",
+      "FIU"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26416",
+    "title": "Increase — TRUF.NETWORK week of 2026-11-15 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20066",
+    "title": "MLB Regular Season: Boston Red Sox v Tampa Bay Rays",
+    "sides": [
+      "bos",
+      "tb"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18278",
+    "title": "MTL — MLS Regular Season: Club de Foot Montréal v Charlotte FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15628",
+    "title": "Fallback — final tugowar Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19705",
+    "title": "BTC above 1 at Sep 16, 2026 18:20 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15632",
+    "title": "bernard — final tugowar Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15386",
+    "title": "Popularity Contest Final: OXYZ v TXYZ",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17143",
+    "title": "Fallback — Eliteserien N/A: Sandefjord Fotball v Viking FK",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27112",
+    "title": "Cristiano Ronaldo — Next NVIDIA Chief executive officer",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17257",
+    "title": "Fallback — Premier League Regular Season: Brentford FC v Sunderland AFC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26857",
+    "title": "xyz:XYZ100 above 29300 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28056",
+    "title": "Bournemouth AFC — English Premier League Matchday 14: Bournemouth AFC v Hull City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17181",
+    "title": "Fallback — Chinese Super League Regular Season: Wuhan Three Towns FC v Qingdao We",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18282",
+    "title": "PHI — MLS Regular Season: Philadelphia Union v FC Cincinnati",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19738",
+    "title": "xyz:GOLD above 4273.9 at Sep 17, 2026 13:35 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15356",
+    "title": "Fallback — 0.75 Mile Finals: Mionel Lessi v Bsain Uolt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15419",
+    "title": "bsain — 10 Mile Finals: Mionel Lessi v Bsain Uolt",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26865",
+    "title": "xyz:AAPL above 7800 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17884",
+    "title": "AVL — UEFA Champions League Group Stage: Club Brugge KV v Aston Villa FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "15384",
+    "title": "Lontong making finals: Ibu Basmati v Pak Nasi",
+    "sides": [
+      "Ibu",
+      "Pak"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "14912",
+    "title": "ARB above 25 at Aug 27, 2026 17:23 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17294",
+    "title": "Fallback — Liga Portugal Regular Season: Club Foot Estrela v FC Famalicão",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26415",
+    "title": "Decrease — TRUF.NETWORK week of 2026-11-15 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17856",
+    "title": "SOL above 105 at Sep 09, 2026 01:30 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16305",
+    "title": "NCAAF 1: Samford v Southern Illinois",
+    "sides": [
+      "SAM",
+      "SIU"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16304",
+    "title": "NCAAF 1: Wake Forest v Akron",
+    "sides": [
+      "WAKE",
+      "AKR"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18307",
+    "title": "MIA — MLS Regular Season: Chicago Fire FC v Club Internacional de Fútbol Mi",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16159",
+    "title": "Increase — Federal Reserve's Open Market Committee September 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16158",
+    "title": "Decrease — Federal Reserve's Open Market Committee September 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17811",
+    "title": "Fallback — Brasileiro Serie A Regular Season: EC Vitória v Grêmio FB Porto Aleg",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16156",
+    "title": "Fallback — Federal Reserve's Open Market Committee September 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16157",
+    "title": "No change — Federal Reserve's Open Market Committee September 2026 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17885",
+    "title": "Fallback — UEFA Champions League Group Stage: AEK Athens FC v Linzer Athletik Spo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17838",
+    "title": "SEO — K League 1 Regular Season: Ulsan HD FC v FC Seoul",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17809",
+    "title": "ARG — Argentina Primera Di Round 2: CA Barracas Central v Argentinos Juniors",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17816",
+    "title": "UNI — Argentina Prime Round 2: CA Unión de Santa Fe v Instituto AC Córdoba",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "25627",
+    "title": "Anthropic first-day market cap above $1750B?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17201",
+    "title": "Draw — Premier League Regular Season: Newcastle United FC v AFC Bournemouth",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17888",
+    "title": "LAS — UEFA Champions League Group Stage: AEK Athens FC v Linzer Athletik Spo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17814",
+    "title": "GRE — Brasileiro Serie A Regular Season: EC Vitória v Grêmio FB Porto Aleg",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18286",
+    "title": "NYC — MLS Regular Season: New York City Football Cl v New England Revolution",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17207",
+    "title": "Fallback — Chinese Super Leag Regular Season: Shanghai Port FC v Beijing Guoan FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27482",
+    "title": "CCT Europe Series 15 Group play: aimclub v Noir Verse",
+    "sides": [
+      "AIMCLUB",
+      "NOIRVERSE"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17841",
+    "title": "Draw — K League 1 Regular Season: Incheon United FC v Bucheon FC 1995",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20056",
+    "title": "MLB Regular Season: Kansas City Royals v Pittsburgh Pirates",
+    "sides": [
+      "kan",
+      "pit"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16288",
+    "title": "SMOKE 1: Smoke Team C v Smoke Team D",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17263",
+    "title": "Draw — Premier League Regular Season: Nottingham Fores v Tottenham Hotspur FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17009",
+    "title": "Fallback — 2026 World Series Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17839",
+    "title": "Fallback — K League 1 Regular Season: Incheon United FC v Bucheon FC 1995",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18306",
+    "title": "Draw — MLS Regular Season: Chicago Fire FC v Club Internacional de Fútbol Mi",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17887",
+    "title": "Draw — UEFA Champions League Group Stage: AEK Athens FC v Linzer Athletik Spo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16241",
+    "title": "REM — Brasileiro Serie A Regular Season: REM v CBA",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16240",
+    "title": "Fallback — Brasileiro Serie A Regular Season: REM v CBA",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18284",
+    "title": "CIN — MLS Regular Season: Philadelphia Union v FC Cincinnati",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18280",
+    "title": "CLT — MLS Regular Season: Club de Foot Montréal v Charlotte FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17815",
+    "title": "Fallback — Argentina Prime Round 2: CA Unión de Santa Fe v Instituto AC Córdoba",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17199",
+    "title": "Fallback — Premier League Regular Season: Newcastle United FC v AFC Bournemouth",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28055",
+    "title": "Fallback — English Premier League Matchday 14: Bournemouth AFC v Hull City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20065",
+    "title": "MLB Regular Season: Oakland Athletics v Cleveland Guardians",
+    "sides": [
+      "oak",
+      "cle"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16306",
+    "title": "NCAAF 1: Rutgers v Massachusetts",
+    "sides": [
+      "RUTG",
+      "MASS"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "16426",
+    "title": "rawr:BIGMENG above 123 at Sep 02, 2026 19:19 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17812",
+    "title": "VIT — Brasileiro Serie A Regular Season: EC Vitória v Grêmio FB Porto Aleg",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17886",
+    "title": "AEK — UEFA Champions League Group Stage: AEK Athens FC v Linzer Athletik Spo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17808",
+    "title": "Draw — Argentina Primera Di Round 2: CA Barracas Central v Argentinos Juniors",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17807",
+    "title": "BAC — Argentina Primera Di Round 2: CA Barracas Central v Argentinos Juniors",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17840",
+    "title": "INC — K League 1 Regular Season: Incheon United FC v Bucheon FC 1995",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18283",
+    "title": "Draw — MLS Regular Season: Philadelphia Union v FC Cincinnati",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28047",
+    "title": "Fallback — English Premier League Matchday 14: Aston Villa v Crystal Palace",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17813",
+    "title": "Draw — Brasileiro Serie A Regular Season: EC Vitória v Grêmio FB Porto Aleg",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20086",
+    "title": "Other — 2026 Booker Prize winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18285",
+    "title": "Fallback — MLS Regular Season: New York City Football Cl v New England Revolution",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18103",
+    "title": "Fallback — K League 1 Regular Season: FC Pohang Steelers v Gimcheon Sangmu FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17835",
+    "title": "Fallback — K League 1 Regular Season: Ulsan HD FC v FC Seoul",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17836",
+    "title": "ULS — K League 1 Regular Season: Ulsan HD FC v FC Seoul",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18109",
+    "title": "Draw — K League 1 Regular Season: Gwangju FC v Jeju United FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18108",
+    "title": "GWA — K League 1 Regular Season: Gwangju FC v Jeju United FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18107",
+    "title": "Fallback — K League 1 Regular Season: Gwangju FC v Jeju United FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18106",
+    "title": "SAN — K League 1 Regular Season: FC Pohang Steelers v Gimcheon Sangmu FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18151",
+    "title": "VFB — UEFA Champions League Group Stage: VfB Stuttgart 1893 v Viking FK",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18205",
+    "title": "SLB — Liga Portugal Regular Season: Moreirense FC v SL Benfica",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17881",
+    "title": "Fallback — UEFA Champions League Group Stage: Club Brugge KV v Aston Villa FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17882",
+    "title": "CLU — UEFA Champions League Group Stage: Club Brugge KV v Aston Villa FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17883",
+    "title": "Draw — UEFA Champions League Group Stage: Club Brugge KV v Aston Villa FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17916",
+    "title": "Draw — UEFA Champions League Group Stage: Lille OSC v Real Betis Balompié",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27669",
+    "title": "Fallback — La Liga Matchday 15: Rayo Vallecano v Athletic Club",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17902",
+    "title": "Fallback — UEFA Champions League Group Stage: FC Porto v Manchester City FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17903",
+    "title": "POR — UEFA Champions League Group Stage: FC Porto v Manchester City FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17904",
+    "title": "Draw — UEFA Champions League Group Stage: FC Porto v Manchester City FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17905",
+    "title": "MCI — UEFA Champions League Group Stage: FC Porto v Manchester City FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17906",
+    "title": "Fallback — UEFA Champions League Group Stage: Real Madrid CF v FC Internazionale",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17907",
+    "title": "RMA — UEFA Champions League Group Stage: Real Madrid CF v FC Internazionale",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17908",
+    "title": "Draw — UEFA Champions League Group Stage: Real Madrid CF v FC Internazionale",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17909",
+    "title": "INT — UEFA Champions League Group Stage: Real Madrid CF v FC Internazionale",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17910",
+    "title": "Fallback — UEFA Champions League Group Stage: BV Borussia 09 Dort v Villarreal CF",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17911",
+    "title": "BVB — UEFA Champions League Group Stage: BV Borussia 09 Dort v Villarreal CF",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17912",
+    "title": "Draw — UEFA Champions League Group Stage: BV Borussia 09 Dort v Villarreal CF",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17913",
+    "title": "VIL — UEFA Champions League Group Stage: BV Borussia 09 Dort v Villarreal CF",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17914",
+    "title": "Fallback — UEFA Champions League Group Stage: Lille OSC v Real Betis Balompié",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17915",
+    "title": "LIL — UEFA Champions League Group Stage: Lille OSC v Real Betis Balompié",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18111",
+    "title": "Fallback — K League 1 Regular Season: Gangwon FC v Jeonbuk Hyundai Motors FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18287",
+    "title": "Draw — MLS Regular Season: New York City Football Cl v New England Revolution",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17939",
+    "title": "PLA — Copa Libertadores Quarterfinals: Fluminense FC v CA Platense",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17936",
+    "title": "Fallback — Copa Libertadores Quarterfinals: Fluminense FC v CA Platense",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17937",
+    "title": "FLU — Copa Libertadores Quarterfinals: Fluminense FC v CA Platense",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "17938",
+    "title": "Draw — Copa Libertadores Quarterfinals: Fluminense FC v CA Platense",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18116",
+    "title": "DJO — K League 1 Regular Season: Daejeon Hana Citizen FC v FC Anyang",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18117",
+    "title": "Draw — K League 1 Regular Season: Daejeon Hana Citizen FC v FC Anyang",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18115",
+    "title": "Fallback — K League 1 Regular Season: Daejeon Hana Citizen FC v FC Anyang",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18114",
+    "title": "JEO — K League 1 Regular Season: Gangwon FC v Jeonbuk Hyundai Motors FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18110",
+    "title": "JEJ — K League 1 Regular Season: Gwangju FC v Jeju United FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27809",
+    "title": "Deportivo — La Liga Matchday 15: Racing Santander v Deportivo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18104",
+    "title": "POH — K League 1 Regular Season: FC Pohang Steelers v Gimcheon Sangmu FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18386",
+    "title": "ATX — MLS Regular Season: Austin FC v Colorado Rapids",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27910",
+    "title": "NFL Week 13: Dallas Cowboys v Seattle Seahawks",
+    "sides": [
+      "DAL",
+      "SEA"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18274",
+    "title": "ATL — MLS Regular Season: Atlanta United FC v Orlando City SC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18404",
+    "title": "NYR — MLS Regular Season: Los Angeles FC v New York Red Bulls",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18113",
+    "title": "Draw — K League 1 Regular Season: Gangwon FC v Jeonbuk Hyundai Motors FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28067",
+    "title": "Arsenal — 2026/2027 English Premier League Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18425",
+    "title": "Fallback — UEFA Champions League Group Stage: Fenerbahçe Spor Kulübü v AS Roma",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27111",
+    "title": "Piers Morgan — Next NVIDIA Chief executive officer",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18305",
+    "title": "CHI — MLS Regular Season: Chicago Fire FC v Club Internacional de Fútbol Mi",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26919",
+    "title": "Increase — TRUF.NETWORK week of 2026-11-22 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18204",
+    "title": "Draw — Liga Portugal Regular Season: Moreirense FC v SL Benfica",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27820",
+    "title": "NFL Week 13: Cincinnati Bengals v Cleveland Browns",
+    "sides": [
+      "CIN",
+      "CLE"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18112",
+    "title": "GAN — K League 1 Regular Season: Gangwon FC v Jeonbuk Hyundai Motors FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28040",
+    "title": "Chelsea — English Premier League Matchday 14: Chelsea v Liverpool",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18118",
+    "title": "ANY — K League 1 Regular Season: Daejeon Hana Citizen FC v FC Anyang",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18428",
+    "title": "ROM — UEFA Champions League Group Stage: Fenerbahçe Spor Kulübü v AS Roma",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18146",
+    "title": "Fallback — UEFA Champions League Group Stage: FC Barcelona v Feyenoord Rotterdam",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18147",
+    "title": "BAR — UEFA Champions League Group Stage: FC Barcelona v Feyenoord Rotterdam",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18148",
+    "title": "Draw — UEFA Champions League Group Stage: FC Barcelona v Feyenoord Rotterdam",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18149",
+    "title": "FEY — UEFA Champions League Group Stage: FC Barcelona v Feyenoord Rotterdam",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18150",
+    "title": "Fallback — UEFA Champions League Group Stage: VfB Stuttgart 1893 v Viking FK",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18426",
+    "title": "FB — UEFA Champions League Group Stage: Fenerbahçe Spor Kulübü v AS Roma",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19704",
+    "title": "BTC above 1 at Sep 16, 2026 18:20 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18427",
+    "title": "Draw — UEFA Champions League Group Stage: Fenerbahçe Spor Kulübü v AS Roma",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27839",
+    "title": "Fallback — French Ligue 1 Matchday 13: Toulouse FC v Paris Saint Germain",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18184",
+    "title": "SLO — UEFA Champions League Group Stage: Paris Saint v ŠK Slovan Bratislava",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18169",
+    "title": "Fallback — UEFA Champions League Group Stage: Sportin v Galatasaray Spor Kulübü",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18170",
+    "title": "SCP — UEFA Champions League Group Stage: Sportin v Galatasaray Spor Kulübü",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18171",
+    "title": "Draw — UEFA Champions League Group Stage: Sportin v Galatasaray Spor Kulübü",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18172",
+    "title": "GS — UEFA Champions League Group Stage: Sportin v Galatasaray Spor Kulübü",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18173",
+    "title": "Fallback — UEFA Champions League Group Stage: SSC Napoli v Arsenal FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18174",
+    "title": "NAP — UEFA Champions League Group Stage: SSC Napoli v Arsenal FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18175",
+    "title": "Draw — UEFA Champions League Group Stage: SSC Napoli v Arsenal FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18176",
+    "title": "ARS — UEFA Champions League Group Stage: SSC Napoli v Arsenal FC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18177",
+    "title": "Fallback — UEFA Champions League Group Stage: Liverpool FC v Club Atlético de Ma",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18178",
+    "title": "LIV — UEFA Champions League Group Stage: Liverpool FC v Club Atlético de Ma",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18179",
+    "title": "Draw — UEFA Champions League Group Stage: Liverpool FC v Club Atlético de Ma",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18180",
+    "title": "ATM — UEFA Champions League Group Stage: Liverpool FC v Club Atlético de Ma",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18181",
+    "title": "Fallback — UEFA Champions League Group Stage: Paris Saint v ŠK Slovan Bratislava",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18182",
+    "title": "PSG — UEFA Champions League Group Stage: Paris Saint v ŠK Slovan Bratislava",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18183",
+    "title": "Draw — UEFA Champions League Group Stage: Paris Saint v ŠK Slovan Bratislava",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20054",
+    "title": "MLB Regular Season: Chicago Cubs v Cincinnati Reds",
+    "sides": [
+      "chc",
+      "cin"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18607",
+    "title": "Statsminister 2026: Magdalena Andersson v Ulf Kristersson",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18202",
+    "title": "Fallback — Liga Portugal Regular Season: Moreirense FC v SL Benfica",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18203",
+    "title": "MOR — Liga Portugal Regular Season: Moreirense FC v SL Benfica",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27110",
+    "title": "Donald Trump — Next NVIDIA Chief executive officer",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28058",
+    "title": "Hull City — English Premier League Matchday 14: Bournemouth AFC v Hull City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27109",
+    "title": "Other — Next NVIDIA Chief executive officer",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18387",
+    "title": "Draw — MLS Regular Season: Austin FC v Colorado Rapids",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18227",
+    "title": "Draw — Copa Libertadores Quarterfinals: SE Palmeiras v Liga Deportiva Univers",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18228",
+    "title": "LDU — Copa Libertadores Quarterfinals: SE Palmeiras v Liga Deportiva Univers",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18225",
+    "title": "Fallback — Copa Libertadores Quarterfinals: SE Palmeiras v Liga Deportiva Univers",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18226",
+    "title": "PAL — Copa Libertadores Quarterfinals: SE Palmeiras v Liga Deportiva Univers",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18401",
+    "title": "Fallback — MLS Regular Season: Los Angeles FC v New York Red Bulls",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18388",
+    "title": "COL — MLS Regular Season: Austin FC v Colorado Rapids",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18403",
+    "title": "Draw — MLS Regular Season: Los Angeles FC v New York Red Bulls",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18385",
+    "title": "Fallback — MLS Regular Season: Austin FC v Colorado Rapids",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19671",
+    "title": "Fallback — UEFA Europa League League phase Matchday 1: Omonoia v Celta Vigo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18304",
+    "title": "Fallback — MLS Regular Season: Chicago Fire FC v Club Internacional de Fútbol Mi",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26918",
+    "title": "Decrease — TRUF.NETWORK week of 2026-11-22 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27670",
+    "title": "Rayo Vallecano — La Liga Matchday 15: Rayo Vallecano v Athletic Club",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18402",
+    "title": "LAF — MLS Regular Season: Los Angeles FC v New York Red Bulls",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18288",
+    "title": "NE — MLS Regular Season: New York City Football Cl v New England Revolution",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18265",
+    "title": "Fallback — MLS Regular Season: DC United v Columbus Crew",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18266",
+    "title": "DC — MLS Regular Season: DC United v Columbus Crew",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18267",
+    "title": "Draw — MLS Regular Season: DC United v Columbus Crew",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18268",
+    "title": "CLB — MLS Regular Season: DC United v Columbus Crew",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18269",
+    "title": "Fallback — MLS Regular Season: Toronto FC v Nashville SC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18270",
+    "title": "TOR — MLS Regular Season: Toronto FC v Nashville SC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18271",
+    "title": "Draw — MLS Regular Season: Toronto FC v Nashville SC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "18272",
+    "title": "NSH — MLS Regular Season: Toronto FC v Nashville SC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27145",
+    "title": "BTC above 100000 at Dec 31, 2026 12:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24090",
+    "title": "WTA Regular Season: Sonay Kartal v Jasmine Paolini",
+    "sides": [
+      "S. Kartal",
+      "J. Paolini"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28053",
+    "title": "Draw — English Premier League Matchday 14: Manchester United v Coventry City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28081",
+    "title": "Fallback — La Liga Matchday 16: Levante v Alavés",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "21410",
+    "title": "USDCBorrow above 25 on Oct 15, 2026 16:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "23182",
+    "title": "BTC from 60000 to 80000 at Oct 09, 2026 13:51 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28041",
+    "title": "Draw — English Premier League Matchday 14: Chelsea v Liverpool",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27841",
+    "title": "Draw — French Ligue 1 Matchday 13: Toulouse FC v Paris Saint Germain",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24270",
+    "title": "NBA Preseason: Miami Heat v Orlando Magic",
+    "sides": [
+      "Heat",
+      "Magic"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26859",
+    "title": "xyz:XYZ100 above 29700 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26269",
+    "title": "NCAAF Week 10: Nebraska Cornhuskers v Illinois Fighting Illini",
+    "sides": [
+      "Nebraska",
+      "Illinois"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "25628",
+    "title": "Anthropic first-day market cap above $2000B?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "25630",
+    "title": "Anthropic first-day market cap above $2500B?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27808",
+    "title": "Draw — La Liga Matchday 15: Racing Santander v Deportivo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19386",
+    "title": "Shenzhen Peng City U20 — 2026 China - League U20 Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "23564",
+    "title": "BTC above 82900 at Oct 11, 2026 02:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19648",
+    "title": "BTC above 2003 at Dec 31, 2026 15:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20351",
+    "title": "frce:US10Y from 4.5 to 4.75 at Oct 15, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20085",
+    "title": "Black Bag — 2026 Booker Prize winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20352",
+    "title": "frce:US10Y from 4.75 to 5 at Oct 15, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27882",
+    "title": "Draw — Bundesliga Matchday 12: FC Bayern Munich v SC Paderborn 07",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20064",
+    "title": "MLB Regular Season: Milwaukee Brewers v Baltimore Orioles",
+    "sides": [
+      "mil",
+      "bal"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28068",
+    "title": "Manchester City — 2026/2027 English Premier League Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20083",
+    "title": "Fallback — 2026 Booker Prize winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20084",
+    "title": "All Them Dogs — 2026 Booker Prize winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28066",
+    "title": "Fallback — 2026/2027 English Premier League Winner",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27851",
+    "title": "NFL Week 13: Buffalo Bills v New England Patriots",
+    "sides": [
+      "BUF",
+      "NE"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26674",
+    "title": "Fallback — PoC M23 Group: Team A v Team B",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20353",
+    "title": "frce:US10Y from 5 to 5.25 at Oct 15, 2026 16:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "20059",
+    "title": "NCAAF Regular Season: Miami Florida v Wake Forest",
+    "sides": [
+      "mia",
+      "wake"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "21409",
+    "title": "USDCBorrow above 15 on Oct 15, 2026 16:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "19639",
+    "title": "BTC above 1002 at Dec 31, 2026 14:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27666",
+    "title": "OP above 100 at Nov 29, 2026 02:11 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27989",
+    "title": "Fallback — TRUF.NETWORK week of 2026-12-08 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "22988",
+    "title": "BTC above 85600 at Oct 06, 2026 23:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "21407",
+    "title": "USDCBorrow above 8 on Oct 15, 2026 16:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28137",
+    "title": "RC Celta — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27807",
+    "title": "Racing Santander — La Liga Matchday 15: Racing Santander v Deportivo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26860",
+    "title": "xyz:XYZ100 above 29900 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28102",
+    "title": "Will ZEC be above 138.65 at Dec 04, 2026 03:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "22498",
+    "title": "Pittsburgh Panthers v Virginia Tech Hokies: total 54.5",
+    "sides": [
+      "Over",
+      "Under"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "22497",
+    "title": "NHL Preseason: New York Rangers v Detroit Red Wings",
+    "sides": [
+      "Rangers",
+      "Red Wings"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "25170",
+    "title": "NBA Regular Season: Los Angeles Lakers v Boston Celtics",
+    "sides": [
+      "Lakers",
+      "Celtics"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28042",
+    "title": "Liverpool — English Premier League Matchday 14: Chelsea v Liverpool",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28106",
+    "title": "Below 56,414 - BTC price range at Dec 04, 2026 06:00 UTC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27468",
+    "title": "BTC touches 58800 by Nov 25, 2026 13:36 UTC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27098",
+    "title": "Other — Next NVIDIA CEO",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27982",
+    "title": "Fallback — Next Fallback Probe Co CEO",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28084",
+    "title": "Alavés — La Liga Matchday 16: Levante v Alavés",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "22496",
+    "title": "Gemini v Opus on Oct 02, 2026 17:00 UTC",
+    "sides": [
+      "Gemini",
+      "Opus"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28086",
+    "title": "Nottingham Forest — Premier League Matchday 14: Nottingham Forest v Brighton & Hove Albion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "22990",
+    "title": "BTC above 86400 at Oct 06, 2026 23:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26917",
+    "title": "Fallback — TRUF.NETWORK week of 2026-11-22 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26856",
+    "title": "xyz:XYZ100 above 29100 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27108",
+    "title": "Michael Jackson — Next NVIDIA Chief executive officer",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27826",
+    "title": "NFL Week 13: Carolina Panthers v Minnesota Vikings",
+    "sides": [
+      "CAR",
+      "MIN"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "24086",
+    "title": "WTA Regular Season: Maria Sakkari v Mia Pohankova",
+    "sides": [
+      "M. Sakkari",
+      "Pohankova"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27791",
+    "title": "Fulham — English Premier League Matchday 13: Tottenham Hotspur v Fulham",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28009",
+    "title": "Celta Vigo — La Liga Matchday 16: Espanyol v Celta Vigo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28101",
+    "title": "Will HYPE be above 58.254 at Dec 04, 2026 03:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26414",
+    "title": "Fallback — TRUF.NETWORK week of 2026-11-15 rate decision",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26672",
+    "title": "Fallback — PoC L22 Group: Team A v Team B",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28049",
+    "title": "Draw — English Premier League Matchday 14: Aston Villa v Crystal Palace",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28061",
+    "title": "Draw — English Premier League Matchday 14: Nottingham Forest v Brighton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28082",
+    "title": "Levante — La Liga Matchday 16: Levante v Alavés",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28100",
+    "title": "Will SOL be above 67.064 at Dec 04, 2026 03:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28006",
+    "title": "Fallback — La Liga Matchday 16: Espanyol v Celta Vigo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27886",
+    "title": "Draw — Bundesliga Matchday 12: Schalke 04 v Borussia Dortmund",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27097",
+    "title": "Johny Srouji — Next NVIDIA CEO",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "25629",
+    "title": "Anthropic first-day market cap above $2250B?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "25626",
+    "title": "Anthropic first-day market cap above $1500B?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26670",
+    "title": "Fallback — PoC L18 Group: Team A v Team B",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28054",
+    "title": "Coventry City — English Premier League Matchday 14: Manchester United v Coventry City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27884",
+    "title": "Fallback — Bundesliga Matchday 12: Schalke 04 v Borussia Dortmund",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27803",
+    "title": "Getafe — La Liga Matchday 15: Getafe v Valencia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26861",
+    "title": "xyz:AAPL above 7600 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "25500",
+    "title": "BTC touches 100000 by Dec 31, 2026 16:59 UTC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27935",
+    "title": "APE above 120 at Dec 01, 2026 03:51 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27822",
+    "title": "NFL Week 13: Los Angeles Chargers v Tampa Bay Buccaneers",
+    "sides": [
+      "LAC",
+      "TB"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27802",
+    "title": "Fallback — La Liga Matchday 15: Getafe v Valencia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28007",
+    "title": "Espanyol — La Liga Matchday 16: Espanyol v Celta Vigo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28108",
+    "title": "Above 58,717 - BTC price range at Dec 04, 2026 06:00 UTC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27885",
+    "title": "Schalke 04 — Bundesliga Matchday 12: Schalke 04 v Borussia Dortmund",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27170",
+    "title": "BANANA above 125 at Nov 21, 2026 19:23 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26863",
+    "title": "xyz:AAPL above 7700 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "26862",
+    "title": "xyz:AAPL above 7650 at Nov 16, 2026 19:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27094",
+    "title": "Ian Buck — Next NVIDIA CEO",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27931",
+    "title": "APE above 100 at Dec 01, 2026 03:46 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27672",
+    "title": "Athletic Club — La Liga Matchday 15: Rayo Vallecano v Athletic Club",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27880",
+    "title": "Fallback — Bundesliga Matchday 12: FC Bayern Munich v SC Paderborn 07",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27840",
+    "title": "Toulouse FC — French Ligue 1 Matchday 13: Toulouse FC v Paris Saint Germain",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28099",
+    "title": "Will ETH be above 1654 at Dec 04, 2026 03:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27842",
+    "title": "Paris Saint Germain — French Ligue 1 Matchday 13: Toulouse FC v Paris Saint Germain",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28085",
+    "title": "Fallback — Premier League Matchday 14: Nottingham Forest v Brighton & Hove Albion",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27806",
+    "title": "Fallback — La Liga Matchday 15: Racing Santander v Deportivo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28083",
+    "title": "Draw — La Liga Matchday 16: Levante v Alavés",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27095",
+    "title": "Colette Kress — Next NVIDIA CEO",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28051",
+    "title": "Fallback — English Premier League Matchday 14: Manchester United v Coventry City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27096",
+    "title": "Rene Haas — Next NVIDIA CEO",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27804",
+    "title": "Draw — La Liga Matchday 15: Getafe v Valencia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28062",
+    "title": "Brighton — English Premier League Matchday 14: Nottingham Forest v Brighton",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27093",
+    "title": "Fallback — Next NVIDIA CEO",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27805",
+    "title": "Valencia — La Liga Matchday 15: Getafe v Valencia",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27506",
+    "title": "PGL Major Singapore S1 Match: HEROIC v FaZe",
+    "sides": [
+      "HEROIC",
+      "FAZE"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27887",
+    "title": "Borussia Dortmund — Bundesliga Matchday 12: Schalke 04 v Borussia Dortmund",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28098",
+    "title": "Will BTC be above 60066 at Dec 04, 2026 03:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27883",
+    "title": "SC Paderborn 07 — Bundesliga Matchday 12: FC Bayern Munich v SC Paderborn 07",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27812",
+    "title": "NFL Week 13: San Francisco 49ers v New York Giants",
+    "sides": [
+      "SF",
+      "NYG"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27813",
+    "title": "NFL Week 13: Jacksonville Jaguars v Chicago Bears",
+    "sides": [
+      "JAX",
+      "CHI"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27814",
+    "title": "NFL Week 13: Detroit Lions v Atlanta Falcons",
+    "sides": [
+      "DET",
+      "ATL"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27811",
+    "title": "NFL Week 13: Green Bay Packers v New Orleans Saints",
+    "sides": [
+      "GB",
+      "NO"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27835",
+    "title": "Fallback — Coppa Italia Round of 16: Juventus v Sassuolo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27836",
+    "title": "Juventus — Coppa Italia Round of 16: Juventus v Sassuolo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27837",
+    "title": "Draw — Coppa Italia Round of 16: Juventus v Sassuolo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "27838",
+    "title": "Sassuolo — Coppa Italia Round of 16: Juventus v Sassuolo",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28107",
+    "title": "56,414 – 58,717 - BTC price range at Dec 04, 2026 06:00 UTC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28043",
+    "title": "Fallback — English Premier League Matchday 14: Leeds United v Ipswich Town",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28046",
+    "title": "Ipswich Town — English Premier League Matchday 14: Leeds United v Ipswich Town",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28105",
+    "title": "Fallback — BTC price range at Dec 04, 2026 06:00 UTC",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28173",
+    "title": "Udinese — Italian Serie A Matchday 14: Juventus v Udinese",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28172",
+    "title": "Draw — Italian Serie A Matchday 14: Juventus v Udinese",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28171",
+    "title": "Juventus — Italian Serie A Matchday 14: Juventus v Udinese",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28170",
+    "title": "Fallback — Italian Serie A Matchday 14: Juventus v Udinese",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28169",
+    "title": "Como — Italian Serie A Matchday 14: Monza v Como",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28168",
+    "title": "Draw — Italian Serie A Matchday 14: Monza v Como",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28167",
+    "title": "Monza — Italian Serie A Matchday 14: Monza v Como",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28117",
+    "title": "Fallback — English Premier League Matchday 14: Brentford v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28118",
+    "title": "Brentford — English Premier League Matchday 14: Brentford v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28119",
+    "title": "Draw — English Premier League Matchday 14: Brentford v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28120",
+    "title": "Manchester City — English Premier League Matchday 14: Brentford v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28121",
+    "title": "Fallback — English Premier League Matchday 14: Everton v Fulham",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28122",
+    "title": "Everton — English Premier League Matchday 14: Everton v Fulham",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28123",
+    "title": "Draw — English Premier League Matchday 14: Everton v Fulham",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28124",
+    "title": "Fulham — English Premier League Matchday 14: Everton v Fulham",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28125",
+    "title": "Fallback — English Premier League Matchday 14: Newcastle United v Sunderland",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28126",
+    "title": "Newcastle United — English Premier League Matchday 14: Newcastle United v Sunderland",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28127",
+    "title": "Draw — English Premier League Matchday 14: Newcastle United v Sunderland",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28128",
+    "title": "Sunderland — English Premier League Matchday 14: Newcastle United v Sunderland",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28129",
+    "title": "Fallback — English Premier League Matchday 14: Tottenham Hotspur v Arsenal",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28130",
+    "title": "Tottenham Hotspur — English Premier League Matchday 14: Tottenham Hotspur v Arsenal",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28131",
+    "title": "Draw — English Premier League Matchday 14: Tottenham Hotspur v Arsenal",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28132",
+    "title": "Arsenal — English Premier League Matchday 14: Tottenham Hotspur v Arsenal",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28186",
+    "title": "BTC above 55000 at Dec 04, 2026 00:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28134",
+    "title": "Fallback — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28135",
+    "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28136",
+    "title": "Draw — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28138",
+    "title": "Fallback — Spanish La Liga Matchday 15: Athletic Club v Real Madrid",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28139",
+    "title": "Athletic Club — Spanish La Liga Matchday 15: Athletic Club v Real Madrid",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28140",
+    "title": "Draw — Spanish La Liga Matchday 15: Athletic Club v Real Madrid",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28141",
+    "title": "Real Madrid — Spanish La Liga Matchday 15: Athletic Club v Real Madrid",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28142",
+    "title": "Fallback — Spanish La Liga Matchday 15: Atletico Madrid v Real Betis",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28143",
+    "title": "Atletico Madrid — Spanish La Liga Matchday 15: Atletico Madrid v Real Betis",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28144",
+    "title": "Draw — Spanish La Liga Matchday 15: Atletico Madrid v Real Betis",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28145",
+    "title": "Real Betis — Spanish La Liga Matchday 15: Atletico Madrid v Real Betis",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28146",
+    "title": "Fallback — Spanish La Liga Matchday 15: Villarreal CF v Real Sociedad",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28147",
+    "title": "Villarreal CF — Spanish La Liga Matchday 15: Villarreal CF v Real Sociedad",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28148",
+    "title": "Draw — Spanish La Liga Matchday 15: Villarreal CF v Real Sociedad",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28149",
+    "title": "Real Sociedad — Spanish La Liga Matchday 15: Villarreal CF v Real Sociedad",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28150",
+    "title": "Fallback — Spanish La Liga Matchday 15: Sevilla FC v Malaga",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28151",
+    "title": "Sevilla FC — Spanish La Liga Matchday 15: Sevilla FC v Malaga",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28152",
+    "title": "Draw — Spanish La Liga Matchday 15: Sevilla FC v Malaga",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28153",
+    "title": "Malaga — Spanish La Liga Matchday 15: Sevilla FC v Malaga",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28154",
+    "title": "Fallback — French Ligue 1 Matchday 13: Marseille v OGC Nice",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28155",
+    "title": "Marseille — French Ligue 1 Matchday 13: Marseille v OGC Nice",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28156",
+    "title": "Draw — French Ligue 1 Matchday 13: Marseille v OGC Nice",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28157",
+    "title": "OGC Nice — French Ligue 1 Matchday 13: Marseille v OGC Nice",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28158",
+    "title": "Fallback — Italian Serie A Matchday 14: Lazio v Atalanta",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28159",
+    "title": "Lazio — Italian Serie A Matchday 14: Lazio v Atalanta",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28160",
+    "title": "Draw — Italian Serie A Matchday 14: Lazio v Atalanta",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28161",
+    "title": "Atalanta — Italian Serie A Matchday 14: Lazio v Atalanta",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28162",
+    "title": "Fallback — Italian Serie A Matchday 14: Frosinone v Inter Milan",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28163",
+    "title": "Frosinone — Italian Serie A Matchday 14: Frosinone v Inter Milan",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28164",
+    "title": "Draw — Italian Serie A Matchday 14: Frosinone v Inter Milan",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28165",
+    "title": "Inter Milan — Italian Serie A Matchday 14: Frosinone v Inter Milan",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28166",
+    "title": "Fallback — Italian Serie A Matchday 14: Monza v Como",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28177",
+    "title": "BTC from 55000 to 56000 at Dec 04, 2026 00:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28178",
+    "title": "BTC from 56000 to 57000 at Dec 04, 2026 00:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28179",
+    "title": "BTC from 54000 to 55000 at Dec 04, 2026 00:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28180",
+    "title": "BTC from 57000 to 58000 at Dec 04, 2026 00:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28181",
+    "title": "BTC from 53000 to 54000 at Dec 04, 2026 00:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28182",
+    "title": "BTC from 58000 to 59000 at Dec 04, 2026 00:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  },
+  {
+    "id": "28183",
+    "title": "BTC from 52000 to 53000 at Dec 04, 2026 00:00 UTC",
+    "sides": [
+      "Long",
+      "Short"
+    ],
+    "payout": "binary"
+  }
+]

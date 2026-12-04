@@ -1,0 +1,49 @@
+{
+  "id": "39901",
+  "name": "template:binaryPrice",
+  "question": "xyz:MU above 705.49 at Nov 19, 2026 21:00 UTC?",
+  "description": "perp:xyz:MU|priceDescription:xyz:MU-USDC perp mark|seconds:60|threshold:705.49|time:20261119-2100",
+  "status": "settled",
+  "eventAt": "2026-11-19T21:00:00Z",
+  "resolvesBy": "2026-11-19T21:00:00Z",
+  "quoteToken": "USDC",
+  "venue": "out",
+  "sides": [
+    {
+      "index": 0,
+      "label": "Yes",
+      "coin": "#399010",
+      "price": null
+    },
+    {
+      "index": 1,
+      "label": "No",
+      "coin": "#399011",
+      "price": null
+    }
+  ],
+  "volume24h": null,
+  "price24hAgo": null,
+  "change24h": null,
+  "book": null,
+  "payout": "binary",
+  "parent": null,
+  "category": "price",
+  "underlying": "xyz:MU",
+  "lookalikes": [],
+  "spec": {
+    "perp": "xyz:MU",
+    "priceDescription": "xyz:MU-USDC perp mark",
+    "seconds": "60",
+    "threshold": "705.49",
+    "time": "20261119-2100"
+  },
+  "deployer": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+  "questionGroup": null,
+  "settlement": {
+    "settleFraction": 0,
+    "details": "template",
+    "winningSideIndex": 1
+  },
+  "rules": "The market resolves to Yes if the xyz:MU price is above 705.49 at Nov 19, 2026 21:00 UTC, and otherwise resolves to No. Settlement is according to the 60-second TWAP of xyz:MU-USDC perp mark price ending at Nov 19, 2026 21:00 UTC. If xyz:MU is delisted before this market settles, settlement is instead according to the xyz:MU settlement price at delisting."
+}

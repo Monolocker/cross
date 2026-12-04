@@ -1,0 +1,16 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "isolated": true,
+    "launchOptions": {
+      "channel": "chrome",
+      "headless": true,
+      "args": ["--disable-lcd-text", "--disable-font-subpixel-positioning", "--font-render-hinting=none", "--disable-gpu", "--force-color-profile=srgb"]
+    },
+    "contextOptions": {
+      "timezoneId": "America/Chicago",
+      "locale": "en-US",
+      "deviceScaleFactor": 1
+    }
+  }
+}
