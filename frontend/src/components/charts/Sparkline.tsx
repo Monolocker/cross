@@ -12,9 +12,9 @@ interface SparklineProps {
   buckets: number
   // "7-day trend" — prefixed to the accessible label.
   label: string
-  // neutral: grey ink (table rows, where the 24h column carries
-  // direction). trend: green when the series ends above where it
-  // started, red when below, with a fading fill (market cards, M2c).
+  // neutral: grey ink. trend: green when the series ends above where it
+  // started, red when below, with a fading fill (market cards and table
+  // rows, M2c).
   tone?: 'neutral' | 'trend'
   width?: number
   height?: number

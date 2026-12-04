@@ -98,6 +98,7 @@ On `?category=sports`: the featured panel (top 5 sports markets), then the M2 ta
 ## Added after review (still M2c)
 - [x] Price gaps drops the featured panel; its table shows every gap again.
 - [x] Card sparklines (Yes/No cards only) are green when the 7-day line ends higher than it started, red when lower, with a fading fill under the line. Table sparklines stay grey.
+- [x] Table sparklines (the 7d column on category pages, Price gaps and Watchlist) get the same green/red treatment. A dash still means no 7d trend yet.
 
 ## Out of scope
 - Trade buttons on cards (M4), team colors (M4), market logos, "Upcoming" and "Highest OI" rows, phone layouts.

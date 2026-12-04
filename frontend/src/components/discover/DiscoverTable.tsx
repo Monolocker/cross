@@ -121,13 +121,20 @@ function ClosesCell({ market, now }: { market: OutcomeMarket; now: number }) {
 
 // --- Rows -------------------------------------------------------------
 
-// A 7-day sparkline, or a dash until there are 2 recordings to join.
+// A 7-day sparkline, green when it ends above where it started and red
+// when below, or a dash until there are 2 recordings to join.
 function TrendCell({ market, sparklines }: { market: OutcomeMarket; sparklines: Sparklines | undefined }) {
   const points = sparklines?.series[market.id]
   return (
     <TableCell numeric>
       {points !== undefined && points.length >= 2 ? (
-        <Sparkline points={points} windowMs={TREND_WINDOW_MS} buckets={sparklines?.points ?? points.length} label="7-day trend" />
+        <Sparkline
+          points={points}
+          windowMs={TREND_WINDOW_MS}
+          buckets={sparklines?.points ?? points.length}
+          label="7-day trend"
+          tone="trend"
+        />
       ) : (
         DASH
       )}
