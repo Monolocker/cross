@@ -48,6 +48,8 @@ import { BUCKET_SIZE, bucketEntries } from './buckets'
 import DiscoverBuckets, { BucketsSkeleton } from './DiscoverBuckets'
 import { featuredCandidates, withoutFeatured } from './featured'
 import FeaturedPanel, { FeaturedSkeleton } from './FeaturedPanel'
+import { activeSub, assetLabel, matchesSub, sportLabel, subFilterItems, subFilterKind } from './subfilters'
+import SubFilterRow from './SubFilterRow'
 import { discoverHref } from '../shell/location'
 import { isStale, STALE_AFTER_MS, utcClock } from './staleness'
 
@@ -216,11 +218,17 @@ function DiscoverPage({
   const noList = loading || error !== null
 
   const byCategory = filters.category === 'all' ? markets : filterByTab(markets, filters.category)
-  const byDeployer = filterByVenue(byCategory, filters.deployer)
+  // Inside a category (M2d): one sport, or one asset.
+  const sub = activeSub(filters)
+  const bySub = sub === null ? byCategory : byCategory.filter((market) => matchesSub(market, sub.kind, sub.value))
+  const byDeployer = filterByVenue(bySub, filters.deployer)
   const visible = filterByCloseBucket(byDeployer, filters.close, now)
 
   const categoryCounts = countByTab(filterByCloseBucket(filterByVenue(markets, filters.deployer), filters.close, now))
-  const deployerCounts = countByVenue(filterByCloseBucket(byCategory, filters.close, now))
+  const deployerCounts = countByVenue(filterByCloseBucket(bySub, filters.close, now))
+  const subKind = subFilterKind(filters.category)
+  const subCounted = filterByCloseBucket(filterByVenue(byCategory, filters.deployer), filters.close, now)
+  const subItems = subKind === null ? [] : subFilterItems(byCategory, subCounted, subKind)
   const closeCounts = countCloseBuckets(byDeployer, now)
   // Option order comes from the full list so it doesn't jump around.
   const deployers = listVenues(markets)
@@ -228,7 +236,7 @@ function DiscoverPage({
   const visibleGaps = gapRows(visible, elsewhereByMarket)
   const watched = new Set(watchedIds)
   const unlistedWatched = loading ? [] : watchedIds.filter((id) => !markets.some((market) => market.id === id))
-  const filtered = filters.category !== 'all' || filters.deployer !== null || filters.close !== 'all'
+  const filtered = filters.category !== 'all' || filters.deployer !== null || filters.close !== 'all' || sub !== null
 
   let entries: ListEntry[]
   let empty: { title: string; body: string }
@@ -280,6 +288,8 @@ function DiscoverPage({
       category: DEFAULT_DISCOVER_FILTERS.category,
       deployer: DEFAULT_DISCOVER_FILTERS.deployer,
       close: DEFAULT_DISCOVER_FILTERS.close,
+      sport: null,
+      asset: null,
     })
   }
 
@@ -361,7 +371,7 @@ function DiscoverPage({
       featured = (
         <FeaturedPanel
           // A new view starts at its own top market.
-          key={`${filters.tab}|${filters.category}|${filters.deployer ?? '*'}|${filters.close}`}
+          key={`${filters.tab}|${filters.category}|${sub?.value ?? '*'}|${filters.deployer ?? '*'}|${filters.close}`}
           candidates={candidates}
           elsewhereByMarket={elsewhereByMarket}
           now={now}
@@ -439,7 +449,8 @@ function DiscoverPage({
                     count={noList ? undefined : count}
                     active={active}
                     disabled={!active && !noList && count === 0}
-                    onClick={() => onFiltersChange({ category: option.value })}
+                    // A new category starts without the old one's sport or asset.
+                    onClick={() => onFiltersChange({ category: option.value, sport: null, asset: null })}
                   />
                 )
               })}
@@ -487,11 +498,33 @@ function DiscoverPage({
             </div>
           </div>
 
+          {subKind !== null && !noList && subItems.length > 0 && (
+            <SubFilterRow
+              // Each category keeps its own "+ N more" state.
+              key={filters.category}
+              kind={subKind}
+              categoryLabel={categoryLabel}
+              items={subItems}
+              total={subCounted.length}
+              value={sub?.value ?? null}
+              onChange={(value) => onFiltersChange(subKind === 'sport' ? { sport: value } : { asset: value })}
+            />
+          )}
+
           {filtered && (
             <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
               <span className="text-sm text-fg-3">Filtered by</span>
               {filters.category !== 'all' && (
-                <ActiveFilter label={categoryLabel} onRemove={() => onFiltersChange({ category: 'all' })} />
+                <ActiveFilter
+                  label={categoryLabel}
+                  onRemove={() => onFiltersChange({ category: 'all', sport: null, asset: null })}
+                />
+              )}
+              {sub !== null && (
+                <ActiveFilter
+                  label={sub.kind === 'sport' ? sportLabel(sub.value) : assetLabel(sub.value)}
+                  onRemove={() => onFiltersChange({ sport: null, asset: null })}
+                />
               )}
               {filters.deployer !== null && (
                 <ActiveFilter
@@ -534,7 +567,7 @@ function DiscoverPage({
                   counts={categoryCounts}
                   categoryHref={(category) => discoverHref({ ...filters, category }, window.location.pathname)}
                   onOpenCategory={(category) => {
-                    onFiltersChange({ category })
+                    onFiltersChange({ category, sport: null, asset: null })
                     window.scrollTo({ top: 0 })
                   }}
                   stale={stale}

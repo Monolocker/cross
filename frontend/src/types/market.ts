@@ -76,6 +76,11 @@ export interface OutcomeMarket {
     // The asset a price market is about ("BTC"; HIP-3 assets keep their
     // dex prefix, "xyz:GOLD"). Null when the market is not about a price.
     underlying: string | null
+    // A sports market's sport and competition from Hyperliquid's spec, as
+    // written there ("Football", "football/soccer", "NFL"). Missing from
+    // responses captured before M2d.
+    sport?: string | null
+    competition?: string | null
     lookalikes: Lookalike[]
 }
 

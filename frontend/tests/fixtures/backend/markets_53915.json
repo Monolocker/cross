@@ -13,30 +13,32 @@
       "index": 0,
       "label": "Yes",
       "coin": "#539150",
-      "price": 0.40606
+      "price": 0.398885
     },
     {
       "index": 1,
       "label": "No",
       "coin": "#539151",
-      "price": 0.59394
+      "price": 0.601115
     }
   ],
-  "volume24h": 3682,
-  "price24hAgo": 0.52446,
-  "change24h": -0.1184,
+  "volume24h": 5849,
+  "price24hAgo": 0.51837,
+  "change24h": -0.119485,
   "book": {
-    "quality": "wide",
+    "quality": "tight",
     "source": "sweep",
-    "bid": 0.3887,
-    "ask": 0.42159,
-    "spread": 0.03289,
-    "checkedAt": "2026-12-04T19:26:28.974931Z"
+    "bid": 0.39827,
+    "ask": 0.3995,
+    "spread": 0.00123,
+    "checkedAt": "2026-12-04T21:35:10.573216Z"
   },
   "payout": "binary",
   "parent": null,
   "category": "price",
   "underlying": "xyz:CL",
+  "sport": null,
+  "competition": null,
   "lookalikes": [],
   "spec": {
     "perp": "xyz:CL",

@@ -2,16 +2,16 @@
   "address": "0x0f2a6fe542a58fad0038ad0b8e2b2e01285f6eec",
   "window": "all",
   "windowStart": null,
-  "generatedAt": "2026-12-04T19:33:14.901914Z",
+  "generatedAt": "2026-12-04T21:39:35.674569Z",
   "complete": true,
   "historyFrom": "2026-10-17T21:26:47.804000Z",
-  "fillsThrough": "2026-12-04T18:32:08.913000Z",
+  "fillsThrough": "2026-12-04T20:01:31.921000Z",
   "stats": {
     "netPnl": 44248.35796,
     "grossPnl": 44403.75796,
     "fees": 155.4,
-    "volume": 66752.25679,
-    "markets": 42,
+    "volume": 66924.93079,
+    "markets": 43,
     "wins": 17,
     "losses": 24,
     "accuracy": 0.4146341463414634
@@ -91,7 +91,11 @@
       "pnl": 40205.59324000001
     },
     {
-      "time": "2026-12-04T19:33:14.901000Z",
+      "time": "2026-12-04T21:26:47.804000Z",
+      "pnl": 44248.35796000001
+    },
+    {
+      "time": "2026-12-04T21:39:35.674000Z",
       "pnl": 44248.35796000001
     }
   ],
@@ -508,9 +512,9 @@
     }
   ],
   "positions": {
-    "value": 169.28684,
+    "value": 175.588905,
     "unpriced": 0,
-    "count": 1,
+    "count": 2,
     "biggest": {
       "coin": "#569221",
       "marketId": "56922",
@@ -519,8 +523,8 @@
       "shares": 1069,
       "onHold": 0,
       "entryNotional": 156.01475,
-      "price": 0.15836,
-      "value": 169.28684
+      "price": 0.163245,
+      "value": 174.508905
     },
     "items": [
       {
@@ -531,8 +535,19 @@
         "shares": 1069,
         "onHold": 0,
         "entryNotional": 156.01475,
-        "price": 0.15836,
-        "value": 169.28684
+        "price": 0.163245,
+        "value": 174.508905
+      },
+      {
+        "coin": "#532081",
+        "marketId": "53208",
+        "title": "FC Bayern Munich — Bundesliga Matchday 12: FC Bayern Munich v SC Paderborn 07",
+        "sideLabel": "No",
+        "shares": 1440,
+        "onHold": 0,
+        "entryNotional": 172.674,
+        "price": 0.00075,
+        "value": 1.08
       }
     ]
   },
@@ -543,10 +558,10 @@
       "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
       "sideLabel": "No",
       "direction": "buy",
-      "price": 0.146,
-      "size": 11941,
-      "originalSize": 13010,
-      "placedAt": "2026-12-04T02:07:38.734000Z",
+      "price": 0.163,
+      "size": 13274,
+      "originalSize": 13274,
+      "placedAt": "2026-12-04T21:20:34.793000Z",
       "orderType": "Limit",
       "tif": "Gtc",
       "reduceOnly": false

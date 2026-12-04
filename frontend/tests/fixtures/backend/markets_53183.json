@@ -13,30 +13,32 @@
       "index": 0,
       "label": "ATL",
       "coin": "#531830",
-      "price": 0.25961
+      "price": 0.25909
     },
     {
       "index": 1,
       "label": "DET",
       "coin": "#531831",
-      "price": 0.74039
+      "price": 0.74091
     }
   ],
-  "volume24h": 420646,
-  "price24hAgo": 0.31336,
-  "change24h": -0.05375,
+  "volume24h": 348379,
+  "price24hAgo": 0.31204,
+  "change24h": -0.05295,
   "book": {
     "quality": "tight",
     "source": "sweep",
-    "bid": 0.25958,
-    "ask": 0.25994,
-    "spread": 0.00036,
-    "checkedAt": "2026-12-04T19:26:05.438997Z"
+    "bid": 0.25861,
+    "ask": 0.25943,
+    "spread": 0.00082,
+    "checkedAt": "2026-12-04T21:34:48.882745Z"
   },
   "payout": "binary",
   "parent": null,
   "category": "sports",
   "underlying": null,
+  "sport": "Football",
+  "competition": "NFL",
   "lookalikes": [],
   "spec": {
     "competition": "NFL",

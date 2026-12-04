@@ -1,11 +1,11 @@
 {
-  "capturedAt": "2026-12-04T19:30:38.710Z",
-  "finishedAt": "2026-12-04T19:33:22.067Z",
+  "capturedAt": "2026-12-04T21:37:03.924Z",
+  "finishedAt": "2026-12-04T21:39:51.904Z",
   "apiBase": "http://127.0.0.1:8000",
   "markets": {
     "tightSports": "53183",
-    "tightPrice": "53902",
-    "wide": "53915",
+    "tightPrice": "53915",
+    "wide": "53902",
     "unreliable": "58157",
     "multiOutcome": "1488",
     "multiOutcomeSibling": "1489",
@@ -26,46 +26,48 @@
     "1485",
     "1483",
     "1481",
-    "53179",
     "53189",
-    "53191",
-    "53181",
-    "53180",
-    "53194",
+    "53179",
     "1489",
     "1488",
     "1491",
     "1487",
+    "53191",
+    "53181",
+    "53180",
+    "53194",
     "53186",
-    "53184",
     "55683",
     "55681",
     "55682",
+    "56910",
+    "56911",
+    "56912",
+    "53184",
     "56917",
     "56916",
     "56915",
     "56939",
     "56941",
     "56940",
-    "53200",
-    "56910",
-    "56911",
-    "56912",
+    "56972",
+    "56971",
+    "56970",
     "58044",
     "58045",
     "58047",
     "58046",
-    "58052",
     "58050",
+    "58052",
     "58051",
-    "53907",
     "58075",
-    "57565",
+    "53907",
     "57621",
     "57623",
     "53892",
     "53897",
-    "57566",
+    "55648",
+    "53891",
     "19990",
     "19988",
     "19989"
@@ -321,20 +323,8 @@
       "file": "backend/markets_58790_links.json"
     },
     "/markets/58790/candles?range=1w": {
-      "status": 200,
+      "status": 404,
       "file": "backend/markets_58790_candles__range-1w.json"
-    },
-    "/markets/58790/execution?size=500": {
-      "status": 200,
-      "file": "backend/markets_58790_execution__size-500.json"
-    },
-    "/markets/58790/book?side=0": {
-      "status": 200,
-      "file": "backend/markets_58790_book__side-0.json"
-    },
-    "/markets/58790/book?side=1": {
-      "status": 200,
-      "file": "backend/markets_58790_book__side-1.json"
     },
     "/markets/53183/execution?size=100": {
       "status": 200,
@@ -404,13 +394,21 @@
       "status": 200,
       "file": "backend/markets_1481_candles__range-1w.json"
     },
+    "/markets/53189/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53189_candles__range-1w.json"
+    },
     "/markets/53179/candles?range=1w": {
       "status": 200,
       "file": "backend/markets_53179_candles__range-1w.json"
     },
-    "/markets/53189/candles?range=1w": {
+    "/markets/1491/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_53189_candles__range-1w.json"
+      "file": "backend/markets_1491_candles__range-1w.json"
+    },
+    "/markets/1487/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_1487_candles__range-1w.json"
     },
     "/markets/53191/candles?range=1w": {
       "status": 200,
@@ -428,21 +426,9 @@
       "status": 200,
       "file": "backend/markets_53194_candles__range-1w.json"
     },
-    "/markets/1491/candles?range=1w": {
-      "status": 200,
-      "file": "backend/markets_1491_candles__range-1w.json"
-    },
-    "/markets/1487/candles?range=1w": {
-      "status": 200,
-      "file": "backend/markets_1487_candles__range-1w.json"
-    },
     "/markets/53186/candles?range=1w": {
       "status": 200,
       "file": "backend/markets_53186_candles__range-1w.json"
-    },
-    "/markets/53184/candles?range=1w": {
-      "status": 200,
-      "file": "backend/markets_53184_candles__range-1w.json"
     },
     "/markets/55683/candles?range=1w": {
       "status": 200,
@@ -455,6 +441,22 @@
     "/markets/55682/candles?range=1w": {
       "status": 200,
       "file": "backend/markets_55682_candles__range-1w.json"
+    },
+    "/markets/56910/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56910_candles__range-1w.json"
+    },
+    "/markets/56911/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56911_candles__range-1w.json"
+    },
+    "/markets/56912/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56912_candles__range-1w.json"
+    },
+    "/markets/53184/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53184_candles__range-1w.json"
     },
     "/markets/56917/candles?range=1w": {
       "status": 200,
@@ -480,21 +482,17 @@
       "status": 200,
       "file": "backend/markets_56940_candles__range-1w.json"
     },
-    "/markets/53200/candles?range=1w": {
+    "/markets/56972/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_53200_candles__range-1w.json"
+      "file": "backend/markets_56972_candles__range-1w.json"
     },
-    "/markets/56910/candles?range=1w": {
+    "/markets/56971/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_56910_candles__range-1w.json"
+      "file": "backend/markets_56971_candles__range-1w.json"
     },
-    "/markets/56911/candles?range=1w": {
+    "/markets/56970/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_56911_candles__range-1w.json"
-    },
-    "/markets/56912/candles?range=1w": {
-      "status": 200,
-      "file": "backend/markets_56912_candles__range-1w.json"
+      "file": "backend/markets_56970_candles__range-1w.json"
     },
     "/markets/58044/candles?range=1w": {
       "status": 200,
@@ -512,29 +510,25 @@
       "status": 200,
       "file": "backend/markets_58046_candles__range-1w.json"
     },
-    "/markets/58052/candles?range=1w": {
-      "status": 200,
-      "file": "backend/markets_58052_candles__range-1w.json"
-    },
     "/markets/58050/candles?range=1w": {
       "status": 200,
       "file": "backend/markets_58050_candles__range-1w.json"
+    },
+    "/markets/58052/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58052_candles__range-1w.json"
     },
     "/markets/58051/candles?range=1w": {
       "status": 200,
       "file": "backend/markets_58051_candles__range-1w.json"
     },
-    "/markets/53907/candles?range=1w": {
-      "status": 200,
-      "file": "backend/markets_53907_candles__range-1w.json"
-    },
     "/markets/58075/candles?range=1w": {
       "status": 200,
       "file": "backend/markets_58075_candles__range-1w.json"
     },
-    "/markets/57565/candles?range=1w": {
+    "/markets/53907/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_57565_candles__range-1w.json"
+      "file": "backend/markets_53907_candles__range-1w.json"
     },
     "/markets/57621/candles?range=1w": {
       "status": 200,
@@ -552,9 +546,13 @@
       "status": 200,
       "file": "backend/markets_53897_candles__range-1w.json"
     },
-    "/markets/57566/candles?range=1w": {
+    "/markets/55648/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_57566_candles__range-1w.json"
+      "file": "backend/markets_55648_candles__range-1w.json"
+    },
+    "/markets/53891/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53891_candles__range-1w.json"
     },
     "/markets/19990/candles?range=1w": {
       "status": 200,
@@ -625,6 +623,25 @@
     "wsBooks": "hyperliquid/ws-l2book.json",
     "testnetInfo": {
       "spotMetaAndAssetCtxs": "hyperliquid/testnet-spotMetaAndAssetCtxs.json"
+    },
+    "coinIcons": {
+      "HYPE": "hyperliquid/coins/HYPE.svg",
+      "xyz:ANT": "hyperliquid/coins/xyz_ANT.svg",
+      "xyz:CL": "hyperliquid/coins/xyz_CL.svg",
+      "BTC": "hyperliquid/coins/BTC.svg",
+      "xyz:XYZ100": "hyperliquid/coins/xyz_XYZ100.svg",
+      "ETH": "hyperliquid/coins/ETH.svg",
+      "xyz:SP500": "hyperliquid/coins/xyz_SP500.svg",
+      "xyz:MU": "hyperliquid/coins/xyz_MU.svg",
+      "xyz:DRAM": "hyperliquid/coins/xyz_DRAM.svg",
+      "xyz:SKHX": "hyperliquid/coins/xyz_SKHX.svg",
+      "SOL": "hyperliquid/coins/SOL.svg",
+      "xyz:SNDK": "hyperliquid/coins/xyz_SNDK.svg",
+      "xyz:SILVER": "hyperliquid/coins/xyz_SILVER.svg",
+      "ZEC": "hyperliquid/coins/ZEC.svg",
+      "xyz:GOLD": "hyperliquid/coins/xyz_GOLD.svg",
+      "xyz:SPCX": "hyperliquid/coins/xyz_SPCX.svg",
+      "xyz:NVDA": "hyperliquid/coins/xyz_NVDA.svg"
     }
   }
 }

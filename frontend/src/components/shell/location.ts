@@ -70,6 +70,8 @@ export function isModifiedClick(event: {
 //   deployer=<name>  (deployer= with no value is Hyperliquid's own)
 //   closes=awaiting|under-24h|1-7d|over-7d|undated
 //   sort=default|trending|movers|soonest|newest
+//   sport=<key>  with category=sports (M2d), e.g. soccer
+//   asset=<coin> with category=crypto|tradfi (M2d), e.g. BTC, xyz:GOLD
 //
 // Only values that differ from DEFAULT_DISCOVER_FILTERS are written, so
 // the plain Discover page stays the bare path. Unknown values fall back
@@ -77,6 +79,14 @@ export function isModifiedClick(event: {
 
 // Deployer names are short; anything longer is junk, not a filter.
 const MAX_DEPLOYER_LENGTH = 100
+// A sport key is a slug ("soccer", "esports"); an asset is a coin name,
+// with a dex prefix for HIP-3 assets ("xyz:GOLD").
+const SPORT_PATTERN = /^[a-z0-9-]{1,40}$/
+const ASSET_PATTERN = /^[A-Za-z0-9:._-]{1,40}$/
+
+function matching(value: string | null, pattern: RegExp): string | null {
+  return value !== null && pattern.test(value) ? value : null
+}
 
 function pick<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
   return value !== null && (allowed as readonly string[]).includes(value) ? (value as T) : fallback
@@ -86,20 +96,24 @@ export function readDiscoverFilters(search: string): DiscoverFilters {
   const params = new URLSearchParams(search)
   const sort = params.get('sort')
   const deployer = params.get('deployer')
+  const category = pick<CategoryFilter>(
+    params.get('category'),
+    CATEGORY_FILTERS.map((option) => option.value),
+    DEFAULT_DISCOVER_FILTERS.category,
+  )
   return {
     tab: pick<DiscoverTab>(
       params.get('tab'),
       DISCOVER_TABS.map((tab) => tab.value),
       DEFAULT_DISCOVER_FILTERS.tab,
     ),
-    category: pick<CategoryFilter>(
-      params.get('category'),
-      CATEGORY_FILTERS.map((option) => option.value),
-      DEFAULT_DISCOVER_FILTERS.category,
-    ),
+    category,
     deployer: deployer !== null && deployer.length <= MAX_DEPLOYER_LENGTH ? deployer : DEFAULT_DISCOVER_FILTERS.deployer,
     close: pick<CloseFilter>(params.get('closes'), CLOSE_FILTERS, DEFAULT_DISCOVER_FILTERS.close),
     sort: sort !== null && isSortMode(sort) ? sort : DEFAULT_DISCOVER_FILTERS.sort,
+    // A sub-filter only means something inside its own category.
+    sport: category === 'sports' ? matching(params.get('sport'), SPORT_PATTERN) : null,
+    asset: category === 'crypto' || category === 'tradfi' ? matching(params.get('asset'), ASSET_PATTERN) : null,
   }
 }
 
@@ -112,6 +126,10 @@ export function discoverHref(filters: DiscoverFilters, pathname: string): string
   if (filters.deployer !== defaults.deployer && filters.deployer !== null) params.set('deployer', filters.deployer)
   if (filters.close !== defaults.close) params.set('closes', filters.close)
   if (filters.sort !== defaults.sort) params.set('sort', filters.sort)
+  if (filters.sport !== null && filters.category === 'sports') params.set('sport', filters.sport)
+  if (filters.asset !== null && (filters.category === 'crypto' || filters.category === 'tradfi')) {
+    params.set('asset', filters.asset)
+  }
   const query = params.toString()
   return query === '' ? pathname : `${pathname}?${query}`
 }

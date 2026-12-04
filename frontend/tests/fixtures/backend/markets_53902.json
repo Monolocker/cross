@@ -13,30 +13,32 @@
       "index": 0,
       "label": "Yes",
       "coin": "#539020",
-      "price": 0.061855
+      "price": 0.063905
     },
     {
       "index": 1,
       "label": "No",
       "coin": "#539021",
-      "price": 0.938145
+      "price": 0.936095
     }
   ],
-  "volume24h": 9953,
-  "price24hAgo": 0.07526,
-  "change24h": -0.013405,
+  "volume24h": 9523,
+  "price24hAgo": 0.11416,
+  "change24h": -0.050255,
   "book": {
-    "quality": "tight",
+    "quality": "wide",
     "source": "sweep",
-    "bid": 0.05987,
-    "ask": 0.06582,
-    "spread": 0.00595,
-    "checkedAt": "2026-12-04T19:26:19.614828Z"
+    "bid": 0.05221,
+    "ask": 0.07558,
+    "spread": 0.02337,
+    "checkedAt": "2026-12-04T21:35:02.042569Z"
   },
   "payout": "binary",
   "parent": null,
   "category": "price",
   "underlying": "BTC",
+  "sport": null,
+  "competition": null,
   "lookalikes": [],
   "spec": {
     "perp": "BTC",

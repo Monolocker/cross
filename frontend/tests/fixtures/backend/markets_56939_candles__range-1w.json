@@ -306,11 +306,20 @@
       "open": 0.50935,
       "high": 0.50935,
       "low": 0.50312,
-      "close": 0.50479,
-      "volume": 352,
-      "trades": 11
+      "close": 0.50415,
+      "volume": 403,
+      "trades": 14
+    },
+    {
+      "time": "2026-12-04T20:00:00Z",
+      "open": 0.50431,
+      "high": 0.50431,
+      "low": 0.50431,
+      "close": 0.50431,
+      "volume": 93,
+      "trades": 2
     }
   ],
-  "fetchedAt": "2026-12-04T19:32:04.501761Z",
+  "fetchedAt": "2026-12-04T21:38:22.471215Z",
   "source": "hyperliquid"
 }

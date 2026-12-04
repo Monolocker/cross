@@ -199,10 +199,19 @@
       "high": 0.99667,
       "low": 0.98,
       "close": 0.99,
-      "volume": 3875,
-      "trades": 12
+      "volume": 4278,
+      "trades": 13
+    },
+    {
+      "time": "2026-12-04T20:00:00Z",
+      "open": 0.985,
+      "high": 0.985,
+      "low": 0.985,
+      "close": 0.985,
+      "volume": 333,
+      "trades": 1
     }
   ],
-  "fetchedAt": "2026-12-04T19:32:31.757324Z",
+  "fetchedAt": "2026-12-04T21:38:44.400408Z",
   "source": "hyperliquid"
 }

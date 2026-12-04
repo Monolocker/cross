@@ -1,61 +1,16 @@
 {
   "coin": "#539021",
   "sideIndex": 1,
-  "fetchedAt": "2026-12-04T19:30:50.394000Z",
+  "fetchedAt": "2026-12-04T21:37:10.500000Z",
   "bids": [
     {
-      "price": 0.93606,
-      "size": 16,
+      "price": 0.92311,
+      "size": 392,
       "orders": 1
     },
     {
-      "price": 0.93582,
-      "size": 64,
-      "orders": 1
-    },
-    {
-      "price": 0.93521,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.93499,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.93457,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.93386,
-      "size": 31,
-      "orders": 1
-    },
-    {
-      "price": 0.93331,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.93221,
-      "size": 383,
-      "orders": 1
-    },
-    {
-      "price": 0.93108,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.9309,
-      "size": 65,
-      "orders": 1
-    },
-    {
-      "price": 0.92,
-      "size": 30,
+      "price": 0.9231,
+      "size": 131,
       "orders": 1
     },
     {
@@ -101,48 +56,13 @@
   ],
   "asks": [
     {
-      "price": 0.94023,
-      "size": 99,
+      "price": 0.94719,
+      "size": 190,
       "orders": 1
     },
     {
-      "price": 0.94069,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.9407,
-      "size": 169,
-      "orders": 1
-    },
-    {
-      "price": 0.94077,
-      "size": 53,
-      "orders": 1
-    },
-    {
-      "price": 0.94092,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.94132,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.94225,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.94428,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.956,
-      "size": 625,
+      "price": 0.95192,
+      "size": 49,
       "orders": 1
     },
     {
@@ -176,7 +96,7 @@
       "orders": 7
     }
   ],
-  "bestBid": 0.93606,
-  "bestAsk": 0.94023,
-  "spread": 0.00417
+  "bestBid": 0.92311,
+  "bestAsk": 0.94719,
+  "spread": 0.02408
 }

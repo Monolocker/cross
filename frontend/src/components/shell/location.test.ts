@@ -77,7 +77,24 @@ describe('Discover filters in the URL', () => {
       deployer: 'out',
       close: 'under-24h',
       sort: 'movers',
+      sport: null,
+      asset: null,
     })
+  })
+
+  it('reads a sub-filter only inside its own category', () => {
+    expect(readDiscoverFilters('?category=sports&sport=soccer').sport).toBe('soccer')
+    expect(readDiscoverFilters('?category=tradfi&asset=xyz:GOLD').asset).toBe('xyz:GOLD')
+    expect(readDiscoverFilters('?category=crypto&sport=soccer').sport).toBeNull()
+    expect(readDiscoverFilters('?sport=soccer&asset=BTC')).toEqual(DEFAULT_DISCOVER_FILTERS)
+    expect(readDiscoverFilters('?category=sports&sport=Not%20A%20Slug').sport).toBeNull()
+  })
+
+  it('writes a sub-filter with its category, and drops a stray one', () => {
+    expect(discoverHref({ ...DEFAULT_DISCOVER_FILTERS, category: 'crypto', asset: 'BTC' }, '/')).toBe(
+      '/?category=crypto&asset=BTC',
+    )
+    expect(discoverHref({ ...DEFAULT_DISCOVER_FILTERS, sport: 'soccer' }, '/')).toBe('/')
   })
 
   it("keeps Hyperliquid's own deployer (the empty name) apart from no filter", () => {
@@ -99,7 +116,15 @@ describe('Discover filters in the URL', () => {
   })
 
   it('round-trips', () => {
-    const filters = { tab: 'all', category: 'crypto', deployer: 'out', close: 'awaiting', sort: 'newest' } as const
+    const filters = {
+      tab: 'all',
+      category: 'tradfi',
+      deployer: 'out',
+      close: 'awaiting',
+      sort: 'newest',
+      sport: null,
+      asset: 'xyz:GOLD',
+    } as const
     expect(readDiscoverFilters(discoverHref(filters, '/').slice(1))).toEqual(filters)
   })
 

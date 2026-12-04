@@ -17,16 +17,16 @@
       "filled": 500,
       "unfilled": 0,
       "bestAsk": 0.991,
-      "mid": null,
-      "averagePrice": 0.9916272,
-      "slippage": 0.0006272000000000499,
+      "mid": 0.4956,
+      "averagePrice": 0.991,
+      "slippage": 0,
       "feeNow": 0,
       "feeIfWins": 0.7,
-      "costPerContract": 0.9916272,
-      "breakEven": 0.9930174243941519,
+      "costPerContract": 0.991,
+      "breakEven": 0.9923893450831163,
       "feeBasis": "No fee to open; 14 bps on the payout at settlement, only if it wins (base 7 bps x2 for deployerFeeScale 1) (base tier)",
       "warnings": [],
-      "bookTime": "2026-12-04T19:30:58.553000Z",
+      "bookTime": "2026-12-04T21:37:22.474000Z",
       "error": null
     }
   ]

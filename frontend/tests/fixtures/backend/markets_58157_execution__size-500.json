@@ -17,7 +17,7 @@
       "filled": 500,
       "unfilled": 0,
       "bestAsk": 0.383,
-      "mid": 0.193445,
+      "mid": 0.193165,
       "averagePrice": 0.9863002400000002,
       "slippage": 0.6033002400000002,
       "feeNow": 0,
@@ -26,7 +26,7 @@
       "breakEven": 0.9876829961946727,
       "feeBasis": "No fee to open; 14 bps on the payout at settlement, only if it wins (base 7 bps x2 for deployerFeeScale 1) (base tier)",
       "warnings": [],
-      "bookTime": "2026-12-04T19:30:53.112000Z",
+      "bookTime": "2026-12-04T21:37:12.683000Z",
       "error": null
     }
   ]

@@ -30,6 +30,8 @@
   "parent": null,
   "category": "price",
   "underlying": "xyz:MU",
+  "sport": null,
+  "competition": null,
   "lookalikes": [],
   "spec": {
     "perp": "xyz:MU",

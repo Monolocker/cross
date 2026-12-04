@@ -5,24 +5,6 @@
   "interval": "1h",
   "candles": [
     {
-      "time": "2026-11-27T19:00:00Z",
-      "open": 0.03,
-      "high": 0.03,
-      "low": 0.025,
-      "close": 0.025,
-      "volume": 340,
-      "trades": 3
-    },
-    {
-      "time": "2026-11-27T20:00:00Z",
-      "open": 0.025,
-      "high": 0.025,
-      "low": 0.025,
-      "close": 0.025,
-      "volume": 0,
-      "trades": 0
-    },
-    {
       "time": "2026-11-27T21:00:00Z",
       "open": 0.0404,
       "high": 0.0404,
@@ -1526,6 +1508,6 @@
       "trades": 1
     }
   ],
-  "fetchedAt": "2026-12-04T19:32:43.779452Z",
+  "fetchedAt": "2026-12-04T21:38:56.382864Z",
   "source": "hyperliquid"
 }

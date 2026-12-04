@@ -99,6 +99,16 @@ async function installFixtureMode(page, CONFIG) {
     return json([])
   })
 
+  // Coin icons (M2d): captured ones from disk, anything else a 404, which
+  // the page answers with a monogram tile.
+  await context.route('https://app.hyperliquid.xyz/coins/**', (route) => {
+    const name = decodeURIComponent(new URL(route.request().url()).pathname.replace(/^\/coins\//, '').replace(/\.svg$/, ''))
+    const file = CONFIG.coinIcons[name]
+    return file
+      ? route.fulfill({ status: 200, contentType: 'image/svg+xml', path: CONFIG.fixtures + '/' + file })
+      : route.fulfill({ status: 404, body: 'no icon' })
+  })
+
   // Signed actions never leave the browser in fixture mode.
   await context.route('https://api.hyperliquid-testnet.xyz/exchange', (route) =>
     route.fulfill({
@@ -146,6 +156,7 @@ export async function loadConfig() {
       routes: manifest.routes,
       testnetInfo: manifest.hyperliquid.testnetInfo,
       wsBooks,
+      coinIcons: manifest.hyperliquid.coinIcons ?? {},
       frozenAtMs: Date.parse(manifest.finishedAt ?? manifest.capturedAt),
     },
   }

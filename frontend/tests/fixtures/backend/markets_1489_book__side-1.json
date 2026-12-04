@@ -1,12 +1,12 @@
 {
   "coin": "#14891",
   "sideIndex": 1,
-  "fetchedAt": "2026-12-04T19:30:58.553000Z",
+  "fetchedAt": "2026-12-04T21:37:23.042000Z",
   "bids": [
     {
       "price": 0.009,
-      "size": 444,
-      "orders": 1
+      "size": 725,
+      "orders": 2
     },
     {
       "price": 0.0034,
@@ -34,8 +34,14 @@
       "orders": 1
     }
   ],
-  "asks": [],
+  "asks": [
+    {
+      "price": 0.9998,
+      "size": 15000,
+      "orders": 3
+    }
+  ],
   "bestBid": 0.009,
-  "bestAsk": null,
-  "spread": null
+  "bestAsk": 0.9998,
+  "spread": 0.9908
 }

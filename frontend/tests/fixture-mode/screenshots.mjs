@@ -98,6 +98,20 @@ const SHOTS = [
   { name: 'discover-buckets-filtered', query: '?closes=1-7d' },
   // A category page, as the "Crypto ›" bucket title opens it.
   { name: 'discover-category', query: '?category=crypto' },
+  // M2d filters inside a category: a sport, an asset, the asset row
+  // opened past its first 8, and a coin icon that fails (monogram).
+  { name: 'discover-sports-soccer', query: '?category=sports&sport=soccer' },
+  { name: 'discover-crypto-btc', query: '?category=crypto&asset=BTC' },
+  {
+    name: 'discover-tradfi-more',
+    query: '?category=tradfi',
+    action: `await page.getByRole('button', { name: /more$/ }).click(); await page.waitForTimeout(300);`,
+  },
+  {
+    name: 'discover-icon-fallback',
+    query: '?category=crypto',
+    before: `await page.route('https://app.hyperliquid.xyz/coins/ETH.svg', (route) => route.fulfill({ status: 404, body: 'gone' }));`,
+  },
   // The header search, focused with "/" (trending list open).
   { name: 'search-open', query: '', action: `await page.keyboard.press('/'); await page.waitForTimeout(200);` },
   { name: 'event-tight-sports', query: `?market=${m.tightSports}` },

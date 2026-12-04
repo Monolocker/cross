@@ -1,9 +1,3 @@
 {
-  "marketId": "58790",
-  "coin": "#587900",
-  "range": "1w",
-  "interval": "1h",
-  "candles": [],
-  "fetchedAt": "2026-12-04T19:30:59.958030Z",
-  "source": "hyperliquid"
+  "detail": "Price history for market 58790 is unavailable: Hyperliquid removes candles when a market settles, and this app has no usable recording of it"
 }

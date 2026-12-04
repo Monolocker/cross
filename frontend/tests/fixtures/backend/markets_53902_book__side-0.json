@@ -1,51 +1,16 @@
 {
   "coin": "#539020",
   "sideIndex": 0,
-  "fetchedAt": "2026-12-04T19:30:49.864000Z",
+  "fetchedAt": "2026-12-04T21:37:09.891000Z",
   "bids": [
     {
-      "price": 0.05977,
-      "size": 99,
+      "price": 0.05281,
+      "size": 190,
       "orders": 1
     },
     {
-      "price": 0.05931,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.0593,
-      "size": 169,
-      "orders": 1
-    },
-    {
-      "price": 0.05923,
-      "size": 53,
-      "orders": 1
-    },
-    {
-      "price": 0.05908,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.05868,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.05775,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.05572,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.044,
-      "size": 625,
+      "price": 0.04808,
+      "size": 49,
       "orders": 1
     },
     {
@@ -81,58 +46,8 @@
   ],
   "asks": [
     {
-      "price": 0.06394,
-      "size": 16,
-      "orders": 1
-    },
-    {
-      "price": 0.06418,
-      "size": 64,
-      "orders": 1
-    },
-    {
-      "price": 0.06468,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.06489,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.06543,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.06614,
-      "size": 31,
-      "orders": 1
-    },
-    {
-      "price": 0.06669,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.06779,
-      "size": 383,
-      "orders": 1
-    },
-    {
-      "price": 0.06892,
-      "size": 800,
-      "orders": 1
-    },
-    {
-      "price": 0.0691,
-      "size": 65,
-      "orders": 1
-    },
-    {
-      "price": 0.08,
-      "size": 30,
+      "price": 0.0769,
+      "size": 131,
       "orders": 1
     },
     {
@@ -176,7 +91,7 @@
       "orders": 7
     }
   ],
-  "bestBid": 0.05977,
-  "bestAsk": 0.06394,
-  "spread": 0.00417
+  "bestBid": 0.05281,
+  "bestAsk": 0.0769,
+  "spread": 0.02409
 }

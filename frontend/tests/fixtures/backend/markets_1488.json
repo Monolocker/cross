@@ -13,25 +13,25 @@
       "index": 0,
       "label": "Yes",
       "coin": "#14880",
-      "price": 0.17746
+      "price": 0.179245
     },
     {
       "index": 1,
       "label": "No",
       "coin": "#14881",
-      "price": 0.82254
+      "price": 0.820755
     }
   ],
-  "volume24h": 642501,
-  "price24hAgo": 0.1772,
-  "change24h": 0.00026,
+  "volume24h": 888980,
+  "price24hAgo": 0.17721,
+  "change24h": 0.002035,
   "book": {
     "quality": "tight",
     "source": "sweep",
-    "bid": 0.1774,
-    "ask": 0.17741,
-    "spread": 0.00001,
-    "checkedAt": "2026-12-04T19:26:06.515561Z"
+    "bid": 0.17921,
+    "ask": 0.17925,
+    "spread": 0.00004,
+    "checkedAt": "2026-12-04T21:34:49.910123Z"
   },
   "payout": "binary",
   "parent": {
@@ -42,6 +42,8 @@
   },
   "category": "sports",
   "underlying": null,
+  "sport": "football",
+  "competition": "USA National Football League (NFL)",
   "lookalikes": [],
   "spec": {
     "participant": "Buffalo Bills"

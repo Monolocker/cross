@@ -25,11 +25,12 @@ const MARKETS = {
   // Open binary, tight book, sports (team colors: ATL vs DET).
   tightSports: '53183',
   // Open binary, tight book, price market (re-picked in M2: 53892 went
-  // wide; again in M2b: 53910 settled).
-  tightPrice: '53902',
+  // wide; again in M2b: 53910 settled; in M2d it swapped with 53902,
+  // which went wide).
+  tightPrice: '53915',
   // Open binary, wide (2–10¢) book (re-picked in M2: 49844 went tight;
-  // again in M2b: 53907 lost its book check).
-  wide: '53915',
+  // again in M2b: 53907 lost its book check; in M2d 53915 went tight).
+  wide: '53902',
   // Open binary, unreliable book (> 10¢ spread; re-picked in M2: 49300
   // settled; again in M2b: 58047 went wide).
   unreliable: '58157',
@@ -44,6 +45,8 @@ const MARKETS = {
   // Settled HL market whose Polymarket link is still active.
   linkedActiveElsewhere: '39901',
   // Market with lookalikes (open at the M2b capture; 49388 had settled).
+  // At the M2d capture it had settled and no market had lookalikes, so
+  // this shot shows a settled market without them; re-pick when one does.
   lookalikes: '58790',
 }
 
@@ -243,6 +246,27 @@ try {
   failures.push(`testnet spotMetaAndAssetCtxs: ${error.message}`)
 }
 
+// Coin icons for Discover's asset sub-filters (M2d), from Hyperliquid's
+// app (the icons it shows; not in its docs). One per asset in the market
+// list, so fixture mode never reaches the network for them.
+const COIN_ICONS = 'https://app.hyperliquid.xyz/coins/'
+const coinIcons = {}
+const assets = [...new Set((routes['/markets']?.body ?? []).map((market) => market.underlying).filter(Boolean))]
+for (const coin of assets) {
+  try {
+    const response = await fetch(COIN_ICONS + coin + '.svg', { signal: AbortSignal.timeout(15_000) })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const file = `hyperliquid/coins/${coin.replace(/[^a-zA-Z0-9_.-]/g, '_')}.svg`
+    await mkdir(dirname(join(OUT, file)), { recursive: true })
+    await writeFile(join(OUT, file), await response.text())
+    coinIcons[coin] = file
+    console.log(`ok   coin icon ${coin}`)
+  } catch (error) {
+    // Not fatal: the page shows a monogram for a missing icon.
+    console.log(`skip coin icon ${coin}: ${error.message}`)
+  }
+}
+
 const manifest = {
   capturedAt,
   // Fixture mode freezes the page clock here, after every timestamp in
@@ -257,6 +281,7 @@ const manifest = {
   hyperliquid: {
     wsBooks: 'hyperliquid/ws-l2book.json',
     testnetInfo,
+    coinIcons,
   },
 }
 await save('manifest.json', manifest)

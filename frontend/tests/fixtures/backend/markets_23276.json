@@ -30,6 +30,8 @@
   "parent": null,
   "category": null,
   "underlying": null,
+  "sport": null,
+  "competition": null,
   "lookalikes": [],
   "spec": {
     "participant": "Crystal Palace"

@@ -34,6 +34,10 @@ export interface DiscoverFilters {
   deployer: string | null // null = every deployer; "" = Hyperliquid's own
   close: CloseFilter
   sort: SortMode
+  // Inside a category (M2d): a sport ("soccer") under Sports, an asset
+  // ("BTC", "xyz:GOLD") under Crypto or Tradfi. null = all of them.
+  sport: string | null
+  asset: string | null
 }
 
 // How Discover first opens, and what the CROSS brand returns to:
@@ -44,6 +48,8 @@ export const DEFAULT_DISCOVER_FILTERS: DiscoverFilters = {
   deployer: null,
   close: 'all',
   sort: 'trending',
+  sport: null,
+  asset: null,
 }
 
 // --- Close times ----------------------------------------------------

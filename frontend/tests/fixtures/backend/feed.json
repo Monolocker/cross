@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-04T19:30:45.745470Z",
+  "generatedAt": "2026-12-04T21:37:03.966929Z",
   "items": [
     {
       "kind": "news",
-      "text": "Browns Issue Statement on Denzel Boston’s Status vs. Bengals",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxONWpjRjN4S1NtbjF6TVJidm04WmVwUzAxMmNUcTNReDg4eUxzRDh0Q2JITDljdlJPZC1ybXlNZGZzeXVFSkxiNklVR1NZN2pKNXRRQ201Q00tbU5DLXU1RFd2dUpCODQyWmZ1cklxbUpGU2ctMzlVTFdXOFFxdjBHUEJIZGNXU3NrbFNyY2lQVWhQVWs?oc=5",
+      "text": "New York Jets Will Look to Break the Box Against Denver Broncos",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPNDRyN2FXOWoyY194Q3dvQW9kcHdBN1VBNFJvWXRhUzIyWHBFbjRXd0RpcWNtWnp2WmxxQzZ4MEdRb1Y3T2I0Y203cDV0N3ZFNG80NlFEM3BCRC1Wc3dIRlhyM3lRZXNGbFZseWo0TkFSdnpPNk1XYUhoRm1Uak9HLUt4UQ?oc=5",
       "marketId": null,
-      "source": "Heavy.com",
-      "publishedAt": "2026-12-04T19:10:49Z",
+      "source": "Yahoo Sports",
+      "publishedAt": "2026-12-04T21:20:11Z",
       "change24h": null,
       "probability": null
     },
@@ -18,37 +18,7 @@
       "marketId": null,
       "source": "Hyperliquid",
       "publishedAt": null,
-      "change24h": -0.037287146054296,
-      "probability": null
-    },
-    {
-      "kind": "trending",
-      "text": "NFL Regular Season: Cleveland Browns v Cincinnati Bengals",
-      "url": null,
-      "marketId": "53179",
-      "source": null,
-      "publishedAt": null,
-      "change24h": null,
-      "probability": 0.23728
-    },
-    {
-      "kind": "news",
-      "text": "NFL Week 13 Preview: Bengals vs. Browns",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxObk5LdnJ2VGE3dUtqQjV5UWhCNmhsd0V2LVVTTmlhNVdqcHFTY2FISTZPSGNXeGxuUm5PTURHZ2FfRHhHeEwwaURQXzF0RW1DbTBHdWE3ZHljbG1KbmZNZXZrSUZFZ3RYNVBWVWVEc1FFbkhqOFpzWXVfWm5xZDZJVE1PYXpHV1JEaHgxNXVRajlYTnVpbVpSTW5yN0w0SXpVc0Q4NXBzNTFGOWxxME5raW9zM2NIU3hzVHFCNUZqUQ?oc=5",
-      "marketId": null,
-      "source": "NBC Sports",
-      "publishedAt": "2026-12-04T18:56:53Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "ticker",
-      "text": "ETH",
-      "url": "https://app.hyperliquid.xyz/trade/ETH",
-      "marketId": null,
-      "source": "Hyperliquid",
-      "publishedAt": null,
-      "change24h": -0.00891606164819768,
+      "change24h": -0.1042830885765739,
       "probability": null
     },
     {
@@ -59,15 +29,45 @@
       "source": null,
       "publishedAt": null,
       "change24h": null,
-      "probability": 0.917065
+      "probability": 0.91776
     },
     {
       "kind": "news",
-      "text": "Bitcoin falls under $49,000 for the first time since February 2024 as liquidations top $1 billion",
-      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQMnBqZjlGTERjZS1MRUo1YkNsR1Q4WFVHRXFJbEJGUlhjZmVaQURwck9PMHZzQXlabHlycGtMMW9zb0tOZks5SnN4RmtBVHpwYjZhbU91UC1PS3lUSHh3REZzMmVyWEZyd0lYaFVOT2N3QkhVMGpIRGpOWDJzakNfYTRnWDNBRG9xM2N0Q3hKNDBsWkJiWWx3bW0yaTUyUXRYbHN3eXViRkRsaE80VTBsV0NGcW9HZDJHSzd1WHBUbEhkYzZuWDZjSnR4LW1Kdw?oc=5",
+      "text": "Dolphins Take Another Brutal Hit as Starting Tackle Ruled Out vs. Broncos",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQMXlJSkVOeFhJX3ZxcjdoY0tDNklWei1QVVkyYW5ZVXdndkh4RkZJR2tRYkNybU1vLWlqTDlhREZDY0V1T1BHeHJYVmNvRjZJOGhzajNHdFExdmoxZDdQazNSd29VTkU0ZFdHczZpVjdidzhZa0NIczhtQW5udi1KMm01WGptMXJJcUhFdmFydWFPWDQ?oc=5",
       "marketId": null,
-      "source": "The Block",
-      "publishedAt": "2026-12-04T19:16:00Z",
+      "source": "Yahoo Sports",
+      "publishedAt": "2026-12-04T20:39:02Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "ETH",
+      "url": "https://app.hyperliquid.xyz/trade/ETH",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": -0.08115183246073296,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "NFL Regular Season: Cleveland Browns v Cincinnati Bengals",
+      "url": null,
+      "marketId": "53179",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.24326
+    },
+    {
+      "kind": "news",
+      "text": "Bitcoin Slides Below $50,000 on AI-Driven Encryption Fears",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNYk40TUFRb1lQNTF6LXJjalh5QU9ETmxsM082am92SkdXd2Fmcm1idWpVTlZnbHFMd1JHSW82UWtZeWVQTWxlSFVvZmFuc2duYTdnNkpZSUV6cVlKRV9nSno2ZlBsSXZLR0oxeGhDSG0yNmtUUnNBVnRrNHgxVGFqS2JNWmZLNXhoN3FsUWE3eWJFS2ppTVR4QXpBVTFHRndBM3NvOW9YeUhBS093?oc=5",
+      "marketId": null,
+      "source": "Bloomberg.com",
+      "publishedAt": "2026-12-04T21:07:22Z",
       "change24h": null,
       "probability": null
     },
@@ -78,37 +78,7 @@
       "marketId": null,
       "source": "Hyperliquid",
       "publishedAt": null,
-      "change24h": -0.015595558347060457,
-      "probability": null
-    },
-    {
-      "kind": "trending",
-      "text": "NFL Regular Season: New England Patriots v Buffalo Bills",
-      "url": null,
-      "marketId": "53191",
-      "source": null,
-      "publishedAt": null,
-      "change24h": null,
-      "probability": 0.19748
-    },
-    {
-      "kind": "news",
-      "text": "As bitcoin price falls, investors can get a tax break — but there are key things to know",
-      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9QRkVHLXpTQ1NBN05BbE44WXhDTi1hd2hxaXdCSnZlc1BORHNpeGN1MzQ5cXY5S255Uk5hMXBsdFhnWEtnM3VIT2Vnamh6OWR2b3FycnlKZDItckM4ODYxNXJEYzJCWVdMN1h2WkZGVlNKU2VQN2VFbG1jWUJKd9IBgwFBVV95cUxPV0g0eXBlT3RiTGE3OUJJMzFsQmRocnhZWi1RNEltRmF3Vk55c3V3Y0hYMWlCNFFuTU91aVVzcGVyT2IxRy12SWo2OENZNlVHOXE3ekVvcXNFcWtMS2RqMHprbnVvLVEtYnUyWElVWnlZcUhoeWc3NnhTdTNaeXd3bXNKaw?oc=5",
-      "marketId": null,
-      "source": "CNBC",
-      "publishedAt": "2026-12-04T19:12:11Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "ticker",
-      "text": "HYPE",
-      "url": "https://app.hyperliquid.xyz/trade/HYPE",
-      "marketId": null,
-      "source": "Hyperliquid",
-      "publishedAt": null,
-      "change24h": -0.015049283293429985,
+      "change24h": -0.016600462441453627,
       "probability": null
     },
     {
@@ -119,15 +89,45 @@
       "source": null,
       "publishedAt": null,
       "change24h": null,
-      "probability": 0.089705
+      "probability": 0.091005
     },
     {
       "kind": "news",
-      "text": "Hyperliquid Policy Center Backs CFTC in CME Perpetual Futures Court Fight",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE8wOU0zZmwzR3lJcnQ5WHlvYWltNS1hN2ozNDBHeE1BVEw1MlZDak9pNUlDbXZPdjU1U1g3MjR6WHhEUGFfWmdmRldMcnljLUhFOHdBaXJEMUlfallPOFc5MnMzZ2V2N01EaWY5X1BaRmR1VHhKYnc?oc=5",
+      "text": "Bitcoin dives below $50K for first time in two years on fears AI could hack cryptographic safeguards",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOb1VxN0tuMy1BaTBaOVV1eHY3RWR4M0dyd3BOSGZ4dDFRY3llM1ZuYVFaQ3B6Nk5leWxYYUhRUXFFWmxobE1uNGtZd1FTQzluQ0lGWEhKazlDdDg0X3R3WWpfQXVWRGpCdkxWaVlseEhYMzhobW5KUERZRlB6RkV5X0NsTzc4NE11bHlkVW9mSnJMSHJBVkJpSXJtRVprNVpzeUR4VWM5Q3ZKTzhiandyWXpZYUVwRV9XZ0plbUpCa2FSNXM?oc=5",
       "marketId": null,
-      "source": "BigGo Finance",
-      "publishedAt": "2026-12-04T18:05:00Z",
+      "source": "New York Post",
+      "publishedAt": "2026-12-04T21:06:00Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "HYPE",
+      "url": "https://app.hyperliquid.xyz/trade/HYPE",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": -0.042809795617749946,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "NFL Regular Season: New England Patriots v Buffalo Bills",
+      "url": null,
+      "marketId": "53191",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.19665
+    },
+    {
+      "kind": "news",
+      "text": "Hyperliquid Makes Post-Quantum Cryptography a Top Priority as Fears Grow Over AI Threats",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQR2I2eWFvc2g1dFhtM043WEg2b2RmVXVtazBWTFFxbHJxLTgtdlk1a0lEYV94eWl5UUhjR3VKN3U5MW5DRDV4RTEzSXd4a29XamRSRUlUSDJ5d3JLaGowb2lTYUYtSU1xalJuRnpFMnJqVU9UZWlGN0FsVkg4WVlHc3dyNU1UczllSEdVenV2YWlxQUlqU2tmVVNJMmxqNUtVTE1TcUhET3lZR29WUGVKc2F4Wm4?oc=5",
+      "marketId": null,
+      "source": "CryptoPotato",
+      "publishedAt": "2026-12-04T21:06:00Z",
       "change24h": null,
       "probability": null
     },
@@ -138,26 +138,26 @@
       "marketId": null,
       "source": "Hyperliquid",
       "publishedAt": null,
-      "change24h": -0.0192188919164396,
+      "change24h": -0.026460580612466516,
       "probability": null
     },
     {
       "kind": "trending",
-      "text": "NFL Regular Season: New York Giants v San Francisco 49ers",
+      "text": "2027 USA National Football League (NFL) winner: Buffalo Bills",
       "url": null,
-      "marketId": "53181",
+      "marketId": "1488",
       "source": null,
       "publishedAt": null,
       "change24h": null,
-      "probability": 0.262655
+      "probability": 0.179245
     },
     {
       "kind": "news",
-      "text": "Hyperliquid Policy Center urges court to back C...",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQR1dQenU4NzVHQ2dqUXpaMElOT2ZjWHFCZU11WjlfM2ctMnpNZEpwcEF3dXR6ZEpUZXlucWV4ZjZVVVpMWHRpQlBqQldyUHUyXzYxT2w0SUtNZG9YR0FYblZ0Q2dXdy1QRExrSHBiU0llXzE1N1FCd2Nnck5OS2duUWtPSWhOWE9fMjgxVkJnX2NxaXVTM1ptenkzZG00T0RqOUxfUnZlOHk?oc=5",
+      "text": "Hyperliquid whales increase short positions on Bitcoin as market shifts",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQalZWRXNsb29CeTlnNUtvYUtFM1hRRW9kZnV0Mk1wMk1hTjJKT21pVmdqeThaeHlmVVUxVG4zX3YwelpiYWxpWEJKZEVJeVlOY2JkaWtYdzhRNFFEcGZORlpER3A1ckxHTmNqSHNDY2VCc0FWRTR3Zmx1VFkyNTdueEFWUXgyLUVIS0ppVlhfbXQ0RXg2aXA0SXlOQmFPcmFMODN4TnFVMHVBeTFzY1AtUkVjTklSanFFWmI1cXQ2b2Z0YU41MnVENTBGTm44NHQyQkE?oc=5",
       "marketId": null,
-      "source": "Pluang",
-      "publishedAt": "2026-12-04T17:54:22Z",
+      "source": "TradingView",
+      "publishedAt": "2026-12-04T21:05:33Z",
       "change24h": null,
       "probability": null
     },
@@ -168,18 +168,18 @@
       "marketId": null,
       "source": "Hyperliquid",
       "publishedAt": null,
-      "change24h": -0.010922970723190093,
+      "change24h": -0.01451174857111968,
       "probability": null
     },
     {
       "kind": "trending",
-      "text": "NFL Regular Season: Chicago Bears v Jacksonville Jaguars",
+      "text": "NFL Regular Season: New York Giants v San Francisco 49ers",
       "url": null,
-      "marketId": "53180",
+      "marketId": "53181",
       "source": null,
       "publishedAt": null,
       "change24h": null,
-      "probability": 0.60689
+      "probability": 0.259285
     }
   ],
   "sources": [
@@ -187,7 +187,7 @@
       "kind": "news",
       "ok": true,
       "items": 6,
-      "fetchedAt": "2026-12-04T19:27:01.419962Z",
+      "fetchedAt": "2026-12-04T21:34:23.671430Z",
       "error": null
     },
     {
@@ -201,14 +201,14 @@
       "kind": "ticker",
       "ok": true,
       "items": 6,
-      "fetchedAt": "2026-12-04T19:30:45.744626Z",
+      "fetchedAt": "2026-12-04T21:36:33.824141Z",
       "error": null
     },
     {
       "kind": "trending",
       "ok": true,
       "items": 6,
-      "fetchedAt": "2026-12-04T19:30:43.485020Z",
+      "fetchedAt": "2026-12-04T21:37:03.966886Z",
       "error": null
     }
   ]

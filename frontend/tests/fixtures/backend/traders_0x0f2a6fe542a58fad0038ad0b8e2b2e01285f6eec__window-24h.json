@@ -1,17 +1,17 @@
 {
   "address": "0x0f2a6fe542a58fad0038ad0b8e2b2e01285f6eec",
   "window": "24h",
-  "windowStart": "2026-12-03T19:33:14.440000Z",
-  "generatedAt": "2026-12-04T19:33:14.440810Z",
+  "windowStart": "2026-12-03T21:39:32.327000Z",
+  "generatedAt": "2026-12-04T21:39:32.327341Z",
   "complete": true,
-  "historyFrom": "2026-12-03T19:33:14.440000Z",
-  "fillsThrough": "2026-12-04T18:32:08.913000Z",
+  "historyFrom": "2026-12-03T21:39:32.327000Z",
+  "fillsThrough": "2026-12-04T20:01:31.921000Z",
   "stats": {
     "netPnl": 4042.7647199999997,
     "grossPnl": 4053.08272,
     "fees": 10.318,
-    "volume": 156.01475,
-    "markets": 2,
+    "volume": 328.68875,
+    "markets": 3,
     "wins": 1,
     "losses": 0,
     "accuracy": 1
@@ -23,35 +23,39 @@
   },
   "pnlSeries": [
     {
-      "time": "2026-12-03T19:33:14.440000Z",
+      "time": "2026-12-03T21:39:32.327000Z",
       "pnl": 0
     },
     {
-      "time": "2026-12-04T01:48:14.440000Z",
+      "time": "2026-12-04T01:39:32.327000Z",
       "pnl": 4042.7647199999997
     },
     {
-      "time": "2026-12-04T02:18:14.440000Z",
+      "time": "2026-12-04T02:09:32.327000Z",
       "pnl": 4042.7647199999997
     },
     {
-      "time": "2026-12-04T04:03:14.440000Z",
+      "time": "2026-12-04T04:09:32.327000Z",
       "pnl": 4042.7647199999997
     },
     {
-      "time": "2026-12-04T04:18:14.440000Z",
+      "time": "2026-12-04T05:09:32.327000Z",
       "pnl": 4042.7647199999997
     },
     {
-      "time": "2026-12-04T05:03:14.440000Z",
+      "time": "2026-12-04T06:09:32.327000Z",
       "pnl": 4042.7647199999997
     },
     {
-      "time": "2026-12-04T06:18:14.440000Z",
+      "time": "2026-12-04T06:24:32.327000Z",
       "pnl": 4042.7647199999997
     },
     {
-      "time": "2026-12-04T19:33:14.440000Z",
+      "time": "2026-12-04T19:54:32.327000Z",
+      "pnl": 4042.7647199999997
+    },
+    {
+      "time": "2026-12-04T21:39:32.327000Z",
       "pnl": 4042.7647199999997
     }
   ],
@@ -68,9 +72,9 @@
     }
   ],
   "positions": {
-    "value": 169.28684,
+    "value": 175.588905,
     "unpriced": 0,
-    "count": 1,
+    "count": 2,
     "biggest": {
       "coin": "#569221",
       "marketId": "56922",
@@ -79,8 +83,8 @@
       "shares": 1069,
       "onHold": 0,
       "entryNotional": 156.01475,
-      "price": 0.15836,
-      "value": 169.28684
+      "price": 0.163245,
+      "value": 174.508905
     },
     "items": [
       {
@@ -91,8 +95,19 @@
         "shares": 1069,
         "onHold": 0,
         "entryNotional": 156.01475,
-        "price": 0.15836,
-        "value": 169.28684
+        "price": 0.163245,
+        "value": 174.508905
+      },
+      {
+        "coin": "#532081",
+        "marketId": "53208",
+        "title": "FC Bayern Munich — Bundesliga Matchday 12: FC Bayern Munich v SC Paderborn 07",
+        "sideLabel": "No",
+        "shares": 1440,
+        "onHold": 0,
+        "entryNotional": 172.674,
+        "price": 0.00075,
+        "value": 1.08
       }
     ]
   },
@@ -103,10 +118,10 @@
       "title": "FC Barcelona — Spanish La Liga Matchday 15: FC Barcelona v RC Celta",
       "sideLabel": "No",
       "direction": "buy",
-      "price": 0.146,
-      "size": 11941,
-      "originalSize": 13010,
-      "placedAt": "2026-12-04T02:07:38.734000Z",
+      "price": 0.163,
+      "size": 13274,
+      "originalSize": 13274,
+      "placedAt": "2026-12-04T21:20:34.793000Z",
       "orderType": "Limit",
       "tif": "Gtc",
       "reduceOnly": false

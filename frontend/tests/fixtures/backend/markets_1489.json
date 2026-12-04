@@ -13,25 +13,25 @@
       "index": 0,
       "label": "Yes",
       "coin": "#14890",
-      "price": 0.497165
+      "price": 0.4956
     },
     {
       "index": 1,
       "label": "No",
       "coin": "#14891",
-      "price": 0.502835
+      "price": 0.5044
     }
   ],
   "volume24h": 0,
   "price24hAgo": 0.00333,
-  "change24h": 0.493835,
+  "change24h": 0.49227,
   "book": {
     "quality": "unreliable",
     "source": "sweep",
-    "bid": null,
+    "bid": 0.0002,
     "ask": 0.991,
-    "spread": null,
-    "checkedAt": "2026-12-04T19:26:10.774722Z"
+    "spread": 0.9908,
+    "checkedAt": "2026-12-04T21:34:52.990111Z"
   },
   "payout": "binary",
   "parent": {
@@ -42,6 +42,8 @@
   },
   "category": "sports",
   "underlying": null,
+  "sport": "football",
+  "competition": "USA National Football League (NFL)",
   "lookalikes": [],
   "spec": {
     "participant": "Baltimore Ravens"

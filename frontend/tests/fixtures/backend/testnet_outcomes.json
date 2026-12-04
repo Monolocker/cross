@@ -6003,8 +6003,8 @@
     "payout": "scalar"
   },
   {
-    "id": "28241",
-    "title": "BTC above 51600 at Dec 04, 2026 20:00 UTC?",
+    "id": "28243",
+    "title": "BTC above 49800 at Dec 04, 2026 22:00 UTC?",
     "sides": [
       "Yes",
       "No"
@@ -6566,15 +6566,6 @@
     "sides": [
       "Long",
       "Short"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28242",
-    "title": "BTC above 50500 at Dec 04, 2026 20:00 UTC?",
-    "sides": [
-      "Yes",
-      "No"
     ],
     "payout": "binary"
   }

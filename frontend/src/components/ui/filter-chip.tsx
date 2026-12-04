@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 type FilterChipProps = Omit<ComponentProps<'button'>, 'children'> & {
@@ -7,11 +7,13 @@ type FilterChipProps = Omit<ComponentProps<'button'>, 'children'> & {
   // How many results picking this chip gives; hidden while loading.
   count?: number
   active: boolean
+  // A decorative mark before the label (a sport's ball, an asset's logo).
+  icon?: ReactNode
 }
 
 // A toggle chip for a filter option. Selected = primary-soft fill
 // (DESIGN.md: accent for selected states only).
-function FilterChip({ label, count, active, className, ...props }: FilterChipProps) {
+function FilterChip({ label, count, active, icon, className, ...props }: FilterChipProps) {
   return (
     <button
       type="button"
@@ -27,6 +29,7 @@ function FilterChip({ label, count, active, className, ...props }: FilterChipPro
       )}
       {...props}
     >
+      {icon}
       {label}
       {count !== undefined && (
         <span className={cn('font-mono text-sm tabular-nums', active ? 'text-primary-text' : 'text-fg-3')}>{count}</span>

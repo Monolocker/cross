@@ -13,13 +13,13 @@
       "index": 0,
       "label": "Yes",
       "coin": "#581570",
-      "price": 0.193445
+      "price": 0.193165
     },
     {
       "index": 1,
       "label": "No",
       "coin": "#581571",
-      "price": 0.806555
+      "price": 0.806835
     }
   ],
   "volume24h": 0,
@@ -28,15 +28,17 @@
   "book": {
     "quality": "unreliable",
     "source": "sweep",
-    "bid": 0.00389,
+    "bid": 0.00333,
     "ask": 0.383,
-    "spread": 0.37911,
-    "checkedAt": "2026-12-04T19:26:30.111654Z"
+    "spread": 0.37967,
+    "checkedAt": "2026-12-04T21:35:11.662497Z"
   },
   "payout": "binary",
   "parent": null,
   "category": "price",
   "underlying": "ETH",
+  "sport": null,
+  "competition": null,
   "lookalikes": [],
   "spec": {
     "perp": "ETH",
