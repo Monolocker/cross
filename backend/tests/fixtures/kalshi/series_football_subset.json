@@ -1,0 +1,1204 @@
+{
+ "series": [
+  {
+   "ticker": "KXUCL16BVBSPO",
+   "title": "Champions League round of 16 - BVB SPO",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXIBPLGAME",
+   "title": "Men's Iceland Basketball Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGA1H",
+   "title": "Bundesliga First Half Winner",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUECLSPREAD",
+   "title": "Conference League Spread",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEA1H",
+   "title": "Serie A First Half Winner",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEABTTS",
+   "title": "Serie A BTTS",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEASPREAD",
+   "title": "Serie A Spread",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEAPOINTMARGIN",
+   "title": "Serie A Champion Winning Margin",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGASPREAD",
+   "title": "La Liga Spread",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLLEADER",
+   "title": "Champions League Leader",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGAPOINTMARGIN",
+   "title": "Bundesliga Champion Winning Margin",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBBSERIEATOTAL",
+   "title": "Italy Serie A Total",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE11H",
+   "title": "Ligue 1 First Half Winner",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGATOP",
+   "title": "La Liga Top Finishers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSWPLGAME",
+   "title": "Scottish Women Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBBSERIEAGAME",
+   "title": "Italy Serie A Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXAUTBUNDESGAME",
+   "title": "Austrian Bundesliga Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGATOTAL",
+   "title": "La Liga Total",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGA",
+   "title": "BUNDESLIGA",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUECLGAME",
+   "title": "UEFA Conference League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEARELEGATION",
+   "title": "Serie A Relegation",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXFIBACHAMPLEAGUEGAME",
+   "title": "FIBA Champions League Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXUEL1H",
+   "title": "Europa League 1st Half",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXTEAMSINUCL",
+   "title": "Champions League Final Matchup",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEPLGAME",
+   "title": "English Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEL16FTCRSO",
+   "title": "Europa League round of 16 - FTC RSO",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGARELEGATION",
+   "title": "Bundesliga Relegation",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSUPERLIG",
+   "title": "Turkish Super Lig Champion",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLW",
+   "title": "Champions League Women's",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEGYPLGAME",
+   "title": "Egyptian Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGAGAME",
+   "title": "Bundesliga Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUECL",
+   "title": "UEFA Conference League Winner",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGATOP",
+   "title": "Bundesliga Top Finishers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXAFCCLGAME",
+   "title": "AFC Champions League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLGAME",
+   "title": "UEFA Champions League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCL16",
+   "title": "Champions League round of 16",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXCAFCLWGAME",
+   "title": "CAF Champions League Women Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1SPREAD",
+   "title": "Ligue 1 Spread",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGALEADER",
+   "title": "Bundesliga Leader",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1LEADER",
+   "title": "Ligue 1 Leader",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEL16FCSBPAOK",
+   "title": "Europa League round of 16 - FCSB PAOK",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEATOP",
+   "title": "Serie A Top Finishers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXWPLGAME",
+   "title": "Women's Indian Premier League Cricket Game",
+   "category": "Sports",
+   "tags": [
+    "Cricket"
+   ]
+  },
+  {
+   "ticker": "KXBBSERIEASPREAD",
+   "title": "Italy Serie A Spread",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXUECLBTTS",
+   "title": "Conference League BTTS",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1TOP4",
+   "title": "Ligue 1 Top 4 Finishers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUECWGAME",
+   "title": "UEFA Women Europa Cup Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBBSERIEA2GAME",
+   "title": "Italy Serie A2 Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXUEL16RSCFEN",
+   "title": "Europa League round of 16 - RSC FEN",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGALEADER",
+   "title": "La Liga Leader",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUKRPLGAME",
+   "title": "Ukrainian Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEPLPOINTMARGIN",
+   "title": "English Premier League Champion Winning Margin",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUELADVANCE",
+   "title": "Europa League Advance",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXWIBPLGAME",
+   "title": "Women's Iceland Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGATOP4",
+   "title": "Bundesliga Top 4 Finishers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEA",
+   "title": "Serie A ",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXCPLMATCH",
+   "title": "Caribbean Premier League Match",
+   "category": "Sports",
+   "tags": [
+    "Cricket"
+   ]
+  },
+  {
+   "ticker": "KXCANPLGAME",
+   "title": "Canadian Premier League",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUECLTOTAL",
+   "title": "Conference League Total",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSGPPLGAME",
+   "title": "Singapore Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXMANCITYPREMTITLE",
+   "title": "Premier League Titles Stripped",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGALAST",
+   "title": "La Liga Last Place Finisher",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEL16VIKFTC",
+   "title": "Europa League round of 16 - VIK FTC",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLLEAGUE",
+   "title": "League to Win UEFA Champions League",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSUPERLIGGAME",
+   "title": "Turkish Super Lig Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGATOP4",
+   "title": "La Liga Top 4 Finishers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGA",
+   "title": "LA LIGA",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1LAST",
+   "title": "Ligue 1 Last Place Finisher",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1POINTMARGIN",
+   "title": "Ligue 1 Champion Winning Margin",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLTCORNERS",
+   "title": "Champions League Team Corners",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGALAST",
+   "title": "Bundesliga Last Place Finisher",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUELSPREAD",
+   "title": "Europa League Spread",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBBLGAME",
+   "title": "Bundesliga Basketball Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXLPLMATCH",
+   "title": "Lanka Premier League Match",
+   "category": "Sports",
+   "tags": [
+    "Cricket"
+   ]
+  },
+  {
+   "ticker": "KXLALIGAGAME",
+   "title": "La Liga Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGA2PROMO",
+   "title": "La Liga 2 Promotion",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1TOTAL",
+   "title": "Ligue 1 Total",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXWDBBLGAME",
+   "title": "Women's Bundesliga Basketball Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXUEL16RSOFCM",
+   "title": "Europa League round of 16 - RSO FCM",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLSPREAD",
+   "title": "Champions League Spread",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXAFCCL2GAME",
+   "title": "AFC Champions League Two Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGATOTAL",
+   "title": "Bundesliga Total",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLWGAME",
+   "title": "Champions League Women's Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEPL1H",
+   "title": "Premier League First Half Winner",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGAWGAME",
+   "title": "German Women's Bundesliga Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEL16AJAUSG",
+   "title": "Europa League round of 16 - AJA USG",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1RELEGATION",
+   "title": "Ligue 1 Relegation",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBRASILEIROGAME",
+   "title": "Brasileiro Serie A Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXPREMDARTS",
+   "title": "Premier League Darts Champion",
+   "category": "Sports",
+   "tags": [
+    "Darts"
+   ]
+  },
+  {
+   "ticker": "KXFIBACHAMPTOTAL",
+   "title": "FIBA Champions League Total",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXUCLQUAL",
+   "title": "Champions League Qualifiers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUELBTTS",
+   "title": "Europa League BTTS",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXPREMIERLEAGUE",
+   "title": "PREMIER LEAGUE",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCL16PSVJUV",
+   "title": "Champions League round of 16 - PSV JUV",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCL16PSGSTB",
+   "title": "Champions League round of 16 - PSG STB",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEFACL",
+   "title": "UEFA Champions League",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLBTTS",
+   "title": "Champions League BTTS",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXFROPLGAME",
+   "title": "Faroe Islands Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUECLADVANCE",
+   "title": "Conference League Advance",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXCPL",
+   "title": "Caribbean Premier League Champion",
+   "category": "Sports",
+   "tags": [
+    "Cricket"
+   ]
+  },
+  {
+   "ticker": "KXBRASILEIROTOP",
+   "title": "Brasileiro Serie A",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLADVANCE",
+   "title": "Champions League Advance",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXCPLTEAMTOTAL",
+   "title": "Caribbean Premier League Team Total Runs",
+   "category": "Sports",
+   "tags": [
+    "Cricket"
+   ]
+  },
+  {
+   "ticker": "KXSERIEATOTAL",
+   "title": "Serie A Total",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUECL1H",
+   "title": "Conference League 1H",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEPLRELEGATION",
+   "title": "English Premier League Relegation",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBRASILEIROSPREAD",
+   "title": "Brasileiro Serie A Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUELTOTAL",
+   "title": "Europa League Total",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBBWSERIEAGAME",
+   "title": "Italy Serie A (W) Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXUEL16TWEVIK",
+   "title": "Europa League round of 16 - TWE VIK",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEPLMENTION",
+   "title": "Premier League Mentions",
+   "category": "Mentions",
+   "tags": [
+    "Sports"
+   ]
+  },
+  {
+   "ticker": "KXUCL",
+   "title": "UEFA Champions League",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEPLSPREAD",
+   "title": "English Premier League Spread",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXNEXTMANAGERLALIGA",
+   "title": "La Liga Next Manager",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLPL",
+   "title": "Lanka Premier League Champion",
+   "category": "Sports",
+   "tags": [
+    "Cricket"
+   ]
+  },
+  {
+   "ticker": "KXEPLTOTAL",
+   "title": "English Premier League Total Goals",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1",
+   "title": "LIGUE 1",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGA1H",
+   "title": "La Liga First Half Winner",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCLTOTAL",
+   "title": "Champions League Total Goals",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1GAME",
+   "title": "Ligue 1 Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCL1H",
+   "title": "Champions League First Hal Winner",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEL",
+   "title": "Europa Leauge champion",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGAPOINTMARGIN",
+   "title": "La Liga Champion Winning Margin",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUELMOV",
+   "title": "Europa League Method of Victory",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEGYPL",
+   "title": "Egyptian Premier League ",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1BTTS",
+   "title": "Ligue 1 BTTS",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEL16ROMFCP",
+   "title": "Europa League round of 16 - ROM FCP",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUELGAME",
+   "title": "UEFA Europa League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEL16GALAZA",
+   "title": "Europa League round of 16 - GAL AZA",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGA2GAME",
+   "title": "Bundesliga 2 Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEFAMENTION",
+   "title": "UEFA Champions League Mentions",
+   "category": "Mentions",
+   "tags": [
+    "Sports"
+   ]
+  },
+  {
+   "ticker": "KXSERIEAWGAME",
+   "title": "Serie A Femminile Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXISRPLGAME",
+   "title": "Israeli Premier League Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUEL16BOGTWE",
+   "title": "Europa League round of 16 -  BOG TWE",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLIGUE1TOP",
+   "title": "Ligue 1 Top Finishers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGARELEGATION",
+   "title": "La Liga Relegation",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGABTTS",
+   "title": "Bundesliga BTTS",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEATOP4",
+   "title": "Serie A Top 4 Finishers",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXLALIGABTTS",
+   "title": "La Liga BTTS",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXIPLGAME",
+   "title": "Indian Premier League Cricket Game",
+   "category": "Sports",
+   "tags": [
+    "Cricket"
+   ]
+  },
+  {
+   "ticker": "KXSERIEAGAME",
+   "title": "Serie A Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXSERIEALAST",
+   "title": "Serie A Last Place Finisher",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXFIBACHAMPSPREAD",
+   "title": "FIBA Champions League Spread",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXBUNDESLIGASPREAD",
+   "title": "Bundesliga Spread",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXVENFUTVEGAME",
+   "title": "Venezuela Liga FUTVE game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXUCL16RMAMCI",
+   "title": "Champions League round of 16 - RMA MCI",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXISRPLCUPGAME",
+   "title": "Premier League Cup Game",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXFIBACHAMPGAME",
+   "title": "FIBA Champions League Game",
+   "category": "Sports",
+   "tags": [
+    "Basketball"
+   ]
+  },
+  {
+   "ticker": "KXSERIEALEADER",
+   "title": "Serie A Leader",
+   "category": "Sports",
+   "tags": [
+    "Soccer"
+   ]
+  },
+  {
+   "ticker": "KXEUCHLGAME",
+   "title": "Champions League Hockey",
+   "category": "Sports",
+   "tags": [
+    "Hockey"
+   ]
+  }
+ ]
+}

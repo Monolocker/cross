@@ -57,6 +57,41 @@ GENERIC_COMPETITION_WORDS = {"league", "game", "cup", "the", "of", "matchday"}
 
 KALSHI_SERIES_TTL_SECONDS = 24 * 3600  # decision 3: cache the list a day
 
+# Hyperliquid competition name (as normalized by competition_key) ->
+# Kalshi's three-way game series for it. Word overlap alone found only
+# the Premier League (Dec 2026): Kalshi titles the others "Serie A Game",
+# "Bundesliga Game", "Ligue 1 Game", "La Liga Game", which share one
+# distinctive word at most with "Italian Serie A" etc., and look-alikes
+# exist in other sports ("Italy Serie A Game" is basketball,
+# "Bundesliga Basketball Game", "Austrian Bundesliga Game",
+# "UEFA Women Europa Cup Game"). Unknown competitions fall back to
+# word overlap.
+KALSHI_GAME_SERIES = {
+    "english premier league": "KXEPLGAME",
+    "italian serie a": "KXSERIEAGAME",
+    "bundesliga": "KXBUNDESLIGAGAME",
+    "french ligue 1": "KXLIGUE1GAME",
+    "spanish la liga": "KXLALIGAGAME",
+    "uefa champions league": "KXUCLGAME",
+    "uefa europa league": "KXUELGAME",
+    "uefa conference league": "KXUECLGAME",
+    "uefa europa conference league": "KXUECLGAME",
+}
+
+# Short names other venues use where no word of the full name appears
+# (Kalshi: "Toulouse vs PSG", "Bilbao vs Real Madrid"). Keyed by
+# alias_key(), i.e. a team's distinctive words, lower-cased, so
+# "Paris Saint-Germain FC" and "Paris Saint Germain" share one entry.
+TEAM_ALIASES = {
+    "paris saint germain": ["PSG"],
+    "athletic": ["Bilbao"],  # Athletic Club
+    "olympique lyonnais": ["Lyon"],
+    "hamburger": ["Hamburg"],  # Hamburger SV
+    "cologne": ["Koln"],  # FC Cologne; Kalshi writes "FC Köln"
+    "borussia monchengladbach": ["Gladbach"],  # Kalshi: "M´gladbach"
+    "internazionale milano": ["Inter"],
+}
+
 # The same two teams meet more than once a season; a candidate event must
 # be within this window of Hyperliquid's kickoff to be the same match.
 SAME_MATCH_WINDOW = timedelta(days=1)
@@ -83,14 +118,22 @@ def team_words(team: str) -> list[str]:
     return words or [team.strip()]
 
 
+def alias_key(team: str) -> str:
+    """'Paris Saint-Germain FC' -> 'paris saint germain'; the key into
+    TEAM_ALIASES."""
+    return " ".join(w.lower() for w in team_words(team))
+
+
 def team_present(text: str | None, team: str) -> bool:
-    """True if ANY distinctive word of the team appears as a whole word.
+    """True if ANY distinctive word of the team, or a known alias of it
+    (TEAM_ALIASES), appears as a whole word.
 
     Deliberately loose (22.2b): a missed match is invisible, a wrong
     candidate is visible and a person rejects it. Every other check
     (both teams, open event, date window) still applies.
     """
-    return any(has_word(text, word) for word in team_words(team))
+    words = team_words(team) + TEAM_ALIASES.get(alias_key(team), [])
+    return any(has_word(text, word) for word in words)
 
 
 def search_queries(home: str, away: str) -> list[str]:
@@ -133,6 +176,36 @@ def parse_match_title(title: str) -> tuple[str, str, str] | None:
     home, away = (t.strip() for t in teams.split(" v ", 1))
     competition = re.sub(r"\bMatchday\s+\d+\b", "", competition).strip()
     return competition, home, away
+
+
+def kalshi_team_market(
+    markets: list[dict[str, Any]], label: str, others: list[str]
+) -> dict[str, Any] | None:
+    """The Kalshi market whose Yes side is the team `label`.
+
+    Loose word matching alone can name the wrong market when both teams
+    share a word ("Manchester United" and "Manchester City" both reduce
+    to "Manchester"; "Inter Milan" matches AC Milan's "Milan"). So, in
+    order: an exact name, then a market naming this team but none of
+    `others`, then any market naming this team. The tie market never
+    counts.
+    """
+    teams = [m for m in markets if not has_word(m.get("yes_sub_title"), "tie")]
+    wanted = fold(label).strip().lower()
+    exact = next((m for m in teams if fold(m.get("yes_sub_title")).strip().lower() == wanted), None)
+    if exact is not None:
+        return exact
+    named = [m for m in teams if team_present(m.get("yes_sub_title"), label)]
+    only_this = next(
+        (m for m in named if not any(team_present(m.get("yes_sub_title"), o) for o in others)),
+        None,
+    )
+    return only_this or next(iter(named), None)
+
+
+def competition_key(competition: str) -> str:
+    """'Italian  Serie A' -> 'italian serie a'; the key into KALSHI_GAME_SERIES."""
+    return " ".join(re.findall(r"\w+", fold(competition).lower()))
 
 
 def competition_words(competition: str) -> set[str]:
@@ -210,19 +283,17 @@ class SuggestionFinder:
     async def _kalshi_suggestion(
         self, members: list[OutcomeMarket], competition: str, home: str, away: str
     ) -> Suggestion | None:
-        wanted = competition_words(competition)
-        series = [
-            s for s in await self._kalshi_series()
-            if s.get("category") == "Sports"
-            and has_word(s.get("title"), "game")
-            and not has_word(s.get("title"), "women's")
-            and len(wanted & competition_words(str(s.get("title", "")))) >= 2
-        ]
-        for one in series[:3]:
-            for event in await self._kalshi.fetch_open_events(str(one.get("ticker"))):
-                if not (team_present(event.get("title"), home) and team_present(event.get("title"), away)):
-                    continue
+        for ticker in await self._kalshi_series_tickers(competition):
+            for event in await self._kalshi.fetch_open_events(ticker):
                 markets = event.get("markets") or []
+                # Kalshi's event title uses short names ("Toulouse vs PSG");
+                # the markets' yes_sub_title carry the same names, so both
+                # are searched.
+                text = " / ".join(
+                    [str(event.get("title", ""))] + [str(m.get("yes_sub_title", "")) for m in markets]
+                )
+                if not (team_present(text, home) and team_present(text, away)):
+                    continue
                 if markets and not near(markets[0].get("occurrence_datetime"), members[0].event_at):
                     continue
 
@@ -230,10 +301,35 @@ class SuggestionFinder:
                     label = member.parent.outcome_label if member.parent else ""
                     if label == "Draw":
                         return next((m for m in markets if has_word(m.get("yes_sub_title"), "tie")), None)
-                    return next((m for m in markets if team_present(m.get("yes_sub_title"), label)), None)
+                    return kalshi_team_market(markets, label, [t for t in (home, away) if t != label])
 
                 return self._build("kalshi", str(event.get("title", "")), members, pick, kalshi_quote)
         return None
+
+    async def _kalshi_series_tickers(self, competition: str) -> list[str]:
+        """Kalshi game series to search for one competition.
+
+        A known competition maps to exactly one series (KALSHI_GAME_SERIES),
+        with no need for the large series list. Otherwise, soccer game
+        series whose titles share at least two distinctive words with the
+        competition, at most three of them.
+        """
+        known = KALSHI_GAME_SERIES.get(competition_key(competition))
+        if known is not None:
+            return [known]
+        wanted = competition_words(competition)
+        series = [
+            s for s in await self._kalshi_series()
+            if s.get("category") == "Sports"
+            # Kalshi tags each series with its sport; "Italy Serie A
+            # Game" is tagged Basketball.
+            and "Soccer" in (s.get("tags") or [])
+            and has_word(s.get("title"), "game")
+            # "women" also covers "Women's" and "UEFA Women Europa Cup Game"
+            and not has_word(s.get("title"), "women")
+            and len(wanted & competition_words(str(s.get("title", "")))) >= 2
+        ]
+        return [str(s.get("ticker")) for s in series[:3]]
 
     async def _kalshi_series(self) -> list[dict[str, Any]]:
         if not self._series or time.monotonic() - self._series_fetched_at > KALSHI_SERIES_TTL_SECONDS:
