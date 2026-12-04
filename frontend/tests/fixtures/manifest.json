@@ -1,21 +1,74 @@
 {
-  "capturedAt": "2026-12-04T14:37:02.216Z",
-  "finishedAt": "2026-12-04T14:37:48.229Z",
+  "capturedAt": "2026-12-04T19:30:38.710Z",
+  "finishedAt": "2026-12-04T19:33:22.067Z",
   "apiBase": "http://127.0.0.1:8000",
   "markets": {
     "tightSports": "53183",
-    "tightPrice": "53910",
-    "wide": "53907",
-    "unreliable": "58047",
+    "tightPrice": "53902",
+    "wide": "53915",
+    "unreliable": "58157",
     "multiOutcome": "1488",
     "multiOutcomeSibling": "1489",
     "settledLinked": "23276",
     "linkedActiveElsewhere": "39901",
-    "lookalikes": "49388"
+    "lookalikes": "58790"
   },
   "questions": [
     "200",
     "769"
+  ],
+  "featuredMarkets": [
+    "11493",
+    "11495",
+    "11492",
+    "11497",
+    "1480",
+    "1485",
+    "1483",
+    "1481",
+    "53179",
+    "53189",
+    "53191",
+    "53181",
+    "53180",
+    "53194",
+    "1489",
+    "1488",
+    "1491",
+    "1487",
+    "53186",
+    "53184",
+    "55683",
+    "55681",
+    "55682",
+    "56917",
+    "56916",
+    "56915",
+    "56939",
+    "56941",
+    "56940",
+    "53200",
+    "56910",
+    "56911",
+    "56912",
+    "58044",
+    "58045",
+    "58047",
+    "58046",
+    "58052",
+    "58050",
+    "58051",
+    "53907",
+    "58075",
+    "57565",
+    "57621",
+    "57623",
+    "53892",
+    "53897",
+    "57566",
+    "19990",
+    "19988",
+    "19989"
   ],
   "topTrader": "0x0f2a6fe542a58fad0038ad0b8e2b2e01285f6eec",
   "routes": {
@@ -83,89 +136,89 @@
       "status": 200,
       "file": "backend/markets_53183_book__side-1.json"
     },
-    "/markets/53910": {
+    "/markets/53902": {
       "status": 200,
-      "file": "backend/markets_53910.json"
+      "file": "backend/markets_53902.json"
     },
-    "/markets/53910/elsewhere": {
+    "/markets/53902/elsewhere": {
       "status": 200,
-      "file": "backend/markets_53910_elsewhere.json"
+      "file": "backend/markets_53902_elsewhere.json"
     },
-    "/markets/53910/links": {
+    "/markets/53902/links": {
       "status": 200,
-      "file": "backend/markets_53910_links.json"
+      "file": "backend/markets_53902_links.json"
     },
-    "/markets/53910/candles?range=1w": {
+    "/markets/53902/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_53910_candles__range-1w.json"
+      "file": "backend/markets_53902_candles__range-1w.json"
     },
-    "/markets/53910/execution?size=500": {
+    "/markets/53902/execution?size=500": {
       "status": 200,
-      "file": "backend/markets_53910_execution__size-500.json"
+      "file": "backend/markets_53902_execution__size-500.json"
     },
-    "/markets/53910/book?side=0": {
+    "/markets/53902/book?side=0": {
       "status": 200,
-      "file": "backend/markets_53910_book__side-0.json"
+      "file": "backend/markets_53902_book__side-0.json"
     },
-    "/markets/53910/book?side=1": {
+    "/markets/53902/book?side=1": {
       "status": 200,
-      "file": "backend/markets_53910_book__side-1.json"
+      "file": "backend/markets_53902_book__side-1.json"
     },
-    "/markets/53907": {
+    "/markets/53915": {
       "status": 200,
-      "file": "backend/markets_53907.json"
+      "file": "backend/markets_53915.json"
     },
-    "/markets/53907/elsewhere": {
+    "/markets/53915/elsewhere": {
       "status": 200,
-      "file": "backend/markets_53907_elsewhere.json"
+      "file": "backend/markets_53915_elsewhere.json"
     },
-    "/markets/53907/links": {
+    "/markets/53915/links": {
       "status": 200,
-      "file": "backend/markets_53907_links.json"
+      "file": "backend/markets_53915_links.json"
     },
-    "/markets/53907/candles?range=1w": {
+    "/markets/53915/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_53907_candles__range-1w.json"
+      "file": "backend/markets_53915_candles__range-1w.json"
     },
-    "/markets/53907/execution?size=500": {
+    "/markets/53915/execution?size=500": {
       "status": 200,
-      "file": "backend/markets_53907_execution__size-500.json"
+      "file": "backend/markets_53915_execution__size-500.json"
     },
-    "/markets/53907/book?side=0": {
+    "/markets/53915/book?side=0": {
       "status": 200,
-      "file": "backend/markets_53907_book__side-0.json"
+      "file": "backend/markets_53915_book__side-0.json"
     },
-    "/markets/53907/book?side=1": {
+    "/markets/53915/book?side=1": {
       "status": 200,
-      "file": "backend/markets_53907_book__side-1.json"
+      "file": "backend/markets_53915_book__side-1.json"
     },
-    "/markets/58047": {
+    "/markets/58157": {
       "status": 200,
-      "file": "backend/markets_58047.json"
+      "file": "backend/markets_58157.json"
     },
-    "/markets/58047/elsewhere": {
+    "/markets/58157/elsewhere": {
       "status": 200,
-      "file": "backend/markets_58047_elsewhere.json"
+      "file": "backend/markets_58157_elsewhere.json"
     },
-    "/markets/58047/links": {
+    "/markets/58157/links": {
       "status": 200,
-      "file": "backend/markets_58047_links.json"
+      "file": "backend/markets_58157_links.json"
     },
-    "/markets/58047/candles?range=1w": {
+    "/markets/58157/candles?range=1w": {
       "status": 200,
-      "file": "backend/markets_58047_candles__range-1w.json"
+      "file": "backend/markets_58157_candles__range-1w.json"
     },
-    "/markets/58047/execution?size=500": {
+    "/markets/58157/execution?size=500": {
       "status": 200,
-      "file": "backend/markets_58047_execution__size-500.json"
+      "file": "backend/markets_58157_execution__size-500.json"
     },
-    "/markets/58047/book?side=0": {
+    "/markets/58157/book?side=0": {
       "status": 200,
-      "file": "backend/markets_58047_book__side-0.json"
+      "file": "backend/markets_58157_book__side-0.json"
     },
-    "/markets/58047/book?side=1": {
+    "/markets/58157/book?side=1": {
       "status": 200,
-      "file": "backend/markets_58047_book__side-1.json"
+      "file": "backend/markets_58157_book__side-1.json"
     },
     "/markets/1488": {
       "status": 200,
@@ -255,25 +308,269 @@
       "status": 200,
       "file": "backend/markets_39901_candles__range-1w.json"
     },
-    "/markets/49388": {
+    "/markets/58790": {
       "status": 200,
-      "file": "backend/markets_49388.json"
+      "file": "backend/markets_58790.json"
     },
-    "/markets/49388/elsewhere": {
+    "/markets/58790/elsewhere": {
       "status": 200,
-      "file": "backend/markets_49388_elsewhere.json"
+      "file": "backend/markets_58790_elsewhere.json"
     },
-    "/markets/49388/links": {
+    "/markets/58790/links": {
       "status": 200,
-      "file": "backend/markets_49388_links.json"
+      "file": "backend/markets_58790_links.json"
     },
-    "/markets/49388/candles?range=1w": {
-      "status": 404,
-      "file": "backend/markets_49388_candles__range-1w.json"
+    "/markets/58790/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58790_candles__range-1w.json"
+    },
+    "/markets/58790/execution?size=500": {
+      "status": 200,
+      "file": "backend/markets_58790_execution__size-500.json"
+    },
+    "/markets/58790/book?side=0": {
+      "status": 200,
+      "file": "backend/markets_58790_book__side-0.json"
+    },
+    "/markets/58790/book?side=1": {
+      "status": 200,
+      "file": "backend/markets_58790_book__side-1.json"
     },
     "/markets/53183/execution?size=100": {
       "status": 200,
       "file": "backend/markets_53183_execution__size-100.json"
+    },
+    "/markets/11493/candles?range=1d": {
+      "status": 200,
+      "file": "backend/markets_11493_candles__range-1d.json"
+    },
+    "/markets/11493/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_11493_candles__range-1w.json"
+    },
+    "/markets/11493/candles?range=1m": {
+      "status": 200,
+      "file": "backend/markets_11493_candles__range-1m.json"
+    },
+    "/markets/11495/candles?range=1d": {
+      "status": 200,
+      "file": "backend/markets_11495_candles__range-1d.json"
+    },
+    "/markets/11495/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_11495_candles__range-1w.json"
+    },
+    "/markets/11495/candles?range=1m": {
+      "status": 200,
+      "file": "backend/markets_11495_candles__range-1m.json"
+    },
+    "/markets/11492/candles?range=1d": {
+      "status": 200,
+      "file": "backend/markets_11492_candles__range-1d.json"
+    },
+    "/markets/11492/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_11492_candles__range-1w.json"
+    },
+    "/markets/11492/candles?range=1m": {
+      "status": 200,
+      "file": "backend/markets_11492_candles__range-1m.json"
+    },
+    "/markets/11497/candles?range=1d": {
+      "status": 200,
+      "file": "backend/markets_11497_candles__range-1d.json"
+    },
+    "/markets/11497/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_11497_candles__range-1w.json"
+    },
+    "/markets/11497/candles?range=1m": {
+      "status": 200,
+      "file": "backend/markets_11497_candles__range-1m.json"
+    },
+    "/markets/1480/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_1480_candles__range-1w.json"
+    },
+    "/markets/1485/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_1485_candles__range-1w.json"
+    },
+    "/markets/1483/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_1483_candles__range-1w.json"
+    },
+    "/markets/1481/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_1481_candles__range-1w.json"
+    },
+    "/markets/53179/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53179_candles__range-1w.json"
+    },
+    "/markets/53189/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53189_candles__range-1w.json"
+    },
+    "/markets/53191/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53191_candles__range-1w.json"
+    },
+    "/markets/53181/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53181_candles__range-1w.json"
+    },
+    "/markets/53180/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53180_candles__range-1w.json"
+    },
+    "/markets/53194/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53194_candles__range-1w.json"
+    },
+    "/markets/1491/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_1491_candles__range-1w.json"
+    },
+    "/markets/1487/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_1487_candles__range-1w.json"
+    },
+    "/markets/53186/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53186_candles__range-1w.json"
+    },
+    "/markets/53184/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53184_candles__range-1w.json"
+    },
+    "/markets/55683/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_55683_candles__range-1w.json"
+    },
+    "/markets/55681/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_55681_candles__range-1w.json"
+    },
+    "/markets/55682/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_55682_candles__range-1w.json"
+    },
+    "/markets/56917/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56917_candles__range-1w.json"
+    },
+    "/markets/56916/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56916_candles__range-1w.json"
+    },
+    "/markets/56915/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56915_candles__range-1w.json"
+    },
+    "/markets/56939/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56939_candles__range-1w.json"
+    },
+    "/markets/56941/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56941_candles__range-1w.json"
+    },
+    "/markets/56940/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56940_candles__range-1w.json"
+    },
+    "/markets/53200/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53200_candles__range-1w.json"
+    },
+    "/markets/56910/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56910_candles__range-1w.json"
+    },
+    "/markets/56911/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56911_candles__range-1w.json"
+    },
+    "/markets/56912/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_56912_candles__range-1w.json"
+    },
+    "/markets/58044/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58044_candles__range-1w.json"
+    },
+    "/markets/58045/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58045_candles__range-1w.json"
+    },
+    "/markets/58047/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58047_candles__range-1w.json"
+    },
+    "/markets/58046/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58046_candles__range-1w.json"
+    },
+    "/markets/58052/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58052_candles__range-1w.json"
+    },
+    "/markets/58050/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58050_candles__range-1w.json"
+    },
+    "/markets/58051/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58051_candles__range-1w.json"
+    },
+    "/markets/53907/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53907_candles__range-1w.json"
+    },
+    "/markets/58075/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_58075_candles__range-1w.json"
+    },
+    "/markets/57565/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_57565_candles__range-1w.json"
+    },
+    "/markets/57621/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_57621_candles__range-1w.json"
+    },
+    "/markets/57623/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_57623_candles__range-1w.json"
+    },
+    "/markets/53892/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53892_candles__range-1w.json"
+    },
+    "/markets/53897/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_53897_candles__range-1w.json"
+    },
+    "/markets/57566/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_57566_candles__range-1w.json"
+    },
+    "/markets/19990/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_19990_candles__range-1w.json"
+    },
+    "/markets/19988/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_19988_candles__range-1w.json"
+    },
+    "/markets/19989/candles?range=1w": {
+      "status": 200,
+      "file": "backend/markets_19989_candles__range-1w.json"
+    },
+    "/sparklines?range=7d": {
+      "status": 200,
+      "file": "backend/sparklines__range-7d.json"
     },
     "/questions/200/suggestions": {
       "status": 200,

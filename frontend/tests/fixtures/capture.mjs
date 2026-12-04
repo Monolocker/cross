@@ -3,11 +3,13 @@
 // Playwright screenshots in fixture mode (see tests/fixture-mode/).
 //
 // Run with the backend up:   node tests/fixtures/capture.mjs
+// Add one route to an existing capture (no re-capture of the rest):
+//                             node tests/fixtures/capture.mjs --add '/sparklines?range=7d'
 //
 // Read-only: it never calls POST /links or DELETE /links/{id}. Fixture
 // mode answers those with canned responses instead.
 
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -22,15 +24,18 @@ const OUT = dirname(fileURLToPath(import.meta.url))
 const MARKETS = {
   // Open binary, tight book, sports (team colors: ATL vs DET).
   tightSports: '53183',
-  // Open binary, tight book, price market (re-picked in M2: 53892 went wide).
-  tightPrice: '53910',
-  // Open binary, wide (2–10¢) book (re-picked in M2: 49844 went tight).
-  wide: '53907',
-  // Open binary, unreliable book (> 10¢ spread; re-picked in M2: 49300 settled).
-  unreliable: '58047',
+  // Open binary, tight book, price market (re-picked in M2: 53892 went
+  // wide; again in M2b: 53910 settled).
+  tightPrice: '53902',
+  // Open binary, wide (2–10¢) book (re-picked in M2: 49844 went tight;
+  // again in M2b: 53907 lost its book check).
+  wide: '53915',
+  // Open binary, unreliable book (> 10¢ spread; re-picked in M2: 49300
+  // settled; again in M2b: 58047 went wide).
+  unreliable: '58157',
   // One outcome of a multi-outcome question (2027 NFL winner, question 200).
-  // Linked to Polymarket (comparable) in M2, so open-market venue
-  // comparisons and price gaps have real data.
+  // Linked to Polymarket (link 35, M2) and Kalshi (link 36, M2b), both
+  // comparable, so open-market venue comparisons have three venues.
   multiOutcome: '1488',
   // Sibling outcome of the same question.
   multiOutcomeSibling: '1489',
@@ -38,9 +43,8 @@ const MARKETS = {
   settledLinked: '23276',
   // Settled HL market whose Polymarket link is still active.
   linkedActiveElsewhere: '39901',
-  // Market with lookalikes. None is open with lookalikes at the M2
-  // capture (49388 has settled); kept so the route stays covered.
-  lookalikes: '49388',
+  // Market with lookalikes (open at the M2b capture; 49388 had settled).
+  lookalikes: '58790',
 }
 
 // Multi-outcome questions whose suggestions are captured.
@@ -101,6 +105,21 @@ async function postInfo(url, body) {
   return response.json()
 }
 
+// --add <path>: capture one more route into the existing manifest and
+// stop. Used when a backend endpoint lands after the main capture.
+const addIndex = process.argv.indexOf('--add')
+if (addIndex !== -1) {
+  const path = process.argv[addIndex + 1]
+  const manifestPath = join(OUT, 'manifest.json')
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+  await capture(path)
+  if (path in routes) {
+    manifest.routes[path] = { status: routes[path].status, file: routes[path].file }
+    await save('manifest.json', manifest)
+  }
+  process.exit(failures.length > 0 ? 1 : 0)
+}
+
 const capturedAt = new Date().toISOString()
 
 // Shared lists.
@@ -126,6 +145,60 @@ for (const id of Object.values(MARKETS)) {
 }
 // One extra execution size, to show a size change.
 await capture(`/markets/${MARKETS.tightSports}/execution?size=100`)
+
+// Discover's featured chart panel (M2b) charts the top entries by 24h
+// volume within the current tab and filters. Capture 1W candles for the
+// top entries overall and per category (more for sports, which the
+// filtered screenshots use), up to 4 outcomes each, plus every range for
+// the busiest entry so the range switch can be shown. Candle requests
+// cost Hyperliquid rate limit on a cold backend cache, so they are paced.
+const FEATURED_TOP = { overall: 8, sports: 16, other: 8 }
+const FEATURED_OUTCOMES = 4
+const CANDLE_PACE_MS = 800
+function featuredEntries(list) {
+  const byQuestion = new Map()
+  const entries = []
+  for (const market of list.filter((m) => m.status === 'open')) {
+    if (market.parent === null) {
+      entries.push({ members: [market], volume: market.volume24h ?? 0, category: market.category })
+      continue
+    }
+    let entry = byQuestion.get(market.parent.id)
+    if (entry === undefined) {
+      entry = { members: [], volume: 0, category: market.category }
+      byQuestion.set(market.parent.id, entry)
+      entries.push(entry)
+    }
+    if (market.parent.role === 'named') {
+      entry.members.push(market)
+      entry.volume += market.volume24h ?? 0
+    }
+  }
+  return entries.sort((a, b) => b.volume - a.volume)
+}
+const featured = featuredEntries(markets)
+const featuredPicks = new Set(featured.slice(0, FEATURED_TOP.overall))
+for (const category of new Set(featured.map((entry) => entry.category))) {
+  const top = category === 'sports' ? FEATURED_TOP.sports : FEATURED_TOP.other
+  for (const entry of featured.filter((e) => e.category === category).slice(0, top)) featuredPicks.add(entry)
+}
+const featuredIds = new Set()
+for (const entry of featuredPicks) {
+  const byPrice = [...entry.members].sort((a, b) => (b.sides[0]?.price ?? 0) - (a.sides[0]?.price ?? 0))
+  for (const market of byPrice.slice(0, FEATURED_OUTCOMES)) featuredIds.add(market.id)
+}
+const busiest = featured[0]?.members ?? []
+for (const id of featuredIds) {
+  const ranges = busiest.some((m) => m.id === id) ? ['1d', '1w', '1m'] : [DEFAULT_RANGE]
+  for (const range of ranges) {
+    const path = `/markets/${id}/candles?range=${range}`
+    if (path in routes) continue
+    await capture(path)
+    await new Promise((resolve) => setTimeout(resolve, CANDLE_PACE_MS))
+  }
+}
+// The 7d sparkline batch (M2b), one request for every live market.
+await capture('/sparklines?range=7d')
 
 // Multi-outcome suggestions (slow: the backend searches two venues).
 for (const question of QUESTIONS) await capture(`/questions/${question}/suggestions`, 120_000)
@@ -178,6 +251,7 @@ const manifest = {
   apiBase: API,
   markets: MARKETS,
   questions: QUESTIONS,
+  featuredMarkets: [...featuredIds],
   topTrader,
   routes: Object.fromEntries(Object.entries(routes).map(([path, { status, file }]) => [path, { status, file }])),
   hyperliquid: {

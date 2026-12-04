@@ -2,10 +2,10 @@
   "address": "0x0f2a6fe542a58fad0038ad0b8e2b2e01285f6eec",
   "window": "all",
   "windowStart": null,
-  "generatedAt": "2026-12-04T14:37:40.869160Z",
+  "generatedAt": "2026-12-04T19:33:14.901914Z",
   "complete": true,
   "historyFrom": "2026-10-17T21:26:47.804000Z",
-  "fillsThrough": "2026-12-04T12:30:06.022000Z",
+  "fillsThrough": "2026-12-04T18:32:08.913000Z",
   "stats": {
     "netPnl": 44248.35796,
     "grossPnl": 44403.75796,
@@ -91,7 +91,7 @@
       "pnl": 40205.59324000001
     },
     {
-      "time": "2026-12-04T14:37:40.869000Z",
+      "time": "2026-12-04T19:33:14.901000Z",
       "pnl": 44248.35796000001
     }
   ],
@@ -508,7 +508,7 @@
     }
   ],
   "positions": {
-    "value": 168.843205,
+    "value": 169.28684,
     "unpriced": 0,
     "count": 1,
     "biggest": {
@@ -519,8 +519,8 @@
       "shares": 1069,
       "onHold": 0,
       "entryNotional": 156.01475,
-      "price": 0.157945,
-      "value": 168.843205
+      "price": 0.15836,
+      "value": 169.28684
     },
     "items": [
       {
@@ -531,8 +531,8 @@
         "shares": 1069,
         "onHold": 0,
         "entryNotional": 156.01475,
-        "price": 0.157945,
-        "value": 168.843205
+        "price": 0.15836,
+        "value": 169.28684
       }
     ]
   },

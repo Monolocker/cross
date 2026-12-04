@@ -31421,14 +31421,14 @@
   },
   [
     {
-      "prevDayPx": "4.5342",
-      "dayNtlVlm": "6263.0081",
+      "prevDayPx": "4.5795",
+      "dayNtlVlm": "6758.0982",
       "markPx": "4.5342",
       "midPx": "4.55685",
-      "circulatingSupply": "198725708.5303600132",
+      "circulatingSupply": "198725672.5231199861",
       "coin": "PURR/USDC",
-      "totalSupply": "198728606.5713100135",
-      "dayBaseVlm": "1372.0"
+      "totalSupply": "198728570.5640699863",
+      "dayBaseVlm": "1481.0"
     },
     {
       "prevDayPx": "0.0",
@@ -36022,13 +36022,13 @@
     },
     {
       "prevDayPx": "0.002259",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "261.13458778",
       "markPx": "0.002259",
       "midPx": "0.002262",
-      "circulatingSupply": "2499975969.878660202",
+      "circulatingSupply": "2499975929.5286602974",
       "coin": "@460",
-      "totalSupply": "2499975969.878660202",
-      "dayBaseVlm": "0.0"
+      "totalSupply": "2499975929.5286602974",
+      "dayBaseVlm": "115240.33"
     },
     {
       "prevDayPx": "0.0",
@@ -36181,14 +36181,14 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.00016484",
-      "dayNtlVlm": "1416.2407869",
-      "markPx": "0.00016583",
+      "prevDayPx": "0.00016533",
+      "dayNtlVlm": "1446.034207",
+      "markPx": "0.00016533",
       "midPx": "0.00016558",
-      "circulatingSupply": "616101031.565582633",
+      "circulatingSupply": "616100938.203234911",
       "coin": "@476",
-      "totalSupply": "616102424.8996011019",
-      "dayBaseVlm": "8560058.0"
+      "totalSupply": "616102331.537253499",
+      "dayBaseVlm": "8738661.0"
     },
     {
       "prevDayPx": "0.00014667",
@@ -41771,14 +41771,14 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "90.0",
-      "dayNtlVlm": "641000.372",
+      "prevDayPx": "94.936",
+      "dayNtlVlm": "619405.4574999999",
       "markPx": "101.0",
-      "midPx": "95.805",
-      "circulatingSupply": "474936383.2829861641",
+      "midPx": "100.75",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1035",
-      "totalSupply": "999294364.0908138752",
-      "dayBaseVlm": "6438.16"
+      "totalSupply": "999294364.0556234121",
+      "dayBaseVlm": "6224.33"
     },
     {
       "prevDayPx": "0.0",
@@ -43435,9 +43435,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "1.755",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1201",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -43495,9 +43495,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "200.075",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1207",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44055,9 +44055,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "73.25",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1263",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44065,9 +44065,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "70.002",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1264",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44095,9 +44095,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.995",
       "midPx": null,
-      "circulatingSupply": "198725708.5303600132",
+      "circulatingSupply": "198725672.5231199861",
       "coin": "@1267",
-      "totalSupply": "198728606.5713100135",
+      "totalSupply": "198728570.5640699863",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44415,9 +44415,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "73.412",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1299",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44455,9 +44455,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "67.216",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1303",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44545,9 +44545,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "81.173",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1312",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44565,9 +44565,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "12.0",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1314",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44585,9 +44585,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "31.003",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1316",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44625,9 +44625,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "60.0",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1320",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44675,9 +44675,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "1.0",
       "midPx": null,
-      "circulatingSupply": "198725708.5303600132",
+      "circulatingSupply": "198725672.5231199861",
       "coin": "@1325",
-      "totalSupply": "198728606.5713100135",
+      "totalSupply": "198728570.5640699863",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44802,22 +44802,22 @@
     },
     {
       "prevDayPx": "0.8",
-      "dayNtlVlm": "96.0",
+      "dayNtlVlm": "80.0",
       "markPx": "0.8",
       "midPx": "0.787755",
       "circulatingSupply": "99999998999.4199829102",
       "coin": "@1338",
       "totalSupply": "99999999999.3299713135",
-      "dayBaseVlm": "120.0"
+      "dayBaseVlm": "100.0"
     },
     {
       "prevDayPx": "200.0",
       "dayNtlVlm": "0.0",
       "markPx": "200.0",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1339",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -44835,9 +44835,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "138.0",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1341",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45025,9 +45025,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "100.99",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1360",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45185,9 +45185,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "1.0",
       "midPx": null,
-      "circulatingSupply": "198725708.5303600132",
+      "circulatingSupply": "198725672.5231199861",
       "coin": "@1376",
-      "totalSupply": "198728606.5713100135",
+      "totalSupply": "198728570.5640699863",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45205,9 +45205,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "153.41",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1378",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45275,9 +45275,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "39.999",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1385",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45495,9 +45495,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "69.8",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1407",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45505,9 +45505,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "5.0",
       "midPx": null,
-      "circulatingSupply": "198725708.5303600132",
+      "circulatingSupply": "198725672.5231199861",
       "coin": "@1408",
-      "totalSupply": "198728606.5713100135",
+      "totalSupply": "198728570.5640699863",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45925,9 +45925,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "99.998",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1450",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45965,9 +45965,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "98.0",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1454",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -45985,9 +45985,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "94.414",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1456",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -46093,7 +46093,7 @@
     {
       "prevDayPx": "0.039788",
       "dayNtlVlm": "0.0",
-      "markPx": "0.028351",
+      "markPx": "0.028346",
       "midPx": null,
       "circulatingSupply": "184467440737.092376709",
       "coin": "@1467",
@@ -48792,23 +48792,23 @@
     },
     {
       "prevDayPx": "0.48",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.49",
-      "midPx": null,
-      "circulatingSupply": "745.0",
+      "dayNtlVlm": "16.92",
+      "markPx": "0.485",
+      "midPx": "0.49",
+      "circulatingSupply": "763.0",
       "coin": "#114000",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "36.0"
     },
     {
       "prevDayPx": "0.52",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.51",
-      "midPx": null,
-      "circulatingSupply": "740.0",
+      "dayNtlVlm": "19.08",
+      "markPx": "0.515",
+      "midPx": "0.51",
+      "circulatingSupply": "758.0",
       "coin": "#114001",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "36.0"
     },
     {
       "prevDayPx": "0.51",
@@ -48832,23 +48832,23 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "12.24",
-      "markPx": "0.5",
-      "midPx": "0.5",
-      "circulatingSupply": "12.0",
+      "dayNtlVlm": "27.6",
+      "markPx": "0.51",
+      "midPx": null,
+      "circulatingSupply": "27.0",
       "coin": "#278200",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "24.0"
+      "dayBaseVlm": "54.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "11.76",
-      "markPx": "0.5",
-      "midPx": "0.5",
-      "circulatingSupply": "12.0",
+      "dayNtlVlm": "26.4",
+      "markPx": "0.49",
+      "midPx": null,
+      "circulatingSupply": "27.0",
       "coin": "#278201",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "24.0"
+      "dayBaseVlm": "54.0"
     },
     {
       "prevDayPx": "0.0",
@@ -49095,9 +49095,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "27.753",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@1767",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -51002,43 +51002,43 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.505",
+      "dayNtlVlm": "6.24",
+      "markPx": "0.51",
       "midPx": "0.51",
-      "circulatingSupply": "143.0",
+      "circulatingSupply": "155.0",
       "coin": "#114020",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "12.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.495",
+      "dayNtlVlm": "5.76",
+      "markPx": "0.49",
       "midPx": "0.49",
-      "circulatingSupply": "138.0",
+      "circulatingSupply": "150.0",
       "coin": "#114021",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "12.0"
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "20.48",
       "markPx": "0.5",
-      "midPx": null,
-      "circulatingSupply": "1428.0",
+      "midPx": "0.5",
+      "circulatingSupply": "1448.0",
       "coin": "#116290",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "40.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "19.52",
       "markPx": "0.5",
-      "midPx": null,
-      "circulatingSupply": "1428.0",
+      "midPx": "0.5",
+      "circulatingSupply": "1448.0",
       "coin": "#116291",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "40.0"
     },
     {
       "prevDayPx": "0.0",
@@ -51992,23 +51992,23 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "18.44",
-      "markPx": "0.51",
-      "midPx": "0.51",
-      "circulatingSupply": "29.0",
+      "dayNtlVlm": "24.59",
+      "markPx": "0.515",
+      "midPx": null,
+      "circulatingSupply": "35.0",
       "coin": "#117320",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "36.0"
+      "dayBaseVlm": "48.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "17.56",
-      "markPx": "0.49",
-      "midPx": "0.49",
-      "circulatingSupply": "29.0",
+      "dayNtlVlm": "23.41",
+      "markPx": "0.485",
+      "midPx": null,
+      "circulatingSupply": "35.0",
       "coin": "#117321",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "36.0"
+      "dayBaseVlm": "48.0"
     },
     {
       "prevDayPx": "9.0",
@@ -52362,23 +52362,23 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "4.0",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "84.0",
+      "circulatingSupply": "88.0",
       "coin": "#278250",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "4.0",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "84.0",
+      "circulatingSupply": "88.0",
       "coin": "#278251",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.0",
@@ -52821,24 +52821,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "4.08",
       "markPx": "0.5",
-      "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282210",
+      "midPx": "0.5",
+      "circulatingSupply": "4.0",
+      "coin": "#282340",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "3.92",
       "markPx": "0.5",
-      "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282211",
+      "midPx": "0.5",
+      "circulatingSupply": "4.0",
+      "coin": "#282341",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.75",
@@ -52881,24 +52881,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.49",
-      "dayNtlVlm": "11.4",
-      "markPx": "0.51",
-      "midPx": "0.51",
-      "circulatingSupply": "29.0",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "24.34",
+      "markPx": "0.5",
+      "midPx": null,
+      "circulatingSupply": "44.0",
       "coin": "#278510",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "22.0"
+      "dayBaseVlm": "48.0"
     },
     {
-      "prevDayPx": "0.51",
-      "dayNtlVlm": "10.6",
-      "markPx": "0.49",
-      "midPx": "0.49",
-      "circulatingSupply": "29.0",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "23.66",
+      "markPx": "0.5",
+      "midPx": null,
+      "circulatingSupply": "44.0",
       "coin": "#278511",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "22.0"
+      "dayBaseVlm": "48.0"
     },
     {
       "prevDayPx": "0.0",
@@ -53141,44 +53141,44 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.5",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "3.06",
+      "markPx": "0.505",
       "midPx": "0.505",
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "3.0",
       "coin": "#278030",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
-    },
-    {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.5",
-      "midPx": "0.495",
-      "circulatingSupply": "0.0",
-      "coin": "#278031",
-      "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
-    },
-    {
-      "prevDayPx": "0.51",
-      "dayNtlVlm": "12.24",
-      "markPx": "0.495",
-      "midPx": "0.49",
-      "circulatingSupply": "12.0",
-      "coin": "#282220",
-      "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "24.0"
+      "dayBaseVlm": "6.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "11.76",
-      "markPx": "0.505",
-      "midPx": "0.51",
-      "circulatingSupply": "12.0",
-      "coin": "#282221",
+      "dayNtlVlm": "2.94",
+      "markPx": "0.495",
+      "midPx": "0.495",
+      "circulatingSupply": "3.0",
+      "coin": "#278031",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "24.0"
+      "dayBaseVlm": "6.0"
+    },
+    {
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "3.92",
+      "markPx": "0.5",
+      "midPx": null,
+      "circulatingSupply": "4.0",
+      "coin": "#282350",
+      "totalSupply": "184467440737095.53125",
+      "dayBaseVlm": "8.0"
+    },
+    {
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "4.08",
+      "markPx": "0.5",
+      "midPx": null,
+      "circulatingSupply": "4.0",
+      "coin": "#282351",
+      "totalSupply": "184467440737095.53125",
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.0",
@@ -53443,7 +53443,7 @@
     {
       "prevDayPx": "0.49",
       "dayNtlVlm": "0.0",
-      "markPx": "0.385",
+      "markPx": "0.48",
       "midPx": null,
       "circulatingSupply": "361.0",
       "coin": "#114040",
@@ -53453,7 +53453,7 @@
     {
       "prevDayPx": "0.51",
       "dayNtlVlm": "0.0",
-      "markPx": "0.615",
+      "markPx": "0.52",
       "midPx": null,
       "circulatingSupply": "356.0",
       "coin": "#114041",
@@ -53461,21 +53461,21 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.51",
-      "dayNtlVlm": "4.08",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "4.0",
       "markPx": "0.495",
       "midPx": "0.49",
-      "circulatingSupply": "9.0",
+      "circulatingSupply": "17.0",
       "coin": "#114050",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "8.0"
     },
     {
-      "prevDayPx": "0.49",
-      "dayNtlVlm": "3.92",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "4.0",
       "markPx": "0.505",
       "midPx": "0.51",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "12.0",
       "coin": "#114051",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "8.0"
@@ -53683,8 +53683,8 @@
     {
       "prevDayPx": "0.51",
       "dayNtlVlm": "0.0",
-      "markPx": "0.5",
-      "midPx": null,
+      "markPx": "0.505",
+      "midPx": "0.51",
       "circulatingSupply": "18.0",
       "coin": "#114190",
       "totalSupply": "184467440737095.53125",
@@ -53693,8 +53693,8 @@
     {
       "prevDayPx": "0.49",
       "dayNtlVlm": "0.0",
-      "markPx": "0.5",
-      "midPx": null,
+      "markPx": "0.495",
+      "midPx": "0.49",
       "circulatingSupply": "18.0",
       "coin": "#114191",
       "totalSupply": "184467440737095.53125",
@@ -53721,44 +53721,44 @@
       "dayBaseVlm": "6.0"
     },
     {
-      "prevDayPx": "0.49",
-      "dayNtlVlm": "5.76",
-      "markPx": "0.49",
-      "midPx": null,
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "0.0",
+      "markPx": "0.495",
+      "midPx": "0.5",
       "circulatingSupply": "187.0",
       "coin": "#114210",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "12.0"
+      "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.51",
-      "dayNtlVlm": "6.24",
-      "markPx": "0.51",
-      "midPx": null,
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "0.0",
+      "markPx": "0.505",
+      "midPx": "0.5",
       "circulatingSupply": "187.0",
       "coin": "#114211",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "12.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.5",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.51",
-      "midPx": null,
-      "circulatingSupply": "281.0",
+      "dayNtlVlm": "3.92",
+      "markPx": "0.5",
+      "midPx": "0.5",
+      "circulatingSupply": "285.0",
       "coin": "#114220",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.5",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.49",
-      "midPx": null,
-      "circulatingSupply": "281.0",
+      "dayNtlVlm": "4.08",
+      "markPx": "0.5",
+      "midPx": "0.5",
+      "circulatingSupply": "285.0",
       "coin": "#114221",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.51",
@@ -53783,8 +53783,8 @@
     {
       "prevDayPx": "0.51",
       "dayNtlVlm": "3.12",
-      "markPx": "0.51",
-      "midPx": null,
+      "markPx": "0.505",
+      "midPx": "0.5",
       "circulatingSupply": "328.0",
       "coin": "#114240",
       "totalSupply": "184467440737095.53125",
@@ -53793,8 +53793,8 @@
     {
       "prevDayPx": "0.49",
       "dayNtlVlm": "2.88",
-      "markPx": "0.49",
-      "midPx": null,
+      "markPx": "0.495",
+      "midPx": "0.5",
       "circulatingSupply": "328.0",
       "coin": "#114241",
       "totalSupply": "184467440737095.53125",
@@ -53803,8 +53803,8 @@
     {
       "prevDayPx": "0.43",
       "dayNtlVlm": "0.0",
-      "markPx": "0.425",
-      "midPx": null,
+      "markPx": "0.49",
+      "midPx": "0.5",
       "circulatingSupply": "184.0",
       "coin": "#114250",
       "totalSupply": "184467440737095.53125",
@@ -53813,8 +53813,8 @@
     {
       "prevDayPx": "0.57",
       "dayNtlVlm": "0.0",
-      "markPx": "0.575",
-      "midPx": null,
+      "markPx": "0.51",
+      "midPx": "0.5",
       "circulatingSupply": "184.0",
       "coin": "#114251",
       "totalSupply": "184467440737095.53125",
@@ -53882,23 +53882,23 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.515",
+      "dayNtlVlm": "3.12",
+      "markPx": "0.51",
       "midPx": "0.51",
-      "circulatingSupply": "814.0",
+      "circulatingSupply": "817.0",
       "coin": "#114290",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "6.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.485",
+      "dayNtlVlm": "2.88",
+      "markPx": "0.49",
       "midPx": "0.49",
-      "circulatingSupply": "814.0",
+      "circulatingSupply": "817.0",
       "coin": "#114291",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "6.0"
     },
     {
       "prevDayPx": "0.49",
@@ -53962,23 +53962,23 @@
     },
     {
       "prevDayPx": "0.515",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.52",
+      "dayNtlVlm": "9.45",
+      "markPx": "0.515",
       "midPx": "0.515",
-      "circulatingSupply": "149.0",
+      "circulatingSupply": "158.0",
       "coin": "#114330",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "18.0"
     },
     {
       "prevDayPx": "0.485",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.48",
+      "dayNtlVlm": "8.55",
+      "markPx": "0.485",
       "midPx": "0.485",
-      "circulatingSupply": "149.0",
+      "circulatingSupply": "158.0",
       "coin": "#114331",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "18.0"
     },
     {
       "prevDayPx": "0.51",
@@ -54061,30 +54061,30 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.49",
-      "dayNtlVlm": "4.0",
-      "markPx": "0.49",
-      "midPx": null,
+      "prevDayPx": "0.48",
+      "dayNtlVlm": "0.0",
+      "markPx": "0.485",
+      "midPx": "0.48",
       "circulatingSupply": "11.0",
       "coin": "#114380",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.51",
-      "dayNtlVlm": "4.0",
-      "markPx": "0.51",
-      "midPx": null,
+      "prevDayPx": "0.52",
+      "dayNtlVlm": "0.0",
+      "markPx": "0.515",
+      "midPx": "0.52",
       "circulatingSupply": "11.0",
       "coin": "#114381",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.51",
       "dayNtlVlm": "0.0",
       "markPx": "0.505",
-      "midPx": null,
+      "midPx": "0.51",
       "circulatingSupply": "9.0",
       "coin": "#114390",
       "totalSupply": "184467440737095.53125",
@@ -54094,7 +54094,7 @@
       "prevDayPx": "0.49",
       "dayNtlVlm": "0.0",
       "markPx": "0.495",
-      "midPx": null,
+      "midPx": "0.49",
       "circulatingSupply": "9.0",
       "coin": "#114391",
       "totalSupply": "184467440737095.53125",
@@ -54365,8 +54365,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#270930",
+      "circulatingSupply": "1.0",
+      "coin": "#282420",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -54375,8 +54375,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#270931",
+      "circulatingSupply": "1.0",
+      "coin": "#282421",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -54561,24 +54561,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.5",
-      "dayNtlVlm": "14.52",
-      "markPx": "0.52",
-      "midPx": null,
-      "circulatingSupply": "43.0",
+      "prevDayPx": "0.52",
+      "dayNtlVlm": "16.6",
+      "markPx": "0.51",
+      "midPx": "0.51",
+      "circulatingSupply": "55.0",
       "coin": "#278530",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "28.0"
+      "dayBaseVlm": "32.0"
     },
     {
-      "prevDayPx": "0.5",
-      "dayNtlVlm": "13.48",
-      "markPx": "0.48",
-      "midPx": null,
-      "circulatingSupply": "43.0",
+      "prevDayPx": "0.48",
+      "dayNtlVlm": "15.4",
+      "markPx": "0.49",
+      "midPx": "0.49",
+      "circulatingSupply": "55.0",
       "coin": "#278531",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "28.0"
+      "dayBaseVlm": "32.0"
     },
     {
       "prevDayPx": "0.48",
@@ -54644,7 +54644,7 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#114670",
       "totalSupply": "184467440737095.53125",
@@ -54654,31 +54654,31 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#114671",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.49",
-      "dayNtlVlm": "2.88",
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "0.0",
       "markPx": "0.49",
       "midPx": null,
       "circulatingSupply": "33.0",
       "coin": "#114680",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "6.0"
+      "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.51",
-      "dayNtlVlm": "3.12",
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "0.0",
       "markPx": "0.51",
       "midPx": null,
       "circulatingSupply": "33.0",
       "coin": "#114681",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "6.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.49",
@@ -56301,24 +56301,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.5",
-      "dayNtlVlm": "4.08",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": "0.5",
       "circulatingSupply": "15.0",
       "coin": "#276710",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.5",
-      "dayNtlVlm": "3.92",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": "0.5",
       "circulatingSupply": "15.0",
       "coin": "#276711",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.08",
@@ -56414,7 +56414,7 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#282060",
       "totalSupply": "184467440737095.53125",
@@ -56424,7 +56424,7 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#282061",
       "totalSupply": "184467440737095.53125",
@@ -56631,24 +56631,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "4.08",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282230",
+      "circulatingSupply": "4.0",
+      "coin": "#282360",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "3.92",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282231",
+      "circulatingSupply": "4.0",
+      "coin": "#282361",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.0",
@@ -57022,23 +57022,23 @@
     },
     {
       "prevDayPx": "0.5",
-      "dayNtlVlm": "17.18",
+      "dayNtlVlm": "26.72",
       "markPx": "0.51",
-      "midPx": null,
-      "circulatingSupply": "40.0",
+      "midPx": "0.51",
+      "circulatingSupply": "52.0",
       "coin": "#278220",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "34.0"
+      "dayBaseVlm": "52.0"
     },
     {
       "prevDayPx": "0.5",
-      "dayNtlVlm": "16.82",
+      "dayNtlVlm": "25.28",
       "markPx": "0.49",
-      "midPx": null,
-      "circulatingSupply": "40.0",
+      "midPx": "0.49",
+      "circulatingSupply": "52.0",
       "coin": "#278221",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "34.0"
+      "dayBaseVlm": "52.0"
     },
     {
       "prevDayPx": "0.0",
@@ -57146,7 +57146,7 @@
       "markPx": "0.5",
       "midPx": null,
       "circulatingSupply": "0.0",
-      "coin": "#282240",
+      "coin": "#282370",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -57156,7 +57156,7 @@
       "markPx": "0.5",
       "midPx": null,
       "circulatingSupply": "0.0",
-      "coin": "#282241",
+      "coin": "#282371",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -57366,7 +57366,7 @@
       "markPx": "0.5",
       "midPx": null,
       "circulatingSupply": "0.0",
-      "coin": "#270940",
+      "coin": "#282380",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -57376,7 +57376,7 @@
       "markPx": "0.5",
       "midPx": null,
       "circulatingSupply": "0.0",
-      "coin": "#270941",
+      "coin": "#282381",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -57944,9 +57944,9 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
-      "coin": "#270950",
+      "coin": "#282390",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -57954,31 +57954,31 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
-      "coin": "#270951",
+      "coin": "#282391",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.5",
-      "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#270960",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "25.9",
+      "markPx": "0.52",
+      "midPx": "0.52",
+      "circulatingSupply": "25.0",
+      "coin": "#282400",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "50.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.5",
-      "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#270961",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "24.1",
+      "markPx": "0.48",
+      "midPx": "0.48",
+      "circulatingSupply": "25.0",
+      "coin": "#282401",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "50.0"
     },
     {
       "prevDayPx": "0.0",
@@ -58085,8 +58085,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#270970",
+      "circulatingSupply": "1.0",
+      "coin": "#282410",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -58095,8 +58095,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#270971",
+      "circulatingSupply": "1.0",
+      "coin": "#282411",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -58145,8 +58145,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#270980",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2672",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -58155,8 +58155,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#270981",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2673",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -58305,8 +58305,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282250",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2688",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -58315,8 +58315,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282251",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2689",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -58421,24 +58421,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.51",
-      "dayNtlVlm": "17.72",
-      "markPx": "0.5",
+      "prevDayPx": "0.0",
+      "dayNtlVlm": "0.0",
+      "markPx": "0.48",
       "midPx": null,
-      "circulatingSupply": "20.0",
-      "coin": "#282260",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2700",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "36.0"
+      "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.49",
-      "dayNtlVlm": "18.28",
+      "prevDayPx": "0.0",
+      "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "20.0",
-      "coin": "#282261",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2701",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "36.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.0",
@@ -58971,24 +58971,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.52",
-      "dayNtlVlm": "20.74",
-      "markPx": "0.495",
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "8.88",
+      "markPx": "0.49",
       "midPx": "0.49",
-      "circulatingSupply": "44.0",
+      "circulatingSupply": "50.0",
       "coin": "#278090",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "40.0"
+      "dayBaseVlm": "18.0"
     },
     {
-      "prevDayPx": "0.48",
-      "dayNtlVlm": "19.26",
-      "markPx": "0.505",
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "9.12",
+      "markPx": "0.51",
       "midPx": "0.51",
-      "circulatingSupply": "44.0",
+      "circulatingSupply": "50.0",
       "coin": "#278091",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "40.0"
+      "dayBaseVlm": "18.0"
     },
     {
       "prevDayPx": "0.0",
@@ -59013,20 +59013,20 @@
     {
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
-      "markPx": "0.5",
+      "markPx": "0.49",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282270",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2759",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
-      "markPx": "0.5",
+      "markPx": "0.49",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282271",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2760",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -59565,8 +59565,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282310",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2814",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -59575,8 +59575,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282311",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@2815",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -60435,9 +60435,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "34.02",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@2901",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -60592,23 +60592,23 @@
     },
     {
       "prevDayPx": "0.5374",
-      "dayNtlVlm": "14.02995",
-      "markPx": "0.445675",
+      "dayNtlVlm": "54.18596",
+      "markPx": "0.29711",
       "midPx": null,
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "55.0",
       "coin": "#281970",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "28.0"
+      "dayBaseVlm": "146.0"
     },
     {
       "prevDayPx": "0.4626",
-      "dayNtlVlm": "13.97005",
-      "markPx": "0.554325",
+      "dayNtlVlm": "91.81404",
+      "markPx": "0.70289",
       "midPx": null,
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "55.0",
       "coin": "#281971",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "28.0"
+      "dayBaseVlm": "146.0"
     },
     {
       "prevDayPx": "0.5",
@@ -60632,43 +60632,43 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "27.58",
+      "dayNtlVlm": "55.72",
       "markPx": "0.49",
-      "midPx": null,
-      "circulatingSupply": "32.0",
+      "midPx": "0.49",
+      "circulatingSupply": "63.0",
       "coin": "#281980",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "55.0"
+      "dayBaseVlm": "112.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "27.42",
+      "dayNtlVlm": "56.28",
       "markPx": "0.51",
-      "midPx": null,
-      "circulatingSupply": "32.0",
+      "midPx": "0.51",
+      "circulatingSupply": "63.0",
       "coin": "#281981",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "55.0"
+      "dayBaseVlm": "112.0"
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "13.18",
-      "markPx": "0.485",
-      "midPx": "0.48",
-      "circulatingSupply": "13.0",
+      "dayNtlVlm": "42.92",
+      "markPx": "0.49",
+      "midPx": "0.49",
+      "circulatingSupply": "44.0",
       "coin": "#281990",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "26.0"
+      "dayBaseVlm": "88.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "12.82",
-      "markPx": "0.515",
-      "midPx": "0.52",
-      "circulatingSupply": "13.0",
+      "dayNtlVlm": "45.08",
+      "markPx": "0.51",
+      "midPx": "0.51",
+      "circulatingSupply": "44.0",
       "coin": "#281991",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "26.0"
+      "dayBaseVlm": "88.0"
     },
     {
       "prevDayPx": "0.488",
@@ -60712,23 +60712,23 @@
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "4.08",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "8.0",
       "coin": "#281190",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "3.92",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "8.0",
       "coin": "#281191",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.0",
@@ -61062,23 +61062,23 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "4.08",
+      "dayNtlVlm": "8.08",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "8.0",
       "coin": "#280400",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "16.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "3.92",
+      "dayNtlVlm": "7.92",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "8.0",
       "coin": "#280401",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "16.0"
     },
     {
       "prevDayPx": "0.0",
@@ -61332,23 +61332,23 @@
     },
     {
       "prevDayPx": "0.6",
-      "dayNtlVlm": "12.0",
+      "dayNtlVlm": "0.0",
       "markPx": "0.55",
       "midPx": null,
       "circulatingSupply": "48.0",
       "coin": "#201150",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "20.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.4",
-      "dayNtlVlm": "8.0",
+      "dayNtlVlm": "0.0",
       "markPx": "0.45",
       "midPx": null,
       "circulatingSupply": "48.0",
       "coin": "#201151",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "20.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.0",
@@ -61462,23 +61462,23 @@
     },
     {
       "prevDayPx": "0.52",
-      "dayNtlVlm": "28.8",
-      "markPx": "0.51",
-      "midPx": null,
-      "circulatingSupply": "69.0",
+      "dayNtlVlm": "47.88",
+      "markPx": "0.52",
+      "midPx": "0.52",
+      "circulatingSupply": "87.0",
       "coin": "#278260",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "56.0"
+      "dayBaseVlm": "92.0"
     },
     {
       "prevDayPx": "0.48",
-      "dayNtlVlm": "27.2",
-      "markPx": "0.49",
-      "midPx": null,
-      "circulatingSupply": "69.0",
+      "dayNtlVlm": "44.12",
+      "markPx": "0.48",
+      "midPx": "0.48",
+      "circulatingSupply": "87.0",
       "coin": "#278261",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "56.0"
+      "dayBaseVlm": "92.0"
     },
     {
       "prevDayPx": "0.0",
@@ -61562,23 +61562,23 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "3.92",
+      "dayNtlVlm": "8.0",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "12.0",
+      "circulatingSupply": "16.0",
       "coin": "#278230",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "16.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "4.08",
+      "dayNtlVlm": "8.0",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "12.0",
+      "circulatingSupply": "16.0",
       "coin": "#278231",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "16.0"
     },
     {
       "prevDayPx": "0.5",
@@ -61632,23 +61632,23 @@
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "34.09",
+      "dayNtlVlm": "54.73",
       "markPx": "0.48",
       "midPx": null,
-      "circulatingSupply": "42.0",
+      "circulatingSupply": "64.0",
       "coin": "#282010",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "69.0"
+      "dayBaseVlm": "113.0"
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "34.91",
+      "dayNtlVlm": "58.27",
       "markPx": "0.52",
       "midPx": null,
-      "circulatingSupply": "42.0",
+      "circulatingSupply": "64.0",
       "coin": "#282011",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "69.0"
+      "dayBaseVlm": "113.0"
     },
     {
       "prevDayPx": "0.51",
@@ -61815,9 +61815,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "37.474",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@3039",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -62001,24 +62001,24 @@
       "dayBaseVlm": "8.0"
     },
     {
-      "prevDayPx": "0.49",
-      "dayNtlVlm": "20.26",
-      "markPx": "0.495",
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "18.1",
+      "markPx": "0.51",
       "midPx": null,
-      "circulatingSupply": "42.0",
+      "circulatingSupply": "51.0",
       "coin": "#278130",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "42.0"
+      "dayBaseVlm": "36.0"
     },
     {
-      "prevDayPx": "0.51",
-      "dayNtlVlm": "21.74",
-      "markPx": "0.505",
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "17.9",
+      "markPx": "0.49",
       "midPx": null,
-      "circulatingSupply": "42.0",
+      "circulatingSupply": "51.0",
       "coin": "#278131",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "42.0"
+      "dayBaseVlm": "36.0"
     },
     {
       "prevDayPx": "0.0",
@@ -62232,23 +62232,23 @@
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "3.92",
+      "dayNtlVlm": "8.0",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "8.0",
       "coin": "#281370",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "16.0"
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "4.08",
+      "dayNtlVlm": "8.0",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "8.0",
       "coin": "#281371",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "16.0"
     },
     {
       "prevDayPx": "0.0",
@@ -62273,8 +62273,8 @@
     {
       "prevDayPx": "1.67",
       "dayNtlVlm": "0.0",
-      "markPx": "1.5477",
-      "midPx": "1.54",
+      "markPx": "1.5176",
+      "midPx": "1.51005",
       "circulatingSupply": "2100000000.0",
       "coin": "@3085",
       "totalSupply": "2100000000.0",
@@ -62425,7 +62425,7 @@
       "dayNtlVlm": "9.18",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "19.0",
+      "circulatingSupply": "14.0",
       "coin": "#280440",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "18.0"
@@ -62435,7 +62435,7 @@
       "dayNtlVlm": "8.82",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "19.0",
+      "circulatingSupply": "14.0",
       "coin": "#280441",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "18.0"
@@ -62661,44 +62661,44 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "11.76",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "12.0",
       "coin": "#281430",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "24.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "12.24",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "12.0",
       "coin": "#281431",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "24.0"
     },
     {
       "prevDayPx": "0.52",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "2.08",
       "markPx": "0.51",
       "midPx": "0.51",
-      "circulatingSupply": "30.0",
+      "circulatingSupply": "34.0",
       "coin": "#278810",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "4.0"
     },
     {
       "prevDayPx": "0.48",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "1.92",
       "markPx": "0.49",
       "midPx": "0.49",
-      "circulatingSupply": "30.0",
+      "circulatingSupply": "34.0",
       "coin": "#278811",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "4.0"
     },
     {
       "prevDayPx": "0.49",
@@ -62982,23 +62982,23 @@
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "17.94",
-      "markPx": "0.49",
-      "midPx": null,
-      "circulatingSupply": "58.0",
+      "dayNtlVlm": "18.8",
+      "markPx": "0.48",
+      "midPx": "0.48",
+      "circulatingSupply": "70.0",
       "coin": "#279100",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "38.0"
+      "dayBaseVlm": "40.0"
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "20.06",
-      "markPx": "0.51",
-      "midPx": null,
-      "circulatingSupply": "58.0",
+      "dayNtlVlm": "21.2",
+      "markPx": "0.52",
+      "midPx": "0.52",
+      "circulatingSupply": "70.0",
       "coin": "#279101",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "38.0"
+      "dayBaseVlm": "40.0"
     },
     {
       "prevDayPx": "0.0",
@@ -63062,43 +63062,43 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "4.08",
+      "dayNtlVlm": "12.24",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "12.0",
       "coin": "#281530",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "24.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "3.92",
+      "dayNtlVlm": "11.76",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "12.0",
       "coin": "#281531",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "8.0"
+      "dayBaseVlm": "24.0"
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "3.92",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "12.0",
+      "circulatingSupply": "16.0",
       "coin": "#280460",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "4.08",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "12.0",
+      "circulatingSupply": "16.0",
       "coin": "#280461",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.51",
@@ -63142,23 +63142,23 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "12.24",
+      "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": "0.5",
       "circulatingSupply": "16.0",
       "coin": "#280480",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "24.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "11.76",
+      "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": "0.5",
       "circulatingSupply": "16.0",
       "coin": "#280481",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "24.0"
+      "dayBaseVlm": "0.0"
     },
     {
       "prevDayPx": "0.0",
@@ -63215,9 +63215,9 @@
       "dayNtlVlm": "0.0",
       "markPx": "46.087",
       "midPx": null,
-      "circulatingSupply": "474936383.2829861641",
+      "circulatingSupply": "474936956.3987240195",
       "coin": "@3179",
-      "totalSupply": "999294364.0908138752",
+      "totalSupply": "999294364.0556234121",
       "dayBaseVlm": "0.0"
     },
     {
@@ -63264,7 +63264,7 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#281560",
       "totalSupply": "184467440737095.53125",
@@ -63274,31 +63274,31 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#281561",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.5",
-      "midPx": null,
-      "circulatingSupply": "0.0",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "4.08",
+      "markPx": "0.495",
+      "midPx": "0.49",
+      "circulatingSupply": "4.0",
       "coin": "#281570",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
-      "markPx": "0.5",
-      "midPx": null,
-      "circulatingSupply": "0.0",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "3.92",
+      "markPx": "0.505",
+      "midPx": "0.51",
+      "circulatingSupply": "4.0",
       "coin": "#281571",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.49",
@@ -63404,7 +63404,7 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#281590",
       "totalSupply": "184467440737095.53125",
@@ -63414,7 +63414,7 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#281591",
       "totalSupply": "184467440737095.53125",
@@ -63424,7 +63424,7 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#281600",
       "totalSupply": "184467440737095.53125",
@@ -63434,31 +63434,31 @@
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
-      "midPx": null,
+      "midPx": "0.5",
       "circulatingSupply": "0.0",
       "coin": "#281601",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "3.92",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "4.0",
       "coin": "#281610",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "4.08",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "4.0",
       "coin": "#281611",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.51",
@@ -63581,24 +63581,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "3.92",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "4.0",
       "coin": "#281630",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.51",
+      "dayNtlVlm": "4.08",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "4.0",
       "coin": "#281631",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.0",
@@ -63682,43 +63682,43 @@
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "3.92",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "8.0",
       "coin": "#280600",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
     },
     {
       "prevDayPx": "0.49",
-      "dayNtlVlm": "0.0",
+      "dayNtlVlm": "4.08",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "4.0",
+      "circulatingSupply": "8.0",
       "coin": "#280601",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "8.0"
+    },
+    {
+      "prevDayPx": "0.49",
+      "dayNtlVlm": "14.46",
+      "markPx": "0.49",
+      "midPx": "0.49",
+      "circulatingSupply": "18.0",
+      "coin": "#281650",
+      "totalSupply": "184467440737095.53125",
+      "dayBaseVlm": "30.0"
     },
     {
       "prevDayPx": "0.51",
-      "dayNtlVlm": "3.06",
-      "markPx": "0.495",
-      "midPx": "0.49",
-      "circulatingSupply": "3.0",
-      "coin": "#281650",
-      "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "6.0"
-    },
-    {
-      "prevDayPx": "0.49",
-      "dayNtlVlm": "2.94",
-      "markPx": "0.505",
+      "dayNtlVlm": "15.54",
+      "markPx": "0.51",
       "midPx": "0.51",
-      "circulatingSupply": "3.0",
+      "circulatingSupply": "18.0",
       "coin": "#281651",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "6.0"
+      "dayBaseVlm": "30.0"
     },
     {
       "prevDayPx": "0.0",
@@ -64061,24 +64061,24 @@
       "dayBaseVlm": "0.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "1270.0",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "140.0",
       "coin": "#281710",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "2540.0"
     },
     {
-      "prevDayPx": "0.0",
-      "dayNtlVlm": "0.0",
+      "prevDayPx": "0.5",
+      "dayNtlVlm": "1270.0",
       "markPx": "0.5",
       "midPx": "0.5",
-      "circulatingSupply": "0.0",
+      "circulatingSupply": "140.0",
       "coin": "#281711",
       "totalSupply": "184467440737095.53125",
-      "dayBaseVlm": "0.0"
+      "dayBaseVlm": "2540.0"
     },
     {
       "prevDayPx": "0.0",
@@ -64165,8 +64165,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282320",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@3274",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -64175,8 +64175,8 @@
       "dayNtlVlm": "0.0",
       "markPx": "0.5",
       "midPx": null,
-      "circulatingSupply": "0.0",
-      "coin": "#282321",
+      "circulatingSupply": "184467440737095.53125",
+      "coin": "@3275",
       "totalSupply": "184467440737095.53125",
       "dayBaseVlm": "0.0"
     },
@@ -64623,7 +64623,7 @@
     {
       "prevDayPx": "0.0",
       "dayNtlVlm": "0.0",
-      "markPx": "1.1351",
+      "markPx": "1.1418",
       "midPx": null,
       "circulatingSupply": "21000000.0",
       "coin": "@3320",

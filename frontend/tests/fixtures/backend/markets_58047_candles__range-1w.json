@@ -80,12 +80,57 @@
       "time": "2026-12-04T14:00:00Z",
       "open": 0.6647,
       "high": 0.6647,
-      "low": 0.6647,
-      "close": 0.6647,
-      "volume": 1175,
-      "trades": 23
+      "low": 0.6,
+      "close": 0.63,
+      "volume": 1195,
+      "trades": 26
+    },
+    {
+      "time": "2026-12-04T15:00:00Z",
+      "open": 0.57,
+      "high": 0.57,
+      "low": 0.48,
+      "close": 0.52,
+      "volume": 30,
+      "trades": 3
+    },
+    {
+      "time": "2026-12-04T16:00:00Z",
+      "open": 0.6,
+      "high": 0.6,
+      "low": 0.565,
+      "close": 0.565,
+      "volume": 88,
+      "trades": 4
+    },
+    {
+      "time": "2026-12-04T17:00:00Z",
+      "open": 0.54767,
+      "high": 0.54767,
+      "low": 0.48658,
+      "close": 0.48658,
+      "volume": 1187,
+      "trades": 5
+    },
+    {
+      "time": "2026-12-04T18:00:00Z",
+      "open": 0.58,
+      "high": 0.58,
+      "low": 0.52,
+      "close": 0.56,
+      "volume": 40,
+      "trades": 4
+    },
+    {
+      "time": "2026-12-04T19:00:00Z",
+      "open": 0.62,
+      "high": 0.69875,
+      "low": 0.62,
+      "close": 0.68817,
+      "volume": 31,
+      "trades": 4
     }
   ],
-  "fetchedAt": "2026-12-04T14:37:13.310341Z",
+  "fetchedAt": "2026-12-04T19:32:21.043066Z",
   "source": "hyperliquid"
 }

@@ -1,5 +1,14 @@
 [
   {
+    "id": 36,
+    "marketId": "1488",
+    "venue": "kalshi",
+    "externalId": "KXSB-27-BUF",
+    "matchLevel": "comparable",
+    "note": "Same 2026-27 season championship (Kalshi KXSB-27, expected to settle Feb 14, 2027). Edge cases differ: Kalshi resolves on the declared title holder with no stated fallback; Hyperliquid follows its question's fallback rules.",
+    "createdAt": "2026-12-04T19:07:28.005960Z"
+  },
+  {
     "id": 35,
     "marketId": "1488",
     "venue": "polymarket",

@@ -1,23 +1,13 @@
 {
-  "generatedAt": "2026-12-04T14:37:08.795602Z",
+  "generatedAt": "2026-12-04T19:30:45.745470Z",
   "items": [
     {
       "kind": "news",
-      "text": "3 keys to a Cincinnati Bengals victory vs. Cleveland Browns",
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPRno3dXlxUVJRUWpVSkpseDRRZjQxUU42VXZRcVhvSzdRVTdpVmFhTDYwWEp0WjZvRkxlSFNWUnRVNFozSElhY2JWVnQwTmNualZxX3hkcjBBTENzU2RGUUFzSlpybGl5eHgzMlc5MXdTS0hWMUFhVzk2VXRNR281cDcwbDQwZ0I2bmc4U2ZDWHVTMkoyUVhQQ0xUeGJMbUhJV3JoTlJzS0h0U1B4TkExVkVvN3c1QUtDTG1B?oc=5",
+      "text": "Browns Issue Statement on Denzel Boston’s Status vs. Bengals",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxONWpjRjN4S1NtbjF6TVJidm04WmVwUzAxMmNUcTNReDg4eUxzRDh0Q2JITDljdlJPZC1ybXlNZGZzeXVFSkxiNklVR1NZN2pKNXRRQ201Q00tbU5DLXU1RFd2dUpCODQyWmZ1cklxbUpGU2ctMzlVTFdXOFFxdjBHUEJIZGNXU3NrbFNyY2lQVWhQVWs?oc=5",
       "marketId": null,
-      "source": "Cincy Jungle",
-      "publishedAt": "2026-12-04T14:05:00Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "sports",
-      "text": "Inside the Kings' firing of Doug Christie, a mess of their own creation",
-      "url": "https://www.espn.com/nba/story/_/id/50679190/inside-kings-doug-christie-fired-vivek",
-      "marketId": null,
-      "source": "ESPN",
-      "publishedAt": "2026-12-04T13:03:03Z",
+      "source": "Heavy.com",
+      "publishedAt": "2026-12-04T19:10:49Z",
       "change24h": null,
       "probability": null
     },
@@ -28,7 +18,7 @@
       "marketId": null,
       "source": "Hyperliquid",
       "publishedAt": null,
-      "change24h": -0.026547734030263486,
+      "change24h": -0.037287146054296,
       "probability": null
     },
     {
@@ -39,25 +29,15 @@
       "source": null,
       "publishedAt": null,
       "change24h": null,
-      "probability": 0.237125
+      "probability": 0.23728
     },
     {
       "kind": "news",
-      "text": "3 Thoughts Ahead of Bengals’ Week 13 Game vs. Browns",
-      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFA2cGJLUTFnUjVPbVRQeVVyS3d5ckIyVmF6OFlONU1jMGVTbkxnLWUwWnJOSEVSZGFic2hyZ0RJTDM0b3F2LTZob3RVcXZNM0xLWXJPdUZrNnkwV3h3dmVKZlpsalcwaGJMWlZJRXRxU1U5V2dpclBmazlIT01NQQ?oc=5",
+      "text": "NFL Week 13 Preview: Bengals vs. Browns",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxObk5LdnJ2VGE3dUtqQjV5UWhCNmhsd0V2LVVTTmlhNVdqcHFTY2FISTZPSGNXeGxuUm5PTURHZ2FfRHhHeEwwaURQXzF0RW1DbTBHdWE3ZHljbG1KbmZNZXZrSUZFZ3RYNVBWVWVEc1FFbkhqOFpzWXVfWm5xZDZJVE1PYXpHV1JEaHgxNXVRajlYTnVpbVpSTW5yN0w0SXpVc0Q4NXBzNTFGOWxxME5raW9zM2NIU3hzVHFCNUZqUQ?oc=5",
       "marketId": null,
-      "source": "Athlon Sports",
-      "publishedAt": "2026-12-04T13:59:34Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "sports",
-      "text": "The strange case of the NFL player who never was",
-      "url": "https://www.espn.com/nfl/story/_/id/50656073/uras-agee-iv-ruse-nfl-player-social-media",
-      "marketId": null,
-      "source": "ESPN",
-      "publishedAt": "2026-12-04T12:41:39Z",
+      "source": "NBC Sports",
+      "publishedAt": "2026-12-04T18:56:53Z",
       "change24h": null,
       "probability": null
     },
@@ -68,87 +48,7 @@
       "marketId": null,
       "source": "Hyperliquid",
       "publishedAt": null,
-      "change24h": 0.00286880020400357,
-      "probability": null
-    },
-    {
-      "kind": "trending",
-      "text": "NFL Regular Season: New York Giants v San Francisco 49ers",
-      "url": null,
-      "marketId": "53181",
-      "source": null,
-      "publishedAt": null,
-      "change24h": null,
-      "probability": 0.279495
-    },
-    {
-      "kind": "news",
-      "text": "AI Fears Are Overblown: If Bitcoin Falls, It Will Be After The Banks (Cryptocurrency:BTC-USD)",
-      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNdkdTblZob19SYmZlSFp6aHdIcVg1RGVmNTh4SHlmcmkyZS1VeXJZaFd6NE5YMnZIOU9UakxSTWZ5TnlxSHMzNEZ5aTVEOE0xZ093ZVFoMGNtVkZFVDJIZDVtbjdSWGxlbnc3blp0aTRKamNNdkVPT2xnVlN5UEdVVHluUXpkUWp3U05ydmtRZzFHMVdXOW1vVkxGQ2lIdnVPLUpwaUdfS0dsTDFiNXhDd3ZXdVVBT2FwdHRLZ3QwVGlSQ0Yt?oc=5",
-      "marketId": null,
-      "source": "Seeking Alpha",
-      "publishedAt": "2026-12-04T14:28:12Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "sports",
-      "text": "NBA coaching carousel: Firings, hirings, what's next for each job",
-      "url": "https://www.espn.com/nba/story/_/id/50677209/coaching-firings-hirings-next-steps",
-      "marketId": null,
-      "source": "ESPN",
-      "publishedAt": "2026-12-04T11:58:11Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "ticker",
-      "text": "CL",
-      "url": "https://app.hyperliquid.xyz/trade/xyz:CL",
-      "marketId": null,
-      "source": "Hyperliquid",
-      "publishedAt": null,
-      "change24h": -0.030334063140052245,
-      "probability": null
-    },
-    {
-      "kind": "trending",
-      "text": "NFL Regular Season: New England Patriots v Buffalo Bills",
-      "url": null,
-      "marketId": "53191",
-      "source": null,
-      "publishedAt": null,
-      "change24h": null,
-      "probability": 0.199145
-    },
-    {
-      "kind": "news",
-      "text": "Bitget Commits A Dedicated Research Team to Post-Quantum Security for Bitcoin",
-      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxORkVnS28yOHE1QTNWYWxoZnNqdWRRVVJWaUpMbW9zam13aTB3TmlEVVN4M0NPbU5iVXFSTTgyOXVfV1hhdk5UZFFKUFpwTEVKTU1QRGhzY00xbkdRUGR3dnJZUjF4Ykc4cEk2ekItTGtxOGpnN2RMUEg2SGVwc2lhR2ljei1uMVZITklZVnhPY01qbXlPYzFuUVg0SnRBY2p5dmw1bjZCSldrYmhRcG1hSTYza2FpR05ESkFlV1ExV0lHcTNPV05aQ1k4UXdqVUtuZ0E?oc=5",
-      "marketId": null,
-      "source": "markets.businessinsider.com",
-      "publishedAt": "2026-12-04T14:11:11Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "sports",
-      "text": "Why a team of champions and MVPs defers to Tyrese Maxey",
-      "url": "https://www.espn.com/nba/story/_/id/50666436/philadelphia-76ers-team-mvp-tyrese-maxey",
-      "marketId": null,
-      "source": "ESPN",
-      "publishedAt": "2026-12-04T11:56:14Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "ticker",
-      "text": "HYPE",
-      "url": "https://app.hyperliquid.xyz/trade/HYPE",
-      "marketId": null,
-      "source": "Hyperliquid",
-      "publishedAt": null,
-      "change24h": -0.012417983369611163,
+      "change24h": -0.00891606164819768,
       "probability": null
     },
     {
@@ -159,36 +59,56 @@
       "source": null,
       "publishedAt": null,
       "change24h": null,
-      "probability": 0.914985
+      "probability": 0.917065
     },
     {
       "kind": "news",
-      "text": "Hyperliquid makes post-quantum migration its top priority, ties plan to Ethereum",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1NVFRoTm44R3A2MkU1OGt2UGc0dHQxenpjUXJUWXJjTXZ2dE0tWlBhWkNWendVeWVYR25ocGVjamsxekZDNEFxUjlENi1FcFFpOUxfSFFBTnZscmc5Q2ZMRVVycG5oWmZmWUx0emNuNTlacXNOdUpDQi1hQ0xmTE0?oc=5",
+      "text": "Bitcoin falls under $49,000 for the first time since February 2024 as liquidations top $1 billion",
+      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQMnBqZjlGTERjZS1MRUo1YkNsR1Q4WFVHRXFJbEJGUlhjZmVaQURwck9PMHZzQXlabHlycGtMMW9zb0tOZks5SnN4RmtBVHpwYjZhbU91UC1PS3lUSHh3REZzMmVyWEZyd0lYaFVOT2N3QkhVMGpIRGpOWDJzakNfYTRnWDNBRG9xM2N0Q3hKNDBsWkJiWWx3bW0yaTUyUXRYbHN3eXViRkRsaE80VTBsV0NGcW9HZDJHSzd1WHBUbEhkYzZuWDZjSnR4LW1Kdw?oc=5",
       "marketId": null,
-      "source": "Cryptopolitan",
-      "publishedAt": "2026-12-04T14:23:21Z",
-      "change24h": null,
-      "probability": null
-    },
-    {
-      "kind": "sports",
-      "text": "Fantasy playbook: Week 13's lineup locks and projected scores for each game",
-      "url": "https://www.espn.com/fantasy/football/story/_/id/50646292/fantasy-playbook-projections-lineup-locks-week-13-shadow",
-      "marketId": null,
-      "source": "ESPN",
-      "publishedAt": "2026-12-04T11:42:53Z",
+      "source": "The Block",
+      "publishedAt": "2026-12-04T19:16:00Z",
       "change24h": null,
       "probability": null
     },
     {
       "kind": "ticker",
-      "text": "XYZ100",
-      "url": "https://app.hyperliquid.xyz/trade/xyz:XYZ100",
+      "text": "CL",
+      "url": "https://app.hyperliquid.xyz/trade/xyz:CL",
       "marketId": null,
       "source": "Hyperliquid",
       "publishedAt": null,
-      "change24h": -0.0066873743833363785,
+      "change24h": -0.015595558347060457,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "NFL Regular Season: New England Patriots v Buffalo Bills",
+      "url": null,
+      "marketId": "53191",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.19748
+    },
+    {
+      "kind": "news",
+      "text": "As bitcoin price falls, investors can get a tax break — but there are key things to know",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9QRkVHLXpTQ1NBN05BbE44WXhDTi1hd2hxaXdCSnZlc1BORHNpeGN1MzQ5cXY5S255Uk5hMXBsdFhnWEtnM3VIT2Vnamh6OWR2b3FycnlKZDItckM4ODYxNXJEYzJCWVdMN1h2WkZGVlNKU2VQN2VFbG1jWUJKd9IBgwFBVV95cUxPV0g0eXBlT3RiTGE3OUJJMzFsQmRocnhZWi1RNEltRmF3Vk55c3V3Y0hYMWlCNFFuTU91aVVzcGVyT2IxRy12SWo2OENZNlVHOXE3ekVvcXNFcWtMS2RqMHprbnVvLVEtYnUyWElVWnlZcUhoeWc3NnhTdTNaeXd3bXNKaw?oc=5",
+      "marketId": null,
+      "source": "CNBC",
+      "publishedAt": "2026-12-04T19:12:11Z",
+      "change24h": null,
+      "probability": null
+    },
+    {
+      "kind": "ticker",
+      "text": "HYPE",
+      "url": "https://app.hyperliquid.xyz/trade/HYPE",
+      "marketId": null,
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": -0.015049283293429985,
       "probability": null
     },
     {
@@ -199,25 +119,45 @@
       "source": null,
       "publishedAt": null,
       "change24h": null,
-      "probability": 0.09123
+      "probability": 0.089705
     },
     {
       "kind": "news",
-      "text": "BlackRock’s Striking Altcoin Report: Hyperliquid Outperforms Ethereum, Solana, and XRP!",
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxONkR4aGYyZVB3NHl6RGNHVVJ2U2JhVTNBeXJCc3U4R21rNVM2aTQtUHFIYTVwZWxwQlN0eGFmSzBxRk1ZcnFrRkw2Y2dFbVpKQWtTWlcyUWRGTFhLcWQwdWg1Y2cyYkx6SGhSWkdxWER3bE0tbWtDNVJpTHlaNmhLNnczdDdTSkZEcWNGLTcwVnQ2OWllSlV4UGp5M0picm4zV2toZTl1YWp0NlQyNXM0LUgxb0o?oc=5",
+      "text": "Hyperliquid Policy Center Backs CFTC in CME Perpetual Futures Court Fight",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE8wOU0zZmwzR3lJcnQ5WHlvYWltNS1hN2ozNDBHeE1BVEw1MlZDak9pNUlDbXZPdjU1U1g3MjR6WHhEUGFfWmdmRldMcnljLUhFOHdBaXJEMUlfallPOFc5MnMzZ2V2N01EaWY5X1BaRmR1VHhKYnc?oc=5",
       "marketId": null,
-      "source": "Bitcoin Sistemi",
-      "publishedAt": "2026-12-04T14:19:08Z",
+      "source": "BigGo Finance",
+      "publishedAt": "2026-12-04T18:05:00Z",
       "change24h": null,
       "probability": null
     },
     {
-      "kind": "sports",
-      "text": "Need fantasy football lineup advice? Join our live Q&A, noon ET",
-      "url": "https://www.espn.com/fantasy/football/story/_/id/50675257/fantasy-football-start-sit-lineup-advice-week-13",
+      "kind": "ticker",
+      "text": "XYZ100",
+      "url": "https://app.hyperliquid.xyz/trade/xyz:XYZ100",
       "marketId": null,
-      "source": "ESPN",
-      "publishedAt": "2026-12-04T11:34:31Z",
+      "source": "Hyperliquid",
+      "publishedAt": null,
+      "change24h": -0.0192188919164396,
+      "probability": null
+    },
+    {
+      "kind": "trending",
+      "text": "NFL Regular Season: New York Giants v San Francisco 49ers",
+      "url": null,
+      "marketId": "53181",
+      "source": null,
+      "publishedAt": null,
+      "change24h": null,
+      "probability": 0.262655
+    },
+    {
+      "kind": "news",
+      "text": "Hyperliquid Policy Center urges court to back C...",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQR1dQenU4NzVHQ2dqUXpaMElOT2ZjWHFCZU11WjlfM2ctMnpNZEpwcEF3dXR6ZEpUZXlucWV4ZjZVVVpMWHRpQlBqQldyUHUyXzYxT2w0SUtNZG9YR0FYblZ0Q2dXdy1QRExrSHBiU0llXzE1N1FCd2Nnck5OS2duUWtPSWhOWE9fMjgxVkJnX2NxaXVTM1ptenkzZG00T0RqOUxfUnZlOHk?oc=5",
+      "marketId": null,
+      "source": "Pluang",
+      "publishedAt": "2026-12-04T17:54:22Z",
       "change24h": null,
       "probability": null
     },
@@ -228,18 +168,18 @@
       "marketId": null,
       "source": "Hyperliquid",
       "publishedAt": null,
-      "change24h": 0.000190362232133219,
+      "change24h": -0.010922970723190093,
       "probability": null
     },
     {
       "kind": "trending",
-      "text": "NFL Regular Season: Tampa Bay Buccaneers v Los Angeles Chargers",
+      "text": "NFL Regular Season: Chicago Bears v Jacksonville Jaguars",
       "url": null,
-      "marketId": "53184",
+      "marketId": "53180",
       "source": null,
       "publishedAt": null,
       "change24h": null,
-      "probability": 0.732065
+      "probability": 0.60689
     }
   ],
   "sources": [
@@ -247,28 +187,28 @@
       "kind": "news",
       "ok": true,
       "items": 6,
-      "fetchedAt": "2026-12-04T14:37:08.000575Z",
+      "fetchedAt": "2026-12-04T19:27:01.419962Z",
       "error": null
     },
     {
       "kind": "sports",
       "ok": false,
-      "items": 12,
-      "fetchedAt": "2026-12-04T13:10:11.950629Z",
+      "items": 0,
+      "fetchedAt": null,
       "error": "FeedError: NFL: HTTP 403 for https://site.api.espn.com/apis/site/v2/sports/football/nfl/news; NBA: HTTP 403 for https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news"
     },
     {
       "kind": "ticker",
       "ok": true,
       "items": 6,
-      "fetchedAt": "2026-12-04T14:37:08.794659Z",
+      "fetchedAt": "2026-12-04T19:30:45.744626Z",
       "error": null
     },
     {
       "kind": "trending",
       "ok": true,
       "items": 6,
-      "fetchedAt": "2026-12-04T14:37:06.929880Z",
+      "fetchedAt": "2026-12-04T19:30:43.485020Z",
       "error": null
     }
   ]

@@ -1,5 +1,6 @@
 import type { OrderBook } from '../types/book'
 import type { CandleRange, PriceHistory } from '../types/candle'
+import type { SparklineRange, Sparklines } from '../types/sparkline'
 import type { DeployerStats } from '../types/deployer'
 import type { Feed } from '../types/feed'
 import type { Leaderboard, LeaderboardWindow } from '../types/leaderboard'
@@ -211,6 +212,14 @@ export async function fetchPriceHistory(
     `price history for market ${marketId}`,
     signal,
   )
+}
+
+// Every live market's 7-day trend in one request (M2b).
+export async function fetchSparklines(
+  range: SparklineRange,
+  signal?: AbortSignal,
+): Promise<Sparklines> {
+  return requestJson<Sparklines>(`/sparklines?range=${range}`, 'sparklines', signal)
 }
 
 export async function fetchOrderBook(

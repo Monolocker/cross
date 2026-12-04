@@ -5382,13 +5382,13 @@
     "payout": "binary"
   },
   {
-    "id": "27098",
-    "title": "Other — Next NVIDIA CEO",
+    "id": "28211",
+    "title": "PGL Major Singapore: FUT to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "27982",
@@ -5580,13 +5580,13 @@
     "payout": "binary"
   },
   {
-    "id": "27097",
-    "title": "Johny Srouji — Next NVIDIA CEO",
+    "id": "28210",
+    "title": "PGL Major Singapore: MOUZ to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "25629",
@@ -5742,8 +5742,8 @@
     "payout": "binary"
   },
   {
-    "id": "27094",
-    "title": "Ian Buck — Next NVIDIA CEO",
+    "id": "28205",
+    "title": "Below 51,731 - BTC price range at Dec 05, 2026 06:00 UTC",
     "sides": [
       "Yes",
       "No"
@@ -5832,13 +5832,13 @@
     "payout": "binary"
   },
   {
-    "id": "27095",
-    "title": "Colette Kress — Next NVIDIA CEO",
+    "id": "28208",
+    "title": "PGL Major Singapore: Spirit to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "28051",
@@ -5850,13 +5850,13 @@
     "payout": "binary"
   },
   {
-    "id": "27096",
-    "title": "Rene Haas — Next NVIDIA CEO",
+    "id": "28209",
+    "title": "PGL Major Singapore: FURIA to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "27804",
@@ -5877,13 +5877,13 @@
     "payout": "binary"
   },
   {
-    "id": "27093",
-    "title": "Fallback — Next NVIDIA CEO",
+    "id": "28212",
+    "title": "PGL Major Singapore: Vitality to make playoffs from 0.5 to 0.5",
     "sides": [
-      "Yes",
-      "No"
+      "Over",
+      "Under"
     ],
-    "payout": "binary"
+    "payout": "scalar"
   },
   {
     "id": "27805",
@@ -6003,8 +6003,8 @@
     "payout": "scalar"
   },
   {
-    "id": "28231",
-    "title": "BTC above 53300 at Dec 04, 2026 16:00 UTC?",
+    "id": "28241",
+    "title": "BTC above 51600 at Dec 04, 2026 20:00 UTC?",
     "sides": [
       "Yes",
       "No"
@@ -6507,62 +6507,8 @@
     "payout": "binary"
   },
   {
-    "id": "28205",
-    "title": "Below 51,731 - BTC price range at Dec 05, 2026 06:00 UTC",
-    "sides": [
-      "Yes",
-      "No"
-    ],
-    "payout": "binary"
-  },
-  {
-    "id": "28208",
-    "title": "PGL Major Singapore: Spirit to make playoffs from 0.5 to 0.5",
-    "sides": [
-      "Over",
-      "Under"
-    ],
-    "payout": "scalar"
-  },
-  {
-    "id": "28209",
-    "title": "PGL Major Singapore: FURIA to make playoffs from 0.5 to 0.5",
-    "sides": [
-      "Over",
-      "Under"
-    ],
-    "payout": "scalar"
-  },
-  {
-    "id": "28210",
-    "title": "PGL Major Singapore: MOUZ to make playoffs from 0.5 to 0.5",
-    "sides": [
-      "Over",
-      "Under"
-    ],
-    "payout": "scalar"
-  },
-  {
-    "id": "28211",
-    "title": "PGL Major Singapore: FUT to make playoffs from 0.5 to 0.5",
-    "sides": [
-      "Over",
-      "Under"
-    ],
-    "payout": "scalar"
-  },
-  {
-    "id": "28212",
-    "title": "PGL Major Singapore: Vitality to make playoffs from 0.5 to 0.5",
-    "sides": [
-      "Over",
-      "Under"
-    ],
-    "payout": "scalar"
-  },
-  {
-    "id": "28221",
-    "title": "BTC from 51000 to 52000 at Dec 04, 2026 16:00 UTC",
+    "id": "28234",
+    "title": "BTC from 52000 to 53000 at Dec 05, 2026 00:00 UTC",
     "sides": [
       "Long",
       "Short"
@@ -6570,8 +6516,8 @@
     "payout": "binary"
   },
   {
-    "id": "28222",
-    "title": "BTC from 52000 to 53000 at Dec 04, 2026 16:00 UTC",
+    "id": "28235",
+    "title": "BTC from 53000 to 54000 at Dec 05, 2026 00:00 UTC",
     "sides": [
       "Long",
       "Short"
@@ -6579,8 +6525,8 @@
     "payout": "binary"
   },
   {
-    "id": "28223",
-    "title": "BTC from 50000 to 51000 at Dec 04, 2026 16:00 UTC",
+    "id": "28236",
+    "title": "BTC from 51000 to 52000 at Dec 05, 2026 00:00 UTC",
     "sides": [
       "Long",
       "Short"
@@ -6588,8 +6534,8 @@
     "payout": "binary"
   },
   {
-    "id": "28224",
-    "title": "BTC from 53000 to 54000 at Dec 04, 2026 16:00 UTC",
+    "id": "28237",
+    "title": "BTC from 54000 to 55000 at Dec 05, 2026 00:00 UTC",
     "sides": [
       "Long",
       "Short"
@@ -6597,8 +6543,8 @@
     "payout": "binary"
   },
   {
-    "id": "28225",
-    "title": "BTC from 49000 to 50000 at Dec 04, 2026 16:00 UTC",
+    "id": "28238",
+    "title": "BTC from 50000 to 51000 at Dec 05, 2026 00:00 UTC",
     "sides": [
       "Long",
       "Short"
@@ -6606,8 +6552,8 @@
     "payout": "binary"
   },
   {
-    "id": "28226",
-    "title": "BTC from 54000 to 55000 at Dec 04, 2026 16:00 UTC",
+    "id": "28239",
+    "title": "BTC from 55000 to 56000 at Dec 05, 2026 00:00 UTC",
     "sides": [
       "Long",
       "Short"
@@ -6615,8 +6561,8 @@
     "payout": "binary"
   },
   {
-    "id": "28227",
-    "title": "BTC from 48000 to 49000 at Dec 04, 2026 16:00 UTC",
+    "id": "28240",
+    "title": "BTC from 49000 to 50000 at Dec 05, 2026 00:00 UTC",
     "sides": [
       "Long",
       "Short"
@@ -6624,8 +6570,8 @@
     "payout": "binary"
   },
   {
-    "id": "28232",
-    "title": "BTC above 53500 at Dec 04, 2026 15:00 UTC?",
+    "id": "28242",
+    "title": "BTC above 50500 at Dec 04, 2026 20:00 UTC?",
     "sides": [
       "Yes",
       "No"

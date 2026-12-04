@@ -1,0 +1,19 @@
+{
+  "marketId": "58051",
+  "coin": "#580510",
+  "range": "1w",
+  "interval": "1h",
+  "candles": [
+    {
+      "time": "2026-12-04T07:00:00Z",
+      "open": 0.99934,
+      "high": 0.99934,
+      "low": 0.00067,
+      "close": 0.00067,
+      "volume": 8,
+      "trades": 4
+    }
+  ],
+  "fetchedAt": "2026-12-04T19:32:26.546211Z",
+  "source": "hyperliquid"
+}

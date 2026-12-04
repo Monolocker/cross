@@ -1,0 +1,52 @@
+{
+  "id": "53915",
+  "name": "template:priceTouch",
+  "question": "xyz:CL touches 90 by Jan 01, 2027 00:00 UTC",
+  "description": "perp:xyz:CL|priceDescription:xyz:CL-USDC perp mark|seconds:3|target:90|time:20270101-0000",
+  "status": "open",
+  "eventAt": "2027-01-01T00:00:00Z",
+  "resolvesBy": "2027-01-01T00:00:00Z",
+  "quoteToken": "USDC",
+  "venue": "out",
+  "sides": [
+    {
+      "index": 0,
+      "label": "Yes",
+      "coin": "#539150",
+      "price": 0.40606
+    },
+    {
+      "index": 1,
+      "label": "No",
+      "coin": "#539151",
+      "price": 0.59394
+    }
+  ],
+  "volume24h": 3682,
+  "price24hAgo": 0.52446,
+  "change24h": -0.1184,
+  "book": {
+    "quality": "wide",
+    "source": "sweep",
+    "bid": 0.3887,
+    "ask": 0.42159,
+    "spread": 0.03289,
+    "checkedAt": "2026-12-04T19:26:28.974931Z"
+  },
+  "payout": "binary",
+  "parent": null,
+  "category": "price",
+  "underlying": "xyz:CL",
+  "lookalikes": [],
+  "spec": {
+    "perp": "xyz:CL",
+    "priceDescription": "xyz:CL-USDC perp mark",
+    "seconds": "3",
+    "target": "90",
+    "time": "20270101-0000"
+  },
+  "deployer": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+  "questionGroup": null,
+  "settlement": null,
+  "rules": "The market resolves to Yes if the xyz:CL price touches 90 at or before Jan 01, 2027 00:00 UTC, and otherwise resolves to No. The price counts as touched once the 3-second TWAP of xyz:CL-USDC perp mark price equals or crosses 90 at any time after this market is deployed and at or before Jan 01, 2027 00:00 UTC; the market can settle as soon as a touch occurs. If xyz:CL is delisted before this market settles, the xyz:CL settlement price at delisting counts as the final price for the touch determination, and the market can settle at delisting if the price has not touched 90 by then."
+}

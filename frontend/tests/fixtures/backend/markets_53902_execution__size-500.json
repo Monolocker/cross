@@ -1,0 +1,33 @@
+{
+  "marketId": "53902",
+  "size": 500,
+  "settlesAt": "2027-01-01T00:00:00Z",
+  "assumptions": [
+    "Buying the outcome's Yes side by crossing the book now (taker orders).",
+    "Each venue's base fee rate; your own tier or discounts may be lower.",
+    "Books as of the times shown; prices can move before an order arrives.",
+    "Prices and fees in dollars per $1 contract."
+  ],
+  "venues": [
+    {
+      "venue": "hyperliquid",
+      "externalId": null,
+      "title": "BTC touches 70000 by Jan 01, 2027 00:00 UTC",
+      "matchLevel": null,
+      "filled": 500,
+      "unfilled": 0,
+      "bestAsk": 0.06394,
+      "mid": 0.06185499999999999,
+      "averagePrice": 0.06459232,
+      "slippage": 0.0006523199999999979,
+      "feeNow": 0,
+      "feeIfWins": 0.7,
+      "costPerContract": 0.06459232,
+      "breakEven": 0.064682876026437,
+      "feeBasis": "No fee to open; 14 bps on the payout at settlement, only if it wins (base 7 bps x2 for deployerFeeScale 1) (base tier)",
+      "warnings": [],
+      "bookTime": "2026-12-04T19:30:49.864000Z",
+      "error": null
+    }
+  ]
+}

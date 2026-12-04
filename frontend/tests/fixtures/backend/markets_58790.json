@@ -1,0 +1,53 @@
+{
+  "id": "58790",
+  "name": "template:scalarPrice",
+  "question": "BTC from 50000 to 51000 at Dec 04, 2026 20:00 UTC",
+  "description": "high:51000|low:50000|perp:BTC|priceDescription:the Hyperliquid BTC perp trade (hourly)|seconds:90|time:20261204-2000",
+  "status": "open",
+  "eventAt": "2026-12-04T20:00:00Z",
+  "resolvesBy": "2026-12-04T20:00:00Z",
+  "quoteToken": "USDC",
+  "venue": "skew",
+  "sides": [
+    {
+      "index": 0,
+      "label": "Long",
+      "coin": "#587900",
+      "price": 0.5
+    },
+    {
+      "index": 1,
+      "label": "Short",
+      "coin": "#587901",
+      "price": 0.5
+    }
+  ],
+  "volume24h": 0,
+  "price24hAgo": null,
+  "change24h": null,
+  "book": {
+    "quality": "unreliable",
+    "source": "mark",
+    "bid": null,
+    "ask": null,
+    "spread": null,
+    "checkedAt": null
+  },
+  "payout": "scalar",
+  "parent": null,
+  "category": "price",
+  "underlying": "BTC",
+  "lookalikes": [],
+  "spec": {
+    "high": "51000",
+    "low": "50000",
+    "perp": "BTC",
+    "priceDescription": "the Hyperliquid BTC perp trade (hourly)",
+    "seconds": "90",
+    "time": "20261204-2000"
+  },
+  "deployer": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
+  "questionGroup": null,
+  "settlement": null,
+  "rules": "If the BTC price is at or above 51000 at Dec 04, 2026 20:00 UTC, Long tokens pay out $1 each. If the price is at or below 50000, Long tokens pay out $0 each. Otherwise, Long tokens pay out $1 times (price - 50000) / (51000 - 50000) each. In each case, Short tokens pay out $1 minus the Long payout each. Settlement is according to the 90-second TWAP of the Hyperliquid BTC perp trade (hourly) price ending at Dec 04, 2026 20:00 UTC. If BTC is delisted before this market settles, settlement is instead according to the BTC settlement price at delisting."
+}

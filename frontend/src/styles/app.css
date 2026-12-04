@@ -51,6 +51,15 @@
     --pm-soft: #0f2a30;
     --ks: #d3d7de;
     --ks-soft: #262a31;
+
+    /* Chart series (M2b): identity of an outcome's line, nothing else.
+       Validated as a set on --surface with the dataviz checks (all pairs:
+       CVD ΔE ≥ 12.8, normal-vision ΔE ≥ 23.7, ≥ 3:1 contrast). Only three
+       pass together, so a chart draws at most three outcome lines. Text
+       never wears these: legends use the text tokens beside a swatch. */
+    --series-1: #00a888;
+    --series-2: #9887ef;
+    --series-3: #e76624;
   
     --font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;

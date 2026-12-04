@@ -9,6 +9,7 @@ import { Select, type SelectOption } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import { useSparklines } from '../../api/queries'
 import { crossVenueView, dearestQuote, VENUE_SHORT } from '../../features/markets/crossVenue'
 import {
   CLOSE_FILTER_LABELS,
@@ -43,6 +44,8 @@ import { formatPrice } from '../../utils/format'
 import ChangeValue from '../market/ChangeValue'
 import GapBadge from '../market/GapBadge'
 import DiscoverTable from './DiscoverTable'
+import { featuredCandidates } from './featured'
+import FeaturedPanel, { FeaturedSkeleton } from './FeaturedPanel'
 import { isStale, STALE_AFTER_MS, utcClock } from './staleness'
 
 const RAIL_ITEMS = 5
@@ -201,6 +204,7 @@ function DiscoverPage({
   onOpenMarket,
 }: DiscoverPageProps) {
   const clock = useNow(STALE_TICK_MS)
+  const sparklines = useSparklines()
   const stale = !loading && error === null && isStale(updatedAt, clock)
   // No list to count: still loading, or the fetch failed. Counts and
   // rail notes would read as "nothing there", which is not what we know.
@@ -319,12 +323,36 @@ function DiscoverPage({
           elsewhereByMarket={elsewhereByMarket}
           now={now}
           gapsTab={filters.tab === 'gaps'}
+          sparklines={sparklines.data}
           sort={filters.sort}
           onSort={(mode: SortMode) => onFiltersChange({ sort: mode })}
           onOpenMarket={onOpenMarket}
         />
       </div>
     )
+  }
+
+  // The featured panel follows the view: the busiest of what the table
+  // shows. It hides on error and when there is nothing to feature, so the
+  // table's own empty or error state does the talking.
+  let featured: ReactNode = null
+  if (loading) {
+    featured = <FeaturedSkeleton />
+  } else if (error === null) {
+    const candidates = featuredCandidates(entries, now)
+    if (candidates.length > 0) {
+      featured = (
+        <FeaturedPanel
+          // A new view starts at its own top market.
+          key={`${filters.tab}|${filters.category}|${filters.deployer ?? '*'}|${filters.close}`}
+          candidates={candidates}
+          elsewhereByMarket={elsewhereByMarket}
+          now={now}
+          stale={stale}
+          onOpenMarket={onOpenMarket}
+        />
+      )
+    }
   }
 
   return (
@@ -462,6 +490,8 @@ function DiscoverPage({
           )}
 
           <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
+            <div className="flex min-w-0 flex-col gap-4">
+            {featured}
             <Panel aria-label="Markets" className="overflow-clip">
               {stale && (
                 <Callout variant="warn" role="status" className="rounded-none border-x-0 border-t-0">
@@ -491,6 +521,7 @@ function DiscoverPage({
                 </footer>
               )}
             </Panel>
+            </div>
 
             <aside className="sticky top-4 flex flex-col gap-4">
               <Panel>

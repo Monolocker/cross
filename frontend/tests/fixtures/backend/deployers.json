@@ -3,21 +3,21 @@
     "venue": "out",
     "address": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
     "operatorCount": 3,
-    "marketCount": 188,
+    "marketCount": 191,
     "questionCount": 28,
-    "volume24h": 18897746,
+    "volume24h": 20940621,
     "bookQuality": {
-      "tight": 131,
-      "wide": 21,
-      "unreliable": 33,
-      "unknown": 3
+      "tight": 120,
+      "wide": 7,
+      "unreliable": 31,
+      "unknown": 33
     },
     "categories": {
       "price": 31,
-      "sports": 153,
+      "sports": 156,
       "economics": 4
     },
-    "nextEventAt": "2026-12-04T14:45:00Z",
+    "nextEventAt": "2026-12-04T19:45:00Z",
     "topMarketId": "53179",
     "topMarketQuestion": "NFL Regular Season: Cleveland Browns v Cincinnati Bengals"
   },
@@ -27,11 +27,11 @@
     "operatorCount": 0,
     "marketCount": 8,
     "questionCount": 1,
-    "volume24h": 165148,
+    "volume24h": 227486,
     "bookQuality": {
-      "tight": 2,
-      "wide": 1,
-      "unreliable": 5,
+      "tight": 1,
+      "wide": 3,
+      "unreliable": 4,
       "unknown": 0
     },
     "categories": {
@@ -42,44 +42,44 @@
     "topMarketQuestion": "Will BTC be above 51504 at Dec 05, 2026 06:00 UTC?"
   },
   {
-    "venue": "fox",
-    "address": "0x10f32d13169dace9fa37ad7dcdc9071c290f3c11",
-    "operatorCount": 1,
-    "marketCount": 10,
-    "questionCount": 0,
-    "volume24h": 2617,
-    "bookQuality": {
-      "tight": 2,
-      "wide": 2,
-      "unreliable": 4,
-      "unknown": 2
-    },
-    "categories": {
-      "price": 10
-    },
-    "nextEventAt": "2026-12-04T14:40:00Z",
-    "topMarketId": "57505",
-    "topMarketQuestion": "BTC above 51300 at Dec 04, 2026 21:00 UTC?"
-  },
-  {
     "venue": "skew",
     "address": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
     "operatorCount": 1,
     "marketCount": 114,
     "questionCount": 0,
-    "volume24h": 1602,
+    "volume24h": 3605,
     "bookQuality": {
-      "tight": 8,
+      "tight": 5,
       "wide": 30,
-      "unreliable": 76,
+      "unreliable": 79,
       "unknown": 0
     },
     "categories": {
       "price": 114
     },
-    "nextEventAt": "2026-12-04T15:00:00Z",
-    "topMarketId": "49836",
-    "topMarketQuestion": "xyz:GOLD above 3650 at Dec 04, 2026 21:00 UTC?"
+    "nextEventAt": "2026-12-04T20:00:00Z",
+    "topMarketId": "49843",
+    "topMarketQuestion": "xyz:CL above 83 at Dec 04, 2026 21:00 UTC?"
+  },
+  {
+    "venue": "fox",
+    "address": "0x10f32d13169dace9fa37ad7dcdc9071c290f3c11",
+    "operatorCount": 1,
+    "marketCount": 8,
+    "questionCount": 0,
+    "volume24h": 2278,
+    "bookQuality": {
+      "tight": 0,
+      "wide": 1,
+      "unreliable": 4,
+      "unknown": 3
+    },
+    "categories": {
+      "price": 8
+    },
+    "nextEventAt": "2026-12-04T19:35:00Z",
+    "topMarketId": "57505",
+    "topMarketQuestion": "BTC above 51300 at Dec 04, 2026 21:00 UTC?"
   },
   {
     "venue": "txyz",

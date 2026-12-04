@@ -1,6 +1,31 @@
 [
   {
     "link": {
+      "id": 36,
+      "marketId": "1488",
+      "venue": "kalshi",
+      "externalId": "KXSB-27-BUF",
+      "matchLevel": "comparable",
+      "note": "Same 2026-27 season championship (Kalshi KXSB-27, expected to settle Feb 14, 2027). Edge cases differ: Kalshi resolves on the declared title holder with no stated fallback; Hyperliquid follows its question's fallback rules.",
+      "createdAt": "2026-12-04T19:07:28.005960Z"
+    },
+    "quote": {
+      "venue": "kalshi",
+      "externalId": "KXSB-27-BUF",
+      "title": "Will Buffalo win the 2027 Pro Football Championship?",
+      "sideLabel": "Yes",
+      "bid": 0.16,
+      "ask": 0.18,
+      "price": 0.18,
+      "status": "active",
+      "closesAt": "2029-02-13T23:30:00Z",
+      "rules": "If Buffalo wins the 2027 Pro Football Championship, then the market resolves to Yes.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+      "fetchedAt": "2026-12-04T19:30:13.524650Z"
+    },
+    "error": null
+  },
+  {
+    "link": {
       "id": 35,
       "marketId": "1488",
       "venue": "polymarket",
@@ -20,7 +45,7 @@
       "status": "active",
       "closesAt": "2027-04-01T03:59:00Z",
       "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-      "fetchedAt": "2026-12-04T14:37:03.956330Z"
+      "fetchedAt": "2026-12-04T19:30:13.433606Z"
     },
     "error": null
   },
@@ -45,7 +70,7 @@
       "status": "finalized",
       "closesAt": "2026-11-04T19:42:43Z",
       "rules": "If AEK Athens wins the AEK Athens vs Real Madrid professional Champions League soccer game originally scheduled for Nov 4, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the AEK Athens vs Real Madrid professional Champions League soccer game originally scheduled for Nov 4, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.045233Z"
+      "fetchedAt": "2026-12-04T19:30:14.478993Z"
     },
     "error": null
   },
@@ -70,7 +95,7 @@
       "status": "finalized",
       "closesAt": "2026-11-04T19:42:43Z",
       "rules": "If Tie is the result of the AEK Athens vs Real Madrid professional Champions League soccer game originally scheduled for Nov 4, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the AEK Athens vs Real Madrid professional Champions League soccer game originally scheduled for Nov 4, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.241601Z"
+      "fetchedAt": "2026-12-04T19:30:13.480989Z"
     },
     "error": null
   },
@@ -95,7 +120,7 @@
       "status": "finalized",
       "closesAt": "2026-11-04T19:42:43Z",
       "rules": "If Real Madrid wins the AEK Athens vs Real Madrid professional Champions League soccer game originally scheduled for Nov 4, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the AEK Athens vs Real Madrid professional Champions League soccer game originally scheduled for Nov 4, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.054799Z"
+      "fetchedAt": "2026-12-04T19:30:13.523586Z"
     },
     "error": null
   },
@@ -120,7 +145,7 @@
       "status": "finalized",
       "closesAt": "2026-11-05T19:50:51Z",
       "rules": "If Crystal Palace wins the Crystal Palace vs Hoffenheim professional Europa League soccer game originally scheduled for Nov 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Crystal Palace vs Hoffenheim professional Europa League soccer game originally scheduled for Nov 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.057600Z"
+      "fetchedAt": "2026-12-04T19:30:13.439236Z"
     },
     "error": null
   },
@@ -145,7 +170,7 @@
       "status": "closed",
       "closesAt": "2026-11-05T17:45:00Z",
       "rules": "In the upcoming game, scheduled for November 5, 2026\nIf Crystal Palace FC wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
-      "fetchedAt": "2026-12-04T14:37:03.946648Z"
+      "fetchedAt": "2026-12-04T19:30:13.240695Z"
     },
     "error": null
   },
@@ -170,7 +195,7 @@
       "status": "finalized",
       "closesAt": "2026-11-05T19:50:51Z",
       "rules": "If Tie is the result of the Crystal Palace vs Hoffenheim professional Europa League soccer game originally scheduled for Nov 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Crystal Palace vs Hoffenheim professional Europa League soccer game originally scheduled for Nov 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.578336Z"
+      "fetchedAt": "2026-12-04T19:30:14.022410Z"
     },
     "error": null
   },
@@ -195,7 +220,7 @@
       "status": "closed",
       "closesAt": "2026-11-05T17:45:00Z",
       "rules": "In the upcoming game, scheduled for November 5, 2026\nIf the game ends in a draw, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve to \"Yes\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
-      "fetchedAt": "2026-12-04T14:37:04.132352Z"
+      "fetchedAt": "2026-12-04T19:30:13.693502Z"
     },
     "error": null
   },
@@ -220,7 +245,7 @@
       "status": "finalized",
       "closesAt": "2026-11-05T19:50:51Z",
       "rules": "If Hoffenheim wins the Crystal Palace vs Hoffenheim professional Europa League soccer game originally scheduled for Nov 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Crystal Palace vs Hoffenheim professional Europa League soccer game originally scheduled for Nov 5, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.317885Z"
+      "fetchedAt": "2026-12-04T19:30:13.682802Z"
     },
     "error": null
   },
@@ -245,7 +270,7 @@
       "status": "closed",
       "closesAt": "2026-11-05T17:45:00Z",
       "rules": "In the upcoming game, scheduled for November 5, 2026\nIf TSG 1899 Hoffenheim wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
-      "fetchedAt": "2026-12-04T14:37:04.604673Z"
+      "fetchedAt": "2026-12-04T19:30:14.105144Z"
     },
     "error": null
   },
@@ -270,7 +295,7 @@
       "status": "finalized",
       "closesAt": "2026-11-08T16:03:44Z",
       "rules": "If Ipswich Town wins the Ipswich Town vs Bournemouth professional EPL soccer game originally scheduled for Nov 8, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Ipswich Town vs Bournemouth professional EPL soccer game originally scheduled for Nov 8, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.337586Z"
+      "fetchedAt": "2026-12-04T19:30:13.906146Z"
     },
     "error": null
   },
@@ -295,7 +320,7 @@
       "status": "closed",
       "closesAt": "2026-11-08T14:00:00Z",
       "rules": "In the upcoming game, scheduled for November 8, 2026\nIf Ipswich Town FC wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
-      "fetchedAt": "2026-12-04T14:37:04.554785Z"
+      "fetchedAt": "2026-12-04T19:30:14.357276Z"
     },
     "error": null
   },
@@ -320,7 +345,7 @@
       "status": "finalized",
       "closesAt": "2026-11-08T16:03:44Z",
       "rules": "If Tie is the result of the Ipswich Town vs Bournemouth professional EPL soccer game originally scheduled for Nov 8, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Ipswich Town vs Bournemouth professional EPL soccer game originally scheduled for Nov 8, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.422956Z"
+      "fetchedAt": "2026-12-04T19:30:13.904876Z"
     },
     "error": null
   },
@@ -345,7 +370,7 @@
       "status": "closed",
       "closesAt": "2026-11-08T14:00:00Z",
       "rules": "In the upcoming game, scheduled for November 8, 2026\nIf the game ends in a draw, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve to \"Yes\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
-      "fetchedAt": "2026-12-04T14:37:04.502052Z"
+      "fetchedAt": "2026-12-04T19:30:14.524999Z"
     },
     "error": null
   },
@@ -370,7 +395,7 @@
       "status": "finalized",
       "closesAt": "2026-11-08T16:03:44Z",
       "rules": "If Bournemouth wins the Ipswich Town vs Bournemouth professional EPL soccer game originally scheduled for Nov 8, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Ipswich Town vs Bournemouth professional EPL soccer game originally scheduled for Nov 8, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.606818Z"
+      "fetchedAt": "2026-12-04T19:30:14.110529Z"
     },
     "error": null
   },
@@ -395,7 +420,7 @@
       "status": "closed",
       "closesAt": "2026-11-08T14:00:00Z",
       "rules": "In the upcoming game, scheduled for November 8, 2026\nIf AFC Bournemouth wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf the game is postponed, this market will remain open until the game has been completed.\nIf the game is canceled entirely, with no make-up game, this market will resolve \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nThe primary resolution source for this market is the official statistics of the event as recognized by the governing body or event organizers. However, if the governing body or event organizers have not published final match statistics within 2 hours after the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used instead. All markets will settle based on the official final result as recognized by the governing body or event organizers. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
-      "fetchedAt": "2026-12-04T14:37:04.872162Z"
+      "fetchedAt": "2026-12-04T19:30:14.481354Z"
     },
     "error": null
   },
@@ -420,7 +445,7 @@
       "status": "finalized",
       "closesAt": "2026-11-12T19:09:26Z",
       "rules": "If Turkiye wins the Turkiye vs Belgium professional UEFA Nations League soccer game originally scheduled for Nov 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Turkiye vs Belgium professional UEFA Nations League soccer game originally scheduled for Nov 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.699140Z"
+      "fetchedAt": "2026-12-04T19:30:14.261402Z"
     },
     "error": null
   },
@@ -445,7 +470,7 @@
       "status": "closed",
       "closesAt": "2026-11-12T17:00:00Z",
       "rules": "In the upcoming UEFA Nations League game between Türkiye and Belgium, originally scheduled for Thursday, November 12, 2026 at 12:00 PM ET (as of creation of the first market related to the event):\nIf Türkiye wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Saturday, November 14, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Saturday, November 14, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Saturday, November 14, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Saturday, November 14, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
-      "fetchedAt": "2026-12-04T14:37:04.686768Z"
+      "fetchedAt": "2026-12-04T19:30:14.294757Z"
     },
     "error": null
   },
@@ -470,7 +495,7 @@
       "status": "finalized",
       "closesAt": "2026-11-12T19:09:26Z",
       "rules": "If Tie is the result of the Turkiye vs Belgium professional UEFA Nations League soccer game originally scheduled for Nov 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Turkiye vs Belgium professional UEFA Nations League soccer game originally scheduled for Nov 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.860667Z"
+      "fetchedAt": "2026-12-04T19:30:14.410078Z"
     },
     "error": null
   },
@@ -495,7 +520,7 @@
       "status": "closed",
       "closesAt": "2026-11-12T17:00:00Z",
       "rules": "In the upcoming UEFA Nations League game between Türkiye and Belgium, originally scheduled for Thursday, November 12, 2026 at 12:00 PM ET (as of creation of the first market related to the event):\nIf the game ends in a draw, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Saturday, November 14, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"Yes\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Saturday, November 14, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Saturday, November 14, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Saturday, November 14, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"Yes\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"Yes\".",
-      "fetchedAt": "2026-12-04T14:37:04.789547Z"
+      "fetchedAt": "2026-12-04T19:30:14.489466Z"
     },
     "error": null
   },
@@ -520,7 +545,7 @@
       "status": "finalized",
       "closesAt": "2026-11-12T19:09:26Z",
       "rules": "If Belgium wins the Turkiye vs Belgium professional UEFA Nations League soccer game originally scheduled for Nov 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Turkiye vs Belgium professional UEFA Nations League soccer game originally scheduled for Nov 12, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.889180Z"
+      "fetchedAt": "2026-12-04T19:30:14.503521Z"
     },
     "error": null
   },
@@ -545,7 +570,7 @@
       "status": "closed",
       "closesAt": "2026-11-12T17:00:00Z",
       "rules": "In the upcoming UEFA Nations League game between Türkiye and Belgium, originally scheduled for Thursday, November 12, 2026 at 12:00 PM ET (as of creation of the first market related to the event):\nIf Belgium wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Saturday, November 14, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Saturday, November 14, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Saturday, November 14, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Saturday, November 14, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
-      "fetchedAt": "2026-12-04T14:37:04.865719Z"
+      "fetchedAt": "2026-12-04T19:30:14.552969Z"
     },
     "error": null
   },
@@ -570,7 +595,7 @@
       "status": "finalized",
       "closesAt": "2026-11-16T21:44:43Z",
       "rules": "If Greece wins the Greece vs Serbia professional UEFA Nations League soccer game originally scheduled for Nov 16, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Greece vs Serbia professional UEFA Nations League soccer game originally scheduled for Nov 16, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:04.990074Z"
+      "fetchedAt": "2026-12-04T19:30:15.219156Z"
     },
     "error": null
   },
@@ -595,7 +620,7 @@
       "status": "closed",
       "closesAt": "2026-11-16T19:45:00Z",
       "rules": "In the upcoming UEFA Nations League game between Greece and Serbia, originally scheduled for Monday, November 16, 2026 at 2:45 PM ET (as of creation of the first market related to the event):\nIf Greece wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Wednesday, November 18, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Wednesday, November 18, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Wednesday, November 18, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Wednesday, November 18, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
-      "fetchedAt": "2026-12-04T14:37:04.969815Z"
+      "fetchedAt": "2026-12-04T19:30:16.007418Z"
     },
     "error": null
   },
@@ -620,7 +645,7 @@
       "status": "finalized",
       "closesAt": "2026-11-16T21:44:43Z",
       "rules": "If Tie is the result of the Greece vs Serbia professional UEFA Nations League soccer game originally scheduled for Nov 16, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Greece vs Serbia professional UEFA Nations League soccer game originally scheduled for Nov 16, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:05.046523Z"
+      "fetchedAt": "2026-12-04T19:30:15.470296Z"
     },
     "error": null
   },
@@ -645,7 +670,7 @@
       "status": "closed",
       "closesAt": "2026-11-16T19:45:00Z",
       "rules": "In the upcoming UEFA Nations League game between Greece and Serbia, originally scheduled for Monday, November 16, 2026 at 2:45 PM ET (as of creation of the first market related to the event):\nIf the game ends in a draw, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Wednesday, November 18, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"Yes\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Wednesday, November 18, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Wednesday, November 18, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Wednesday, November 18, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"Yes\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"Yes\".",
-      "fetchedAt": "2026-12-04T14:37:04.937676Z"
+      "fetchedAt": "2026-12-04T19:30:14.758585Z"
     },
     "error": null
   },
@@ -670,7 +695,7 @@
       "status": "finalized",
       "closesAt": "2026-11-16T21:44:43Z",
       "rules": "If Serbia wins the Greece vs Serbia professional UEFA Nations League soccer game originally scheduled for Nov 16, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties), then the market resolves to Yes.\n\nThe following market refers to the Greece vs Serbia professional UEFA Nations League soccer game originally scheduled for Nov 16, 2026 after 90 minutes plus stoppage time (does not include extra time or penalties). If the game ends in a tie, the market called \"Tie\" resolves to Yes. If the game is cancelled or rescheduled to over 48 hours away, the market will resolve to a fair price in accordance with the rules.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
-      "fetchedAt": "2026-12-04T14:37:05.062640Z"
+      "fetchedAt": "2026-12-04T19:30:15.254783Z"
     },
     "error": null
   },
@@ -695,7 +720,7 @@
       "status": "closed",
       "closesAt": "2026-11-16T19:45:00Z",
       "rules": "In the upcoming UEFA Nations League game between Greece and Serbia, originally scheduled for Monday, November 16, 2026 at 2:45 PM ET (as of creation of the first market related to the event):\nIf Serbia wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Wednesday, November 18, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Wednesday, November 18, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Wednesday, November 18, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Wednesday, November 18, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
-      "fetchedAt": "2026-12-04T14:37:05.068743Z"
+      "fetchedAt": "2026-12-04T19:30:15.252698Z"
     },
     "error": null
   },
@@ -720,7 +745,7 @@
       "status": "closed",
       "closesAt": "2026-11-17T19:45:00Z",
       "rules": "In the upcoming UEFA Nations League game between Wales and Portugal, originally scheduled for Tuesday, November 17, 2026 at 2:45 PM ET (as of creation of the first market related to the event):\nIf Wales wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Thursday, November 19, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Thursday, November 19, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
-      "fetchedAt": "2026-12-04T14:37:05.155041Z"
+      "fetchedAt": "2026-12-04T19:30:15.425627Z"
     },
     "error": null
   },
@@ -745,7 +770,7 @@
       "status": "closed",
       "closesAt": "2026-11-17T19:45:00Z",
       "rules": "In the upcoming UEFA Nations League game between Wales and Portugal, originally scheduled for Tuesday, November 17, 2026 at 2:45 PM ET (as of creation of the first market related to the event):\nIf the game ends in a draw, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Thursday, November 19, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"Yes\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Thursday, November 19, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"Yes\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"Yes\".",
-      "fetchedAt": "2026-12-04T14:37:05.488836Z"
+      "fetchedAt": "2026-12-04T19:30:15.571943Z"
     },
     "error": null
   },
@@ -770,7 +795,7 @@
       "status": "closed",
       "closesAt": "2026-11-17T19:45:00Z",
       "rules": "In the upcoming UEFA Nations League game between Wales and Portugal, originally scheduled for Tuesday, November 17, 2026 at 2:45 PM ET (as of creation of the first market related to the event):\nIf Portugal wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Thursday, November 19, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Thursday, November 19, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
-      "fetchedAt": "2026-12-04T14:37:05.120937Z"
+      "fetchedAt": "2026-12-04T19:30:16.059145Z"
     },
     "error": null
   },
@@ -795,7 +820,7 @@
       "status": "closed",
       "closesAt": "2026-11-17T19:45:00Z",
       "rules": "In the upcoming UEFA Nations League game between Bosnia and Herzegovina and Romania, originally scheduled for Tuesday, November 17, 2026 at 2:45 PM ET (as of creation of the first market related to the event):\nIf the game ends in a draw, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Thursday, November 19, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"Yes\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Thursday, November 19, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"Yes\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"Yes\".",
-      "fetchedAt": "2026-12-04T14:37:05.252502Z"
+      "fetchedAt": "2026-12-04T19:30:15.843115Z"
     },
     "error": null
   },
@@ -820,7 +845,7 @@
       "status": "closed",
       "closesAt": "2026-11-17T19:45:00Z",
       "rules": "In the upcoming UEFA Nations League game between Bosnia and Herzegovina and Romania, originally scheduled for Tuesday, November 17, 2026 at 2:45 PM ET (as of creation of the first market related to the event):\nIf Romania wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Thursday, November 19, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Thursday, November 19, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Thursday, November 19, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from UEFA Nations League (https://www.uefa.com/uefanationsleague/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
-      "fetchedAt": "2026-12-04T14:37:05.502320Z"
+      "fetchedAt": "2026-12-04T19:30:15.839594Z"
     },
     "error": null
   },
@@ -839,13 +864,13 @@
       "externalId": "5730962",
       "title": "Will Micron Q1 adjusted gross margin be below 82.5%?",
       "sideLabel": "Yes",
-      "bid": 0.007,
+      "bid": 0.005,
       "ask": 0.038,
-      "price": 0.0225,
+      "price": 0.0215,
       "status": "active",
       "closesAt": "2026-12-23T23:00:00Z",
       "rules": "This market will resolve according to Micron's announced adjusted gross margin (non-GAAP, as a percentage of revenue) for the first fiscal quarter of 2027, as reported in its official company earnings materials.\n\nThe specified metric will be considered as reported in the company's official earnings materials. Subsequent revisions will not be considered.\n\nIf the specified company's official earnings materials for the specified quarter are released, and the specified metric is not included, this market will resolve to the lowest bracket.\n\nIf the specified company does not release quarterly earnings materials for the specified quarter by January 31, 2027, 11:59 PM ET, this market will resolve to the lowest bracket.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the specified metric is reported as a range rather than a specific number, the midpoint of the range will be used for resolution of this market.\n\nThe resolution source for this market is Micron's official company earnings materials, including press releases, investor presentations, and regulatory filings. If the specified metric is not reported in these materials, recordings or transcripts of the company's earnings webcast may also be used.\n\nNote: This market will resolve based on the most numerically precise version of the specified metric reported in the company's official earnings materials. Only the specified metric will be considered; alternate versions that differ in definition or scope from the specified metric will not be considered.",
-      "fetchedAt": "2026-12-04T14:37:05.842915Z"
+      "fetchedAt": "2026-12-04T19:30:15.843848Z"
     },
     "error": null
   }

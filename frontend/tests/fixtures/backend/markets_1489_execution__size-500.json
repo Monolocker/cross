@@ -26,7 +26,7 @@
       "breakEven": 0.9930174243941519,
       "feeBasis": "No fee to open; 14 bps on the payout at settlement, only if it wins (base 7 bps x2 for deployerFeeScale 1) (base tier)",
       "warnings": [],
-      "bookTime": "2026-12-04T14:37:16.112000Z",
+      "bookTime": "2026-12-04T19:30:58.553000Z",
       "error": null
     }
   ]

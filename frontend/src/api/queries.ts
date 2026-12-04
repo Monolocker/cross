@@ -1,11 +1,13 @@
 import { 
     skipToken,
     useMutation,
+    useQueries,
     useQuery,
     useQueryClient, 
 } from '@tanstack/react-query'
 import { keepPreviousData } from '@tanstack/react-query'
-import type { CandleRange } from '../types/candle'
+import type { CandleRange, PriceHistory } from '../types/candle'
+import type { SparklineRange } from '../types/sparkline'
 import type { LeaderboardWindow } from '../types/leaderboard'
 import type { Venue } from '../types/venue'
 import {
@@ -23,6 +25,7 @@ import {
     fetchMarketDetail,
     fetchMarkets,
     fetchPriceHistory,
+    fetchSparklines,
 } from './markets'
 
 
@@ -36,6 +39,7 @@ export const marketKeys = {
     // you already viewed is instant.
     priceHistory: (marketId: string | null, range: CandleRange) =>
         ['markets', 'priceHistory', marketId, range] as const,
+    sparklines: (range: SparklineRange) => ['markets', 'sparklines', range] as const,
     deployers: ['deployers'] as const,
     elsewhere: (marketId: string | null) => 
         ['markets', 'elsewhere', marketId] as const,
@@ -101,6 +105,45 @@ export function usePriceHistory(
     })
 }
 
+
+// Several markets' histories for one range (M2b: the featured chart on
+// Discover draws up to three outcomes). Same cache entries, polling and
+// retry rules as usePriceHistory, so a market charted here and on its
+// Event page is fetched once.
+export function usePriceHistories(marketIds: string[], range: CandleRange) {
+    return useQueries({
+        queries: marketIds.map((marketId) => ({
+            queryKey: marketKeys.priceHistory(marketId, range),
+            queryFn: ({ signal }: { signal: AbortSignal }) => fetchPriceHistory(marketId, range, signal),
+            staleTime: PRICE_HISTORY_MS,
+            refetchInterval: (query: { state: { error: Error | null } }) =>
+                query.state.error instanceof ApiError && query.state.error.status === 404
+                    ? false
+                    : PRICE_HISTORY_MS,
+            retry: (failureCount: number, error: Error) =>
+                !(error instanceof ApiError && error.status === 404) &&
+                failureCount < 3,
+        })),
+        combine: (results) => ({
+            histories: results.map((result): PriceHistory | undefined => result.data),
+            pending: results.some((result) => result.isPending),
+            error: results.find((result) => result.error !== null)?.error ?? null,
+        }),
+    })
+}
+
+// The backend rebuilds its sparklines from 5-minute recordings and
+// caches them for 5 minutes, so asking more often returns copies.
+const SPARKLINES_MS = 5 * 60_000
+
+export function useSparklines(range: SparklineRange = '7d') {
+    return useQuery({
+        queryKey: marketKeys.sparklines(range),
+        queryFn: ({ signal }) => fetchSparklines(range, signal),
+        staleTime: SPARKLINES_MS,
+        refetchInterval: SPARKLINES_MS,
+    })
+}
 
 // Deployer stats are summarized from the same 15s backend snapshot as the
 // market list, so they share its freshness and polling. The query only

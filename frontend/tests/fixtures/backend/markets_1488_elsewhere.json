@@ -1,6 +1,31 @@
 [
   {
     "link": {
+      "id": 36,
+      "marketId": "1488",
+      "venue": "kalshi",
+      "externalId": "KXSB-27-BUF",
+      "matchLevel": "comparable",
+      "note": "Same 2026-27 season championship (Kalshi KXSB-27, expected to settle Feb 14, 2027). Edge cases differ: Kalshi resolves on the declared title holder with no stated fallback; Hyperliquid follows its question's fallback rules.",
+      "createdAt": "2026-12-04T19:07:28.005960Z"
+    },
+    "quote": {
+      "venue": "kalshi",
+      "externalId": "KXSB-27-BUF",
+      "title": "Will Buffalo win the 2027 Pro Football Championship?",
+      "sideLabel": "Yes",
+      "bid": 0.16,
+      "ask": 0.18,
+      "price": 0.18,
+      "status": "active",
+      "closesAt": "2029-02-13T23:30:00Z",
+      "rules": "If Buffalo wins the 2027 Pro Football Championship, then the market resolves to Yes.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
+      "fetchedAt": "2026-12-04T19:30:43.630984Z"
+    },
+    "error": null
+  },
+  {
+    "link": {
       "id": 35,
       "marketId": "1488",
       "venue": "polymarket",
@@ -20,7 +45,7 @@
       "status": "active",
       "closesAt": "2027-04-01T03:59:00Z",
       "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-      "fetchedAt": "2026-12-04T14:37:03.956330Z"
+      "fetchedAt": "2026-12-04T19:30:43.312914Z"
     },
     "error": null
   }

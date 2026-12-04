@@ -13,25 +13,25 @@
       "index": 0,
       "label": "ATL",
       "coin": "#531830",
-      "price": 0.308375
+      "price": 0.25961
     },
     {
       "index": 1,
       "label": "DET",
       "coin": "#531831",
-      "price": 0.691625
+      "price": 0.74039
     }
   ],
-  "volume24h": 699263,
-  "price24hAgo": 0.31297,
-  "change24h": -0.004595,
+  "volume24h": 420646,
+  "price24hAgo": 0.31336,
+  "change24h": -0.05375,
   "book": {
     "quality": "tight",
     "source": "sweep",
-    "bid": 0.30837,
-    "ask": 0.30838,
-    "spread": 0.00001,
-    "checkedAt": "2026-12-04T14:34:37.207247Z"
+    "bid": 0.25958,
+    "ask": 0.25994,
+    "spread": 0.00036,
+    "checkedAt": "2026-12-04T19:26:05.438997Z"
   },
   "payout": "binary",
   "parent": null,

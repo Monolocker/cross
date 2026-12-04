@@ -80,6 +80,11 @@
   --color-venue-ks: var(--ks);
   --color-venue-ks-soft: var(--ks-soft);
 
+  /* Chart series: an outcome's line color (M2b). */
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+
   /* shadcn/ui semantic names, mapped onto the same tokens so its
      components pick up our look instead of shipping its defaults. */
   --color-background: var(--bg);

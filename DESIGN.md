@@ -37,6 +37,9 @@ colors:
   venue-pm-soft: "#0f2a30"
   venue-ks: "#d3d7de"
   venue-ks-soft: "#262a31"
+  series-1: "#00a888"
+  series-2: "#9887ef"
+  series-3: "#e76624"
 typography:
   title:
     fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
@@ -156,6 +159,10 @@ Near-black neutrals with three meaning colors and one interactive accent. No gra
 ### Venue identity
 - **Hyperliquid** (#9db5ff on #1e2a4a), **Polymarket** (#5ec8e0 on #0f2a30), **Kalshi** (#d3d7de on #262a31). Used only for the small venue badge next to a venue name.
 
+### Chart series
+- **Series 1** (#00a888, `series-1`), **Series 2** (#9887ef, `series-2`), **Series 3** (#e76624, `series-3`): lines and their swatches in multi-series charts, assigned in this order and never cycled. Marks only: legend text, values and labels stay in the text tokens. Checked on `surface` with the dataviz validator: every pair stays apart under deuteranopia, protanopia and tritanopia, and each line is 3:1 or better. No fourth color passed with all three, so a chart draws at most three lines and names the rest ("+ 5 more outcomes in the table below").
+- Single-series marks that only show a trend (table sparklines) use `fg-3`, not a series color and not green/red: the 24h column already carries direction.
+
 ### Sports team colors
 Sports markets color their outcome buttons with each team's own color (for example Detroit Lions vs Atlanta Falcons: buying DET is the Lions' Honolulu blue, buying ATL is the Falcons' red). Team colors are used only as button and badge fills, with white or near-black text chosen to pass AA against that fill (white on #0076B6 is 4.9:1, white on #A71930 is 7.4:1). They are never used as text on the page background (Falcons red on `bg` is 2.6:1). A team with no known color falls back to the green/red buy/sell treatment.
 
@@ -169,6 +176,8 @@ Sports markets color their outcome buttons with each team's own color (for examp
 **The Meaning Rule.** Green and red mean up/down or buy/sell; amber means warning; Signal Blue means interactive or selected. Sports team colors replace green/red on that market's outcome buttons only. No color is ever decorative.
 
 **The AA Rule.** Every text/background pair meets WCAG AA (4.5:1, or 3:1 for text ≥ 18.66px bold / 24px). `fg-4` was lightened in Milestone 1 (from #7c8492) and now passes on every surface: `bg` 6.1:1, `surface` 5.7:1, `raised` 5.3:1, `raised-2` 5.0:1, `primary-soft` 4.5:1.
+
+**The Series Rule.** Series colors mean "this line is that outcome" and nothing else. They are never meaning colors (no green/red for up/down on a series line) and never text.
 
 **The One Amber Rule.** Amber belongs to warnings. Polymarket used to share it; since Milestone 1 Polymarket is cyan (#5ec8e0), so amber on screen always means "be careful".
 
@@ -198,6 +207,7 @@ Sports markets color their outcome buttons with each team's own color (for examp
 - **Desktop-only for now.** Designed for 1280–1920px wide browser windows, content max width 1440px with 24px side gutters. Phone widths (390px) are screenshot-tracked so regressions are visible, but mobile layouts are not a goal until the owner asks for them.
 - **8px grid.** Spacing steps are 8 / 16 / 24 / 32px; 4px is allowed only inside dense components (badge padding, icon gaps, table cell padding).
 - **Tables are the main pattern**: sticky headers, right-aligned numbers, row hover (`row-hover`), clear sort indicators, 32px rows (28px allowed for the order book).
+- **Discover**: page header, tabs, filter bar, then a two-column grid: main column (the featured panel above the market table) and a 320px sticky rail (largest price gaps, biggest movers).
 - **Event page**: main column plus a sticky right rail holding the order ticket. Top to bottom in the main column: header (question, rules summary, times, deployer, status), price and chart, venue comparison, order book with depth bars, then lookalikes, linking tools and trader activity.
 - **Shell**: header (brand, primary nav Discover and Portfolio, search, network indicator, wallet; Leaderboard, Deployers and Settings in secondary navigation), then the feed ticker strip (auto-scroll, pauses on hover), then the page.
 - **No cards inside cards.** A panel holds content directly; grouping inside a panel uses hairlines and spacing.
@@ -226,6 +236,9 @@ Built on shadcn/ui primitives restyled with these tokens (shipping shadcn's defa
 - **Network indicator**: always in the header, impossible to miss. Testnet is an amber badge; mainnet gets its own unmistakable treatment.
 - **Order ticket**: sticky in the Event page's right rail. Its safeguards are visible, not hidden in a tooltip: max order value, the price band around best bid/ask, agent-key expiry, and the active network.
 - **Venue comparison**: each venue's price, link-type badge and cost to buy N contracts side by side, cheapest highlighted (Signal Blue outline and a "Cheapest" badge, not a color fill).
+- **Featured panel** (Discover): one of the five busiest entries in the current tab and filters, paged by hand ("‹ 2 / 5 ›", buttons plus ←/→ when focused), never auto-rotating. Header: title (opens the market) and a meta line; body: an outcome table (swatch, name, Yes ask in ¢, "Pays" = 1 ÷ ask before fees, 24h change) beside a multi-line chart with a 1D/1W/1M segmented control. Hidden on error or when nothing qualifies, so the table's own state speaks; a skeleton shaped like it while loading.
+- **Line chart**: hand-built SVG at the container's real width, y axis in ¢ on the right, first/last time in UTC, dashed `line` grid, 2px lines, a gap in the data is a gap in the line. The legend above the plot is the readout: each series' latest price, or its price at the crosshair (pointer, or ←/→/Home/End when the chart has focus; Esc returns to latest).
+- **Sparkline**: about 80×24, one `fg-3` line, the last point as a dot, no axes, an accessible label ("7-day trend: 58.1¢ to 60.7¢"). A dash when there are fewer than 2 points.
 - **States**: every data view has a skeleton loading state shaped like its content, an empty state that says what to do next, an error state with the reason and a retry, and a stale state that dims the data and says how old it is.
 - **Keyboard**: "/" focuses search, Esc closes panels and dialogs, arrow keys move through tables where it makes sense. Focus rings are always visible (2px Signal Blue, 2px offset).
 

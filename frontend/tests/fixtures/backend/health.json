@@ -1,32 +1,32 @@
 {
   "status": "ok",
   "bookSweep": {
-    "coinsTracked": 324,
-    "lastCompletedAt": "2026-12-04T14:34:32.764164Z",
-    "lastFailures": 8
+    "coinsTracked": 239,
+    "lastCompletedAt": null,
+    "lastFailures": 0
   },
   "history": {
-    "lastRecordedAt": "2026-12-04T14:30:00Z",
-    "lastBatch": 5,
-    "slotsRecorded": 196,
-    "settlementsRecorded": 968,
+    "lastRecordedAt": "2026-12-04T19:30:00Z",
+    "lastBatch": 327,
+    "slotsRecorded": 2,
+    "settlementsRecorded": 1,
     "pendingSettlements": 0,
-    "fileBytes": 2329411584
+    "fileBytes": 2391920640
   },
   "tradeWatch": {
     "connected": true,
-    "subscriptions": 640,
-    "tradesSeen": 1166016,
-    "tradersKnown": 3048,
-    "lastTradeAt": "2026-12-04T14:37:01.476000Z"
+    "subscriptions": 646,
+    "tradesSeen": 15426,
+    "tradersKnown": 3080,
+    "lastTradeAt": "2026-12-04T19:30:37.971000Z"
   },
   "fillCollect": {
     "weightPerMinute": 500,
-    "tradersCollected": 15546,
-    "tradersDue": 155,
-    "needsBackfill": 0,
-    "largestPassFills": 15986,
-    "fillsStored": 1318879,
-    "lastFetchAt": "2026-12-04T14:37:02.126585Z"
+    "tradersCollected": 53,
+    "tradersDue": 114,
+    "needsBackfill": 2,
+    "largestPassFills": 3518,
+    "fillsStored": 14842,
+    "lastFetchAt": "2026-12-04T19:30:38.009926Z"
   }
 }

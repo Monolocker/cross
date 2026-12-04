@@ -42,6 +42,8 @@ const m = manifest.markets
 
 // The market list endpoint, for the shots that make it slow or fail.
 const MARKETS_URL = JSON.stringify(`${config.apiBase}/markets`)
+// Every candles request, for the featured chart's error and thin states.
+const CANDLES_URL = JSON.stringify(`${config.apiBase}/markets/*/candles**`)
 
 // name -> the URL query that opens it (every page has one since M1),
 // plus optional code to run before loading (`before`, e.g. a page.route
@@ -70,6 +72,27 @@ const SHOTS = [
       await page.clock.setFixedTime(${config.frozenAtMs} + 120000);
       await page.waitForTimeout(16000);`,
     after: `await page.clock.setFixedTime(${config.frozenAtMs});`,
+  },
+  // M2b featured panel. Default and Sports-filtered are the two shots
+  // above; these page it and break its chart.
+  {
+    name: 'discover-featured-page3',
+    query: '',
+    action: `await page.getByRole('button', { name: 'Next featured market' }).click();
+      await page.getByRole('button', { name: 'Next featured market' }).click();
+      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});`,
+  },
+  {
+    name: 'discover-featured-error',
+    query: '',
+    before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Hyperliquid rate limit' }) }));`,
+    // Candles retry 3 times (1 s, 2 s, 4 s) before showing the error.
+    action: `await page.waitForTimeout(8500);`,
+  },
+  {
+    name: 'discover-featured-thin',
+    query: '',
+    before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ marketId: '0', coin: '', range: '1w', interval: '1h', candles: [] }) }));`,
   },
   // The header search, focused with "/" (trending list open).
   { name: 'search-open', query: '', action: `await page.keyboard.press('/'); await page.waitForTimeout(200);` },

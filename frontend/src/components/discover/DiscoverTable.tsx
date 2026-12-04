@@ -14,15 +14,19 @@ import { closesLabel, formatUsdVolume } from '../../features/markets/discoverVie
 import { entryMembers, type ListEntry, type QuestionEntry } from '../../features/markets/grouping'
 import { isPriceUnreliable, visibleChange } from '../../features/markets/pricing'
 import type { OutcomeMarket } from '../../types/market'
+import type { Sparklines } from '../../types/sparkline'
 import type { ElsewhereEntry } from '../../types/venue'
 import { formatPrice } from '../../utils/format'
+import Sparkline from '../charts/Sparkline'
 import ChangeValue from '../market/ChangeValue'
 import GapBadge from '../market/GapBadge'
 import VenueBadge from '../market/VenueBadge'
 
 // A question shows this many outcomes until "Show all" is pressed.
 const QUESTION_PREVIEW = 4
-const COLUMNS = 7
+const COLUMNS = 8
+// The 7d trend column: the sparkline endpoint covers 7 days.
+const TREND_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
 const DASH = <span className="text-fg-4">—</span>
 
@@ -117,6 +121,20 @@ function ClosesCell({ market, now }: { market: OutcomeMarket; now: number }) {
 
 // --- Rows -------------------------------------------------------------
 
+// A 7-day sparkline, or a dash until there are 2 recordings to join.
+function TrendCell({ market, sparklines }: { market: OutcomeMarket; sparklines: Sparklines | undefined }) {
+  const points = sparklines?.series[market.id]
+  return (
+    <TableCell numeric>
+      {points !== undefined && points.length >= 2 ? (
+        <Sparkline points={points} windowMs={TREND_WINDOW_MS} buckets={sparklines?.points ?? points.length} label="7-day trend" />
+      ) : (
+        DASH
+      )}
+    </TableCell>
+  )
+}
+
 interface RowNav {
   // The row that holds the table's one tab stop (roving tabindex).
   activeKey: string | null
@@ -126,13 +144,15 @@ interface RowNav {
 interface MarketRowProps extends RowNav {
   market: OutcomeMarket
   entries: ElsewhereEntry[] | undefined
+  // Undefined while the trend data loads or when it failed.
+  sparklines: Sparklines | undefined
   now: number
   // Inside a question: the outcome's own name and an indent.
   nested: boolean
   onOpenMarket: (marketId: string) => void
 }
 
-function MarketRow({ market, entries, now, nested, activeKey, onFocusRow, onOpenMarket }: MarketRowProps) {
+function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocusRow, onOpenMarket }: MarketRowProps) {
   const view = crossVenueView(market, entries)
   const unreliable = isPriceUnreliable(market)
   const change = visibleChange(market)
@@ -187,6 +207,7 @@ function MarketRow({ market, entries, now, nested, activeKey, onFocusRow, onOpen
       <BestCell market={market} view={view} />
       <TableCell numeric>{view.gap !== null ? <GapBadge gap={view.gap} /> : DASH}</TableCell>
       <TableCell numeric>{change !== null ? <ChangeValue change={change} /> : DASH}</TableCell>
+      <TrendCell market={market} sparklines={sparklines} />
       <TableCell numeric>{formatUsdVolume(market.volume24h)}</TableCell>
       <ClosesCell market={market} now={now} />
     </TableRow>
@@ -198,11 +219,12 @@ interface QuestionRowsProps extends RowNav {
   expanded: boolean
   onToggle: () => void
   elsewhereByMarket: Map<string, ElsewhereEntry[]>
+  sparklines: Sparklines | undefined
   now: number
   onOpenMarket: (marketId: string) => void
 }
 
-function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpenMarket, ...nav }: QuestionRowsProps) {
+function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, sparklines, now, onOpenMarket, ...nav }: QuestionRowsProps) {
   const members = entryMembers(entry)
   const first = members[0]
   const named = expanded ? entry.named : entry.named.slice(0, QUESTION_PREVIEW)
@@ -230,6 +252,7 @@ function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpe
           key={market.id}
           market={market}
           entries={elsewhereByMarket.get(market.id)}
+          sparklines={sparklines}
           now={now}
           nested
           onOpenMarket={onOpenMarket}
@@ -240,6 +263,7 @@ function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, now, onOpe
         <MarketRow
           market={entry.fallback}
           entries={elsewhereByMarket.get(entry.fallback.id)}
+          sparklines={sparklines}
           now={now}
           nested
           onOpenMarket={onOpenMarket}
@@ -275,6 +299,7 @@ interface DiscoverTableProps {
   now: number
   // The Price gaps tab has a fixed sort: biggest gap first.
   gapsTab: boolean
+  sparklines: Sparklines | undefined
   sort: SortMode
   onSort: (mode: SortMode) => void
   onOpenMarket: (marketId: string) => void
@@ -299,7 +324,7 @@ function moveFocus(event: KeyboardEvent<HTMLTableSectionElement>) {
   rows[next].scrollIntoView({ block: 'nearest' })
 }
 
-function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sort, onSort, onOpenMarket }: DiscoverTableProps) {
+function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sparklines, sort, onSort, onOpenMarket }: DiscoverTableProps) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const [focusedKey, setFocusedKey] = useState<string | null>(null)
 
@@ -350,6 +375,9 @@ function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sort, onSort,
             Gap
           </SortableHead>
           {sortHead('24h', 'movers')}
+          <TableHead numeric title="Price over the last 7 days, from the app's own 5-minute recordings">
+            7d
+          </TableHead>
           {sortHead('Vol 24h', 'trending')}
           {sortHead('Closes', 'soonest')}
         </TableRow>
@@ -361,6 +389,7 @@ function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sort, onSort,
               key={entry.key}
               market={entry.market}
               entries={elsewhereByMarket.get(entry.market.id)}
+              sparklines={sparklines}
               now={now}
               nested={false}
               onOpenMarket={onOpenMarket}
@@ -373,6 +402,7 @@ function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sort, onSort,
               expanded={expanded.has(entry.id)}
               onToggle={() => toggle(entry.id)}
               elsewhereByMarket={elsewhereByMarket}
+              sparklines={sparklines}
               now={now}
               onOpenMarket={onOpenMarket}
               {...nav}

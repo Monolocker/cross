@@ -1,0 +1,52 @@
+{
+  "id": "58157",
+  "name": "template:binaryPrice",
+  "question": "ETH above 1600 at Dec 11, 2026 08:00 UTC?",
+  "description": "perp:ETH|priceDescription:the Hyperliquid ETH perp trade (weekly)|seconds:90|threshold:1600|time:20261211-0800",
+  "status": "open",
+  "eventAt": "2026-12-11T08:00:00Z",
+  "resolvesBy": "2026-12-11T08:00:00Z",
+  "quoteToken": "USDC",
+  "venue": "skew",
+  "sides": [
+    {
+      "index": 0,
+      "label": "Yes",
+      "coin": "#581570",
+      "price": 0.193445
+    },
+    {
+      "index": 1,
+      "label": "No",
+      "coin": "#581571",
+      "price": 0.806555
+    }
+  ],
+  "volume24h": 0,
+  "price24hAgo": null,
+  "change24h": null,
+  "book": {
+    "quality": "unreliable",
+    "source": "sweep",
+    "bid": 0.00389,
+    "ask": 0.383,
+    "spread": 0.37911,
+    "checkedAt": "2026-12-04T19:26:30.111654Z"
+  },
+  "payout": "binary",
+  "parent": null,
+  "category": "price",
+  "underlying": "ETH",
+  "lookalikes": [],
+  "spec": {
+    "perp": "ETH",
+    "priceDescription": "the Hyperliquid ETH perp trade (weekly)",
+    "seconds": "90",
+    "threshold": "1600",
+    "time": "20261211-0800"
+  },
+  "deployer": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
+  "questionGroup": null,
+  "settlement": null,
+  "rules": "The market resolves to Yes if the ETH price is above 1600 at Dec 11, 2026 08:00 UTC, and otherwise resolves to No. Settlement is according to the 90-second TWAP of the Hyperliquid ETH perp trade (weekly) price ending at Dec 11, 2026 08:00 UTC. If ETH is delisted before this market settles, settlement is instead according to the ETH settlement price at delisting."
+}
