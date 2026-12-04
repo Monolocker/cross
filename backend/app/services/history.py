@@ -11,6 +11,7 @@ asyncio.to_thread; one connection per call keeps that thread-safe.
 """
 
 import asyncio
+import json
 import logging
 import sqlite3
 import time
@@ -145,6 +146,21 @@ ORDER BY observed_at
 """
 
 
+# Usable recorded prices of many markets since one moment (M2b
+# sparklines), in one query. Same usability rule as RECORDED_PRICES. The
+# ids arrive as one JSON array, so the query has two parameters however
+# many markets there are (no SQLite variable limit); the planner still
+# turns each id into a (market_id, observed_at) primary-key range seek.
+RECENT_PRICES = """
+SELECT market_id, observed_at, price FROM observations
+WHERE market_id IN (SELECT value FROM json_each(:market_ids))
+  AND observed_at >= :since
+  AND price IS NOT NULL
+  AND quality IN ('tight', 'wide')
+ORDER BY market_id, observed_at
+"""
+
+
 INSERT_OBSERVATION = """
 INSERT OR IGNORE INTO observations (
     market_id, observed_at, price, bid, ask, quality, volume_24h
@@ -190,6 +206,54 @@ def bucket_prices(rows: list[tuple[int, float]], bucket_seconds: int) -> list[Ca
         prices.append(price)
     flush()
     return candles
+
+
+def downsample_last(
+    rows: list[tuple[int, float]], since: int, until: int, points: int
+) -> list[tuple[int, float]]:
+    """Thin one market's samples to at most `points` for a sparkline (M2b).
+
+    The window [since, until] is cut into `points` equal time buckets and
+    each bucket keeps its LAST sample, stamped with that sample's own
+    time. An empty bucket is skipped, never filled in, so a recording gap
+    stays a visible gap. `rows` must be sorted by time; samples outside
+    the window are ignored.
+    """
+    span = until - since
+    if span <= 0 or points <= 0:
+        return []
+    kept: list[tuple[int, float]] = []
+    last_bucket: int | None = None
+    for observed_at, price in rows:
+        if observed_at < since or observed_at > until:
+            continue
+        # A sample exactly at `until` belongs to the last bucket.
+        bucket = min((observed_at - since) * points // span, points - 1)
+        if bucket == last_bucket:
+            kept[-1] = (observed_at, price)  # later sample wins
+        else:
+            kept.append((observed_at, price))
+            last_bucket = bucket
+    return kept
+
+
+def build_sparklines(
+    rows: list[tuple[str, int, float]], since: int, until: int, points: int
+) -> dict[str, list[tuple[int, float]]]:
+    """Group RECENT_PRICES rows by market and downsample each (M2b).
+
+    A market left with fewer than 2 points is omitted: a single dot is
+    not a trend line. `rows` must be sorted by market, then time.
+    """
+    by_market: dict[str, list[tuple[int, float]]] = {}
+    for market_id, observed_at, price in rows:
+        by_market.setdefault(market_id, []).append((observed_at, price))
+    series: dict[str, list[tuple[int, float]]] = {}
+    for market_id, samples in by_market.items():
+        thinned = downsample_last(samples, since, until, points)
+        if len(thinned) >= 2:
+            series[market_id] = thinned
+    return series
 
 
 class HistoryStore:
@@ -291,6 +355,19 @@ class HistoryStore:
         with closing(self._connect()) as connection:
             return connection.execute(
                 RECORDED_PRICES, {"market_id": market_id, "span": span_seconds}
+            ).fetchall()
+
+    def recent_prices(
+        self, market_ids: list[str], since: int
+    ) -> list[tuple[str, int, float]]:
+        """(market_id, observed_at, price) for every usable recording of
+        `market_ids` at or after `since`, by market then time. One query."""
+        if not market_ids:
+            return []
+        with closing(self._connect()) as connection:
+            return connection.execute(
+                RECENT_PRICES,
+                {"market_ids": json.dumps(market_ids), "since": since},
             ).fetchall()
 
     def file_size(self) -> int:

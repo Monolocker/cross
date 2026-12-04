@@ -44,3 +44,25 @@ class PriceHistory(BaseModel):
     candles: list[Candle]   # oldest first; empty if never traded
     fetched_at: datetime = Field(validation_alias="fetchedAt", serialization_alias="fetchedAt")
     source: HistorySource = "hyperliquid"
+
+# Sparkline ranges (M2b). Only "7d" for now; the Literal makes FastAPI
+# answer anything else with a 422 before our code runs.
+SparklineRange = Literal["7d"]
+
+
+class Sparklines(BaseModel):
+    """Downsampled side-0 price series for every live market (M2b).
+
+    Built from this app's own 5-minute recordings, never from Hyperliquid:
+    one batch for the Discover table's trend column instead of hundreds
+    of candle requests.
+    """
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    range: SparklineRange
+    points: int   # target points per series; a series may have fewer
+    fetched_at: datetime = Field(validation_alias="fetchedAt", serialization_alias="fetchedAt")
+    # market id -> [[unix seconds, side-0 price 0..1], ...], oldest first.
+    # Markets with fewer than 2 usable recordings are left out.
+    series: dict[str, list[tuple[int, float]]]

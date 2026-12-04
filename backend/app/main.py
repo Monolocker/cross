@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.deployers import DeployerStats
 from app.models.book import OrderBook
-from app.models.candle import CandleRange, PriceHistory
+from app.models.candle import CandleRange, PriceHistory, SparklineRange, Sparklines
 from app.models.costs import ExecutionEstimate, VenueCost
 from app.models.feed import Feed
 from app.models.leaderboard import Leaderboard, LeaderboardWindow
@@ -38,7 +38,7 @@ from app.models.venue import (
     VenueQuote
 )
 from app.services.analytics import deployer_stats, find_lookalikes
-from app.services.history import HistoryRecorder, HistoryStore, bucket_prices
+from app.services.history import HistoryRecorder, HistoryStore, bucket_prices, build_sparklines
 from app.services.execution import hyperliquid_cost, kalshi_cost, polymarket_cost
 from app.services.kalshi import KalshiClient, KalshiError, kalshi_levels, kalshi_quote
 from app.services.links import DuplicateLinkError, LinkStore
@@ -178,6 +178,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.books = {}    
     # (coin, range) -> (fetched_at_monotonic, PriceHistory)
     app.state.candles = {}
+    # range -> (built_at_monotonic, Sparklines)
+    app.state.sparklines = {}
     # window -> (computed_at_monotonic, WindowResult)
     app.state.leaderboard = {}
     # unified feed: each source caches itself
@@ -612,6 +614,49 @@ async def recorded_history(
         fetched_at=datetime.now(timezone.utc),
         source="recorded",
     )
+
+
+# Sparklines (M2b): one window and point count per range. 48 points over
+# 7 days is one every 3.5 hours, plenty for a 7d trend column.
+SPARKLINE_SPAN_SECONDS: dict[SparklineRange, int] = {"7d": 7 * 86400}
+SPARKLINE_POINTS = 48
+# Recordings arrive every 5 minutes, so a fresher cache would show nothing new.
+SPARKLINES_TTL_SECONDS = 300.0
+
+
+@app.get("/sparklines")
+async def sparklines(
+    spark_range: SparklineRange = Query(default="7d", alias="range"),
+) -> Sparklines:
+    """A downsampled price series for every live market, in one response.
+
+    Read only from this app's own 5-minute recordings (21), so the
+    Discover table's ~320 trend lines cost no Hyperliquid request beyond
+    the shared, cached snapshot that says which markets are live. Unlike
+    recorded_history, the window ends NOW, not at the last recording:
+    a trend line on a live list should end at the present.
+    """
+    cache: dict[str, tuple[float, Sparklines]] = app.state.sparklines
+    cached = cache.get(spark_range)
+    now_mono = time.monotonic()
+    if cached is not None and now_mono - cached[0] < SPARKLINES_TTL_SECONDS:
+        return cached[1]
+
+    snapshot = await get_snapshot()
+    live_ids = sorted(snapshot.raw_by_id)
+    until = int(time.time())
+    since = until - SPARKLINE_SPAN_SECONDS[spark_range]
+    store: HistoryStore = app.state.history_store
+    rows = await asyncio.to_thread(store.recent_prices, live_ids, since)
+    result = Sparklines(
+        range=spark_range,
+        points=SPARKLINE_POINTS,
+        # The window's own end, so fetchedAt and the series agree.
+        fetched_at=datetime.fromtimestamp(until, tz=timezone.utc),
+        series=build_sparklines(rows, since, until, SPARKLINE_POINTS),
+    )
+    cache[spark_range] = (now_mono, result)
+    return result
 
 
 @app.get("/deployers")
