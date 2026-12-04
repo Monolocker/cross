@@ -159,6 +159,15 @@ class OutcomeMarket(BaseModel):
     # None for markets that are not about an asset's price.
     underlying: str | None = None
 
+    # The sport and competition a sports market is about: the spec's
+    # "sport" and "competition", from the outcome or its question (a
+    # tournament winner or question member carries them only on its
+    # question). Passed through as Hyperliquid writes them, e.g.
+    # "Football" or "football", "NFL", "Spanish La Liga"; casing varies.
+    # None when the spec has no such key.
+    sport: str | None = None
+    competition: str | None = None
+
     # Same-titled markets whose rules differ. Filled in by the snapshot
     # after normalization; empty when there are none.
     lookalikes: list[Lookalike] = Field(default_factory=list)

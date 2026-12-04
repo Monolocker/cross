@@ -650,6 +650,11 @@ def normalize_outcome(
         # From the merged spec, so a priceBucket outcome ("index:1") gets
         # its question's underlying.
         underlying=values.get("perp") or values.get("underlying") or None,
+        # Also from the merged spec: a tournament winner or question
+        # member has sport/competition only on its question. parse_spec
+        # has already trimmed them; no remapping of casing or names.
+        sport=values.get("sport") or None,
+        competition=values.get("competition") or None,
     )
 
 
