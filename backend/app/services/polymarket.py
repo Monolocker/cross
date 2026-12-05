@@ -159,6 +159,20 @@ def yes_token_id(raw_market: dict[str, Any]) -> str | None:
     return str(tokens[0]) if tokens else None
 
 
+def no_token_id(raw_market: dict[str, Any]) -> str | None:
+    """The CLOB token id of the market's SECOND outcome: in a binary
+    market it pays exactly when the first does not. None if missing."""
+    tokens = _decode_list(raw_market.get("clobTokenIds"))
+    return str(tokens[1]) if len(tokens) > 1 else None
+
+
+def is_yes_no_market(raw_market: dict[str, Any]) -> bool:
+    """True when the outcomes are literally ["Yes", "No"] (any case),
+    so the second token is the plain negation of the first."""
+    outcomes = [str(o).strip().lower() for o in _decode_list(raw_market.get("outcomes"))]
+    return outcomes == ["yes", "no"]
+
+
 def polymarket_levels(raw_book: dict[str, Any]) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
     """(asks, bids) as (price, size) pairs, sorted BEST FIRST:
     asks ascending, bids descending. Malformed levels are skipped."""

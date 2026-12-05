@@ -195,12 +195,16 @@ def _time(value: Any) -> datetime | None:
     except ValueError:
         return None
 
-def kalshi_levels(book: dict[str, Any]) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
-    """(Yes asks, Yes bids) as (price, size) pairs, sorted BEST FIRST.
+def kalshi_levels(
+    book: dict[str, Any], side: int = 0
+) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+    """(asks, bids) for one side as (price, size) pairs, sorted BEST FIRST.
 
-    Yes bids come straight from "yes_dollars". Yes asks are derived
-    from No bids: buying Yes at 1 - p matches someone bidding p for No
-    (the same merged-book idea as Hyperliquid's two sides, 18.3b).
+    Side 0 is Yes, side 1 is No. A side's bids come straight from its
+    own list ("yes_dollars" / "no_dollars"). Its asks are derived from
+    the OTHER side's bids: buying Yes at 1 - p matches someone bidding
+    p for No, and buying No at 1 - p matches a Yes bid at p (the same
+    merged-book idea as Hyperliquid's two sides, 18.3b).
     """
 
     def parse(levels: Any) -> list[tuple[float, float]]:
@@ -214,9 +218,10 @@ def kalshi_levels(book: dict[str, Any]) -> tuple[list[tuple[float, float]], list
                 parsed.append((price, size))
         return parsed
 
-    bids = sorted(parse(book.get("yes_dollars")), reverse=True)
+    own, other = ("yes_dollars", "no_dollars") if side == 0 else ("no_dollars", "yes_dollars")
+    bids = sorted(parse(book.get(own)), reverse=True)
     # round(): 1 - 0.74 is 0.26000000000000001 in binary floating point.
-    asks = sorted((round(1 - price, 6), size) for price, size in parse(book.get("no_dollars")))
+    asks = sorted((round(1 - price, 6), size) for price, size in parse(book.get(other)))
     return asks, bids
 
 
