@@ -45,6 +45,8 @@ from app.services.links import DuplicateLinkError, LinkStore
 from app.services.polymarket import (
     PolymarketClient, 
     PolymarketError,
+    is_yes_no_market,
+    no_token_id,
     polymarket_levels,
     polymarket_quote,
     yes_token_id,
@@ -768,12 +770,24 @@ HL_FEES_TTL = 3600.0
 KALSHI_SERIES_TTL = 24 * 3600.0
 EMPTY_ADDRESS = "0x" + "0" * 40  # no history: userFees returns BASE rates
 
-EXECUTION_ASSUMPTIONS = [
-    "Buying the outcome's Yes side by crossing the book now (taker orders).",
-    "Each venue's base fee rate; your own tier or discounts may be lower.",
-    "Books as of the times shown; prices can move before an order arrives.",
-    "Prices and fees in dollars per $1 contract.",
-]
+SIDE_NAMES = ("Yes", "No")  # index = the `side` query parameter
+
+
+def execution_assumptions(side: int) -> list[str]:
+    """What every estimate assumes, naming the side actually priced."""
+    return [
+        f"Buying the outcome's {SIDE_NAMES[side]} side by crossing the book now (taker orders).",
+        "Each venue's base fee rate; your own tier or discounts may be lower.",
+        "Books as of the times shown; prices can move before an order arrives.",
+        "Prices and fees in dollars per $1 contract.",
+    ]
+
+NO_SIDE_UNAVAILABLE = "No-side estimates not available for this venue yet"
+
+
+class SideUnavailable(Exception):
+    """This venue cannot honestly price the requested side; the
+    estimate shows an error row for it instead of failing."""
 
 
 async def cached_input[T](key: tuple, ttl: float, fetch: Callable[[], Awaitable[T]]) -> T:
@@ -796,8 +810,11 @@ async def cached_input[T](key: tuple, ttl: float, fetch: Callable[[], Awaitable[
     return value
 
 
-async def hyperliquid_execution(market: OutcomeMarket, raw: dict, size: float) -> VenueCost:
-    book = await market_book(market.id, 0)
+async def hyperliquid_execution(
+    market: OutcomeMarket, raw: dict, size: float, side: int = 0
+) -> VenueCost:
+    # The two sides are separate merged books: #<10*id> and #<10*id+1>.
+    book = await market_book(market.id, side)
     client: HyperliquidClient = app.state.hyperliquid
     fees = await cached_input(
         ("hyperliquid", "userFees"), HL_FEES_TTL, lambda: client.fetch_user_fees(EMPTY_ADDRESS)
@@ -817,7 +834,7 @@ async def hyperliquid_execution(market: OutcomeMarket, raw: dict, size: float) -
     )
 
 
-async def polymarket_execution(link: VenueLink, size: float) -> VenueCost:
+async def polymarket_execution(link: VenueLink, size: float, side: int = 0) -> VenueCost:
     client: PolymarketClient = app.state.polymarket
     raw = await cached_input(
         ("polymarket", "market", link.external_id),
@@ -826,9 +843,19 @@ async def polymarket_execution(link: VenueLink, size: float) -> VenueCost:
     )
     if raw is None:
         raise PolymarketError("Market no longer listed on Polymarket")
-    token = yes_token_id(raw)
-    if token is None:
-        raise PolymarketError("Market has no order-book token")
+    if side == 0:
+        token = yes_token_id(raw)
+        if token is None:
+            raise PolymarketError("Market has no order-book token")
+    else:
+        # The second token always pays when the first does not, but it
+        # only means "our outcome's No" when the link is identical, or
+        # when the market is literally Yes/No. A comparable link to a
+        # market with named outcomes (team A vs team B) may differ from
+        # our No at the edges in ways the link's note does not cover.
+        token = no_token_id(raw)
+        if token is None or (link.match_level == "comparable" and not is_yes_no_market(raw)):
+            raise SideUnavailable(NO_SIDE_UNAVAILABLE)
     book = await cached_input(
         ("polymarket", "book", token), BOOK_INPUT_TTL, lambda: client.fetch_book(token)
     )
@@ -853,7 +880,7 @@ async def polymarket_execution(link: VenueLink, size: float) -> VenueCost:
     )
 
 
-async def kalshi_execution(link: VenueLink, size: float) -> VenueCost:
+async def kalshi_execution(link: VenueLink, size: float, side: int = 0) -> VenueCost:
     client: KalshiClient = app.state.kalshi
     raw = await cached_input(
         ("kalshi", "market", link.external_id),
@@ -867,7 +894,8 @@ async def kalshi_execution(link: VenueLink, size: float) -> VenueCost:
         BOOK_INPUT_TTL,
         lambda: client.fetch_orderbook(link.external_id),
     )
-    asks, bids = kalshi_levels(book)
+    # One cached book serves both sides: it lists Yes AND No bids.
+    asks, bids = kalshi_levels(book, side)
     # A Kalshi ticker starts with its series: KXEPLGAME-26NOV08IPSBOU-TIE.
     series_ticker = link.external_id.split("-")[0]
     series = await cached_input(
@@ -893,10 +921,24 @@ async def kalshi_execution(link: VenueLink, size: float) -> VenueCost:
 async def market_execution(
     market_id: str,
     size: float = Query(gt=0, le=1_000_000),
+    side: int = Query(default=0, ge=0, le=1),
 ) -> ExecutionEstimate:
     """What buying `size` contracts would cost on Hyperliquid and on
     every confirmed link (Milestone 22.4). One venue failing only marks
-    its own row with an error."""
+    its own row with an error.
+
+    `side` picks what is bought: 0 = the outcome's Yes (default), 1 = No.
+    What side 1 means per venue:
+      - Hyperliquid: the outcome's second token, walked on its own
+        merged book (coin #<10*id+1>). Fees as for side 0.
+      - Polymarket: the market's second CLOB token. Only priced when the
+        link is identical or the market's outcomes are literally Yes/No;
+        otherwise (or with no second token) the row carries an error.
+      - Kalshi: the market's No contract. Asks come from Yes bids at
+        1 - price, bids from the No bids; same fee model as Yes.
+    Input caches are keyed per source book (Hyperliquid coin, Polymarket
+    token), so the two sides never share a cached book; Kalshi's one
+    book holds both sides."""
     snapshot = await get_snapshot()
     market = next((m for m in snapshot.markets if m.id == market_id), None)
     if market is None:
@@ -904,7 +946,9 @@ async def market_execution(
 
     venues: list[VenueCost] = []
     try:
-        venues.append(await hyperliquid_execution(market, snapshot.raw_by_id[market_id], size))
+        venues.append(
+            await hyperliquid_execution(market, snapshot.raw_by_id[market_id], size, side)
+        )
     except (HyperliquidError, HTTPException, KeyError, ValueError) as exc:
         venues.append(VenueCost(venue="hyperliquid", external_id=None, title=market.question,
                                 match_level=None, error=str(getattr(exc, "detail", exc))))
@@ -913,16 +957,17 @@ async def market_execution(
     for link in await asyncio.to_thread(store.links_for_market, market_id):
         estimate = polymarket_execution if link.venue == "polymarket" else kalshi_execution
         try:
-            venues.append(await estimate(link, size))
-        except (PolymarketError, KalshiError, KeyError, ValueError) as exc:
+            venues.append(await estimate(link, size, side))
+        except (PolymarketError, KalshiError, SideUnavailable, KeyError, ValueError) as exc:
             venues.append(VenueCost(venue=link.venue, external_id=link.external_id, title="",
                                     match_level=link.match_level, error=str(exc)))
 
     return ExecutionEstimate(
         market_id=market_id,
         size=size,
+        side=side,
         settles_at=market.event_at or market.resolves_by,
-        assumptions=EXECUTION_ASSUMPTIONS,
+        assumptions=execution_assumptions(side),
         venues=venues,
     )
 

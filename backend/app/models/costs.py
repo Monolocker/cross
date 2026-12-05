@@ -11,8 +11,9 @@ ExecutionVenue = Literal["hyperliquid", "polymarket", "kalshi"]
 
 
 class VenueCost(BaseModel):
-    """Buying `size` contracts of this outcome's Yes side on one venue,
-    by crossing the book now (taker), at the venue's base fee rate."""
+    """Buying `size` contracts of one side of this outcome (the
+    estimate's `side`: 0 = Yes, 1 = No) on one venue, by crossing the
+    book now (taker), at the venue's base fee rate."""
 
     model_config = ConfigDict(populate_by_name=True)
 
@@ -66,6 +67,7 @@ class ExecutionEstimate(BaseModel):
 
     market_id: str = Field(validation_alias="marketId", serialization_alias="marketId")
     size: float
+    side: int = 0  # 0 = the outcome's Yes side, 1 = its No side
     settles_at: datetime | None = Field(  # holding period end
         validation_alias="settlesAt", serialization_alias="settlesAt"
     )
