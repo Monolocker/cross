@@ -286,13 +286,13 @@ export function useDeleteLink() {
 // without asking three venues more often than their books can change.
 const EXECUTION_MS = 15_000
 
-export function useExecution(marketId: string, size: number | null) {
+export function useExecution(marketId: string, size: number | null, side: 0 | 1 = 0) {
     return useQuery({
-        queryKey: ['markets', 'execution', marketId, size] as const,
+        queryKey: ['markets', 'execution', marketId, size, side] as const,
         queryFn:
             size === null
                 ? skipToken
-                : ({ signal }) => fetchExecution(marketId, size, signal),
+                : ({ signal }) => fetchExecution(marketId, size, signal, side),
         staleTime: EXECUTION_MS,
         refetchInterval: EXECUTION_MS,
         // While a NEW size loads, keep showing the previous size's table

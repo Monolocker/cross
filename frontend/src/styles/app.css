@@ -832,6 +832,13 @@
     background: var(--up-soft);
     color: var(--up-text);
   }
+
+  /* M3b: No is selectable too. M4 moves the ticket to Tailwind. */
+  .outcome--active.outcome--no {
+    border-color: var(--down);
+    background: var(--down-soft);
+    color: var(--down-text);
+  }
   
   .outcome-label {
     display: block;

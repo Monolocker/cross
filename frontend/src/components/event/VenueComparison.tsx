@@ -17,6 +17,7 @@ import { formatMoney, formatTime } from '../../utils/format'
 import LinkTypeBadge from '../market/LinkTypeBadge'
 import VenueBadge from '../market/VenueBadge'
 import { firstSentence } from './eventText'
+import { isUnavailableRow } from './venueRows'
 
 const QUICK_SIZES = [100, 500, 1000, 5000]
 const COLUMNS = 10
@@ -107,7 +108,9 @@ function VenueRow({ cost, size, note, isCheapest }: VenueRowProps) {
         <TableCell>
           <VenueName cost={cost} note={note} isCheapest={false} />
         </TableCell>
-        <TableCell colSpan={COLUMNS - 1} className="text-sm text-down-text">
+        {/* A venue that does not price this side is muted; a request
+            that failed reads as an error. */}
+        <TableCell colSpan={COLUMNS - 1} className={cn('text-sm', isUnavailableRow(cost) ? 'text-fg-3' : 'text-down-text')}>
           {cost.error}
         </TableCell>
       </TableRow>
@@ -173,6 +176,8 @@ interface VenueComparisonProps {
   execution: ReturnType<typeof useExecution>
   // Each confirmed link's note, by venue ("" for identical links).
   notes: Map<ExecutionVenue, string>
+  // The side being priced, as the ticket has it (M3b): 0 Yes, 1 No.
+  side: 0 | 1
 }
 
 const HEADS: { label: string; numeric: boolean }[] = [
@@ -190,8 +195,8 @@ const HEADS: { label: string; numeric: boolean }[] = [
 // "Compare venues" (redesign of 22.4's "Cost to buy"): what buying the
 // chosen size costs on Hyperliquid and every confirmed link, all fees
 // included, with the cheapest complete fill outlined.
-function VenueComparison({ market, sizeText, onSizeText, size, execution, notes }: VenueComparisonProps) {
-  const sideLabel = market.sides[0]?.label ?? 'Yes'
+function VenueComparison({ market, sizeText, onSizeText, size, execution, notes, side }: VenueComparisonProps) {
+  const sideLabel = market.sides[side]?.label ?? (side === 0 ? 'Yes' : 'No')
 
   let summary: string | null = null
   let body
@@ -265,7 +270,7 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes 
           <p className="text-sm text-fg-3">All-in cost to buy {sideLabel} at current books, every fee included</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="up">Buy {sideLabel}</Badge>
+          <Badge variant={side === 0 ? 'up' : 'down'}>Buy {sideLabel}</Badge>
           <SegmentedControl
             aria-label="Quick sizes"
             value={preset === undefined ? '' : String(preset)}
@@ -298,7 +303,7 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes 
       <div className={summary !== null ? 'pt-2' : undefined}>{body}</div>
 
       <p className="border-t border-line px-4 py-3 text-sm text-fg-3">
-        {execution.data?.assumptions.join(' ') ?? 'Buying the Yes side by crossing each book now, at base fee rates.'}
+        {execution.data?.assumptions.join(' ') ?? `Buying the ${sideLabel} side by crossing each book now, at base fee rates.`}
         {settlesAt !== null && ` Capital is held until settlement: ${formatTime(settlesAt)?.utc}.`} Polymarket and Kalshi orders
         are placed on their own sites for now.
       </p>

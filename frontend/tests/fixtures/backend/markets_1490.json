@@ -1,0 +1,70 @@
+{
+  "id": "1490",
+  "name": "template:sportsTournamentParticipant",
+  "question": "Seattle Seahawks \u2014 2027 USA National Football League (NFL) winner",
+  "description": "participant:Seattle Seahawks",
+  "status": "open",
+  "eventAt": null,
+  "resolvesBy": "2027-02-21T12:00:00Z",
+  "quoteToken": "USDC",
+  "venue": "out",
+  "sides": [
+    {
+      "index": 0,
+      "label": "Yes",
+      "coin": "#14900",
+      "price": 0.025995
+    },
+    {
+      "index": 1,
+      "label": "No",
+      "coin": "#14901",
+      "price": 0.974005
+    }
+  ],
+  "volume24h": 0,
+  "price24hAgo": 0.02262,
+  "change24h": 0.003375,
+  "book": {
+    "quality": "tight",
+    "source": "sweep",
+    "bid": 0.02599,
+    "ask": 0.026,
+    "spread": 1e-05,
+    "checkedAt": "2026-12-04T21:35:16.712698Z"
+  },
+  "payout": "binary",
+  "parent": {
+    "id": "200",
+    "title": "2027 USA National Football League (NFL) winner",
+    "role": "named",
+    "outcomeLabel": "Seattle Seahawks"
+  },
+  "category": "sports",
+  "underlying": null,
+  "sport": "football",
+  "competition": "USA National Football League (NFL)",
+  "lookalikes": [],
+  "spec": {
+    "participant": "Seattle Seahawks"
+  },
+  "deployer": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+  "questionGroup": {
+    "questionId": "200",
+    "name": "template:sportsTournamentWinner",
+    "description": "competition:USA National Football League (NFL)|officialSource:USA National Football League (NFL)|resolutionDeadline:20270221-1200|season:2027|sport:football",
+    "isFallback": false,
+    "siblingIds": [
+      "1487",
+      "1488",
+      "1489",
+      "1491",
+      "1492",
+      "1486"
+    ],
+    "title": "2027 USA National Football League (NFL) winner",
+    "rules": "This football market has one named outcome per listed participant in the 2027 USA National Football League (NFL) (the \"Tournament\") plus the fallback. Exactly one outcome resolves to Yes; every other outcome resolves to No. The Tournament Result is the final result of the Tournament, including every contest, period, and tiebreak procedure that USA National Football League (NFL) treats as part of the Tournament, as determined under the source rules below. A named outcome resolves to Yes if the Tournament Result names the corresponding participant the sole winner. A named outcome resolves to No once USA National Football League (NFL)'s record shows that the corresponding participant can no longer win the Tournament under its rules, including upon elimination from the Tournament. A named outcome that has resolved to No is final and is not affected by any later change in USA National Football League (NFL)'s record, including reinstatement of the corresponding participant. If any part of the Tournament is postponed, delayed, suspended, or rescheduled, the Tournament as ultimately completed applies if completed by Feb 21, 2027 12:00 UTC. If USA National Football League (NFL) names a listed participant whose outcome has not already resolved to No the sole winner without a completed Tournament, including but not limited to a decision following abandonment, walkover, forfeit, disqualification, or withdrawal, that participant's outcome resolves to Yes. The fallback resolves to Yes and every named outcome not already resolved resolves to No if the Tournament Result records no winner, names co-winners, names anyone other than a listed participant the winner, names a participant whose outcome has already resolved to No, or is not established by Feb 21, 2027 12:00 UTC. The fallback resolves to Yes via a named outcome called No winner that is registered after every other named outcome has resolved to No. A result or status is established when USA National Football League (NFL) publishes it or, failing that by Feb 21, 2027 12:00 UTC, when a clear consensus of independent reputable reporting available by that deadline supports it; otherwise it is not established. The Tournament Result is fixed as USA National Football League (NFL)'s record stands one hour after USA National Football League (NFL) first publishes on any official channel the final result of the Tournament or a winner by decision, or at Feb 21, 2027 12:00 UTC if earlier or if it rests on reporting; later appeals, corrections, reversals, or reassignments do not change it. This market is not sponsored by, endorsed by, or affiliated with USA National Football League (NFL) or any competition, league, governing body, organizer, team, club, participant, or other person or entity referenced in this market. All names and trademarks are the property of the respective rights holders and are descriptive only."
+  },
+  "settlement": null,
+  "rules": "This outcome resolves to Yes if Seattle Seahawks is named the sole winner of the Tournament under the parent question's rules, and resolves to No once the parent question's rules show that Seattle Seahawks can no longer win the Tournament or that the fallback conditions apply."
+}

@@ -21,6 +21,12 @@ interface TradePanelProps {
   cheapest: VenueCost | null
   loading: boolean
   onOpenPortfolio: () => void
+  // The side the estimate prices (0 Yes, 1 No) and the switch between
+  // them (M3b). The Yes/No pair are buttons now.
+  side: 0 | 1
+  onSide: (side: 0 | 1) => void
+  // "Buffalo Bills", for an outcome of a multi-outcome question.
+  outcomeName: string | null
 }
 
 // The Event page's ticket column (redesign). It shares the size with
@@ -38,9 +44,13 @@ function TradePanel({
   cheapest,
   loading,
   onOpenPortfolio,
+  side,
+  onSide,
+  outcomeName,
 }: TradePanelProps) {
   const first = market.sides[0] ?? null
   const second = market.sides[1] ?? null
+  const chosen = market.sides[side] ?? first
   const asProbability = pricesAreProbabilities(market)
   const hl = hyperliquid !== null && hyperliquid.error === null ? hyperliquid : null
   const hlAllIn = hl !== null ? allInCost(hl) : null
@@ -71,18 +81,34 @@ function TradePanel({
         </span>
       </div>
 
-      <div className="outcome-pair">
+      {outcomeName !== null && (
+        <p className="mt-4 truncate text-base font-semibold text-fg" title={market.question}>
+          {outcomeName}
+        </p>
+      )}
+
+      <div className="outcome-pair" role="group" aria-label="Side to buy">
         {first !== null && (
-          <div className="outcome outcome--yes outcome--active">
+          <button
+            type="button"
+            aria-pressed={side === 0}
+            onClick={() => onSide(0)}
+            className={`outcome outcome--yes${side === 0 ? ' outcome--active' : ''} cursor-pointer text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+          >
             <span className="outcome-label">{first.label}</span>
             <span className="outcome-price">{formatPrice(first.price)}</span>
-          </div>
+          </button>
         )}
         {second !== null && (
-          <div className="outcome" title={`Cost estimates cover ${first?.label ?? 'the first side'} for now`}>
+          <button
+            type="button"
+            aria-pressed={side === 1}
+            onClick={() => onSide(1)}
+            className={`outcome outcome--no${side === 1 ? ' outcome--active' : ''} cursor-pointer text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+          >
             <span className="outcome-label">{second.label}</span>
             <span className="outcome-price">{formatPrice(second.price)}</span>
-          </div>
+          </button>
         )}
       </div>
 
@@ -121,7 +147,7 @@ function TradePanel({
                 <dd>{formatMoney(hl.feeIfWins)}</dd>
               </div>
               <div>
-                <dt>Pays if {first?.label ?? 'it'} wins</dt>
+                <dt>Pays if {chosen?.label ?? 'it'} wins</dt>
                 <dd className="up">{formatMoney(hl.filled)}</dd>
               </div>
               <div>

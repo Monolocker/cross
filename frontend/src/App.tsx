@@ -10,6 +10,7 @@ import AccountPage from "./components/AccountPage"
 import DeployerDirectory from "./components/DeployerDirectory"
 import DiscoverPage from "./components/discover/DiscoverPage"
 import EventPage from "./components/event/EventPage"
+import { questionOutcomes } from "./components/event/outcomes"
 import LeaderboardPage from "./components/LeaderboardPage"
 import SettingsPage from "./components/SettingsPage"
 import AppHeader from "./components/shell/AppHeader"
@@ -151,6 +152,15 @@ function App() {
     window.scrollTo({ top: 0 })
   }
 
+  // Another outcome of the same question becomes the Event page's (M3b
+  // decision 1): a selection, not a navigation, so the URL is replaced
+  // (a copied link opens it, Back still leaves the page) and the page
+  // does not scroll.
+  function pickOutcome(marketId: string) {
+    setSelectedMarketId(marketId)
+    window.history.replaceState(null, "", marketHref(marketId))
+  }
+
   // Trader dashboard navigation (26.3). Opening or leaving a dashboard
   // adds a history entry (pushState), so Back returns to where you were;
   // changing its window only rewrites the current entry (replaceState).
@@ -229,7 +239,9 @@ function App() {
   } else if (selectedMarketId !== null && selectedMarket !== null) {
     page = (
       <EventPage
-        key={selectedMarket.id}
+        // One page per question (M3b): picking another outcome keeps the
+        // page, its chart toggles and the scroll position.
+        key={selectedMarket.parent !== null ? `q:${selectedMarket.parent.id}` : selectedMarket.id}
         market={selectedMarket}
         detail={detail}
         detailError={detailError}
@@ -243,6 +255,8 @@ function App() {
           handleView("discover", next)
         }}
         onSelectMarket={openMarket}
+        outcomes={questionOutcomes(markets, selectedMarket)}
+        onPickOutcome={pickOutcome}
         onOpenPortfolio={() => handleView("portfolio")}
       />
     )

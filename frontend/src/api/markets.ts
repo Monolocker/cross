@@ -135,13 +135,16 @@ export async function fetchMarketDetail(
   )
 }
 
+// side 1 prices buying the second side ("No"); side 0 (the default)
+// sends no parameter, so the request is the one it always was (M3b).
 export async function fetchExecution(
   marketId: string,
   size: number,
   signal?: AbortSignal,
+  side: 0 | 1 = 0,
 ): Promise<ExecutionEstimate> {
   return requestJson<ExecutionEstimate>(
-    `/markets/${encodeURIComponent(marketId)}/execution?size=${size}`,
+    `/markets/${encodeURIComponent(marketId)}/execution?size=${size}${side === 1 ? '&side=1' : ''}`,
     `execution costs for market ${marketId}`,
     signal,
   )

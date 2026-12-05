@@ -1,0 +1,35 @@
+{
+  "marketId": "1486",
+  "size": 500,
+  "settlesAt": "2027-02-21T12:00:00Z",
+  "assumptions": [
+    "Buying the outcome's Yes side by crossing the book now (taker orders).",
+    "Each venue's base fee rate; your own tier or discounts may be lower.",
+    "Books as of the times shown; prices can move before an order arrives.",
+    "Prices and fees in dollars per $1 contract."
+  ],
+  "venues": [
+    {
+      "venue": "hyperliquid",
+      "externalId": null,
+      "title": "Fallback \u2014 2027 USA National Football League (NFL) winner",
+      "matchLevel": null,
+      "filled": 0,
+      "unfilled": 500,
+      "bestAsk": null,
+      "mid": null,
+      "averagePrice": null,
+      "slippage": null,
+      "feeNow": 0,
+      "feeIfWins": 0,
+      "costPerContract": null,
+      "breakEven": null,
+      "feeBasis": "No fee to open; 14 bps on the payout at settlement, only if it wins (base 7 bps x2 for deployerFeeScale 1) (base tier)",
+      "warnings": [
+        "Book too thin: only 0 of 500 contracts available at any price"
+      ],
+      "bookTime": "2026-12-04T21:39:51.904000Z",
+      "error": null
+    }
+  ]
+}

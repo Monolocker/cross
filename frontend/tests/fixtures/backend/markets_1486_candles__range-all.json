@@ -1,0 +1,9 @@
+{
+  "marketId": "1486",
+  "coin": "#14860",
+  "range": "all",
+  "interval": "1d",
+  "candles": [],
+  "fetchedAt": "2026-12-04T21:40:01.430002Z",
+  "source": "hyperliquid"
+}

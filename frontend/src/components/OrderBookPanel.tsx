@@ -10,7 +10,7 @@ import { subscribeToOrderBook, type SocketStatus } from '../api/hlSocket'
 import { fetchOrderBook } from '../api/markets'
 import type { BookLevel, OrderBook } from '../types/book'
 import type { OutcomeSide } from '../types/market'
-import { formatPrecisePrice } from '../utils/format'
+import { FINEST_UNIT, GROUPING_UNITS, formatGroupedPrice, groupLevels, type GroupingUnit } from './bookGrouping'
 import LiveBadge from './market/LiveBadge'
 
 // Running total of size from the best price outward: how many contracts
@@ -37,6 +37,8 @@ interface BookSideTableProps {
   // Largest cumulative size on EITHER side, so both tables share one
   // scale and an imbalance (1k bid vs 16k ask) is visible at a glance.
   maxTotal: number
+  // The price grouping the levels were merged into, for the price format.
+  unit: GroupingUnit
 }
 
 // The four columns, mirrored so both prices meet in the middle: bids
@@ -45,7 +47,7 @@ const BID_COLUMNS = ['total', 'size', 'orders', 'price'] as const
 const ASK_COLUMNS = ['price', 'orders', 'size', 'total'] as const
 const COLUMN_LABEL = { price: 'Price', size: 'Size', orders: 'Orders', total: 'Total' }
 
-function BookSideTable({ label, levels, side, maxTotal }: BookSideTableProps) {
+function BookSideTable({ label, levels, side, maxTotal, unit }: BookSideTableProps) {
   const totals = cumulativeSizes(levels)
   const columns = side === 'bid' ? BID_COLUMNS : ASK_COLUMNS
 
@@ -77,7 +79,7 @@ function BookSideTable({ label, levels, side, maxTotal }: BookSideTableProps) {
           // row background sized from data, drawn by the class below.
           const style = { '--depth': `${depth}%` } as CSSProperties
           const cells = {
-            price: formatPrecisePrice(level.price),
+            price: formatGroupedPrice(level.price, unit),
             size: sizeFormat.format(level.size),
             orders: String(level.orders),
             total: sizeFormat.format(total),
@@ -125,7 +127,19 @@ interface OrderBookBodyProps {
   side: OutcomeSide | null
   isSettled: boolean
   // The Yes/No switch, drawn in the panel header beside the live badge.
-  sideSwitch: ReactNode
+  sideSwitch?: ReactNode
+  // Inside an Event page outcome row (M3b): no panel title, the live
+  // badge on a thin strip of its own.
+  embedded?: boolean
+  // Price grouping in cents, held by the parent so it survives a side switch.
+  unit: GroupingUnit
+  onUnitChange: (unit: GroupingUnit) => void
+}
+
+// The price grouping switch: 0.001¢ is the book as sent, coarser units
+// merge levels (bids round down, asks up).
+function GroupingSwitch({ unit, onUnitChange }: { unit: GroupingUnit; onUnitChange: (unit: GroupingUnit) => void }) {
+  return <SegmentedControl aria-label="Price grouping" value={unit} options={GROUPING_UNITS} onValueChange={onUnitChange} />
 }
 
 // Everything that belongs to ONE (market, side) book: its data, its
@@ -133,7 +147,16 @@ interface OrderBookBodyProps {
 // side, so switching sides mounts a brand-new OrderBookBody whose state
 // starts empty, instead of an effect resetting old state (the source of
 // the two set-state-in-effect lint warnings, Milestone 18.7).
-function OrderBookBody({ marketId, sideIndex, side, isSettled, sideSwitch }: OrderBookBodyProps) {
+function OrderBookBody({
+  marketId,
+  sideIndex,
+  side,
+  isSettled,
+  sideSwitch,
+  embedded = false,
+  unit,
+  onUnitChange,
+}: OrderBookBodyProps) {
   const [book, setBook] = useState<OrderBook | null>(null)
   const [bookSource, setBookSource] = useState<BookSource | null>(null)
   const [socketStatus, setSocketStatus] = useState<SocketStatus | 'idle'>('idle')
@@ -199,7 +222,19 @@ function OrderBookBody({ marketId, sideIndex, side, isSettled, sideSwitch }: Ord
     return unsubscribe
   }, [coin, sideIndex, isSettled])
 
-  const header = (
+  const header = embedded ? (
+    !isSettled && (
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line-soft px-4 py-1.5">
+        <LiveBadge
+          socketStatus={socketStatus}
+          attempt={reconnectAttempt}
+          bookSource={bookSource}
+          updatedAt={book?.fetchedAt ?? null}
+        />
+        <GroupingSwitch unit={unit} onUnitChange={onUnitChange} />
+      </div>
+    )
+  ) : (
     <PanelHeader>
       <div className="flex min-w-0 items-center gap-4">
         <PanelTitle>Order book</PanelTitle>
@@ -212,7 +247,10 @@ function OrderBookBody({ marketId, sideIndex, side, isSettled, sideSwitch }: Ord
           />
         )}
       </div>
-      {sideSwitch}
+      <div className="flex flex-wrap items-center gap-2">
+        {!isSettled && <GroupingSwitch unit={unit} onUnitChange={onUnitChange} />}
+        {sideSwitch}
+      </div>
     </PanelHeader>
   )
 
@@ -250,8 +288,10 @@ function OrderBookBody({ marketId, sideIndex, side, isSettled, sideSwitch }: Ord
     )
   }
 
-  const bidTotals = cumulativeSizes(book.bids)
-  const askTotals = cumulativeSizes(book.asks)
+  const bids = groupLevels(book.bids, 'bid', unit)
+  const asks = groupLevels(book.asks, 'ask', unit)
+  const bidTotals = cumulativeSizes(bids)
+  const askTotals = cumulativeSizes(asks)
   const maxTotal = Math.max(bidTotals.at(-1) ?? 0, askTotals.at(-1) ?? 0)
   const sideLabel = side?.label ?? 'side'
 
@@ -262,13 +302,20 @@ function OrderBookBody({ marketId, sideIndex, side, isSettled, sideSwitch }: Ord
           stale rule), and the badge says how old it is. */}
       <div className={cn('transition-opacity duration-100', isReconnecting && 'opacity-80')}>
         <div className="grid grid-cols-3 divide-x divide-line border-b border-line">
-          <Stat size="md" className="px-4 py-3" label="Best bid" value={formatPrecisePrice(book.bestBid)} />
-          <Stat size="md" className="px-4 py-3" label="Best ask" value={formatPrecisePrice(book.bestAsk)} />
-          <Stat size="md" className="px-4 py-3" label="Spread" value={formatPrecisePrice(book.spread)} />
+          <Stat size="md" className="px-4 py-3" label="Best bid" value={formatGroupedPrice(book.bestBid, FINEST_UNIT)} />
+          <Stat size="md" className="px-4 py-3" label="Best ask" value={formatGroupedPrice(book.bestAsk, FINEST_UNIT)} />
+          <Stat size="md" className="px-4 py-3" label="Spread" value={formatGroupedPrice(book.spread, FINEST_UNIT)} />
         </div>
+        {/* Each table sits in a cell that stretches (so the divider runs the
+            full height) while the table keeps its own height: a side with
+            fewer levels keeps normal rows instead of stretched ones. */}
         <div className="grid grid-cols-2 divide-x divide-line">
-          <BookSideTable label={`Bids (buy ${sideLabel})`} levels={book.bids} side="bid" maxTotal={maxTotal} />
-          <BookSideTable label={`Asks (sell ${sideLabel})`} levels={book.asks} side="ask" maxTotal={maxTotal} />
+          <div>
+            <BookSideTable label={`Bids (buy ${sideLabel})`} levels={bids} side="bid" maxTotal={maxTotal} unit={unit} />
+          </div>
+          <div>
+            <BookSideTable label={`Asks (sell ${sideLabel})`} levels={asks} side="ask" maxTotal={maxTotal} unit={unit} />
+          </div>
         </div>
       </div>
     </>
@@ -283,6 +330,7 @@ interface OrderBookPanelProps {
 
 function OrderBookPanel({ marketId, sides, isSettled }: OrderBookPanelProps) {
   const [sideIndex, setSideIndex] = useState(0)
+  const [unit, setUnit] = useState<GroupingUnit>(FINEST_UNIT)
   const activeSide = sides[sideIndex] ?? null
 
   const sideSwitch = (
@@ -305,8 +353,37 @@ function OrderBookPanel({ marketId, sides, isSettled }: OrderBookPanelProps) {
         side={activeSide}
         isSettled={isSettled}
         sideSwitch={sideSwitch}
+        unit={unit}
+        onUnitChange={setUnit}
       />
     </Panel>
+  )
+}
+
+interface EmbeddedOrderBookProps {
+  marketId: string
+  side: OutcomeSide
+  isSettled: boolean
+  // Held by the outcome row, so its Yes and No tabs share one grouping.
+  unit: GroupingUnit
+  onUnitChange: (unit: GroupingUnit) => void
+}
+
+// One side's book with no panel around it, for an Event page outcome
+// row's "Trade Yes" / "Trade No" tabs (M3b). Same data, socket and
+// states as the panel.
+export function EmbeddedOrderBook({ marketId, side, isSettled, unit, onUnitChange }: EmbeddedOrderBookProps) {
+  return (
+    <OrderBookBody
+      key={`${marketId}:${side.index}:${isSettled}`}
+      marketId={marketId}
+      sideIndex={side.index}
+      side={side}
+      isSettled={isSettled}
+      embedded
+      unit={unit}
+      onUnitChange={onUnitChange}
+    />
   )
 }
 

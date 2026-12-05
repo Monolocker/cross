@@ -13,7 +13,7 @@
 // would otherwise move).
 
 import { execFileSync } from 'node:child_process'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig, writeInstallFile } from './install.mjs'
@@ -38,6 +38,7 @@ const outDir = resolve(arg('out', 'tests/screenshots/latest'))
 const base = arg('base', 'http://localhost:4173').replace(/\/$/, '')
 
 const { manifest, config } = await loadConfig()
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures')
 const m = manifest.markets
 
 // The market list endpoint, for the shots that make it slow or fail.
@@ -49,6 +50,39 @@ const CANDLES_URL = JSON.stringify(`${config.apiBase}/markets/*/candles**`)
 // plus optional code to run before loading (`before`, e.g. a page.route
 // that overrides a fixture) and before the shot (`action`). Page routes
 // win over the fixture's context routes and are removed after each shot.
+// The captured 1488 No estimate with Polymarket's row replaced by the
+// backend's "cannot price No" error row, for event-outcome-no-unavailable.
+async function noSideUnavailable() {
+  const file = manifest.routes[`/markets/${manifest.markets.multiOutcome}/execution?size=500&side=1`].file
+  const body = JSON.parse(await readFile(join(FIXTURES, file), 'utf8'))
+  body.venues = body.venues.map((venue) =>
+    venue.venue === 'polymarket'
+      ? {
+          // What the backend serializes for an error row: identity, defaults, the error.
+          venue: venue.venue,
+          externalId: venue.externalId,
+          title: venue.title,
+          matchLevel: venue.matchLevel,
+          filled: 0,
+          unfilled: 0,
+          bestAsk: null,
+          mid: null,
+          averagePrice: null,
+          slippage: null,
+          feeNow: 0,
+          feeIfWins: 0,
+          costPerContract: null,
+          breakEven: null,
+          feeBasis: '',
+          warnings: [],
+          bookTime: null,
+          error: 'No-side estimates not available for this venue yet',
+        }
+      : venue,
+  )
+  return body
+}
+
 const SHOTS = [
   { name: 'discover', query: '' },
   // M2 Discover states.
@@ -143,6 +177,67 @@ const SHOTS = [
     query: `?market=${m.multiOutcome}`,
     action: `await page.getByRole('button', { name: 'Show full rules' }).click(); await page.waitForTimeout(200);`,
   },
+  // M3b: the Outcomes panel on a question outcome (event-multi-outcome is
+  // its default state). The menu opens with 3 of 7 charted, so the other
+  // outcomes show disabled.
+  {
+    name: 'event-outcomes-compare',
+    query: `?market=${m.multiOutcome}`,
+    // An open menu is sized to the viewport it opened in, so the panel is
+    // scrolled to the top first and the page is shot where it is.
+    keepScroll: true,
+    action: `await page.evaluate(() => document.getElementById('outcomes-heading').scrollIntoView()); await page.getByRole('button', { name: /^Compare outcomes/ }).click(); await page.waitForTimeout(300);`,
+  },
+  {
+    name: 'event-outcomes-line-off',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('button', { name: /^Compare outcomes/ }).click(); await page.getByRole('menuitemcheckbox', { name: /Rams/ }).click(); await page.keyboard.press('Escape'); await page.waitForTimeout(300);`,
+  },
+  {
+    name: 'event-outcomes-trade-no',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('tab', { name: 'Trade No' }).click(); await page.waitForTimeout(300);`,
+  },
+  {
+    // Price grouping: the open row's Yes book merged into 1¢ steps.
+    name: 'event-book-grouped',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('radio', { name: '1¢', exact: true }).click(); await page.waitForTimeout(300);`,
+  },
+  {
+    // The row's own chart: Yes and No on one chart, with volume.
+    name: 'event-outcomes-chart',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('tab', { name: 'Chart', exact: true }).click(); await page.waitForTimeout(500);`,
+  },
+  {
+    // Yes on another outcome makes it the page's outcome (decision 1).
+    name: 'event-outcome-picked',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('button', { name: /^Buy Yes on Kansas City Chiefs/ }).click(); await page.waitForTimeout(800);`,
+  },
+  {
+    // No on the page's own outcome: the ticket and Compare venues price No.
+    name: 'event-outcome-no',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('button', { name: /^Buy No on Buffalo Bills/ }).click(); await page.waitForTimeout(800);`,
+  },
+  {
+    // A venue that cannot price No (a comparable Polymarket link to a
+    // market with named outcomes): its row is muted, not an error. The
+    // captured 1488 estimate priced all three, so Polymarket's row is
+    // replaced with the backend's message for this shot.
+    name: 'event-outcome-no-unavailable',
+    query: `?market=${m.multiOutcome}`,
+    before: `await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === '1', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await noSideUnavailable()))} }));`,
+    action: `await page.getByRole('button', { name: /^Buy No on Buffalo Bills/ }).click(); await page.waitForTimeout(800);`,
+  },
+  {
+    // A plain Yes/No market keeps its chart and book; the ticket's No is a button.
+    name: 'event-ticket-no',
+    query: `?market=${m.tightPrice}`,
+    action: `await page.locator('.outcome--no').click(); await page.waitForTimeout(500);`,
+  },
   { name: 'portfolio', query: '?view=portfolio' },
   { name: 'leaderboard', query: '?view=leaderboard' },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },
@@ -185,6 +280,9 @@ for (const viewport of VIEWPORTS) {
       ${shot.action ?? ''}
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(600);
+      // An action can scroll the page (a click scrolls its target into
+      // view); sticky table headers would then be captured mid-page.
+      ${shot.keepScroll ? '' : 'await page.evaluate(() => window.scrollTo(0, 0));'}
       const size = await page.evaluate(() => ({
         width: document.documentElement.scrollWidth,
         height: document.documentElement.scrollHeight,

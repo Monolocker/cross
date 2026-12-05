@@ -1,0 +1,137 @@
+{
+  "coin": "#14901",
+  "sideIndex": 1,
+  "fetchedAt": "2026-12-04T21:39:55.694000Z",
+  "bids": [
+    {
+      "price": 0.974,
+      "size": 15,
+      "orders": 1
+    },
+    {
+      "price": 0.96988,
+      "size": 357,
+      "orders": 1
+    },
+    {
+      "price": 0.969,
+      "size": 189,
+      "orders": 2
+    },
+    {
+      "price": 0.96878,
+      "size": 774,
+      "orders": 1
+    },
+    {
+      "price": 0.96781,
+      "size": 50,
+      "orders": 1
+    },
+    {
+      "price": 0.96678,
+      "size": 775,
+      "orders": 1
+    },
+    {
+      "price": 0.964,
+      "size": 59,
+      "orders": 1
+    },
+    {
+      "price": 0.95786,
+      "size": 100,
+      "orders": 1
+    },
+    {
+      "price": 0.92,
+      "size": 195,
+      "orders": 1
+    },
+    {
+      "price": 0.30875,
+      "size": 5,
+      "orders": 1
+    },
+    {
+      "price": 0.111,
+      "size": 46,
+      "orders": 1
+    },
+    {
+      "price": 0.11,
+      "size": 374,
+      "orders": 1
+    },
+    {
+      "price": 0.0034,
+      "size": 297,
+      "orders": 1
+    },
+    {
+      "price": 0.00333,
+      "size": 2107,
+      "orders": 7
+    },
+    {
+      "price": 0.001,
+      "size": 1000,
+      "orders": 1
+    },
+    {
+      "price": 0.00025,
+      "size": 28000,
+      "orders": 7
+    },
+    {
+      "price": 1e-05,
+      "size": 100000,
+      "orders": 1
+    }
+  ],
+  "asks": [
+    {
+      "price": 0.97401,
+      "size": 435,
+      "orders": 1
+    },
+    {
+      "price": 0.97501,
+      "size": 444,
+      "orders": 1
+    },
+    {
+      "price": 0.97651,
+      "size": 460,
+      "orders": 1
+    },
+    {
+      "price": 0.99666,
+      "size": 333,
+      "orders": 1
+    },
+    {
+      "price": 0.99667,
+      "size": 2407,
+      "orders": 7
+    },
+    {
+      "price": 0.99899,
+      "size": 1688,
+      "orders": 1
+    },
+    {
+      "price": 0.999,
+      "size": 1000,
+      "orders": 1
+    },
+    {
+      "price": 0.99975,
+      "size": 28000,
+      "orders": 7
+    }
+  ],
+  "bestBid": 0.974,
+  "bestAsk": 0.97401,
+  "spread": 1e-05
+}

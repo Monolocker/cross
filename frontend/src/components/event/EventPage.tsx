@@ -36,6 +36,8 @@ import { discoverHref, isModifiedClick } from '../shell/location'
 import TimeValue from '../TimeValue'
 import { eventCrumbs } from './crumbs'
 import RulesPanel from './RulesPanel'
+import OutcomesPanel from './OutcomesPanel'
+import { outcomeLabel, type SideIndex } from './outcomes'
 import TradePanel from './TradePanel'
 import VenueComparison from './VenueComparison'
 
@@ -80,14 +82,21 @@ interface EventPageProps {
   onOpenDiscover: (filters: DiscoverFilters) => void
   onSelectMarket: (marketId: string) => void
   onOpenPortfolio: () => void
+  // Every outcome of this market's question, in table order (empty for a
+  // market outside a question), and how to make another one the page's
+  // outcome without leaving the page (M3b decision 1).
+  outcomes: OutcomeMarket[]
+  onPickOutcome: (marketId: string) => void
 }
 
 // Below 1024px wide (not a target: desktop-only) the rail stacks under
 // the main column instead of squeezing it.
 //
 // One market (M3, read side): header and stat strip, then "Compare
-// venues", the price chart, the order book beside the rules, and the
-// spec, links and facts folded below. The ticket rail on the right is
+// venues", the price chart, the order book, the rules beside the facts,
+// and the spec and links folded below. An outcome of a multi-outcome
+// question (M3b) gets the Outcomes panel instead of the chart and book:
+// every outcome charted and listed, each with its books and Yes/No. The ticket rail on the right is
 // M4's and keeps its look until then.
 function EventPage({
   market,
@@ -101,9 +110,13 @@ function EventPage({
   onOpenDiscover,
   onSelectMarket,
   onOpenPortfolio,
+  outcomes,
+  onPickOutcome,
 }: EventPageProps) {
   // One size drives both the comparison table and the ticket.
   const [sizeText, setSizeText] = useState('500')
+  // Which side the ticket and the comparison price (M3b): 0 Yes, 1 No.
+  const [side, setSide] = useState<SideIndex>(0)
   const [copied, setCopied] = useState(false)
   const debouncedText = useDebouncedValue(sizeText, 400)
   const parsed = Number(debouncedText)
@@ -114,7 +127,7 @@ function EventPage({
   const status = detail?.status ?? market.status
   const isSettled = status === 'settled'
 
-  const execution = useExecution(market.id, isSettled ? null : size)
+  const execution = useExecution(market.id, isSettled ? null : size, side)
   const elsewhere = useElsewhere(market.id)
   const view = crossVenueView(market, elsewhere.data)
   const dearest = dearestQuote(view)
@@ -329,6 +342,7 @@ function EventPage({
           {!isSettled && (
             <VenueComparison
               market={market}
+              side={side}
               sizeText={sizeText}
               onSizeText={setSizeText}
               size={size}
@@ -337,9 +351,23 @@ function EventPage({
             />
           )}
 
-          <PriceChart market={market} />
-
-          <OrderBookPanel key={market.id} marketId={market.id} sides={market.sides} isSettled={isSettled} />
+          {outcomes.length >= 2 ? (
+            <OutcomesPanel
+              outcomes={outcomes}
+              current={market}
+              ticketSide={side}
+              isSettled={isSettled}
+              onPick={(marketId, picked) => {
+                setSide(picked)
+                if (marketId !== market.id) onPickOutcome(marketId)
+              }}
+            />
+          ) : (
+            <>
+              <PriceChart market={market} />
+              <OrderBookPanel key={market.id} marketId={market.id} sides={market.sides} isSettled={isSettled} />
+            </>
+          )}
 
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <RulesPanel detail={detail} detailError={detailError} />
@@ -392,18 +420,6 @@ function EventPage({
                 </Fold>
               )}
 
-              {detail !== null && detail.questionGroup !== null && (
-                <Fold title="Part of a question" meta={`· ${detail.questionGroup.siblingIds.length} other outcomes`}>
-                  <dl className="flex flex-col divide-y divide-line-soft">
-                    <Fact label="Question">{detail.questionGroup.title ?? detail.questionGroup.name}</Fact>
-                    <Fact label="This outcome">{detail.questionGroup.isFallback ? 'Fallback outcome' : 'Named outcome'}</Fact>
-                  </dl>
-                  {detail.questionGroup.description !== '' && (
-                    <p className="mt-2 text-sm text-fg-3">{detail.questionGroup.description}</p>
-                  )}
-                </Fold>
-              )}
-
               <Fold title="Venue links" meta={`· ${view.linked === 0 ? 'none yet' : `${view.linked} confirmed`}`}>
                 {/* M5 restyles the linking tools; until then they keep
                     their legacy look inside the fold. */}
@@ -426,6 +442,9 @@ function EventPage({
             cheapest={cheapest}
             loading={execution.isPending || execution.isPlaceholderData}
             onOpenPortfolio={onOpenPortfolio}
+            side={side}
+            onSide={setSide}
+            outcomeName={market.parent !== null ? outcomeLabel(market) : null}
           />
         </aside>
       </div>

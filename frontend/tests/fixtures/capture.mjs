@@ -149,6 +149,25 @@ for (const id of Object.values(MARKETS)) {
 // One extra execution size, to show a size change.
 await capture(`/markets/${MARKETS.tightSports}/execution?size=100`)
 
+// M3b: the Event page of a question outcome charts and lists every
+// outcome of its question, and picking one makes it the page's outcome.
+// Capture the same per-market routes for every sibling of multiOutcome,
+// every chart range, and both sides' estimates once the backend takes
+// `side` (an older backend ignores it and answers for Yes).
+const questionId = markets.find((m) => m.id === MARKETS.multiOutcome)?.parent?.id
+for (const sibling of markets.filter((m) => questionId !== undefined && m.parent?.id === questionId)) {
+  const id = sibling.id
+  await capture(`/markets/${id}`)
+  await capture(`/markets/${id}/elsewhere`)
+  await capture(`/markets/${id}/links`)
+  for (const range of CANDLE_RANGES) await capture(`/markets/${id}/candles?range=${range}`)
+  if (sibling.status === 'open') {
+    await capture(`/markets/${id}/execution?size=${DEFAULT_SIZE}`)
+    await capture(`/markets/${id}/execution?size=${DEFAULT_SIZE}&side=1`)
+    for (const side of [0, 1]) await capture(`/markets/${id}/book?side=${side}`)
+  }
+}
+
 // Discover's featured chart panel (M2b) charts the top entries by 24h
 // volume within the current tab and filters. Capture 1W candles for the
 // top entries overall and per category (more for sports, which the
@@ -223,7 +242,9 @@ if (topTrader !== null) {
 // Hyperliquid: the l2Book snapshots the WebSocket stub replays (mainnet
 // book socket), and the testnet /info calls the order ticket makes.
 const wsBooks = {}
-for (const id of [MARKETS.tightSports, MARKETS.tightPrice, MARKETS.wide, MARKETS.unreliable, MARKETS.multiOutcome]) {
+// M3b: every outcome of multiOutcome's question, for the outcome rows' books.
+const questionIds = markets.filter((m) => questionId !== undefined && m.parent?.id === questionId).map((m) => m.id)
+for (const id of new Set([MARKETS.tightSports, MARKETS.tightPrice, MARKETS.wide, MARKETS.unreliable, MARKETS.multiOutcome, ...questionIds])) {
   const market = markets.find((m) => m.id === id)
   if (market === undefined) continue
   for (const side of market.sides) {

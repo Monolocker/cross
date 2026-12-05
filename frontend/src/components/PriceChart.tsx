@@ -19,6 +19,7 @@ import {
 import type { CandleRange, PriceHistory } from '../types/candle'
 import type { OutcomeMarket } from '../types/market'
 import { formatPrice, formatVolume } from '../utils/format'
+import { mirrorPoints } from './charts/series'
 import { useElementWidth } from './charts/useElementWidth'
 
 const RANGES: { value: CandleRange; label: string }[] = [
@@ -37,18 +38,25 @@ const PRICE_AREA = { top: 8, bottom: 188 }
 const VOLUME_AREA = { top: 212, bottom: 254 }
 const TIME_LABEL_Y = HEIGHT - 6
 const LINE_COLOR = 'var(--color-series-1)'
+// The second side's line (M3b), when both sides share the chart.
+const SECOND_COLOR = 'var(--color-series-2)'
 
 interface ChartSvgProps {
   history: PriceHistory
   // The first side's name ("Yes"), for the legend.
   sideLabel: string
+  // The second side's name ("No") to draw it too, or null for one line.
+  // Its price is 1 − the first side's (the books are merged), so its line
+  // is the first side's history mirrored.
+  secondLabel: string | null
 }
 
-function ChartSvg({ history, sideLabel }: ChartSvgProps) {
+function ChartSvg({ history, sideLabel, secondLabel }: ChartSvgProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
 
   const points = toPoints(history.candles)
+  const second = secondLabel !== null ? mirrorPoints(points) : null
   const first = points[0]
   const last = points[points.length - 1]
 
@@ -60,7 +68,7 @@ function ChartSvg({ history, sideLabel }: ChartSvgProps) {
   const xRange: [number, number] = [PAD.left, plotRight]
   const x = linearScale(xDomain, xRange)
   const xToTime = linearScale(xRange, xDomain)
-  const yDomain = valueDomain(points)
+  const yDomain = valueDomain(second !== null ? [...points, ...second] : points)
   const y = linearScale(yDomain, [PRICE_AREA.bottom, PRICE_AREA.top])
 
   // Recorded history (21.3) has no per-interval volume: then there is no
@@ -76,6 +84,7 @@ function ChartSvg({ history, sideLabel }: ChartSvgProps) {
   const intervalMs = INTERVAL_MS[history.interval] ?? Infinity
   const maxStepMs = intervalMs * 1.5
   const path = linePath(points, x, y, maxStepMs)
+  const secondPath = second !== null ? linePath(second, x, y, maxStepMs) : null
   const dots = isolatedIndices(points, maxStepMs)
 
   // One interval's width in pixels, 70% of it per bar so neighbours stay
@@ -88,6 +97,11 @@ function ChartSvg({ history, sideLabel }: ChartSvgProps) {
   // out-of-range index simply means "nothing hovered".
   const hovered = hoverIndex !== null ? (points[hoverIndex] ?? null) : null
   const shown = hovered ?? last
+  const shownIndex = hovered !== null && hoverIndex !== null ? hoverIndex : points.length - 1
+  const lines = [
+    { label: sideLabel, color: LINE_COLOR, points },
+    ...(second !== null && secondLabel !== null ? [{ label: secondLabel, color: SECOND_COLOR, points: second }] : []),
+  ]
 
   function handlePointerMove(event: PointerEvent<SVGSVGElement>) {
     const box = event.currentTarget.getBoundingClientRect()
@@ -117,11 +131,13 @@ function ChartSvg({ history, sideLabel }: ChartSvgProps) {
     <div className="flex min-w-0 flex-col gap-2">
       {/* The readout: the latest price, or the one at the crosshair. */}
       <div className="flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span className="flex items-center gap-1.5 text-fg-2">
-          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: LINE_COLOR }} aria-hidden="true" />
-          {sideLabel}
-          <span className="font-mono text-fg tabular-nums">{formatPrice(shown.value)}</span>
-        </span>
+        {lines.map((line) => (
+          <span key={line.label} className="flex items-center gap-1.5 text-fg-2">
+            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: line.color }} aria-hidden="true" />
+            {line.label}
+            <span className="font-mono text-fg tabular-nums">{formatPrice(line.points[shownIndex]?.value ?? null)}</span>
+          </span>
+        ))}
         {shown.trades !== null && (
           <span className="font-mono text-fg-3 tabular-nums">
             {shown.trades} {shown.trades === 1 ? 'trade' : 'trades'}
@@ -141,7 +157,7 @@ function ChartSvg({ history, sideLabel }: ChartSvgProps) {
             height={HEIGHT}
             role="img"
             tabIndex={0}
-            aria-label={`Price history, ${points.length} points, from ${formatPrice(first.value)} to ${formatPrice(last.value)}. Use the arrow keys to read earlier prices.`}
+            aria-label={`Price history${second !== null ? ` of ${sideLabel} and ${secondLabel}` : ''}, ${points.length} points, ${sideLabel} from ${formatPrice(first.value)} to ${formatPrice(last.value)}. Use the arrow keys to read earlier prices.`}
             className="block cursor-crosshair rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setHoverIndex(null)}
@@ -164,13 +180,33 @@ function ChartSvg({ history, sideLabel }: ChartSvgProps) {
               </g>
             ))}
 
-            <path d={path} fill="none" stroke={LINE_COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-            {dots.map((index) => (
-              <circle key={points[index].time} cx={x(points[index].time)} cy={y(points[index].value)} r={2} fill={LINE_COLOR} />
-            ))}
-            {hovered === null && (
-              <circle cx={x(last.time)} cy={y(last.value)} r={4} fill={LINE_COLOR} stroke="var(--color-surface)" strokeWidth={2} />
+            {secondPath !== null && (
+              <path d={secondPath} fill="none" stroke={SECOND_COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             )}
+            <path d={path} fill="none" stroke={LINE_COLOR} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            {lines.map((line) =>
+              dots.map((index) => (
+                <circle
+                  key={`${line.label}:${line.points[index].time}`}
+                  cx={x(line.points[index].time)}
+                  cy={y(line.points[index].value)}
+                  r={2}
+                  fill={line.color}
+                />
+              )),
+            )}
+            {hovered === null &&
+              lines.map((line) => (
+                <circle
+                  key={line.label}
+                  cx={x(last.time)}
+                  cy={y(line.points[line.points.length - 1].value)}
+                  r={4}
+                  fill={line.color}
+                  stroke="var(--color-surface)"
+                  strokeWidth={2}
+                />
+              ))}
 
             {/* Volume strip: one bar per candle that had trading volume. An
                 interval with no volume has no bar, which is what makes "the
@@ -220,14 +256,17 @@ function ChartSvg({ history, sideLabel }: ChartSvgProps) {
                   stroke="var(--color-fg-4)"
                   strokeWidth={1}
                 />
-                <circle
-                  cx={x(hovered.time)}
-                  cy={y(hovered.value)}
-                  r={4}
-                  fill={LINE_COLOR}
-                  stroke="var(--color-surface)"
-                  strokeWidth={2}
-                />
+                {lines.map((line) => (
+                  <circle
+                    key={line.label}
+                    cx={x(hovered.time)}
+                    cy={y(line.points[shownIndex]?.value ?? hovered.value)}
+                    r={4}
+                    fill={line.color}
+                    stroke="var(--color-surface)"
+                    strokeWidth={2}
+                  />
+                ))}
               </g>
             )}
           </svg>
@@ -254,6 +293,45 @@ function errorMessage(error: Error): string {
   return `Could not load price history right now (${error.message}). It will retry automatically.`
 }
 
+interface PriceHistoryBodyProps {
+  market: OutcomeMarket
+  range: CandleRange
+  // Both sides on one chart (an outcome row's Chart tab, M3b): the
+  // second side's line is the first's mirrored.
+  bothSides?: boolean
+}
+
+// The chart and its loading, error and empty states, without a panel:
+// the Price history panel and an outcome row's Chart tab (M3b) share it.
+export function PriceHistoryBody({ market, range, bothSides = false }: PriceHistoryBodyProps) {
+  // Always asked now: the backend decides where the history comes from.
+  const history = usePriceHistory(market.id, range, true)
+
+  if (history.isPending) {
+    return (
+      <div role="status" className="flex flex-col gap-2">
+        <span className="sr-only">Loading price history…</span>
+        <Skeleton className="h-5 w-48" />
+        <Skeleton style={{ height: HEIGHT }} className="w-full" />
+      </div>
+    )
+  }
+  if (history.isError) {
+    const missing = history.error instanceof ApiError && history.error.status === 404
+    return (
+      <Callout variant={missing ? 'info' : 'error'} role={missing ? undefined : 'alert'}>
+        {errorMessage(history.error)}
+      </Callout>
+    )
+  }
+  if (history.data.candles.length === 0) {
+    return <p className="py-12 text-center text-base text-fg-3">No trading history yet.</p>
+  }
+  const firstLabel = market.sides[0]?.label ?? 'Yes'
+  const secondLabel = bothSides ? (market.sides[1]?.label ?? 'No') : null
+  return <ChartSvg history={history.data} sideLabel={firstLabel} secondLabel={secondLabel} />
+}
+
 interface PriceChartProps {
   market: OutcomeMarket
 }
@@ -264,30 +342,6 @@ interface PriceChartProps {
 // stays in the stat strip.
 function PriceChart({ market }: PriceChartProps) {
   const [range, setRange] = useState<CandleRange>('1w')
-  // Always asked now: the backend decides where the history comes from.
-  const history = usePriceHistory(market.id, range, true)
-
-  let body
-  if (history.isPending) {
-    body = (
-      <div role="status" className="flex flex-col gap-2">
-        <span className="sr-only">Loading price history…</span>
-        <Skeleton className="h-5 w-48" />
-        <Skeleton style={{ height: HEIGHT }} className="w-full" />
-      </div>
-    )
-  } else if (history.isError) {
-    const missing = history.error instanceof ApiError && history.error.status === 404
-    body = (
-      <Callout variant={missing ? 'info' : 'error'} role={missing ? undefined : 'alert'}>
-        {errorMessage(history.error)}
-      </Callout>
-    )
-  } else if (history.data.candles.length === 0) {
-    body = <p className="py-12 text-center text-base text-fg-3">No trading history yet.</p>
-  } else {
-    body = <ChartSvg history={history.data} sideLabel={market.sides[0]?.label ?? 'Yes'} />
-  }
 
   return (
     <Panel aria-labelledby="price-history-heading">
@@ -295,9 +349,12 @@ function PriceChart({ market }: PriceChartProps) {
         <PanelTitle id="price-history-heading">Price history</PanelTitle>
         <SegmentedControl aria-label="Chart range" value={range} options={RANGES} onValueChange={setRange} />
       </PanelHeader>
-      <PanelBody>{body}</PanelBody>
+      <PanelBody>
+        <PriceHistoryBody market={market} range={range} />
+      </PanelBody>
     </Panel>
   )
 }
 
+export { RANGES as CHART_RANGES }
 export default PriceChart

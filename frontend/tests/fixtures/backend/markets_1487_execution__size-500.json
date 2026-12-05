@@ -1,0 +1,33 @@
+{
+  "marketId": "1487",
+  "size": 500,
+  "settlesAt": "2027-02-21T12:00:00Z",
+  "assumptions": [
+    "Buying the outcome's Yes side by crossing the book now (taker orders).",
+    "Each venue's base fee rate; your own tier or discounts may be lower.",
+    "Books as of the times shown; prices can move before an order arrives.",
+    "Prices and fees in dollars per $1 contract."
+  ],
+  "venues": [
+    {
+      "venue": "hyperliquid",
+      "externalId": null,
+      "title": "Los Angeles Rams \u2014 2027 USA National Football League (NFL) winner",
+      "matchLevel": null,
+      "filled": 500,
+      "unfilled": 0,
+      "bestAsk": 0.03481,
+      "mid": 0.034030000000000005,
+      "averagePrice": 0.03481,
+      "slippage": 0,
+      "feeNow": 0,
+      "feeIfWins": 0.7,
+      "costPerContract": 0.03481,
+      "breakEven": 0.03485880232325255,
+      "feeBasis": "No fee to open; 14 bps on the payout at settlement, only if it wins (base 7 bps x2 for deployerFeeScale 1) (base tier)",
+      "warnings": [],
+      "bookTime": "2026-12-04T21:39:53.507000Z",
+      "error": null
+    }
+  ]
+}

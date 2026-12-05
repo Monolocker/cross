@@ -27,6 +27,8 @@ export interface VenueCost {
 export interface ExecutionEstimate {
     marketId: string
     size: number
+    // Which side was priced (M3b); absent from backends before it.
+    side?: 0 | 1
     settlesAt: string | null
     assumptions: string[]
     venues: VenueCost[]

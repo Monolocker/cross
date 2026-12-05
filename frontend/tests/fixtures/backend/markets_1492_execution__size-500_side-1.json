@@ -1,0 +1,34 @@
+{
+  "marketId": "1492",
+  "size": 500,
+  "side": 1,
+  "settlesAt": "2027-02-21T12:00:00Z",
+  "assumptions": [
+    "Buying the outcome's No side by crossing the book now (taker orders).",
+    "Each venue's base fee rate; your own tier or discounts may be lower.",
+    "Books as of the times shown; prices can move before an order arrives.",
+    "Prices and fees in dollars per $1 contract."
+  ],
+  "venues": [
+    {
+      "venue": "hyperliquid",
+      "externalId": null,
+      "title": "Dallas Cowboys \u2014 2027 USA National Football League (NFL) winner",
+      "matchLevel": null,
+      "filled": 500,
+      "unfilled": 0,
+      "bestAsk": 0.9991,
+      "mid": 0.99205,
+      "averagePrice": 0.9991,
+      "slippage": 0,
+      "feeNow": 0,
+      "feeIfWins": 0.7,
+      "costPerContract": 0.9991,
+      "breakEven": 1.0005007009813738,
+      "feeBasis": "No fee to open; 14 bps on the payout at settlement, only if it wins (base 7 bps x2 for deployerFeeScale 1) (base tier)",
+      "warnings": [],
+      "bookTime": "2026-12-04T21:40:15.460000Z",
+      "error": null
+    }
+  ]
+}

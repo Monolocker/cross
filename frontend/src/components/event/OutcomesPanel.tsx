@@ -1,0 +1,444 @@
+import { useId, useState, type MouseEvent } from 'react'
+import { ChevronRight, SlidersHorizontal, TriangleAlert } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Panel, PanelHeader, PanelTitle } from '@/components/ui/panel'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tooltip } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
+import { usePriceHistories } from '../../api/queries'
+import { toPoints } from '../../features/markets/chart'
+import { formatUsdVolume } from '../../features/markets/discoverView'
+import { formatProbability, isPriceUnreliable, pricesAreProbabilities, visibleChange } from '../../features/markets/pricing'
+import type { CandleRange } from '../../types/candle'
+import type { OutcomeMarket } from '../../types/market'
+import { formatPrice } from '../../utils/format'
+import LineChart, { type LineSeries } from '../charts/LineChart'
+import { MAX_SERIES, SERIES_COLORS } from '../charts/series'
+import { isSurfaceClick } from '../discover/panelClick'
+import ChangeValue from '../market/ChangeValue'
+import { EmbeddedOrderBook } from '../OrderBookPanel'
+import { CHART_RANGES, PriceHistoryBody } from '../PriceChart'
+import { FINEST_UNIT, type GroupingUnit } from '../bookGrouping'
+import { assignColors, defaultCharted, outcomeLabel, sideAsks, toggleCharted, withCurrent, type SideIndex } from './outcomes'
+
+const CHART_HEIGHT = 240
+
+// One column grid for the table's header and every row, so each heading
+// sits over what it names: the price right-aligned over the prices, the
+// 24h change left-aligned over the changes, Buy centered over the two
+// fixed-width buttons (2 × 96px + 8px gap).
+const TABLE_GRID = 'grid grid-cols-[minmax(0,1fr)_160px_88px_200px] items-center gap-4 px-4'
+
+// The swatch beside an outcome: its series color while charted, a
+// hollow ring when not. Identity is never color alone: the name is
+// always beside it.
+function Swatch({ color }: { color: string | null }) {
+  return color === null ? (
+    <span className="size-2 shrink-0 rounded-full border border-fg-4" aria-hidden="true" />
+  ) : (
+    <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+  )
+}
+
+interface QuestionChartProps {
+  outcomes: OutcomeMarket[]
+  charted: string[]
+  colors: Map<string, number>
+  range: CandleRange
+}
+
+// Up to three outcomes on one chart, in table order, each in the color
+// it keeps while it stays on.
+function QuestionChart({ outcomes, charted, colors, range }: QuestionChartProps) {
+  const shown = outcomes.filter((outcome) => charted.includes(outcome.id))
+  const ids = shown.map((outcome) => outcome.id)
+  const { histories, pending, error } = usePriceHistories(ids, range)
+
+  if (pending) {
+    return (
+      <div role="status" className="flex flex-col gap-2">
+        <span className="sr-only">Loading price history…</span>
+        <Skeleton className="h-5 w-64" />
+        <Skeleton style={{ height: CHART_HEIGHT }} />
+      </div>
+    )
+  }
+
+  const series: LineSeries[] = shown.map((outcome, index) => ({
+    key: outcome.id,
+    label: outcomeLabel(outcome),
+    color: SERIES_COLORS[colors.get(outcome.id) ?? 0],
+    points: toPoints(histories[index]?.candles ?? []),
+  }))
+  const drawable = series.filter((one) => one.points.length >= 2)
+  const missing = series.filter((one) => one.points.length < 2).map((one) => one.label)
+  const interval = histories.find((history) => history !== undefined)?.interval ?? '1h'
+
+  if (drawable.length === 0) {
+    return (
+      <div
+        className="flex items-center justify-center rounded-control border border-dashed border-line px-6 text-center text-sm text-fg-3"
+        style={{ height: CHART_HEIGHT + 28 }}
+      >
+        {error !== null
+          ? `Price history unavailable: ${error.message}. It retries on its own.`
+          : 'Not enough price history to chart yet.'}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <LineChart series={drawable} interval={interval} height={CHART_HEIGHT} label={`Price history, ${range.toUpperCase()}`} />
+      {missing.length > 0 && (
+        <p className="text-sm text-fg-3">
+          No price history to draw for {missing.join(', ')}
+          {error !== null ? ` (${error.message})` : ''}.
+        </p>
+      )}
+    </div>
+  )
+}
+
+interface CompareMenuProps {
+  outcomes: OutcomeMarket[]
+  charted: string[]
+  colors: Map<string, number>
+  currentId: string
+  onToggle: (id: string) => void
+}
+
+// Which outcomes the chart draws: tick up to three, at least one stays,
+// and the page's own outcome stays on.
+function CompareMenu({ outcomes, charted, colors, currentId, onToggle }: CompareMenuProps) {
+  const full = charted.length >= MAX_SERIES
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="secondary" size="sm" aria-label={`Compare outcomes, ${charted.length} charted`}>
+          <SlidersHorizontal aria-hidden="true" />
+          Compare
+          <span className="font-mono text-fg-3 tabular-nums">{charted.length}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-80">
+        <DropdownMenuLabel>
+          <span className="font-mono tabular-nums">
+            {charted.length} of {outcomes.length}
+          </span>{' '}
+          selected · up to {MAX_SERIES} · keep at least one
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {outcomes.map((outcome) => {
+          const on = charted.includes(outcome.id)
+          const locked = on && (outcome.id === currentId || charted.length === 1)
+          const blocked = !on && full
+          const slot = colors.get(outcome.id)
+          return (
+            <DropdownMenuCheckboxItem
+              key={outcome.id}
+              checked={on}
+              disabled={locked || blocked}
+              // Keep the menu open so several can be ticked in a row.
+              onSelect={(event) => event.preventDefault()}
+              onCheckedChange={() => onToggle(outcome.id)}
+              title={
+                locked
+                  ? outcome.id === currentId
+                    ? 'The outcome this page is on stays charted'
+                    : 'Keep at least one outcome charted'
+                  : blocked
+                    ? `Up to ${MAX_SERIES} lines at once: untick one first`
+                    : undefined
+              }
+            >
+              <Swatch color={on && slot !== undefined ? SERIES_COLORS[slot] : null} />
+              <span className="min-w-0 flex-1 truncate">{outcomeLabel(outcome)}</span>
+              <span className="font-mono text-sm text-fg-3 tabular-nums">
+                {isPriceUnreliable(outcome) ? '—' : formatPrice(outcome.sides[0]?.price ?? null)}
+              </span>
+            </DropdownMenuCheckboxItem>
+          )
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+interface SideButtonProps {
+  side: SideIndex
+  label: string
+  // The outcome's name, so each row's buttons are told apart by name.
+  outcome: string
+  ask: number | null
+  selected: boolean
+  onClick: () => void
+}
+
+// "Yes 18.1¢" / "No 82.0¢": points the ticket at this outcome and side.
+// Green and red tints as the venues show them; the side the ticket is
+// on is filled.
+function SideButton({ side, label, outcome, ask, selected, onClick }: SideButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      aria-label={`Buy ${label} on ${outcome}, ${formatPrice(ask)}`}
+      onClick={onClick}
+      className={cn(
+        'inline-flex h-8 w-24 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-sm font-medium outline-none',
+        'transition-colors duration-100',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        side === 0
+          ? selected
+            ? 'bg-up text-primary-foreground'
+            : 'bg-up-soft text-up-text hover:bg-up/25'
+          : selected
+            ? 'bg-down text-primary-foreground'
+            : 'bg-down-soft text-down-text hover:bg-down/25',
+      )}
+    >
+      {label}
+      <span className="font-mono tabular-nums">{formatPrice(ask)}</span>
+    </button>
+  )
+}
+
+interface OutcomeRowProps {
+  outcome: OutcomeMarket
+  color: string | null
+  open: boolean
+  onToggle: () => void
+  // The side the ticket is on, when this row is the page's outcome.
+  ticketSide: SideIndex | null
+  onPick: (side: SideIndex) => void
+  isSettled: boolean
+}
+
+function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSettled }: OutcomeRowProps) {
+  const bodyId = useId()
+  const [chartRange, setChartRange] = useState<CandleRange>('1w')
+  const [bookUnit, setBookUnit] = useState<GroupingUnit>(FINEST_UNIT)
+  const unreliable = isPriceUnreliable(outcome)
+  const change = visibleChange(outcome)
+  const asks = sideAsks(outcome)
+  const yes = outcome.sides[0] ?? null
+  const no = outcome.sides[1] ?? null
+  const price = yes?.price ?? null
+  const value =
+    price === null || unreliable ? '—' : pricesAreProbabilities(outcome) ? formatProbability(price) : formatPrice(price)
+
+  function handleSurface(event: MouseEvent<HTMLDivElement>) {
+    if (isSurfaceClick(event)) onToggle()
+  }
+
+  return (
+    <li className={cn('border-b border-line-soft last:border-0', open && 'bg-bg-sunk/40')}>
+      <div
+        className={cn(TABLE_GRID, 'cursor-pointer py-2 transition-colors duration-100 hover:bg-row-hover')}
+        onClick={handleSurface}
+      >
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={onToggle}
+          className="flex min-w-0 items-center gap-2 rounded-control text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <ChevronRight
+            className={cn(
+              'size-4 shrink-0 text-fg-3 transition-transform duration-100 motion-reduce:transition-none',
+              open && 'rotate-90',
+            )}
+            aria-hidden="true"
+          />
+          <Swatch color={color} />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-medium text-fg">{outcomeLabel(outcome)}</span>
+            <span className="text-sm text-fg-3">
+              <span className="font-mono tabular-nums">{formatUsdVolume(outcome.volume24h)}</span> vol 24h
+            </span>
+          </span>
+        </button>
+
+        <div className="flex items-center justify-end gap-2 text-right">
+          {unreliable && (
+            <Tooltip content="Unreliable book: no reliable price">
+              <span
+                tabIndex={0}
+                className="inline-flex rounded-control text-warn outline-none focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <TriangleAlert className="size-3.5" aria-hidden="true" />
+                <span className="sr-only">Unreliable book: no reliable price</span>
+              </span>
+            </Tooltip>
+          )}
+          <span className={cn('font-mono text-lg tabular-nums', value === '—' ? 'text-fg-3' : 'text-fg')}>{value}</span>
+        </div>
+        <div className="min-w-0">{change !== null && value !== '—' && <ChangeValue change={change} className="text-sm" />}</div>
+
+        <div className="flex items-center gap-2">
+          <SideButton
+            side={0}
+            label={yes?.label ?? 'Yes'}
+            outcome={outcomeLabel(outcome)}
+            ask={asks.yes}
+            selected={ticketSide === 0}
+            onClick={() => onPick(0)}
+          />
+          <SideButton
+            side={1}
+            label={no?.label ?? 'No'}
+            outcome={outcomeLabel(outcome)}
+            ask={asks.no}
+            selected={ticketSide === 1}
+            onClick={() => onPick(1)}
+          />
+        </div>
+      </div>
+
+      {open && (
+        <div id={bodyId} className="pb-2">
+          <Tabs defaultValue="yes" className="gap-0">
+            <TabsList className="px-4" aria-label={`${outcomeLabel(outcome)}: book and chart`}>
+              <TabsTrigger value="yes">Trade {yes?.label ?? 'Yes'}</TabsTrigger>
+              {no !== null && <TabsTrigger value="no">Trade {no.label}</TabsTrigger>}
+              <TabsTrigger value="chart">Chart</TabsTrigger>
+            </TabsList>
+            <TabsContent value="yes">
+              {yes !== null && (
+                <EmbeddedOrderBook
+                  marketId={outcome.id}
+                  side={yes}
+                  isSettled={isSettled}
+                  unit={bookUnit}
+                  onUnitChange={setBookUnit}
+                />
+              )}
+            </TabsContent>
+            {no !== null && (
+              <TabsContent value="no">
+                <EmbeddedOrderBook
+                  marketId={outcome.id}
+                  side={no}
+                  isSettled={isSettled}
+                  unit={bookUnit}
+                  onUnitChange={setBookUnit}
+                />
+              </TabsContent>
+            )}
+            <TabsContent value="chart" className="flex flex-col gap-2 px-4 pt-3">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <SegmentedControl
+                  aria-label="Chart range"
+                  value={chartRange}
+                  options={CHART_RANGES}
+                  onValueChange={setChartRange}
+                />
+              </div>
+              <PriceHistoryBody market={outcome} range={chartRange} bothSides={no !== null} />
+            </TabsContent>
+          </Tabs>
+        </div>
+      )}
+    </li>
+  )
+}
+
+interface OutcomesPanelProps {
+  // Every outcome of the question, in table order (questionOutcomes).
+  outcomes: OutcomeMarket[]
+  // The page's outcome, and the side the ticket buys.
+  current: OutcomeMarket
+  ticketSide: SideIndex
+  isSettled: boolean
+  // Yes or No on a row: the ticket (and, for another outcome, the page)
+  // moves to it (M3b decision 1).
+  onPick: (marketId: string, side: SideIndex) => void
+}
+
+// The whole question on an outcome's Event page (M3b): a chart of up to
+// three outcomes with a Compare menu, then every outcome with its price
+// and Yes/No buttons. A row opens to its Yes and No books and its own
+// chart. Replaces the single-outcome Price history and Order book panels
+// for markets that belong to a question.
+function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: OutcomesPanelProps) {
+  const [range, setRange] = useState<CandleRange>('1w')
+  const [chartedState, setCharted] = useState(() => defaultCharted(outcomes, current.id))
+  const [colorState, setColors] = useState<Map<string, number>>(() => new Map())
+  // One row open at a time, so at most one extra book streams.
+  const [openId, setOpenId] = useState<string | null>(current.id)
+
+  const charted = withCurrent(chartedState, current.id)
+  const colors = assignColors(colorState, charted)
+  const question = current.parent?.title ?? 'Outcomes'
+
+  function toggle(id: string) {
+    const next = toggleCharted(charted, id, current.id)
+    setCharted(next)
+    setColors(assignColors(colors, next))
+  }
+
+  return (
+    <Panel aria-labelledby="outcomes-heading" className="overflow-clip">
+      <PanelHeader className="flex-wrap">
+        <div className="min-w-0">
+          <PanelTitle id="outcomes-heading">Outcomes</PanelTitle>
+          <p className="truncate text-sm text-fg-3">
+            {question} · <span className="font-mono tabular-nums">{outcomes.length}</span> outcomes
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <SegmentedControl aria-label="Chart range" value={range} options={CHART_RANGES} onValueChange={setRange} />
+          <CompareMenu outcomes={outcomes} charted={charted} colors={colors} currentId={current.id} onToggle={toggle} />
+        </div>
+      </PanelHeader>
+
+      <div className="border-b border-line p-4">
+        <QuestionChart outcomes={outcomes} charted={charted} colors={colors} range={range} />
+      </div>
+
+      {/* Below ~700px the fixed columns don't fit: the table scrolls
+          sideways rather than clipping the Buy buttons. */}
+      <div className="overflow-x-auto">
+        <div className="min-w-[640px]">
+          <div className={cn(TABLE_GRID, 'border-b border-line py-2 text-xs font-medium tracking-[0.04em] text-fg-3 uppercase')}>
+            <span className="pl-10">Outcome</span>
+            <span className="text-right">{pricesAreProbabilities(current) ? 'Implied probability' : 'Price'}</span>
+            <span>24h</span>
+            <span className="text-center">Buy</span>
+          </div>
+          <ul aria-label={`${question}: outcomes`}>
+            {outcomes.map((outcome) => {
+              const slot = colors.get(outcome.id)
+              return (
+                <OutcomeRow
+                  key={outcome.id}
+                  outcome={outcome}
+                  color={charted.includes(outcome.id) && slot !== undefined ? SERIES_COLORS[slot] : null}
+                  open={openId === outcome.id}
+                  onToggle={() => setOpenId((id) => (id === outcome.id ? null : outcome.id))}
+                  ticketSide={outcome.id === current.id ? ticketSide : null}
+                  onPick={(side) => onPick(outcome.id, side)}
+                  isSettled={isSettled}
+                />
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+export default OutcomesPanel
