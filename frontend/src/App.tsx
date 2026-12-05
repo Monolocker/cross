@@ -237,6 +237,11 @@ function App() {
         watched={watchlist.has(selectedMarket.id)}
         onToggleWatch={() => watchlist.toggle(selectedMarket.id)}
         onBack={closeMarket}
+        backHref={discoverHref(filters, window.location.pathname)}
+        onOpenDiscover={(next) => {
+          setFilters(next)
+          handleView("discover", next)
+        }}
         onSelectMarket={openMarket}
         onOpenPortfolio={() => handleView("portfolio")}
       />

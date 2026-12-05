@@ -207,15 +207,7 @@
   .card--padded {
     padding: 16px 18px;
   }
-  
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 18px;
-  }
-  
+
   .card-title {
     margin: 0;
     font-size: 16px;
@@ -252,16 +244,7 @@
     color: var(--text-3);
     font-size: 12px;
   }
-  
-  .card-footnote {
-    margin: 0;
-    padding: 12px 18px;
-    border-top: 1px solid var(--line-soft);
-    color: var(--text-3);
-    font-size: 11px;
-    line-height: 1.5;
-  }
-  
+
   .live {
     display: inline-flex;
     align-items: center;
@@ -439,7 +422,6 @@
     font-weight: 600;
   }
   
-  .inline-field,
   .select-field {
     display: inline-flex;
     align-items: center;
@@ -447,21 +429,7 @@
     color: var(--text-3);
     font-size: 12px;
   }
-  
-  .inline-field input {
-    box-sizing: border-box;
-    width: 84px;
-    height: 32px;
-    padding: 0 8px;
-    border: 1px solid #262b35;
-    border-radius: 7px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 13px;
-    text-align: right;
-  }
-  
+
   .select-field select {
     height: 34px;
     padding: 0 10px;
@@ -649,23 +617,10 @@
     text-align: center;
   }
   
-  .dt .change-badge,
   .dt-sub {
     white-space: nowrap;
   }
-  
-  .dt .change-badge--up {
-    color: var(--up);
-  }
-  
-  .dt .change-badge--down {
-    color: var(--down);
-  }
-  
-  .dt .change-badge--flat {
-    color: var(--text-3);
-  }
-  
+
   /* Loading */
   .dt-skeleton {
     padding: 8px 16px;
@@ -790,13 +745,7 @@
     background: var(--warn-soft);
     color: var(--warn);
   }
-  
-  .ev-head-actions {
-    display: flex;
-    flex: none;
-    gap: 8px;
-  }
-  
+
   .ev-banner {
     margin-top: 16px;
     font-size: 13px;
@@ -840,258 +789,7 @@
     font-size: 12px;
     font-weight: 400;
   }
-  
-  .stat .change-badge {
-    font-size: 12px;
-  }
-  
-  .stat .change-badge--up {
-    color: var(--up);
-  }
-  
-  .stat .change-badge--down {
-    color: var(--down);
-  }
-  
-  .ev > .book-note {
-    margin: 8px 0 0;
-  }
-  
-  .ev .book-note--wide {
-    color: var(--warn);
-  }
-  
-  .ev .book-note--unreliable {
-    color: var(--down-text);
-  }
-  
-  .ev-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 360px;
-    gap: 20px;
-    align-items: start;
-    margin-top: 20px;
-  }
-  
-  .ev-main {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    min-width: 0;
-  }
-  
-  /* The ticket stays in view while the left column scrolls (desktop). */
-  .ev-aside {
-    position: sticky;
-    top: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  
-  .ev-two {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    align-items: start;
-  }
-  
-  .ev-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-  }
-  
-  /* Compare venues */
-  .vc-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-  
-  .side-pill {
-    padding: 7px 12px;
-    border-radius: 8px;
-    background: var(--up-soft);
-    color: var(--up-text);
-    font-size: 13px;
-    font-weight: 600;
-  }
-  
-  .verdict {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    margin: 0 18px 14px;
-    padding: 12px 14px;
-    border: 1px solid var(--accent-line);
-    border-radius: 9px;
-    background: var(--accent-tint);
-    color: var(--accent-text);
-  }
-  
-  .verdict svg {
-    flex: none;
-    margin-top: 1px;
-  }
-  
-  .verdict p {
-    margin: 0;
-    color: #dce4ff;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  
-  .vc-scroll {
-    overflow-x: auto;
-    transition: opacity 0.15s;
-  }
-  
-  .vc-scroll--updating {
-    opacity: 0.55;
-  }
-  
-  .vc {
-    width: 100%;
-    min-width: 860px;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  
-  .vc th {
-    padding: 10px 8px;
-    border-bottom: 1px solid var(--line);
-    color: var(--text-4);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-align: left;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  
-  .vc th.num {
-    text-align: right;
-  }
-  
-  .vc th:first-child,
-  .vc td:first-child {
-    padding-left: 18px;
-  }
-  
-  .vc th:last-child,
-  .vc td:last-child {
-    padding-right: 18px;
-  }
-  
-  .vc td {
-    padding: 14px 8px;
-    border-bottom: 1px solid var(--line-soft);
-    white-space: nowrap;
-  }
-  
-  .vc-row:hover {
-    background: var(--row-hover);
-  }
-  
-  .vc-row--best,
-  .vc-row--best:hover {
-    background: #121c2e;
-  }
-  
-  .vc-venue {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  
-  .vc-venue-name {
-    font-weight: 500;
-  }
-  
-  .venue-badge {
-    padding: 3px 7px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  
-  .venue-badge--hyperliquid {
-    background: var(--hl-soft);
-    color: var(--hl);
-  }
-  
-  .venue-badge--polymarket {
-    background: var(--pm-soft);
-    color: var(--pm);
-  }
-  
-  .venue-badge--kalshi {
-    background: var(--ks-soft);
-    color: var(--ks);
-  }
-  
-  .best-badge {
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 11px;
-    font-weight: 600;
-  }
-  
-  .warn-icon {
-    color: var(--warn);
-    cursor: help;
-  }
-  
-  .vc-note {
-    max-width: 320px;
-    margin: 6px 0 0;
-    color: var(--text-3);
-    font-size: 11px;
-    line-height: 1.45;
-    white-space: normal;
-  }
-  
-  .match {
-    padding: 3px 8px;
-    border-radius: 5px;
-    font-size: 12px;
-  }
-  
-  .match--source {
-    background: var(--raised);
-    color: var(--text-3);
-  }
-  
-  .match--identical {
-    background: var(--up-soft);
-    color: var(--up-text);
-  }
-  
-  .match--comparable {
-    background: var(--warn-soft);
-    color: var(--warn);
-  }
-  
-  .vc-allin {
-    font-size: 15px;
-    font-weight: 600;
-  }
-  
-  .vc-allin--best {
-    color: var(--accent-text);
-  }
-  
-  .vc-error {
-    color: var(--down-text);
-    white-space: normal;
-  }
-  
+
   /* Ticket */
   .trade-tabs {
     display: flex;
@@ -1173,8 +871,7 @@
     font-size: 15px;
   }
   
-  .stacked-field input:focus,
-  .inline-field input:focus {
+  .stacked-field input:focus {
     outline: none;
     border-color: var(--accent);
   }
@@ -1224,14 +921,7 @@
   .fold-body {
     padding: 12px 16px 16px;
   }
-  
-  .fold-label {
-    margin: 10px 0 0;
-    color: var(--text-3);
-    font-size: 12px;
-    line-height: 1.5;
-  }
-  
+
   .rules {
     margin: 0;
     color: var(--text-2);
@@ -1261,12 +951,7 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
-  
-  .kv--compact {
-    margin-top: 12px;
-    font-size: 12px;
-  }
-  
+
   /* ------------------------------------------------------------------ */
   /* Reused components on dark cards (PriceChart, OrderBookPanel,        */
   /* LookalikesSection, ElsewhereSection and its linking panels)         */
@@ -1343,106 +1028,11 @@
     font-family: var(--mono);
     font-size: 8px;
   }
-  
-  .legacy-dark .price-chart-line {
-    stroke: var(--hl);
-  }
-  
+
   .legacy-dark .price-chart-dot {
     fill: var(--hl);
   }
-  
-  .legacy-dark .price-chart-crosshair {
-    stroke: #4a5160;
-  }
-  
-  .legacy-dark .price-chart-hover {
-    fill: var(--bg);
-    stroke: var(--hl);
-  }
-  
-  .legacy-dark .price-chart-volume {
-    fill: #2b3446;
-  }
-  
-  .legacy-dark .price-chart-volume--hovered {
-    fill: var(--hl);
-  }
-  
-  .legacy-dark .price-chart-readout {
-    color: var(--text-2);
-    font-size: 12px;
-  }
-  
-  .legacy-dark .market-metadata {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin: 12px 0;
-  }
-  
-  .legacy-dark .market-metadata div {
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    background: var(--bg);
-  }
-  
-  .legacy-dark .market-metadata dt {
-    color: var(--text-3);
-  }
-  
-  .legacy-dark .market-metadata dd {
-    font-family: var(--mono);
-  }
-  
-  .legacy-dark .order-book {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-  
-  .legacy-dark .book-table th,
-  .legacy-dark .book-table td {
-    border-bottom: 1px solid var(--line-soft);
-  }
-  
-  .legacy-dark .book-table th {
-    color: var(--text-4);
-    font-size: 11px;
-    font-weight: 500;
-  }
-  
-  .legacy-dark .book-table td {
-    font-family: var(--mono);
-    font-size: 12px;
-  }
-  
-  .legacy-dark .depth-cell--bid {
-    --depth-color: rgba(63, 207, 142, 0.16);
-  }
-  
-  .legacy-dark .depth-cell--ask {
-    --depth-color: rgba(240, 113, 103, 0.16);
-  }
-  
-  .legacy-dark .live-badge {
-    color: var(--text-2);
-  }
-  
-  .legacy-dark .live-updated {
-    color: var(--text-3);
-  }
-  
-  .legacy-dark .live-dot--live {
-    background: var(--up);
-  }
-  
-  .legacy-dark .live-dot--pending {
-    background: var(--warn);
-  }
-  
-  .legacy-dark .live-dot--down {
-    background: var(--down);
-  }
-  
+
   .legacy-dark .lookalike {
     border-color: var(--warn-line);
     background: var(--warn-soft);
@@ -1470,17 +1060,7 @@
   .legacy-dark .elsewhere-note {
     color: var(--warn);
   }
-  
-  .legacy-dark .match-badge--identical {
-    background: var(--up-soft);
-    color: var(--up-text);
-  }
-  
-  .legacy-dark .match-badge--comparable {
-    background: var(--warn-soft);
-    color: var(--warn);
-  }
-  
+
   .legacy-dark .suggestions-panel {
     border-color: var(--line-strong);
   }
@@ -2044,7 +1624,6 @@
 .legacy-dark .trader-chart .price-chart-label {
   font-size: 7px;
 }
-
 
 /* ================================================================== */
 /* Settings (redesign, part 3)                                         */

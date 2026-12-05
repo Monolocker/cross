@@ -1,3 +1,4 @@
+import { Callout } from '@/components/ui/callout'
 import type { BookSummary } from '../types/market'
 import { formatPrecisePrice } from '../utils/format'
 
@@ -28,16 +29,16 @@ function BookQualityNote({ book }: BookQualityNoteProps) {
 
   if (book.quality === 'wide') {
     return (
-      <p className="book-note book-note--wide">
-        Wide spread: {formatPrecisePrice(book.spread)}
+      <p className="text-sm text-fg-3">
+        Wide spread: <span className="font-mono text-fg-2 tabular-nums">{formatPrecisePrice(book.spread)}</span>
       </p>
     )
   }
 
   return (
-    <p className="book-note book-note--unreliable" role="note">
-      ⚠ {describeUnreliable(book)}
-    </p>
+    <Callout variant="warn" role="note">
+      {describeUnreliable(book)}
+    </Callout>
   )
 }
 

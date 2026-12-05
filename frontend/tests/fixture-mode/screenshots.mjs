@@ -122,6 +122,27 @@ const SHOTS = [
   { name: 'event-settled-linked', query: `?market=${m.settledLinked}` },
   { name: 'event-lookalikes', query: `?market=${m.lookalikes}` },
   { name: 'event-unknown', query: '?market=999999999' },
+  // M3 Event page states (on the three-venue market): everything after
+  // the list still loading, the chart failing, and the rules opened.
+  {
+    name: 'event-loading',
+    query: `?market=${m.multiOutcome}`,
+    // Every request for this market (detail, execution, candles, book)
+    // hangs; the list has already given the page its header.
+    before: `await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}') || url.pathname.includes('/markets/${m.multiOutcome}/'), () => {});`,
+  },
+  {
+    name: 'event-chart-error',
+    query: `?market=${m.multiOutcome}`,
+    before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Hyperliquid rate limit' }) }));`,
+    // Candles retry 3 times (1 s, 2 s, 4 s) before showing the error.
+    action: `await page.waitForTimeout(8500);`,
+  },
+  {
+    name: 'event-rules-expanded',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('button', { name: 'Show full rules' }).click(); await page.waitForTimeout(200);`,
+  },
   { name: 'portfolio', query: '?view=portfolio' },
   { name: 'leaderboard', query: '?view=leaderboard' },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },

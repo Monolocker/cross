@@ -1,9 +1,17 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Callout } from '@/components/ui/callout'
+import { Panel, PanelBody, PanelHeader, PanelTitle } from '@/components/ui/panel'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Stat } from '@/components/ui/stat'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
 import { subscribeToOrderBook, type SocketStatus } from '../api/hlSocket'
 import { fetchOrderBook } from '../api/markets'
 import type { BookLevel, OrderBook } from '../types/book'
 import type { OutcomeSide } from '../types/market'
 import { formatPrecisePrice } from '../utils/format'
+import LiveBadge from './market/LiveBadge'
 
 // Running total of size from the best price outward: how many contracts
 // you could trade by sweeping the book down to (and including) each level.
@@ -22,7 +30,8 @@ const sizeFormat = new Intl.NumberFormat(undefined, {
 })
 
 interface BookSideTableProps {
-  title: string
+  // "Bids (buy Yes)": names the table for screen readers.
+  label: string
   levels: BookLevel[]
   side: 'bid' | 'ask'
   // Largest cumulative size on EITHER side, so both tables share one
@@ -30,100 +39,93 @@ interface BookSideTableProps {
   maxTotal: number
 }
 
-function BookSideTable({ title, levels, side, maxTotal }: BookSideTableProps) {
+// The four columns, mirrored so both prices meet in the middle: bids
+// read Total, Size, Orders, Price; asks read Price, Orders, Size, Total.
+const BID_COLUMNS = ['total', 'size', 'orders', 'price'] as const
+const ASK_COLUMNS = ['price', 'orders', 'size', 'total'] as const
+const COLUMN_LABEL = { price: 'Price', size: 'Size', orders: 'Orders', total: 'Total' }
+
+function BookSideTable({ label, levels, side, maxTotal }: BookSideTableProps) {
   const totals = cumulativeSizes(levels)
+  const columns = side === 'bid' ? BID_COLUMNS : ASK_COLUMNS
+
+  if (levels.length === 0) {
+    return (
+      <div className="flex min-h-24 flex-col items-center justify-center gap-1 px-4 text-center">
+        <p className="text-sm font-medium text-fg-2">{label}</p>
+        <p className="text-sm text-fg-3">No resting orders.</p>
+      </div>
+    )
+  }
 
   return (
-    <div className="book-side">
-      <h4>{title}</h4>
-
-      {levels.length === 0 ? (
-        <p className="detail-note">No resting orders.</p>
-      ) : (
-        <table className="book-table">
-          <thead>
-            <tr>
-              <th>Price</th>
-              <th>Size</th>
-              <th>Orders</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {levels.map((level, index) => {
-              const total = totals[index]
-              const depth = maxTotal > 0 ? (total / maxTotal) * 100 : 0
-              // A CSS custom property set from data: the stylesheet draws
-              // the bar, React only supplies how long it is.
-              const style = { '--depth': `${depth}%` } as CSSProperties
-
-              return (
-                <tr key={level.price}>
-                  <td>{formatPrecisePrice(level.price)}</td>
-                  <td>{sizeFormat.format(level.size)}</td>
-                  <td>{level.orders}</td>
-                  <td
-                    className={`depth-cell depth-cell--${side}`}
-                    style={style}
-                  >
-                    {sizeFormat.format(total)}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      )}
-    </div>
+    <Table className="text-sm" aria-label={label}>
+      <TableHeader>
+        <TableRow>
+          {columns.map((column) => (
+            <TableHead key={column} numeric>
+              {COLUMN_LABEL[column]}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {levels.map((level, index) => {
+          const total = totals[index]
+          const depth = maxTotal > 0 ? (total / maxTotal) * 100 : 0
+          // The depth bar grows from the middle of the book outward: a
+          // row background sized from data, drawn by the class below.
+          const style = { '--depth': `${depth}%` } as CSSProperties
+          const cells = {
+            price: formatPrecisePrice(level.price),
+            size: sizeFormat.format(level.size),
+            orders: String(level.orders),
+            total: sizeFormat.format(total),
+          }
+          return (
+            <TableRow
+              key={level.price}
+              style={style}
+              className={
+                side === 'bid'
+                  ? 'bg-[linear-gradient(to_left,var(--color-up-soft)_var(--depth),transparent_var(--depth))]'
+                  : 'bg-[linear-gradient(to_right,var(--color-down-soft)_var(--depth),transparent_var(--depth))]'
+              }
+            >
+              {columns.map((column) => (
+                <TableCell
+                  key={column}
+                  numeric
+                  className={
+                    column === 'price'
+                      ? side === 'bid'
+                        ? 'text-up-text'
+                        : 'text-down-text'
+                      : column === 'orders'
+                        ? 'text-fg-3'
+                        : 'text-fg-2'
+                  }
+                >
+                  {cells[column]}
+                </TableCell>
+              ))}
+            </TableRow>
+          )
+        })}
+      </TableBody>
+    </Table>
   )
 }
 
 type BookSource = 'snapshot' | 'live'
-
-interface LiveBadgeProps {
-  socketStatus: SocketStatus | 'idle'
-  attempt: number
-  bookSource: BookSource | null
-  updatedAt: string | null
-}
-
-function LiveBadge({ socketStatus, attempt, bookSource, updatedAt }: LiveBadgeProps) {
-  let label = 'Idle'
-  let tone = 'idle'
-
-  if (socketStatus === 'connecting') {
-    label = 'Connecting'
-    tone = 'pending'
-  } else if (socketStatus === 'open') {
-    label = bookSource === 'live' ? 'Live' : 'Connected'
-    tone = bookSource === 'live' ? 'live' : 'pending'
-  } else if (socketStatus === 'reconnecting') {
-    label =
-      bookSource !== null
-        ? `Reconnecting (attempt ${attempt}) — showing last data`
-        : `Reconnecting (attempt ${attempt})`
-    tone = 'down'
-  }
-
-  const updatedTime =
-    updatedAt !== null ? new Date(updatedAt).toLocaleTimeString() : null
-
-  return (
-    <div className="live-badge">
-      <span className={`live-dot live-dot--${tone}`} aria-hidden="true" />
-      <span>{label}</span>
-      {updatedTime !== null && (
-        <span className="live-updated">· updated {updatedTime}</span>
-      )}
-    </div>
-  )
-}
 
 interface OrderBookBodyProps {
   marketId: string
   sideIndex: number
   side: OutcomeSide | null
   isSettled: boolean
+  // The Yes/No switch, drawn in the panel header beside the live badge.
+  sideSwitch: ReactNode
 }
 
 // Everything that belongs to ONE (market, side) book: its data, its
@@ -131,7 +133,7 @@ interface OrderBookBodyProps {
 // side, so switching sides mounts a brand-new OrderBookBody whose state
 // starts empty, instead of an effect resetting old state (the source of
 // the two set-state-in-effect lint warnings, Milestone 18.7).
-function OrderBookBody({ marketId, sideIndex, side, isSettled }: OrderBookBodyProps) {
+function OrderBookBody({ marketId, sideIndex, side, isSettled, sideSwitch }: OrderBookBodyProps) {
   const [book, setBook] = useState<OrderBook | null>(null)
   const [bookSource, setBookSource] = useState<BookSource | null>(null)
   const [socketStatus, setSocketStatus] = useState<SocketStatus | 'idle'>('idle')
@@ -197,70 +199,78 @@ function OrderBookBody({ marketId, sideIndex, side, isSettled }: OrderBookBodyPr
     return unsubscribe
   }, [coin, sideIndex, isSettled])
 
+  const header = (
+    <PanelHeader>
+      <div className="flex min-w-0 items-center gap-4">
+        <PanelTitle>Order book</PanelTitle>
+        {!isSettled && (
+          <LiveBadge
+            socketStatus={socketStatus}
+            attempt={reconnectAttempt}
+            bookSource={bookSource}
+            updatedAt={book?.fetchedAt ?? null}
+          />
+        )}
+      </div>
+      {sideSwitch}
+    </PanelHeader>
+  )
+
   if (isSettled) {
-    return <p className="detail-note">Settled markets have no order book.</p>
+    return (
+      <>
+        {header}
+        <PanelBody>
+          <p className="text-sm text-fg-3">Settled markets have no order book.</p>
+        </PanelBody>
+      </>
+    )
   }
 
-  const bidTotals = cumulativeSizes(book?.bids ?? [])
-  const askTotals = cumulativeSizes(book?.asks ?? [])
+  if (book === null) {
+    return (
+      <>
+        {header}
+        {snapshotError !== null ? (
+          <PanelBody>
+            <Callout variant="error" role="alert">
+              Could not load the order book: {snapshotError}
+            </Callout>
+          </PanelBody>
+        ) : (
+          <div role="status" className="flex flex-col gap-2 p-4">
+            <span className="sr-only">Loading order book…</span>
+            <Skeleton className="h-12 w-full" />
+            {Array.from({ length: 8 }, (_, index) => (
+              <Skeleton key={index} className="h-5 w-full" />
+            ))}
+          </div>
+        )}
+      </>
+    )
+  }
+
+  const bidTotals = cumulativeSizes(book.bids)
+  const askTotals = cumulativeSizes(book.asks)
   const maxTotal = Math.max(bidTotals.at(-1) ?? 0, askTotals.at(-1) ?? 0)
+  const sideLabel = side?.label ?? 'side'
 
   return (
     <>
-      <LiveBadge
-        socketStatus={socketStatus}
-        attempt={reconnectAttempt}
-        bookSource={bookSource}
-        updatedAt={book?.fetchedAt ?? null}
-      />
-
-      {book === null ? (
-        snapshotError !== null ? (
-          <p className="detail-note detail-note--error">
-            Could not load order book: {snapshotError}
-          </p>
-        ) : (
-          <p className="detail-note">Loading order book…</p>
-        )
-      ) : (
-        <div
-          className={
-            isReconnecting
-              ? 'order-book-body order-book-body--stale'
-              : 'order-book-body'
-          }
-        >
-          <dl className="market-metadata book-summary">
-            <div>
-              <dt>Best bid</dt>
-              <dd>{formatPrecisePrice(book.bestBid)}</dd>
-            </div>
-            <div>
-              <dt>Best ask</dt>
-              <dd>{formatPrecisePrice(book.bestAsk)}</dd>
-            </div>
-            <div>
-              <dt>Spread</dt>
-              <dd>{formatPrecisePrice(book.spread)}</dd>
-            </div>
-          </dl>
-
-          <div className="order-book">
-            <BookSideTable
-              title={`Bids (buy ${side?.label ?? 'side'})`}
-              levels={book.bids}
-              side="bid"
-              maxTotal={maxTotal}
-            />
-            <BookSideTable
-              title={`Asks (sell ${side?.label ?? 'side'})`}
-              levels={book.asks}
-              side="ask"
-              maxTotal={maxTotal}
-            />
-          </div>
+      {header}
+      {/* While the socket reconnects the last book stays, dimmed (M2's
+          stale rule), and the badge says how old it is. */}
+      <div className={cn('transition-opacity duration-100', isReconnecting && 'opacity-80')}>
+        <div className="grid grid-cols-3 divide-x divide-line border-b border-line">
+          <Stat size="md" className="px-4 py-3" label="Best bid" value={formatPrecisePrice(book.bestBid)} />
+          <Stat size="md" className="px-4 py-3" label="Best ask" value={formatPrecisePrice(book.bestAsk)} />
+          <Stat size="md" className="px-4 py-3" label="Spread" value={formatPrecisePrice(book.spread)} />
         </div>
-      )}
+        <div className="grid grid-cols-2 divide-x divide-line">
+          <BookSideTable label={`Bids (buy ${sideLabel})`} levels={book.bids} side="bid" maxTotal={maxTotal} />
+          <BookSideTable label={`Asks (sell ${sideLabel})`} levels={book.asks} side="ask" maxTotal={maxTotal} />
+        </div>
+      </div>
     </>
   )
 }
@@ -275,30 +285,17 @@ function OrderBookPanel({ marketId, sides, isSettled }: OrderBookPanelProps) {
   const [sideIndex, setSideIndex] = useState(0)
   const activeSide = sides[sideIndex] ?? null
 
+  const sideSwitch = (
+    <SegmentedControl
+      aria-label="Book side"
+      value={String(sideIndex)}
+      options={sides.map((side) => ({ value: String(side.index), label: side.label }))}
+      onValueChange={(value) => setSideIndex(Number(value))}
+    />
+  )
+
   return (
-    <section className="detail-section">
-      <div className="section-heading">
-        <h3>Order book</h3>
-
-        <div className="side-toggle" role="group" aria-label="Book side">
-          {sides.map((side) => (
-            <button
-              key={side.coin}
-              type="button"
-              className={
-                side.index === sideIndex
-                  ? 'side-toggle-button side-toggle-button--active'
-                  : 'side-toggle-button'
-              }
-              aria-pressed={side.index === sideIndex}
-              onClick={() => setSideIndex(side.index)}
-            >
-              {side.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
+    <Panel aria-label="Order book" className="overflow-clip">
       {/* EventPage already keys this whole panel by market id; this key
           adds the side and settled state, so each book gets fresh state. */}
       <OrderBookBody
@@ -307,8 +304,9 @@ function OrderBookPanel({ marketId, sides, isSettled }: OrderBookPanelProps) {
         sideIndex={sideIndex}
         side={activeSide}
         isSettled={isSettled}
+        sideSwitch={sideSwitch}
       />
-    </section>
+    </Panel>
   )
 }
 

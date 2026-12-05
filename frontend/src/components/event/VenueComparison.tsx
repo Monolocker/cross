@@ -1,8 +1,22 @@
+import { TriangleAlert } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
+import { Input } from '@/components/ui/input'
+import { Panel, PanelHeader, PanelTitle } from '@/components/ui/panel'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Tooltip } from '@/components/ui/tooltip'
+import { cn } from '@/lib/utils'
 import type { useExecution } from '../../api/queries'
-import { allInCost, cheapestCost, VENUE_FULL, VENUE_SHORT } from '../../features/markets/crossVenue'
+import { allInCost, cheapestCost, VENUE_FULL } from '../../features/markets/crossVenue'
 import type { ExecutionVenue, VenueCost } from '../../types/execution'
 import type { OutcomeMarket } from '../../types/market'
 import { formatMoney, formatTime } from '../../utils/format'
+import LinkTypeBadge from '../market/LinkTypeBadge'
+import VenueBadge from '../market/VenueBadge'
+import { firstSentence } from './eventText'
 
 const QUICK_SIZES = [100, 500, 1000, 5000]
 const COLUMNS = 10
@@ -62,24 +76,41 @@ interface VenueRowProps {
   isCheapest: boolean
 }
 
-function VenueRow({ cost, size, note, isCheapest }: VenueRowProps) {
-  const badge = (
-    <span className={`venue-badge venue-badge--${cost.venue}`}>{VENUE_SHORT[cost.venue]}</span>
+function VenueName({ cost, note, isCheapest }: { cost: VenueCost; note: string; isCheapest: boolean }) {
+  const lead = firstSentence(note)
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex items-center gap-2">
+        <VenueBadge venue={cost.venue} />
+        <span className="font-medium text-fg">{VENUE_FULL[cost.venue]}</span>
+        {isCheapest && <Badge variant="selected">Cheapest</Badge>}
+        {cost.warnings.length > 0 && (
+          <Tooltip content={cost.warnings.join(' ')}>
+            <span tabIndex={0} className="inline-flex rounded-control text-warn outline-none focus-visible:outline-2 focus-visible:outline-primary">
+              <TriangleAlert className="size-3.5" aria-hidden="true" />
+              <span className="sr-only">Warnings: {cost.warnings.join('; ')}</span>
+            </span>
+          </Tooltip>
+        )}
+      </div>
+      {/* The note's first sentence stays visible; the rest is on the
+          Comparable badge. */}
+      {lead !== '' && <p className="max-w-[44ch] text-sm text-fg-3">{lead}</p>}
+    </div>
   )
+}
 
+function VenueRow({ cost, size, note, isCheapest }: VenueRowProps) {
   if (cost.error !== null) {
     return (
-      <tr className="vc-row">
-        <td>
-          <div className="vc-venue">
-            {badge}
-            <span className="vc-venue-name">{VENUE_FULL[cost.venue]}</span>
-          </div>
-        </td>
-        <td colSpan={COLUMNS - 1} className="vc-error">
+      <TableRow>
+        <TableCell>
+          <VenueName cost={cost} note={note} isCheapest={false} />
+        </TableCell>
+        <TableCell colSpan={COLUMNS - 1} className="text-sm text-down-text">
           {cost.error}
-        </td>
-      </tr>
+        </TableCell>
+      </TableRow>
     )
   }
 
@@ -93,52 +124,44 @@ function VenueRow({ cost, size, note, isCheapest }: VenueRowProps) {
     .join(' · ')
 
   return (
-    <tr className={isCheapest ? 'vc-row vc-row--best' : 'vc-row'}>
-      <td>
-        <div className="vc-venue">
-          {badge}
-          <span className="vc-venue-name">{VENUE_FULL[cost.venue]}</span>
-          {isCheapest && <span className="best-badge">Cheapest</span>}
-          {cost.warnings.length > 0 && (
-            <span className="warn-icon" title={cost.warnings.join('\n')} aria-label={`Warnings: ${cost.warnings.join('; ')}`}>
-              ⚠
-            </span>
-          )}
-        </div>
-        {note !== '' && <p className="vc-note">{note}</p>}
-      </td>
-      <td>
-        {cost.matchLevel === null ? (
-          <span className="match match--source">Source</span>
-        ) : cost.matchLevel === 'identical' ? (
-          <span className="match match--identical">Identical</span>
-        ) : (
-          <span className="match match--comparable">≈ Comparable</span>
-        )}
-      </td>
-      <td className="num mono">{cents(cost.bestAsk)}</td>
-      <td className="num mono">{cents(cost.averagePrice)}</td>
-      <td className="num mono muted">{cost.slippage === null ? '—' : `+${cents(cost.slippage)}`}</td>
-      <td className="num mono muted" title={feeTitle}>
+    <TableRow
+      className={cn(
+        'hover:bg-row-hover',
+        // Cheapest: a Signal Blue outline and the badge, no fill (DESIGN.md).
+        isCheapest && 'outline-1 -outline-offset-1 outline-primary',
+      )}
+    >
+      <TableCell className="py-2">
+        <VenueName cost={cost} note={note} isCheapest={isCheapest} />
+      </TableCell>
+      <TableCell>
+        <LinkTypeBadge matchLevel={cost.matchLevel} note={note} />
+      </TableCell>
+      <TableCell numeric>{cents(cost.bestAsk)}</TableCell>
+      <TableCell numeric>{cents(cost.averagePrice)}</TableCell>
+      <TableCell numeric className="text-fg-3">
+        {cost.slippage === null ? '—' : `+${cents(cost.slippage)}`}
+      </TableCell>
+      <TableCell numeric className="text-fg-3" title={feeTitle}>
         {formatMoney(fees)}
-      </td>
-      <td className={isCheapest ? 'num mono vc-allin vc-allin--best' : 'num mono vc-allin'} title="Break-even price per $1 contract after every fee">
+      </TableCell>
+      <TableCell numeric className={cn('font-semibold', isCheapest ? 'text-primary-text' : 'text-fg')} title="Break-even price per $1 contract after every fee">
         {cents(allIn)}
-      </td>
-      <td className="num mono">{cost.costPerContract === null ? '—' : formatMoney(cost.costPerContract * cost.filled)}</td>
-      <td className={cost.unfilled > 0 ? 'num mono warn' : 'num mono'}>
+      </TableCell>
+      <TableCell numeric>{cost.costPerContract === null ? '—' : formatMoney(cost.costPerContract * cost.filled)}</TableCell>
+      <TableCell numeric className={cost.unfilled > 0 ? 'text-warn-text' : undefined}>
         {cost.unfilled > 0 ? `${contracts(cost.filled)} of ${contracts(size)}` : contracts(cost.filled)}
-      </td>
-      <td className="num">
+      </TableCell>
+      <TableCell className="text-right">
         {cost.venue === 'hyperliquid' ? (
-          <a className="button button--primary button--sm" href="#trade-panel">
-            Ticket
-          </a>
+          <Button asChild variant="primary" size="sm">
+            <a href="#trade-panel">Ticket</a>
+          </Button>
         ) : (
-          <span className="muted small">In-app soon</span>
+          <span className="text-sm whitespace-nowrap text-fg-4">In-app soon</span>
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   )
 }
 
@@ -152,44 +175,70 @@ interface VenueComparisonProps {
   notes: Map<ExecutionVenue, string>
 }
 
+const HEADS: { label: string; numeric: boolean }[] = [
+  { label: 'Venue', numeric: false },
+  { label: 'Match', numeric: false },
+  { label: 'Best ask', numeric: true },
+  { label: 'Avg fill', numeric: true },
+  { label: 'Slippage', numeric: true },
+  { label: 'Fees', numeric: true },
+  { label: 'All-in', numeric: true },
+  { label: 'Cost now', numeric: true },
+  { label: 'Filled', numeric: true },
+]
+
 // "Compare venues" (redesign of 22.4's "Cost to buy"): what buying the
 // chosen size costs on Hyperliquid and every confirmed link, all fees
-// included, with the cheapest complete fill highlighted.
+// included, with the cheapest complete fill outlined.
 function VenueComparison({ market, sizeText, onSizeText, size, execution, notes }: VenueComparisonProps) {
   const sideLabel = market.sides[0]?.label ?? 'Yes'
 
   let summary: string | null = null
   let body
   if (size === null) {
-    body = <p className="card-message">Enter a number of contracts between 1 and 1,000,000.</p>
+    body = (
+      <div className="p-4">
+        <Callout variant="info">Enter a number of contracts between 1 and 1,000,000.</Callout>
+      </div>
+    )
   } else if (execution.isPending) {
-    body = <p className="card-message">Walking the order books…</p>
+    body = (
+      <div role="status" className="flex flex-col gap-2 p-4">
+        <span className="sr-only">Walking the order books…</span>
+        <Skeleton className="h-9 w-full" />
+        {Array.from({ length: 3 }, (_, index) => (
+          <Skeleton key={index} className="h-12 w-full" />
+        ))}
+      </div>
+    )
   } else if (execution.isError) {
-    body = <p className="card-message card-message--error">Could not estimate costs: {execution.error.message}</p>
+    body = (
+      <div className="p-4">
+        <Callout variant="error" role="alert">
+          Could not estimate costs: {execution.error.message}
+        </Callout>
+      </div>
+    )
   } else {
     const estimate = execution.data
     const cheapest = cheapestCost(estimate.venues)
     summary = verdict(estimate.venues, estimate.size, sideLabel)
     body = (
-      <div className={execution.isPlaceholderData ? 'vc-scroll vc-scroll--updating' : 'vc-scroll'}>
-        <table className="vc">
-          <thead>
-            <tr>
-              <th>Venue</th>
-              <th>Match</th>
-              <th className="num">Best ask</th>
-              <th className="num">Avg fill</th>
-              <th className="num">Slippage</th>
-              <th className="num">Fees</th>
-              <th className="num">All-in</th>
-              <th className="num">Cost now</th>
-              <th className="num">Filled</th>
-              <th className="num">
-                <span className="visually-hidden">Action</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className={cn('transition-opacity duration-100', execution.isPlaceholderData && 'opacity-80')}>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {HEADS.map((head) => (
+                <TableHead key={head.label} numeric={head.numeric}>
+                  {head.label}
+                </TableHead>
+              ))}
+              <TableHead>
+                <span className="sr-only">Action</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {estimate.venues.map((cost) => (
               <VenueRow
                 key={`${cost.venue}-${cost.externalId ?? ''}`}
@@ -199,69 +248,61 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes 
                 isCheapest={cheapest !== null && cost.venue === cheapest.venue}
               />
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     )
   }
 
   const settlesAt = execution.data?.settlesAt ?? null
+  const preset = QUICK_SIZES.find((quick) => sizeText === String(quick))
 
   return (
-    <section className="card" aria-labelledby="compare-heading">
-      <div className="card-head">
-        <div>
-          <h2 id="compare-heading" className="card-title">
-            Compare venues
-          </h2>
-          <p className="card-subtitle">All-in cost to buy {sideLabel} at current books, every fee included</p>
+    <Panel aria-labelledby="compare-heading" className="overflow-clip">
+      <PanelHeader className="flex-wrap">
+        <div className="min-w-0">
+          <PanelTitle id="compare-heading">Compare venues</PanelTitle>
+          <p className="text-sm text-fg-3">All-in cost to buy {sideLabel} at current books, every fee included</p>
         </div>
-        <div className="vc-controls">
-          <span className="side-pill">Buy {sideLabel}</span>
-          <div className="segmented" role="group" aria-label="Quick sizes">
-            {QUICK_SIZES.map((quick) => (
-              <button
-                key={quick}
-                type="button"
-                className={sizeText === String(quick) ? 'segmented-item segmented-item--active' : 'segmented-item'}
-                aria-pressed={sizeText === String(quick)}
-                onClick={() => onSizeText(String(quick))}
-              >
-                {quick.toLocaleString('en-US')}
-              </button>
-            ))}
-          </div>
-          <label className="inline-field">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="up">Buy {sideLabel}</Badge>
+          <SegmentedControl
+            aria-label="Quick sizes"
+            value={preset === undefined ? '' : String(preset)}
+            options={QUICK_SIZES.map((quick) => ({ value: String(quick), label: quick.toLocaleString('en-US') }))}
+            onValueChange={onSizeText}
+          />
+          <label className="flex items-center gap-2 text-sm text-fg-3">
             Contracts
-            <input
+            <Input
               type="number"
               min={1}
               step={1}
               inputMode="numeric"
               value={sizeText}
               onChange={(event) => onSizeText(event.target.value)}
+              className="w-24 text-right font-mono tabular-nums"
             />
           </label>
         </div>
-      </div>
+      </PanelHeader>
 
       {summary !== null && (
-        <div className="verdict" role="status">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
-          <p>{summary}</p>
+        <div className="px-4 pt-4">
+          <Callout variant="info" role="status">
+            {summary}
+          </Callout>
         </div>
       )}
 
-      {body}
+      <div className={summary !== null ? 'pt-2' : undefined}>{body}</div>
 
-      <p className="card-footnote">
+      <p className="border-t border-line px-4 py-3 text-sm text-fg-3">
         {execution.data?.assumptions.join(' ') ?? 'Buying the Yes side by crossing each book now, at base fee rates.'}
         {settlesAt !== null && ` Capital is held until settlement: ${formatTime(settlesAt)?.utc}.`} Polymarket and Kalshi orders
         are placed on their own sites for now.
       </p>
-    </section>
+    </Panel>
   )
 }
 
