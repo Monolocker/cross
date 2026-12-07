@@ -84,7 +84,7 @@ function BucketHeading({
         href={href}
         onClick={handleClick}
         aria-label={`${bucket.label}: see all${count !== null ? ` ${count}` : ''} outcomes`}
-        className="group/bucket inline-flex items-center gap-2 rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="group/bucket inline-flex items-center gap-2 rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <span className="group-hover/bucket:underline">{bucket.label}</span>
         {count !== null && <span className="font-mono text-sm font-normal text-fg-3 tabular-nums">{count}</span>}

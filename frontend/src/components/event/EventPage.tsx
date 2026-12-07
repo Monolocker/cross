@@ -23,18 +23,22 @@ import { formatUsdVolume, type DiscoverFilters } from '../../features/markets/di
 import { formatProbability, isPriceUnreliable, pricesAreProbabilities, visibleChange } from '../../features/markets/pricing'
 import type { Network } from '../../features/trading/client'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { useNow } from '../../hooks/useNow'
 import type { ExecutionVenue } from '../../types/execution'
 import type { OutcomeMarket, OutcomeMarketDetail } from '../../types/market'
 import { formatPrice, formatTime, shortAddress } from '../../utils/format'
 import BookQualityNote from '../BookQualityNote'
 import ElsewhereSection from '../ElsewhereSection'
 import LookalikesSection from '../LookalikesSection'
+import { formatAsk } from '../market/askFormat'
 import ChangeValue from '../market/ChangeValue'
+import { clockTime } from '../market/clock'
 import OrderBookPanel from '../OrderBookPanel'
 import PriceChart from '../PriceChart'
 import { discoverHref, isModifiedClick } from '../shell/location'
 import TimeValue from '../TimeValue'
 import { eventCrumbs } from './crumbs'
+import { isOldQuote, quoteTimes } from './eventText'
 import RulesPanel from './RulesPanel'
 import OutcomesPanel from './OutcomesPanel'
 import { outcomeLabel, type SideIndex } from './outcomes'
@@ -132,6 +136,14 @@ function EventPage({
   const view = crossVenueView(market, elsewhere.data)
   const dearest = dearestQuote(view)
   const noAsk = market.payout === 'binary' && market.sides.length === 2 ? bestNoAsk(view) : null
+  const now = useNow(15_000)
+  // The strip's asks are snapshots (book check, venue quote fetch); the
+  // order book below streams live. Their times say which is which.
+  const stripTimes = quoteTimes(
+    market,
+    elsewhere.data,
+    [view.best?.ask != null ? view.best.venue : null, noAsk?.venue ?? null].filter((venue) => venue !== null),
+  )
 
   const notes = new Map<ExecutionVenue, string>()
   for (const entry of elsewhere.data ?? []) {
@@ -172,7 +184,7 @@ function EventPage({
   let bestValue = '—'
   let bestNote = 'No usable book'
   if (view.best !== null && view.best.ask !== null) {
-    bestValue = formatPrice(view.best.ask)
+    bestValue = formatAsk(view.best.ask)
     bestNote = `ask on ${VENUE_FULL[view.best.venue]}${view.best.matchLevel === 'comparable' ? ' ≈' : ''}`
   } else if (!unreliable && first?.price != null) {
     bestValue = formatPrice(first.price)
@@ -195,7 +207,7 @@ function EventPage({
   const linksPending = elsewhere.isPending
   let gapNote = linksPending ? 'Checking linked venues…' : view.linked === 0 ? 'Not linked yet' : 'Needs two quotes'
   if (view.gap !== null && view.best !== null && dearest !== null) {
-    gapNote = `${VENUE_SHORT[view.best.venue]} ${formatPrice(view.best.ask)} → ${VENUE_SHORT[dearest.venue]} ${formatPrice(dearest.ask)}`
+    gapNote = `${VENUE_SHORT[view.best.venue]} ${formatAsk(view.best.ask)} → ${VENUE_SHORT[dearest.venue]} ${formatAsk(dearest.ask)}`
   }
 
   const deployerAddress = detail?.deployer ?? null
@@ -295,7 +307,7 @@ function EventPage({
               <Stat
                 className="p-4"
                 label={`Best ${second?.label ?? 'No'}`}
-                value={noAsk !== null ? formatPrice(noAsk.ask) : '—'}
+                value={noAsk !== null ? formatAsk(noAsk.ask) : '—'}
                 muted={noAsk === null}
                 note={
                   noAsk !== null
@@ -336,7 +348,33 @@ function EventPage({
                 note={impliedNote}
               />
             </Panel>
+            {stripTimes.length > 0 && (
+              <p className="px-1 text-sm text-fg-3">
+                Asks as of{' '}
+                {stripTimes.map(({ venue, at }, index) => {
+                  const time = clockTime(at)
+                  const old = isOldQuote(at, now)
+                  return (
+                    <span key={venue} className={cn(old && 'text-warn-text')}>
+                      {index > 0 && ', '}
+                      {VENUE_FULL[venue]}{' '}
+                      {time !== null ? (
+                        <>
+                          <span className="font-mono tabular-nums">{time.utc}</span>{' '}
+                          <span className="font-mono tabular-nums">({time.local})</span>
+                          {old && ', over 10 min old'}
+                        </>
+                      ) : (
+                        'time unknown'
+                      )}
+                    </span>
+                  )
+                })}
+                . The order book streams live, so its prices can differ.
+              </p>
+            )}
             <BookQualityNote book={market.book} />
+            <LookalikesSection lookalikes={market.lookalikes} onSelectMarket={onSelectMarket} />
           </section>
 
           {!isSettled && (
@@ -373,12 +411,6 @@ function EventPage({
             <RulesPanel detail={detail} detailError={detailError} />
 
             <div className="flex min-w-0 flex-col gap-4">
-              {market.lookalikes.length > 0 && (
-                <div className="card card--padded legacy-dark legacy-dark--warn">
-                  <LookalikesSection lookalikes={market.lookalikes} onSelectMarket={onSelectMarket} />
-                </div>
-              )}
-
               <Panel aria-labelledby="about-heading">
                 <PanelHeader>
                   <PanelTitle id="about-heading">About this market</PanelTitle>

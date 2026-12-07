@@ -21,7 +21,7 @@ function FilterChip({ label, count, active, icon, className, ...props }: FilterC
       className={cn(
         'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-control border px-2.5 text-base font-medium whitespace-nowrap',
         'transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-40',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
         active
           ? 'border-primary-line bg-primary-soft text-primary-text'
           : 'border-line-strong bg-transparent text-fg-2 hover:not-disabled:bg-raised hover:not-disabled:text-fg',
@@ -54,7 +54,7 @@ function ActiveFilter({ label, onRemove }: ActiveFilterProps) {
       className={cn(
         'inline-flex h-6 cursor-pointer items-center gap-1 rounded-control border border-line-strong bg-raised pr-1 pl-2 text-sm text-fg-2',
         'transition-colors duration-100 hover:bg-raised-2 hover:text-fg',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
       )}
     >
       {label}

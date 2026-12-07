@@ -11,7 +11,8 @@
     "test": "vitest run",
     "fixtures:capture": "node tests/fixtures/capture.mjs",
     "screenshots": "node tests/fixture-mode/screenshots.mjs",
-    "screenshots:diff": "node tests/fixture-mode/png-diff.mjs tests/screenshots/baseline tests/screenshots/latest --diff-dir tests/screenshots/diff --threshold 8"
+    "screenshots:diff": "node tests/fixture-mode/png-diff.mjs tests/screenshots/baseline tests/screenshots/latest --diff-dir tests/screenshots/diff --threshold 8",
+    "focus:check": "node tests/fixture-mode/focus-check.mjs"
   },
   "dependencies": {
     "@msgpack/msgpack": "3.1.3",

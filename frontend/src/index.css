@@ -102,39 +102,6 @@
   background: #cfcfcf;
 }
 
-/* Milestone 20.3: lookalike warnings */
-
-.lookalike-list {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lookalike {
-  padding: 0.75rem 1rem;
-  border: 1px solid #e6d9a6;
-  border-radius: 8px;
-  background: #fffbea;
-}
-
-.lookalike-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.lookalike-difference {
-  margin: 0.4rem 0 0;
-}
-
-.lookalike-key {
-  text-transform: capitalize;
-  color: #555;
-}
-
 /* Milestone 22.3a: Elsewhere (linked markets on other venues) */
 
 .elsewhere-list {

@@ -56,7 +56,7 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
 
   return (
     <Command shouldFilter={false} loop label="Search markets" className="relative w-full">
-      <div className="flex h-8 items-center gap-2 rounded-control border border-line-strong bg-bg-sunk px-2 transition-colors duration-100 focus-within:border-primary">
+      <div className="flex h-8 items-center gap-2 rounded-control border border-line-strong bg-bg-sunk px-2 transition-colors duration-100 focus-within:border-primary focus-within:outline-1 focus-within:outline-solid focus-within:outline-offset-0 focus-within:outline-primary">
         <Search className="size-4 shrink-0 text-fg-4" aria-hidden="true" />
         <CommandInput
           ref={inputRef}

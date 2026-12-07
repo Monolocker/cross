@@ -11,13 +11,16 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import type { useExecution } from '../../api/queries'
 import { allInCost, cheapestCost, VENUE_FULL } from '../../features/markets/crossVenue'
+import { isPriceUnreliable } from '../../features/markets/pricing'
+import { useNow } from '../../hooks/useNow'
 import type { ExecutionVenue, VenueCost } from '../../types/execution'
 import type { OutcomeMarket } from '../../types/market'
 import { formatMoney, formatTime } from '../../utils/format'
+import { clockTime } from '../market/clock'
 import LinkTypeBadge from '../market/LinkTypeBadge'
 import VenueBadge from '../market/VenueBadge'
 import { firstSentence } from './eventText'
-import { isUnavailableRow } from './venueRows'
+import { comparableRows, isOldBook, isUnavailableRow } from './venueRows'
 
 const QUICK_SIZES = [100, 500, 1000, 5000]
 const COLUMNS = 10
@@ -34,10 +37,30 @@ function contracts(value: number): string {
 
 // One sentence on what the table says, so nobody has to read every
 // column to find the answer.
-function verdict(venues: VenueCost[], size: number, sideLabel: string): string {
+function verdict(venues: VenueCost[], size: number, sideLabel: string, hlUnreliable: boolean): string {
+  const amount = `${contracts(size)} ${sideLabel}`
+  // A Hyperliquid book with no reliable price is named, with what a fill
+  // would actually average, and left out of the comparison (E-F4).
+  if (hlUnreliable) {
+    const hl = venues.find((cost) => cost.venue === 'hyperliquid') ?? null
+    const hlAllIn = hl !== null && hl.error === null ? allInCost(hl) : null
+    const warning =
+      hl !== null && hl.averagePrice !== null && hlAllIn !== null
+        ? `Hyperliquid's book has no reliable price: filling ${amount} there would average ${cents(hl.averagePrice)}, ${cents(hlAllIn)} all-in.`
+        : "Hyperliquid's book has no reliable price."
+    const others = comparableRows(venues, true)
+    if (others.length === 0) {
+      return `${warning} Link it to Polymarket or Kalshi under Venue links to compare costs.`
+    }
+    const best = cheapestCost(others)
+    const bestAllIn = best === null ? null : allInCost(best)
+    return best === null || bestAllIn === null
+      ? `${warning} No other venue can fill all ${amount} right now.`
+      : `${warning} ${VENUE_FULL[best.venue]} fills it at ${cents(bestAllIn)} all-in.`
+  }
+
   const hl = venues.find((cost) => cost.venue === 'hyperliquid') ?? null
   const cheapest = cheapestCost(venues)
-  const amount = `${contracts(size)} ${sideLabel}`
 
   if (venues.length === 1) {
     return 'Only Hyperliquid quotes this market so far. Link it to Polymarket or Kalshi under Venue links to compare costs.'
@@ -75,10 +98,25 @@ interface VenueRowProps {
   size: number
   note: string
   isCheapest: boolean
+  // Hyperliquid's book has no reliable price (isPriceUnreliable).
+  unreliable: boolean
+  now: number
 }
 
-function VenueName({ cost, note, isCheapest }: { cost: VenueCost; note: string; isCheapest: boolean }) {
+interface VenueNameProps {
+  cost: VenueCost
+  note: string
+  isCheapest: boolean
+  unreliable: boolean
+  now: number
+}
+
+function VenueName({ cost, note, isCheapest, unreliable, now }: VenueNameProps) {
   const lead = firstSentence(note)
+  // When the book this row walked was read (E-F2): UTC, then local; amber
+  // past a minute, since the estimate may no longer hold.
+  const time = clockTime(cost.bookTime)
+  const old = isOldBook(cost.bookTime, now)
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex items-center gap-2">
@@ -87,13 +125,26 @@ function VenueName({ cost, note, isCheapest }: { cost: VenueCost; note: string; 
         {isCheapest && <Badge variant="selected">Cheapest</Badge>}
         {cost.warnings.length > 0 && (
           <Tooltip content={cost.warnings.join(' ')}>
-            <span tabIndex={0} className="inline-flex rounded-control text-warn outline-none focus-visible:outline-2 focus-visible:outline-primary">
+            <span tabIndex={0} className="inline-flex rounded-control text-warn outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary">
               <TriangleAlert className="size-3.5" aria-hidden="true" />
               <span className="sr-only">Warnings: {cost.warnings.join('; ')}</span>
             </span>
           </Tooltip>
         )}
       </div>
+      {unreliable && (
+        <p className="flex items-center gap-1 text-sm text-warn-text">
+          <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
+          No reliable price: left out of the comparison
+        </p>
+      )}
+      {time !== null && (
+        <p className={cn('text-sm', old ? 'text-warn-text' : 'text-fg-3')}>
+          Book <span className="font-mono tabular-nums">{time.utc}</span>{' '}
+          <span className="font-mono tabular-nums">({time.local})</span>
+          {old && ' · over a minute old'}
+        </p>
+      )}
       {/* The note's first sentence stays visible; the rest is on the
           Comparable badge. */}
       {lead !== '' && <p className="max-w-[44ch] text-sm text-fg-3">{lead}</p>}
@@ -101,12 +152,12 @@ function VenueName({ cost, note, isCheapest }: { cost: VenueCost; note: string; 
   )
 }
 
-function VenueRow({ cost, size, note, isCheapest }: VenueRowProps) {
+function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowProps) {
   if (cost.error !== null) {
     return (
       <TableRow>
         <TableCell>
-          <VenueName cost={cost} note={note} isCheapest={false} />
+          <VenueName cost={cost} note={note} isCheapest={false} unreliable={unreliable} now={now} />
         </TableCell>
         {/* A venue that does not price this side is muted; a request
             that failed reads as an error. */}
@@ -135,7 +186,7 @@ function VenueRow({ cost, size, note, isCheapest }: VenueRowProps) {
       )}
     >
       <TableCell className="py-2">
-        <VenueName cost={cost} note={note} isCheapest={isCheapest} />
+        <VenueName cost={cost} note={note} isCheapest={isCheapest} unreliable={unreliable} now={now} />
       </TableCell>
       <TableCell>
         <LinkTypeBadge matchLevel={cost.matchLevel} note={note} />
@@ -148,7 +199,11 @@ function VenueRow({ cost, size, note, isCheapest }: VenueRowProps) {
       <TableCell numeric className="text-fg-3" title={feeTitle}>
         {formatMoney(fees)}
       </TableCell>
-      <TableCell numeric className={cn('font-semibold', isCheapest ? 'text-primary-text' : 'text-fg')} title="Break-even price per $1 contract after every fee">
+      <TableCell
+        numeric
+        className={cn(unreliable ? 'text-fg-3' : 'font-semibold', isCheapest ? 'text-primary-text' : !unreliable && 'text-fg')}
+        title="Break-even price per $1 contract after every fee"
+      >
         {cents(allIn)}
       </TableCell>
       <TableCell numeric>{cost.costPerContract === null ? '—' : formatMoney(cost.costPerContract * cost.filled)}</TableCell>
@@ -197,6 +252,8 @@ const HEADS: { label: string; numeric: boolean }[] = [
 // included, with the cheapest complete fill outlined.
 function VenueComparison({ market, sizeText, onSizeText, size, execution, notes, side }: VenueComparisonProps) {
   const sideLabel = market.sides[side]?.label ?? (side === 0 ? 'Yes' : 'No')
+  const hlUnreliable = isPriceUnreliable(market)
+  const now = useNow(15_000)
 
   let summary: string | null = null
   let body
@@ -226,8 +283,8 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
     )
   } else {
     const estimate = execution.data
-    const cheapest = cheapestCost(estimate.venues)
-    summary = verdict(estimate.venues, estimate.size, sideLabel)
+    const cheapest = cheapestCost(comparableRows(estimate.venues, hlUnreliable))
+    summary = verdict(estimate.venues, estimate.size, sideLabel, hlUnreliable)
     body = (
       <div className={cn('transition-opacity duration-100', execution.isPlaceholderData && 'opacity-80')}>
         <Table>
@@ -251,6 +308,8 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
                 size={estimate.size}
                 note={notes.get(cost.venue) ?? ''}
                 isCheapest={cheapest !== null && cost.venue === cheapest.venue}
+                unreliable={hlUnreliable && cost.venue === 'hyperliquid'}
+                now={now}
               />
             ))}
           </TableBody>
@@ -294,7 +353,7 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
 
       {summary !== null && (
         <div className="px-4 pt-4">
-          <Callout variant="info" role="status">
+          <Callout variant={hlUnreliable ? 'warn' : 'info'} role="status">
             {summary}
           </Callout>
         </div>

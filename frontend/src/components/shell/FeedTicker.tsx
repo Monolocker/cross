@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useFeed } from '../../api/queries'
@@ -39,14 +39,18 @@ const NUMBER = 'font-mono tabular-nums'
 
 interface FeedEntryProps {
   item: FeedItem
-  // The second, duplicate copy of the row exists only to make the loop
-  // seamless: keyboard and screen-reader users skip it.
-  duplicate: boolean
+  // -1 for every item but the strip's one tab stop, and for the whole
+  // duplicate copy (it exists only to make the loop seamless).
+  tabIndex: number
   onSelectMarket: (marketId: string) => void
 }
 
-function FeedEntry({ item, duplicate, onSelectMarket }: FeedEntryProps) {
-  const tabIndex = duplicate ? -1 : undefined
+// An item renders when it opens one of our markets or has a safe link.
+function renders(item: FeedItem): boolean {
+  return (item.kind === 'trending' && item.marketId !== null) || safeHref(item.url) !== null
+}
+
+function FeedEntry({ item, tabIndex, onSelectMarket }: FeedEntryProps) {
   const marketId = item.marketId
 
   // Trending: one of our markets, opened inside the app. Its price is in
@@ -95,14 +99,43 @@ interface FeedRowProps {
   onSelectMarket: (marketId: string) => void
 }
 
+const ROVING_KEYS = new Set(['ArrowRight', 'ArrowLeft', 'Home', 'End'])
+
 // Each row ends with the same gap that separates its items, so the two
 // copies join seamlessly and -50% is exactly one copy.
+//
+// The strip is one tab stop (a roving tabindex): Tab lands on one item,
+// ←/→ and Home/End move between items, and the next Tab leaves the
+// strip, so the keyboard reaches the page without crossing every
+// headline. Screen readers still read the first copy as a list.
 function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
+  const [active, setActive] = useState(0)
+  const shown = items.filter(renders)
+  const current = Math.min(active, shown.length - 1)
+
+  function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+    if (!ROVING_KEYS.has(event.key)) return
+    const links = [...event.currentTarget.querySelectorAll<HTMLElement>('a, button')]
+    const from = links.indexOf(event.target as HTMLElement)
+    if (from === -1 || links.length === 0) return
+    event.preventDefault()
+    const last = links.length - 1
+    const next =
+      event.key === 'Home' ? 0 : event.key === 'End' ? last : event.key === 'ArrowRight' ? Math.min(from + 1, last) : Math.max(from - 1, 0)
+    setActive(next)
+    links[next].focus()
+  }
+
   return (
-    <ul className="flex gap-8 pr-8" aria-hidden={duplicate || undefined}>
-      {items.map((item, index) => (
+    <ul
+      className="flex gap-8 pr-8"
+      aria-hidden={duplicate || undefined}
+      aria-label={duplicate ? undefined : 'Headlines and prices, use left and right arrows to move'}
+      onKeyDown={duplicate ? undefined : handleKeyDown}
+    >
+      {shown.map((item, index) => (
         <li key={`${item.kind}-${item.url ?? item.marketId ?? ''}-${index}`} className="flex">
-          <FeedEntry item={item} duplicate={duplicate} onSelectMarket={onSelectMarket} />
+          <FeedEntry item={item} tabIndex={!duplicate && index === current ? 0 : -1} onSelectMarket={onSelectMarket} />
         </li>
       ))}
     </ul>
@@ -129,8 +162,8 @@ interface FeedTickerProps {
 // The scrolling strip under the header. The row is rendered twice and
 // the track slides left by exactly one copy (-50%), so the end of the
 // first copy meets the start of the second without a visible jump.
-// Hovering or focusing the strip pauses it, which is what makes an item
-// clickable. It scrolls whatever the system's reduced-motion setting
+// Hovering pauses it, which is what makes an item clickable; keyboard
+// focus stops it at its start (see handleBlur). It scrolls whatever the system's reduced-motion setting
 // (owner's call: the strip is meant to move; hover or focus stops it).
 // Loading, empty and error each keep the strip's height, so the page
 // never jumps when the feed arrives.
@@ -183,11 +216,22 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
 
   const trackStyle = { '--feed-duration': `${data.items.length * SECONDS_PER_ITEM}s` } as CSSProperties
 
+  // Keyboard focus stops the strip at its start instead of pausing it
+  // mid-slide, where the focused item could sit off-screen (M3c re-critique,
+  // WCAG 2.4.7): with no transform, focus() scrolls the clipped viewport to
+  // the item. Leaving puts the viewport back so the loop restarts cleanly.
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollLeft = 0
+  }
+
   return (
     <FeedFrame label={label}>
-      <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)]">
+      <div
+        onBlur={handleBlur}
+        className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)]"
+      >
         <div
-          className="flex w-max animate-feed group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused]"
+          className="flex w-max animate-feed group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] group-has-[:focus-visible]:animate-none"
           style={trackStyle}
         >
           <FeedRow items={data.items} duplicate={false} onSelectMarket={onSelectMarket} />

@@ -1040,20 +1040,6 @@
     fill: var(--hl);
   }
 
-  .legacy-dark .lookalike {
-    border-color: var(--warn-line);
-    background: var(--warn-soft);
-  }
-  
-  .legacy-dark .lookalike-key,
-  .legacy-dark .lookalike-difference {
-    color: var(--warn-text);
-  }
-  
-  .legacy-dark--warn {
-    border-color: var(--warn-line);
-  }
-  
   .legacy-dark .elsewhere-row {
     border-color: var(--line);
     background: var(--bg);

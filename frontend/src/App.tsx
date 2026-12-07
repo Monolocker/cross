@@ -11,6 +11,7 @@ import DeployerDirectory from "./components/DeployerDirectory"
 import DiscoverPage from "./components/discover/DiscoverPage"
 import EventPage from "./components/event/EventPage"
 import { questionOutcomes } from "./components/event/outcomes"
+import { withoutFallbacks } from "./components/market/fallback"
 import LeaderboardPage from "./components/LeaderboardPage"
 import SettingsPage from "./components/SettingsPage"
 import AppHeader from "./components/shell/AppHeader"
@@ -82,6 +83,9 @@ function App() {
   const elsewhereQuery = useAllElsewhere()
 
   const markets = useMemo(() => marketsQuery.data ?? [], [marketsQuery.data])
+  // What the UI lists: every market but questions' fallback outcomes
+  // (owner's call). `markets` still resolves a direct link to one.
+  const listed = useMemo(() => withoutFallbacks(markets), [markets])
   const elsewhereByMarket = useMemo(() => groupByMarket(elsewhereQuery.data ?? []), [elsewhereQuery.data])
 
   // Errors only matter when there is no data to show. A failed
@@ -296,7 +300,7 @@ function App() {
   } else {
     page = (
       <DiscoverPage
-        markets={markets}
+        markets={listed}
         loading={marketsQuery.isPending}
         error={listError}
         updatedAt={marketsQuery.dataUpdatedAt}
@@ -317,9 +321,21 @@ function App() {
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-bg text-fg">
+        {/* First focus stop: skips the header and the feed strip. */}
+        <a
+          href="#main"
+          onClick={(event) => {
+            // Focus the page without adding #main to the URL.
+            event.preventDefault()
+            document.getElementById("main")?.focus()
+          }}
+          className="sr-only rounded-control border border-primary bg-raised text-sm font-medium text-fg outline-2 outline-offset-2 outline-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2"
+        >
+          Skip to content
+        </a>
         <AppHeader
           view={view}
-          markets={markets}
+          markets={listed}
           network={TESTNET}
           wallet={wallet}
           onView={handleView}
@@ -328,7 +344,9 @@ function App() {
           onOpenDashboard={handleOpenMyDashboard}
         />
         <FeedTicker onSelectMarket={openMarket} />
-        <main className="pb-14">{page}</main>
+        <main id="main" tabIndex={-1} className="pb-14 outline-none">
+          {page}
+        </main>
       </div>
     </TooltipProvider>
   )

@@ -40,9 +40,10 @@ import { countByTab, filterByTab } from '../../features/markets/tabs'
 import { useNow } from '../../hooks/useNow'
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
-import { formatPrice } from '../../utils/format'
 import ChangeValue from '../market/ChangeValue'
+import { formatAsk } from '../market/askFormat'
 import GapBadge from '../market/GapBadge'
+import MarketLink from '../market/MarketLink'
 import DiscoverTable from './DiscoverTable'
 import { BUCKET_SIZE, bucketEntries } from './buckets'
 import DiscoverBuckets, { BucketsSkeleton } from './DiscoverBuckets'
@@ -94,7 +95,7 @@ function gapRows(markets: OutcomeMarket[], elsewhereByMarket: Map<string, Elsewh
     rows.push({
       market,
       gap: view.gap,
-      span: `${VENUE_SHORT[view.best.venue]} ${formatPrice(view.best.ask)} → ${VENUE_SHORT[dearest.venue]} ${formatPrice(dearest.ask)}`,
+      span: `${VENUE_SHORT[view.best.venue]} ${formatAsk(view.best.ask)} → ${VENUE_SHORT[dearest.venue]} ${formatAsk(dearest.ask)}`,
     })
   }
   return rows.sort((a, b) => b.gap - a.gap)
@@ -144,26 +145,27 @@ function RailSkeleton() {
 // --- Rail ---------------------------------------------------------------
 
 interface RailRowProps {
+  marketId: string
   title: string
   sub?: string
   value: ReactNode
-  onClick: () => void
+  onOpenMarket: (marketId: string) => void
 }
 
-function RailRow({ title, sub, value, onClick }: RailRowProps) {
+function RailRow({ marketId, title, sub, value, onOpenMarket }: RailRowProps) {
   return (
     <li>
-      <button
-        type="button"
-        onClick={onClick}
-        className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-control px-2 py-2 text-left transition-colors duration-100 hover:bg-row-hover"
+      <MarketLink
+        marketId={marketId}
+        onOpenMarket={onOpenMarket}
+        className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-control px-2 py-2 text-left transition-colors duration-100 outline-none hover:bg-row-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-primary"
       >
         <span className="min-w-0">
           <span className="line-clamp-2 text-base text-fg-2">{title}</span>
           {sub !== undefined && <span className="mt-0.5 block font-mono text-sm text-fg-3 tabular-nums">{sub}</span>}
         </span>
         <span className="shrink-0 pt-0.5">{value}</span>
-      </button>
+      </MarketLink>
     </li>
   )
 }
@@ -390,7 +392,7 @@ function DiscoverPage({
   ) : null
   const updated =
     updatedAt > 0 ? (
-      <span className="flex shrink-0 items-center gap-1.5" title={new Date(updatedAt).toISOString()}>
+      <span className="flex shrink-0 items-center gap-1.5 text-sm text-fg-3" title={new Date(updatedAt).toISOString()}>
         Updated <span className="font-mono text-fg-2 tabular-nums">{utcClock(updatedAt)}</span>
         <span className="font-mono tabular-nums">({new Date(updatedAt).toLocaleTimeString()})</span>
         <span className={cn('size-1.5 rounded-full', stale ? 'bg-warn' : 'bg-up')} aria-hidden="true" />
@@ -472,7 +474,10 @@ function DiscoverPage({
                 }
               }}
             />
-            <div className="ml-auto">
+            {/* Freshness sits beside the list it qualifies (critique D-F5),
+                not at the foot of a long page. */}
+            <div className="ml-auto flex items-center gap-4">
+              {updated}
               {filters.tab === 'gaps' ? (
                 <Select
                   label="Sort"
@@ -583,7 +588,6 @@ function DiscoverPage({
                     Each category shows its first <span className="font-mono tabular-nums">{BUCKET_SIZE}</span> by the current
                     sort; open a category for all of them · Hyperliquid asks come from a book check minutes old
                   </span>
-                  {updated}
                 </div>
               </>
             ) : (
@@ -608,14 +612,13 @@ function DiscoverPage({
                       </>
                     )}
                   </span>
-                  {updated}
                 </footer>
               )}
             </Panel>
             )}
             </div>
 
-            <aside className="sticky top-4 flex flex-col gap-4">
+            <aside aria-label="Market highlights" className="sticky top-4 flex flex-col gap-4">
               <Panel>
                 <PanelHeader>
                   <PanelTitle>Largest price gaps</PanelTitle>
@@ -645,7 +648,8 @@ function DiscoverPage({
                             title={railTitle(row.market)}
                             sub={row.span}
                             value={<GapBadge gap={row.gap} />}
-                            onClick={() => onOpenMarket(row.market.id)}
+                            marketId={row.market.id}
+                            onOpenMarket={onOpenMarket}
                           />
                         ))}
                       </ol>
@@ -677,7 +681,8 @@ function DiscoverPage({
                             key={market.id}
                             title={railTitle(market)}
                             value={<ChangeValue change={market.change24h ?? 0} />}
-                            onClick={() => onOpenMarket(market.id)}
+                            marketId={market.id}
+                            onOpenMarket={onOpenMarket}
                           />
                         ))}
                       </ol>

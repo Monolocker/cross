@@ -128,7 +128,7 @@ export default function LineChart({ series, interval, height = 200, label, class
             role="img"
             aria-label={`${label}. ${summary}. Use the arrow keys to read earlier prices.`}
             tabIndex={0}
-            className="block cursor-crosshair rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="block cursor-crosshair rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setHoverTime(null)}
             onKeyDown={handleKeyDown}

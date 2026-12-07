@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ListEntry, QuestionEntry } from '../../features/markets/grouping'
 import type { BookSummary, OutcomeMarket } from '../../types/market'
+import type { ElsewhereEntry } from '../../types/venue'
 import {
   entryVolume,
   featuredCandidates,
@@ -134,9 +135,46 @@ describe('featuredOutcomes', () => {
     expect(featuredOutcomes(question('9', named), new Map()).outcomes.map((o) => o.label)).toEqual(['Priced', 'Shaky'])
   })
 
-  it('has no ask for an unreliable book', () => {
+  it('has no ask for an unreliable book, and says so', () => {
     const shaky = market('5', { book: { ...book(0.1, 0.9), quality: 'unreliable' } })
-    expect(featuredOutcomes(single(shaky), new Map()).outcomes[0].ask).toBeNull()
+    const [yes] = featuredOutcomes(single(shaky), new Map()).outcomes
+    expect(yes.ask).toBeNull()
+    expect(yes.unreliable).toBe(true)
+    expect(yes.venue).toBeNull()
+  })
+
+  it('names the venue of the cheapest ask, its comparable note and the gap', () => {
+    const linked: ElsewhereEntry = {
+      link: { id: 1, marketId: '7', venue: 'polymarket', externalId: 'x', matchLevel: 'comparable', note: 'Settles a week later.', createdAt: '' },
+      quote: {
+        venue: 'polymarket',
+        externalId: 'x',
+        title: 'X',
+        sideLabel: 'Yes',
+        bid: 0.36,
+        ask: 0.37,
+        price: 0.365,
+        status: 'open',
+        closesAt: null,
+        rules: '',
+        fetchedAt: '',
+      },
+      error: null,
+    }
+    const [yes, no] = featuredOutcomes(single(market('7')), new Map([['7', [linked]]])).outcomes
+    expect(yes.ask).toBe(0.37)
+    expect(yes.venue).toBe('polymarket')
+    expect(yes.comparableNote).toBe('Settles a week later.')
+    expect(yes.gap).toBeCloseTo(0.04, 6)
+    expect(yes.unreliable).toBe(false)
+    expect(no.gap).toBeNull()
+  })
+
+  it('leaves Hyperliquid asks without a comparable note', () => {
+    const [yes] = featuredOutcomes(single(market('8')), new Map()).outcomes
+    expect(yes.venue).toBe('hyperliquid')
+    expect(yes.comparableNote).toBeNull()
+    expect(yes.gap).toBeNull()
   })
 })
 

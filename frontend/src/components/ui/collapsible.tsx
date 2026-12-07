@@ -25,7 +25,7 @@ function Fold({ title, meta, defaultOpen = false, children, className }: FoldPro
         className={cn(
           'flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-panel px-4 py-2 text-left outline-none',
           'transition-colors duration-100 hover:bg-row-hover',
-          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+          'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
         )}
       >
         <ChevronRight

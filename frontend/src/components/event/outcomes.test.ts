@@ -23,8 +23,16 @@ describe('questionOutcomes', () => {
   const fallback = outcome('1486', 0.5, { role: 'fallback', quality: 'unreliable' })
   const other = outcome('9', 0.7, { parent: '300' })
 
-  it('lists the question’s outcomes: usable by price, unreliable after, Fallback last', () => {
+  it('lists the question’s outcomes: usable by price, unreliable after, no Fallback', () => {
     expect(questionOutcomes([fallback, ravens, chiefs, other, bills], chiefs).map((one) => one.id)).toEqual([
+      '1488',
+      '1491',
+      '1489',
+    ])
+  })
+
+  it('keeps the Fallback, last, when it is the page’s own market', () => {
+    expect(questionOutcomes([fallback, ravens, chiefs, other, bills], fallback).map((one) => one.id)).toEqual([
       '1488',
       '1491',
       '1489',

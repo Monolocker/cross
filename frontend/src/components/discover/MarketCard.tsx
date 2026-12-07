@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import { Star } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Panel } from '@/components/ui/panel'
 import { cn } from '@/lib/utils'
@@ -8,16 +9,21 @@ import { closesLabel, formatUsdVolume } from '../../features/markets/discoverVie
 import { entryMembers, type ListEntry } from '../../features/markets/grouping'
 import type { Sparklines } from '../../types/sparkline'
 import type { ElsewhereEntry } from '../../types/venue'
-import { formatPrice } from '../../utils/format'
+import { VENUE_FULL } from '../../features/markets/crossVenue'
 import { SERIES_COLORS } from '../charts/series'
 import Sparkline from '../charts/Sparkline'
+import AskValue from '../market/AskValue'
 import ChangeValue from '../market/ChangeValue'
+import GapBadge from '../market/GapBadge'
+import { formatAsk } from '../market/askFormat'
+import MarketLink from '../market/MarketLink'
 import { entryTitle, entryVolume, featuredOutcomes, formatMultiple, payoutMultiple, type FeaturedOutcome } from './featured'
 import { isSurfaceClick } from './panelClick'
 
 const TREND_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
-const FOCUS_RING = 'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+const FOCUS_RING =
+  'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary'
 
 export interface MarketCardProps {
   entry: ListEntry
@@ -55,6 +61,14 @@ export default function MarketCard({
   const watched = watchedIds.has(lead.marketId)
   // Name what the star watches: for a question, its lead outcome.
   const watchName = entry.kind === 'question' ? `${lead.label}, ${title}` : title
+  // The flags the table shows per row, for the card as a whole (D-F2):
+  // a lookalike title or a wide book on any outcome it lists, and the
+  // largest price gap across linked venues (D-F3).
+  const members = entryMembers(entry)
+  const lookalike = members.some((market) => market.lookalikes.length > 0)
+  const wide = members.some((market) => market.book?.quality === 'wide')
+  const gaps = outcomes.map((outcome) => outcome.gap).filter((gap): gap is number => gap !== null)
+  const gap = gaps.length > 0 ? Math.max(...gaps) : null
 
   function handleSurfaceClick(event: MouseEvent<HTMLElement>) {
     if (isSurfaceClick(event)) onOpenMarket(lead.marketId)
@@ -68,13 +82,13 @@ export default function MarketCard({
     >
       <header className="flex items-start gap-2 px-4 pt-3">
         <h3 className="line-clamp-2 min-w-0 flex-1 pt-1 text-base font-semibold text-fg" title={title}>
-          <button
-            type="button"
-            onClick={() => onOpenMarket(lead.marketId)}
+          <MarketLink
+            marketId={lead.marketId}
+            onOpenMarket={onOpenMarket}
             className={cn('cursor-pointer rounded-control text-left hover:underline', FOCUS_RING)}
           >
             {title}
-          </button>
+          </MarketLink>
         </h3>
         <Button
           variant="ghost"
@@ -88,6 +102,26 @@ export default function MarketCard({
           <Star className="size-4" fill={watched ? 'currentColor' : 'none'} aria-hidden="true" />
         </Button>
       </header>
+
+      {(lookalike || wide || gap !== null) && (
+        <div className="flex flex-wrap items-center gap-1.5 px-4 pt-2 text-sm text-fg-3">
+          {gap !== null && (
+            <span className="inline-flex items-center gap-1" title="Dearest minus cheapest Yes ask across linked venues">
+              Gap <GapBadge gap={gap} />
+            </span>
+          )}
+          {lookalike && (
+            <Badge variant="warn" title="Another market has this title with different rules">
+              Lookalike
+            </Badge>
+          )}
+          {wide && (
+            <Badge variant="warn" title="Bid and ask are 2–10¢ apart">
+              Wide spread
+            </Badge>
+          )}
+        </div>
+      )}
 
       <div className="flex-1 px-4 py-3">
         {trendCard ? (
@@ -130,10 +164,10 @@ function OutcomeRows({ outcomes, onOpenMarket }: { outcomes: FeaturedOutcome[]; 
         const multiple = payoutMultiple(outcome.ask)
         return (
           <li key={outcome.key}>
-            <button
-              type="button"
-              onClick={() => onOpenMarket(outcome.marketId)}
-              aria-label={`${outcome.label}, ${outcome.ask !== null ? `Yes ask ${formatPrice(outcome.ask)}` : 'no usable ask'}, open market`}
+            <MarketLink
+              marketId={outcome.marketId}
+              onOpenMarket={onOpenMarket}
+              aria-label={`${outcome.label}, ${outcome.ask !== null ? `Yes ask ${formatAsk(outcome.ask)}${outcome.venue !== null && outcome.venue !== 'hyperliquid' ? ` on ${VENUE_FULL[outcome.venue]}` : ''}` : outcome.unreliable ? 'no usable book' : 'no usable ask'}, open market`}
               className={cn(
                 'grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-control py-1 text-left',
                 'group/row',
@@ -157,10 +191,18 @@ function OutcomeRows({ outcomes, onOpenMarket }: { outcomes: FeaturedOutcome[]; 
               <span className="font-mono text-sm text-fg-3 tabular-nums">
                 {multiple !== null ? formatMultiple(multiple) : ''}
               </span>
-              <span className="min-w-16 rounded-control border border-line px-2 py-1 text-right font-mono text-fg tabular-nums group-hover/row:border-line-strong">
-                {outcome.ask !== null ? formatPrice(outcome.ask) : <span className="text-fg-4">—</span>}
-              </span>
-            </button>
+              {outcome.ask !== null ? (
+                <AskValue
+                  ask={outcome.ask}
+                  venue={outcome.venue}
+                  comparableNote={outcome.comparableNote}
+                  unreliable={outcome.unreliable}
+                  className="min-w-16 justify-end rounded-control border border-line px-2 py-1 text-right text-fg group-hover/row:border-line-strong"
+                />
+              ) : (
+                <AskValue ask={null} venue={null} comparableNote={null} unreliable={outcome.unreliable} className="text-right" />
+              )}
+            </MarketLink>
           </li>
         )
       })}
@@ -184,9 +226,17 @@ function TrendBody({
     <div className="flex items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm text-fg-3">{outcome.label} ask</span>
-        <span className="font-mono text-lg font-semibold text-fg tabular-nums">
-          {outcome.ask !== null ? formatPrice(outcome.ask) : <span className="text-fg-4">—</span>}
-        </span>
+        {outcome.ask !== null || outcome.unreliable ? (
+          <AskValue
+            ask={outcome.ask}
+            venue={outcome.venue}
+            comparableNote={outcome.comparableNote}
+            unreliable={outcome.unreliable}
+            className={outcome.ask !== null ? 'text-lg font-semibold text-fg' : 'py-1'}
+          />
+        ) : (
+          <span className="text-lg font-semibold text-fg-4">—</span>
+        )}
         <span className="flex items-center gap-2 text-sm whitespace-nowrap text-fg-3">
           {multiple !== null && (
             <span>
@@ -195,7 +245,8 @@ function TrendBody({
           )}
           {outcome.change !== null && (
             <span className="flex items-center gap-1">
-              <ChangeValue change={outcome.change} /> 24h
+              {/* With no usable ask the move means little: shown, but muted. */}
+              <ChangeValue change={outcome.change} className={outcome.unreliable || outcome.ask === null ? 'text-fg-3' : undefined} /> 24h
             </span>
           )}
         </span>
@@ -206,7 +257,7 @@ function TrendBody({
           windowMs={TREND_WINDOW_MS}
           buckets={buckets ?? points.length}
           label="7-day trend"
-          tone="trend"
+          tone={outcome.unreliable ? 'neutral' : 'trend'}
           width={128}
           height={44}
         />

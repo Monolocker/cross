@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { Panel, PanelBody, PanelHeader, PanelTitle } from '@/components/ui/panel'
 import { SegmentedControl } from '@/components/ui/segmented-control'
@@ -134,6 +135,10 @@ interface OrderBookBodyProps {
   // Price grouping in cents, held by the parent so it survives a side switch.
   unit: GroupingUnit
   onUnitChange: (unit: GroupingUnit) => void
+  // Show this many levels per side until "Show full book" (M3c decision
+  // 3a), so an open outcome row doesn't push the rest of the table off
+  // screen. Undefined shows every level.
+  levelCap?: number
 }
 
 // The price grouping switch: 0.001¢ is the book as sent, coarser units
@@ -156,8 +161,10 @@ function OrderBookBody({
   embedded = false,
   unit,
   onUnitChange,
+  levelCap,
 }: OrderBookBodyProps) {
   const [book, setBook] = useState<OrderBook | null>(null)
+  const [fullBook, setFullBook] = useState(false)
   const [bookSource, setBookSource] = useState<BookSource | null>(null)
   const [socketStatus, setSocketStatus] = useState<SocketStatus | 'idle'>('idle')
   const [reconnectAttempt, setReconnectAttempt] = useState(0)
@@ -288,8 +295,11 @@ function OrderBookBody({
     )
   }
 
-  const bids = groupLevels(book.bids, 'bid', unit)
-  const asks = groupLevels(book.asks, 'ask', unit)
+  const allBids = groupLevels(book.bids, 'bid', unit)
+  const allAsks = groupLevels(book.asks, 'ask', unit)
+  const capped = levelCap !== undefined && (allBids.length > levelCap || allAsks.length > levelCap)
+  const bids = capped && !fullBook ? allBids.slice(0, levelCap) : allBids
+  const asks = capped && !fullBook ? allAsks.slice(0, levelCap) : allAsks
   const bidTotals = cumulativeSizes(bids)
   const askTotals = cumulativeSizes(asks)
   const maxTotal = Math.max(bidTotals.at(-1) ?? 0, askTotals.at(-1) ?? 0)
@@ -317,6 +327,26 @@ function OrderBookBody({
             <BookSideTable label={`Asks (sell ${sideLabel})`} levels={asks} side="ask" maxTotal={maxTotal} unit={unit} />
           </div>
         </div>
+        {capped && (
+          <div className="flex justify-center border-t border-line-soft py-1">
+            <Button variant="ghost" size="sm" aria-expanded={fullBook} onClick={() => setFullBook((full) => !full)}>
+              {/* One span: the button's flex gap would otherwise space out
+                  every text run and number. */}
+              <span>
+                {fullBook ? (
+                  <>
+                    Show top <span className="font-mono tabular-nums">{levelCap}</span> levels
+                  </>
+                ) : (
+                  <>
+                    Show full book (<span className="font-mono tabular-nums">{allBids.length}</span> bids,{' '}
+                    <span className="font-mono tabular-nums">{allAsks.length}</span> asks)
+                  </>
+                )}
+              </span>
+            </Button>
+          </div>
+        )}
       </div>
     </>
   )
@@ -369,6 +399,9 @@ interface EmbeddedOrderBookProps {
   onUnitChange: (unit: GroupingUnit) => void
 }
 
+// Levels per side an outcome row shows before "Show full book".
+const EMBEDDED_LEVELS = 8
+
 // One side's book with no panel around it, for an Event page outcome
 // row's "Trade Yes" / "Trade No" tabs (M3b). Same data, socket and
 // states as the panel.
@@ -383,6 +416,7 @@ export function EmbeddedOrderBook({ marketId, side, isSettled, unit, onUnitChang
       embedded
       unit={unit}
       onUnitChange={onUnitChange}
+      levelCap={EMBEDDED_LEVELS}
     />
   )
 }

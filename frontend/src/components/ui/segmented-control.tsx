@@ -50,7 +50,7 @@ function SegmentedControl<T extends string>({
           className={cn(
             'inline-flex h-6 cursor-pointer items-center rounded-control px-2 text-sm font-medium text-fg-3 outline-none',
             'transition-colors duration-100 hover:text-fg',
-            'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary',
+            'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-primary',
             'data-[state=on]:bg-primary-soft data-[state=on]:text-primary-text',
           )}
         >

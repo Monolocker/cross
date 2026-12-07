@@ -1,5 +1,5 @@
 import { useId, useState, type MouseEvent } from 'react'
-import { ChevronRight, SlidersHorizontal, TriangleAlert } from 'lucide-react'
+import { ArrowUp, ChevronRight, SlidersHorizontal, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -25,6 +25,7 @@ import { formatPrice } from '../../utils/format'
 import LineChart, { type LineSeries } from '../charts/LineChart'
 import { MAX_SERIES, SERIES_COLORS } from '../charts/series'
 import { isSurfaceClick } from '../discover/panelClick'
+import { formatAsk } from '../market/askFormat'
 import ChangeValue from '../market/ChangeValue'
 import { EmbeddedOrderBook } from '../OrderBookPanel'
 import { CHART_RANGES, PriceHistoryBody } from '../PriceChart'
@@ -193,12 +194,12 @@ function SideButton({ side, label, outcome, ask, selected, onClick }: SideButton
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={`Buy ${label} on ${outcome}, ${formatPrice(ask)}`}
+      aria-label={`Buy ${label} on ${outcome}, ${formatAsk(ask)}`}
       onClick={onClick}
       className={cn(
         'inline-flex h-8 w-24 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-sm font-medium outline-none',
         'transition-colors duration-100',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
         side === 0
           ? selected
             ? 'bg-up text-primary-foreground'
@@ -209,7 +210,7 @@ function SideButton({ side, label, outcome, ask, selected, onClick }: SideButton
       )}
     >
       {label}
-      <span className="font-mono tabular-nums">{formatPrice(ask)}</span>
+      <span className="font-mono tabular-nums">{formatAsk(ask)}</span>
     </button>
   )
 }
@@ -223,9 +224,12 @@ interface OutcomeRowProps {
   ticketSide: SideIndex | null
   onPick: (side: SideIndex) => void
   isSettled: boolean
+  // This row was just picked with Yes or No: say what moved, since the
+  // header, ticket and Compare venues it changed may be out of view.
+  picked: boolean
 }
 
-function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSettled }: OutcomeRowProps) {
+function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSettled, picked }: OutcomeRowProps) {
   const bodyId = useId()
   const [chartRange, setChartRange] = useState<CandleRange>('1w')
   const [bookUnit, setBookUnit] = useState<GroupingUnit>(FINEST_UNIT)
@@ -253,7 +257,7 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={onToggle}
-          className="flex min-w-0 items-center gap-2 rounded-control text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="flex min-w-0 items-center gap-2 rounded-control text-left outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <ChevronRight
             className={cn(
@@ -276,7 +280,7 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
             <Tooltip content="Unreliable book: no reliable price">
               <span
                 tabIndex={0}
-                className="inline-flex rounded-control text-warn outline-none focus-visible:outline-2 focus-visible:outline-primary"
+                className="inline-flex rounded-control text-warn outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary"
               >
                 <TriangleAlert className="size-3.5" aria-hidden="true" />
                 <span className="sr-only">Unreliable book: no reliable price</span>
@@ -307,9 +311,28 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
         </div>
       </div>
 
+      {picked && ticketSide !== null && (
+        <p role="status" className="flex flex-wrap items-center gap-x-2 px-4 pb-2 pl-14 text-sm text-fg-2">
+          <span>
+            Ticket and Compare venues now show {outcomeLabel(outcome)} · Buy{' '}
+            {outcome.sides[ticketSide]?.label ?? (ticketSide === 0 ? 'Yes' : 'No')}
+          </span>
+          <Button
+            variant="link"
+            size="sm"
+            className="h-auto px-0"
+            onClick={() => document.getElementById('compare-heading')?.scrollIntoView({ block: 'start' })}
+          >
+            Go to Compare venues <ArrowUp className="size-3.5" aria-hidden="true" />
+          </Button>
+        </p>
+      )}
+
       {open && (
         <div id={bodyId} className="pb-2">
-          <Tabs defaultValue="yes" className="gap-0">
+          {/* Opens on the book of the side the ticket is on, and switches
+              when Yes or No is picked again (keyed by the side). */}
+          <Tabs key={ticketSide ?? 'none'} defaultValue={ticketSide === 1 && no !== null ? 'no' : 'yes'} className="gap-0">
             <TabsList className="px-4" aria-label={`${outcomeLabel(outcome)}: book and chart`}>
               <TabsTrigger value="yes">Trade {yes?.label ?? 'Yes'}</TabsTrigger>
               {no !== null && <TabsTrigger value="no">Trade {no.label}</TabsTrigger>}
@@ -378,6 +401,14 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
   const [colorState, setColors] = useState<Map<string, number>>(() => new Map())
   // One row open at a time, so at most one extra book streams.
   const [openId, setOpenId] = useState<string | null>(current.id)
+  // The row last picked with Yes or No (critique E-F7).
+  const [pickedId, setPickedId] = useState<string | null>(null)
+
+  function pick(id: string, side: SideIndex) {
+    setOpenId(id)
+    setPickedId(id)
+    onPick(id, side)
+  }
 
   const charted = withCurrent(chartedState, current.id)
   const colors = assignColors(colorState, charted)
@@ -429,8 +460,9 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
                   open={openId === outcome.id}
                   onToggle={() => setOpenId((id) => (id === outcome.id ? null : outcome.id))}
                   ticketSide={outcome.id === current.id ? ticketSide : null}
-                  onPick={(side) => onPick(outcome.id, side)}
+                  onPick={(side) => pick(outcome.id, side)}
                   isSettled={isSettled}
+                  picked={pickedId === outcome.id}
                 />
               )
             })}

@@ -2,6 +2,7 @@ import { hyperliquidQuote } from '../../features/markets/crossVenue'
 import { isPriceUnreliable } from '../../features/markets/pricing'
 import type { OutcomeMarket } from '../../types/market'
 import { MAX_SERIES } from '../charts/series'
+import { isFallback } from '../market/fallback'
 
 // The Event page's view of a multi-outcome question (M3b). Pure, tested
 // in outcomes.test.ts.
@@ -10,13 +11,17 @@ import { MAX_SERIES } from '../charts/series'
 export type SideIndex = 0 | 1
 
 // Every outcome of the market's question, in table order: usable prices
-// first, highest Yes price first, unreliable books after them, the
-// Fallback last. Empty when the market is not part of a question with at
-// least two outcomes listed (then the page keeps its single chart).
+// first, highest Yes price first, unreliable books after them. The
+// question's fallback is left out (owner's call, see market/fallback.ts)
+// unless it is the page's own market, opened from a direct link; then it
+// is listed last. Empty when the market is not part of a question with
+// at least two outcomes listed (then the page keeps its single chart).
 export function questionOutcomes(markets: OutcomeMarket[], market: OutcomeMarket): OutcomeMarket[] {
   const parent = market.parent
   if (parent === null) return []
-  const siblings = markets.filter((candidate) => candidate.parent?.id === parent.id)
+  const siblings = markets.filter(
+    (candidate) => candidate.parent?.id === parent.id && (!isFallback(candidate) || candidate.id === market.id),
+  )
   if (siblings.length < 2) return []
   const rank = (outcome: OutcomeMarket) =>
     outcome.parent?.role === 'fallback' ? 2 : isPriceUnreliable(outcome) ? 1 : 0

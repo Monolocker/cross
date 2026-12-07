@@ -11,3 +11,21 @@ export const NO_SIDE_UNAVAILABLE = 'No-side estimates not available for this ven
 export function isUnavailableRow(cost: VenueCost): boolean {
   return cost.error === NO_SIDE_UNAVAILABLE
 }
+
+// A venue's book older than this is called out in amber next to its
+// time (M3c, critique E-F2): the estimate walks a book that may have
+// moved since.
+export const OLD_BOOK_MS = 60_000
+
+export function isOldBook(bookTime: string | null, now: number): boolean {
+  if (bookTime === null) return false
+  const time = Date.parse(bookTime)
+  return Number.isFinite(time) && now - time > OLD_BOOK_MS
+}
+
+// The rows that can be called cheapest: every venue but a Hyperliquid
+// book with no reliable price (critique E-F4), whose average fill is an
+// artifact of a one-sided or very wide book, not a price to compare.
+export function comparableRows(venues: VenueCost[], hyperliquidUnreliable: boolean): VenueCost[] {
+  return hyperliquidUnreliable ? venues.filter((cost) => cost.venue !== 'hyperliquid') : venues
+}

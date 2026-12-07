@@ -83,6 +83,27 @@ async function noSideUnavailable() {
   return body
 }
 
+// The captured market list with one lookalike added to the tight-price
+// market, for event-lookalike-warning: no live market had a lookalike
+// when the fixtures were captured (M3c, critique E-F9). The other
+// market is a real fixture market, so its Open link works.
+async function withLookalike() {
+  const body = JSON.parse(await readFile(join(FIXTURES, manifest.routes['/markets'].file), 'utf8'))
+  const list = Array.isArray(body) ? body : body.markets
+  const target = list.find((market) => market.id === m.tightPrice)
+  target.lookalikes = [
+    {
+      marketId: '53927',
+      venue: target.venue,
+      differences: [
+        { key: 'seconds', thisValue: '3', otherValue: '60' },
+        { key: 'priceDescription', thisValue: 'xyz:CL-USDC perp mark', otherValue: 'xyz:CL-USDC oracle price' },
+      ],
+    },
+  ]
+  return body
+}
+
 const SHOTS = [
   { name: 'discover', query: '' },
   // M2 Discover states.
@@ -155,6 +176,11 @@ const SHOTS = [
   { name: 'event-multi-outcome', query: `?market=${m.multiOutcome}` },
   { name: 'event-settled-linked', query: `?market=${m.settledLinked}` },
   { name: 'event-lookalikes', query: `?market=${m.lookalikes}` },
+  {
+    name: 'event-lookalike-warning',
+    query: `?market=${m.tightPrice}`,
+    before: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await withLookalike()))} }));`,
+  },
   { name: 'event-unknown', query: '?market=999999999' },
   // M3 Event page states (on the three-venue market): everything after
   // the list still loading, the chart failing, and the rules opened.
@@ -209,6 +235,26 @@ const SHOTS = [
     name: 'event-outcomes-chart',
     query: `?market=${m.multiOutcome}`,
     action: `await page.getByRole('tab', { name: 'Chart', exact: true }).click(); await page.waitForTimeout(500);`,
+  },
+  {
+    // M3c decision 3a: the open row's book stops at 8 levels; this is
+    // the whole book after "Show full book".
+    name: 'event-book-full',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('button', { name: /^Show full book/ }).click(); await page.waitForTimeout(300);`,
+  },
+  {
+    // M3c, critique F1: a keyboard focus ring on a Yes button, which
+    // was invisible before.
+    name: 'event-focus-ring',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.keyboard.press('Tab'); await page.getByRole('button', { name: /^Buy Yes on Kansas City Chiefs/ }).focus(); await page.waitForTimeout(200);`,
+  },
+  {
+    // The skip link, the first Tab stop on every page (critique D-F7).
+    name: 'shell-skip-link',
+    query: '',
+    action: `await page.keyboard.press('Tab'); await page.waitForTimeout(200);`,
   },
   {
     // Yes on another outcome makes it the page's outcome (decision 1).

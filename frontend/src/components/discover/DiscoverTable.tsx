@@ -19,6 +19,8 @@ import type { ElsewhereEntry } from '../../types/venue'
 import { formatPrice } from '../../utils/format'
 import Sparkline from '../charts/Sparkline'
 import ChangeValue from '../market/ChangeValue'
+import { formatAsk } from '../market/askFormat'
+import MarketLink from '../market/MarketLink'
 import GapBadge from '../market/GapBadge'
 import VenueBadge from '../market/VenueBadge'
 
@@ -34,7 +36,7 @@ const DASH = <span className="text-fg-4">—</span>
 
 function chipValue(quote: VenueQuoteView, unreliable: boolean): string {
   if (quote.ask !== null) {
-    return formatPrice(quote.ask)
+    return formatAsk(quote.ask)
   }
   // No book check yet: Hyperliquid's own price (a mid), never for an
   // unreliable book.
@@ -85,7 +87,7 @@ function BestCell({ market, view }: { market: OutcomeMarket; view: CrossVenueVie
   let muted = true
 
   if (view.best !== null && view.best.ask !== null) {
-    value = formatPrice(view.best.ask)
+    value = formatAsk(view.best.ask)
     note =
       view.linked > 0 ? (
         <>
@@ -186,14 +188,26 @@ function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocu
       tabIndex={activeKey === market.id ? 0 : -1}
       aria-label={`${title}, open market`}
       onFocus={() => onFocusRow(market.id)}
-      onClick={() => onOpenMarket(market.id)}
+      onClick={(event) => {
+        // The title link handles its own clicks (plain or new-tab).
+        if (event.target instanceof Element && event.target.closest('a') !== null) return
+        onOpenMarket(market.id)
+      }}
       onKeyDown={handleKeyDown}
       className="cursor-pointer transition-colors duration-100 outline-none hover:bg-row-hover focus-visible:bg-row-hover focus-visible:shadow-[inset_2px_0_0_var(--color-primary)]"
     >
       <TableCell className={cn('w-[34%] max-w-0', nested && 'pl-8 first:pl-8')}>
-        <div className={cn('truncate', nested ? 'text-fg-2' : 'font-medium text-fg')} title={title}>
+        {/* A real link for Cmd-click and "Copy link"; the row keeps the
+            keyboard stop, so the link is out of the tab order. */}
+        <MarketLink
+          marketId={market.id}
+          onOpenMarket={onOpenMarket}
+          tabIndex={-1}
+          className={cn('block truncate hover:underline', nested ? 'text-fg-2' : 'font-medium text-fg')}
+          title={title}
+        >
           {title}
-        </div>
+        </MarketLink>
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-fg-3">
           <span className={cn('truncate', nested && 'font-mono tabular-nums')}>{meta}</span>
           {market.lookalikes.length > 0 && (

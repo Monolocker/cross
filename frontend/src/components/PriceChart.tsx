@@ -158,7 +158,7 @@ function ChartSvg({ history, sideLabel, secondLabel }: ChartSvgProps) {
             role="img"
             tabIndex={0}
             aria-label={`Price history${second !== null ? ` of ${sideLabel} and ${secondLabel}` : ''}, ${points.length} points, ${sideLabel} from ${formatPrice(first.value)} to ${formatPrice(last.value)}. Use the arrow keys to read earlier prices.`}
-            className="block cursor-crosshair rounded-control outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="block cursor-crosshair rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setHoverIndex(null)}
             onKeyDown={handleKeyDown}

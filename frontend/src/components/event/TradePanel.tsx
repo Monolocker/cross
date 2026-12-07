@@ -93,7 +93,7 @@ function TradePanel({
             type="button"
             aria-pressed={side === 0}
             onClick={() => onSide(0)}
-            className={`outcome outcome--yes${side === 0 ? ' outcome--active' : ''} cursor-pointer text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+            className={`outcome outcome--yes${side === 0 ? ' outcome--active' : ''} cursor-pointer text-left outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary`}
           >
             <span className="outcome-label">{first.label}</span>
             <span className="outcome-price">{formatPrice(first.price)}</span>
@@ -104,7 +104,7 @@ function TradePanel({
             type="button"
             aria-pressed={side === 1}
             onClick={() => onSide(1)}
-            className={`outcome outcome--no${side === 1 ? ' outcome--active' : ''} cursor-pointer text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
+            className={`outcome outcome--no${side === 1 ? ' outcome--active' : ''} cursor-pointer text-left outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary`}
           >
             <span className="outcome-label">{second.label}</span>
             <span className="outcome-price">{formatPrice(second.price)}</span>

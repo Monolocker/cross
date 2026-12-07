@@ -12,10 +12,11 @@ import { closesLabel, formatUsdVolume } from '../../features/markets/discoverVie
 import { entryMembers, type ListEntry } from '../../features/markets/grouping'
 import type { CandleRange } from '../../types/candle'
 import type { ElsewhereEntry } from '../../types/venue'
-import { formatPrice } from '../../utils/format'
 import LineChart, { type LineSeries } from '../charts/LineChart'
 import { SERIES_COLORS, mirrorPoints } from '../charts/series'
+import AskValue from '../market/AskValue'
 import ChangeValue from '../market/ChangeValue'
+import MarketLink from '../market/MarketLink'
 import {
   entryTitle,
   entryVolume,
@@ -88,13 +89,13 @@ export default function FeaturedPanel({ candidates, elsewhereByMarket, now, stal
       <header className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
         <div className="min-w-0">
           <h2 className="truncate text-lg font-semibold text-fg" title={entryTitle(entry)}>
-            <button
-              type="button"
-              onClick={() => onOpenMarket(primaryId)}
-              className="cursor-pointer rounded-control text-left outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            <MarketLink
+              marketId={primaryId}
+              onOpenMarket={onOpenMarket}
+              className="cursor-pointer rounded-control text-left outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               {entryTitle(entry)}
-            </button>
+            </MarketLink>
           </h2>
           <p className="mt-0.5 text-sm text-fg-3">
             {categoryLabel(first.category ?? 'uncategorized')} · Deployer: {venueLabel(first.venue)} ·{' '}
@@ -127,7 +128,10 @@ export default function FeaturedPanel({ candidates, elsewhereByMarket, now, stal
       <div className="grid grid-cols-[380px_minmax(0,1fr)] gap-6 p-4">
         <OutcomeTable outcomes={outcomes} hidden={hidden} onOpenMarket={onOpenMarket} />
         <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex justify-end">
+          {/* The chart is Hyperliquid's own price history, which can differ
+              from the best ask beside it when another venue is cheaper. */}
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sm text-fg-3">Hyperliquid price</span>
             <SegmentedControl value={range} options={RANGES} onValueChange={setRange} aria-label="Chart range" />
           </div>
           {/* Keyed by entry, so a new market starts its chart fresh. */}
@@ -174,8 +178,8 @@ function OutcomeTable({
         <thead>
           <tr className="text-left text-xs font-medium tracking-wide text-fg-3 uppercase">
             <th className="pb-2 font-medium">Outcome</th>
-            <th className="w-px pb-2 pl-3 text-right font-medium" title="Cheapest Yes ask across linked venues">
-              Ask
+            <th className="w-px pb-2 pl-3 text-right font-medium whitespace-nowrap" title="Cheapest ask across linked venues">
+              Best ask
             </th>
             <th className="w-px pb-2 pl-3 text-right font-medium" title="1 ÷ the ask: what $1 returns if it wins, before fees">
               Pays
@@ -190,10 +194,10 @@ function OutcomeTable({
             return (
               <tr key={outcome.key} className="border-t border-line-soft">
                 <td className="max-w-0 py-2 pr-2">
-                  <button
-                    type="button"
-                    onClick={() => onOpenMarket(outcome.marketId)}
-                    className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-control text-left text-fg outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  <MarketLink
+                    marketId={outcome.marketId}
+                    onOpenMarket={onOpenMarket}
+                    className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-control text-left text-fg outline-none hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <span
                       className={cn('size-2 shrink-0 rounded-full', color === null && 'border border-fg-4')}
@@ -203,10 +207,15 @@ function OutcomeTable({
                     <span className="truncate" title={outcome.label}>
                       {outcome.label}
                     </span>
-                  </button>
+                  </MarketLink>
                 </td>
-                <td className="py-2 pl-3 text-right font-mono whitespace-nowrap text-fg tabular-nums">
-                  {outcome.ask !== null ? formatPrice(outcome.ask) : <span className="text-fg-4">—</span>}
+                <td className="py-2 pl-3 text-right whitespace-nowrap text-fg">
+                  <AskValue
+                    ask={outcome.ask}
+                    venue={outcome.venue}
+                    comparableNote={outcome.comparableNote}
+                    unreliable={outcome.unreliable}
+                  />
                 </td>
                 <td className="py-2 pl-3 text-right font-mono whitespace-nowrap text-fg-2 tabular-nums">
                   {multiple !== null ? formatMultiple(multiple) : <span className="text-fg-4">—</span>}

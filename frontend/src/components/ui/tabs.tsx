@@ -25,7 +25,7 @@ function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitiv
       className={cn(
         'relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-base font-medium text-fg-3 outline-none',
         'transition-colors duration-100 hover:text-fg',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
         'after:absolute after:inset-x-0 after:-bottom-px after:h-0.5',
         'data-[state=active]:text-primary-text data-[state=active]:after:bg-primary',
         'disabled:cursor-not-allowed disabled:opacity-50',
@@ -37,7 +37,16 @@ function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitiv
 }
 
 function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content data-slot="tabs-content" className={cn('outline-none', className)} {...props} />
+  return (
+    <TabsPrimitive.Content
+      data-slot="tabs-content"
+      className={cn(
+        'rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export { Tabs, TabsContent, TabsList, TabsTrigger }

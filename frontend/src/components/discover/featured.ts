@@ -1,4 +1,4 @@
-import { bestNoAsk, crossVenueView } from '../../features/markets/crossVenue'
+import { bestNoAsk, crossVenueView, type CrossVenueView, type QuoteVenue } from '../../features/markets/crossVenue'
 import { sortEntries } from '../../features/markets/discovery'
 import { entryMembers, type ListEntry } from '../../features/markets/grouping'
 import { isPriceUnreliable, visibleChange } from '../../features/markets/pricing'
@@ -53,9 +53,24 @@ export interface FeaturedOutcome {
   mirrored: boolean
   // Cheapest ask across linked venues; null with no usable book.
   ask: number | null
+  // The venue that ask is on, and the link's note when that venue's
+  // market is only comparable (null for Hyperliquid and identical links).
+  venue: QuoteVenue | null
+  comparableNote: string | null
+  // Dearest minus cheapest Yes ask across venues; null below 2 asks.
+  gap: number | null
+  // Hyperliquid's book has no reliable price (isPriceUnreliable).
+  unreliable: boolean
   change: number | null
   // Drawn as a line (only the first MAX_SERIES outcomes are).
   charted: boolean
+}
+
+// Where an ask comes from, for the venue badge beside it.
+function askSource(view: CrossVenueView, venue: QuoteVenue | null): Pick<FeaturedOutcome, 'venue' | 'comparableNote'> {
+  if (venue === null) return { venue: null, comparableNote: null }
+  const quote = view.quotes.find((candidate) => candidate.venue === venue)
+  return { venue, comparableNote: quote?.matchLevel === 'comparable' ? quote.note : null }
 }
 
 export interface FeaturedOutcomes {
@@ -88,17 +103,25 @@ export function featuredOutcomes(
         marketId: market.id,
         mirrored: false,
         ask: view.best?.ask ?? null,
+        ...askSource(view, view.best?.venue ?? null),
+        gap: view.gap,
+        unreliable: isPriceUnreliable(market),
         change,
         charted: true,
       },
     ]
     if (second !== undefined) {
+      const noAsk = bestNoAsk(view)
       outcomes.push({
         key: `${market.id}:1`,
         label: second.label,
         marketId: market.id,
         mirrored: true,
-        ask: bestNoAsk(view)?.ask ?? null,
+        ask: noAsk?.ask ?? null,
+        ...askSource(view, noAsk?.venue ?? null),
+        // The gap compares Yes asks; the side-0 row carries it.
+        gap: null,
+        unreliable: isPriceUnreliable(market),
         // 0 - x, not -x: an unchanged price must not read as "−0.0".
         change: change === null ? null : 0 - change,
         charted: !isYesNo(market),
@@ -115,15 +138,21 @@ export function featuredOutcomes(
   )
   const shown = byPrice.slice(0, MAX_SERIES)
   return {
-    outcomes: shown.map((market) => ({
-      key: market.id,
-      label: market.parent?.outcomeLabel ?? market.question,
-      marketId: market.id,
-      mirrored: false,
-      ask: crossVenueView(market, elsewhereByMarket.get(market.id)).best?.ask ?? null,
-      change: visibleChange(market),
-      charted: true,
-    })),
+    outcomes: shown.map((market) => {
+      const view = crossVenueView(market, elsewhereByMarket.get(market.id))
+      return {
+        key: market.id,
+        label: market.parent?.outcomeLabel ?? market.question,
+        marketId: market.id,
+        mirrored: false,
+        ask: view.best?.ask ?? null,
+        ...askSource(view, view.best?.venue ?? null),
+        gap: view.gap,
+        unreliable: isPriceUnreliable(market),
+        change: visibleChange(market),
+        charted: true,
+      }
+    }),
     hidden: entry.totalNamed - shown.length,
   }
 }
