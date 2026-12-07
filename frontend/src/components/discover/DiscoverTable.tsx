@@ -7,6 +7,7 @@ import {
   crossVenueView,
   VENUE_FULL,
   type CrossVenueView,
+  type QuoteVenue,
   type VenueQuoteView,
 } from '../../features/markets/crossVenue'
 import { categoryLabel, venueLabel, type SortMode } from '../../features/markets/discovery'
@@ -20,6 +21,8 @@ import { formatPrice } from '../../utils/format'
 import Sparkline from '../charts/Sparkline'
 import ChangeValue from '../market/ChangeValue'
 import { formatAsk } from '../market/askFormat'
+import { askTime } from '../market/askTime'
+import { clockLabel } from '../market/clock'
 import MarketLink from '../market/MarketLink'
 import GapBadge from '../market/GapBadge'
 import VenueBadge from '../market/VenueBadge'
@@ -58,7 +61,13 @@ function chipTitle(quote: VenueQuoteView): string {
   return parts.join(' · ')
 }
 
-function VenueQuotes({ view, unreliable }: { view: CrossVenueView; unreliable: boolean }) {
+// A chip's tooltip plus when its ask was read (M3d, D-F1).
+function withTime(title: string, at: string | null): string {
+  const checked = clockLabel(at)
+  return checked !== null ? `${title} · as of ${checked}` : title
+}
+
+function VenueQuotes({ view, unreliable, times }: { view: CrossVenueView; unreliable: boolean; times: (venue: QuoteVenue) => string | null }) {
   return (
     <div className="flex flex-wrap gap-1">
       {view.quotes.map((quote) => (
@@ -67,7 +76,7 @@ function VenueQuotes({ view, unreliable }: { view: CrossVenueView; unreliable: b
           venue={quote.venue}
           value={chipValue(quote, unreliable)}
           comparableNote={quote.matchLevel === 'comparable' ? quote.note : undefined}
-          title={chipTitle(quote)}
+          title={withTime(chipTitle(quote), quote.ask !== null ? times(quote.venue) : null)}
         />
       ))}
     </div>
@@ -79,15 +88,18 @@ function VenueQuotes({ view, unreliable }: { view: CrossVenueView; unreliable: b
 // A Hyperliquid-only ask needs no note: the venue column already says
 // HL alone, and the header says it is an ask. Only the cases that differ
 // get one: which venue is cheapest, a mid, or no usable book.
-function BestCell({ market, view }: { market: OutcomeMarket; view: CrossVenueView }) {
+function BestCell({ market, view, times }: { market: OutcomeMarket; view: CrossVenueView; times: (venue: QuoteVenue) => string | null }) {
   const unreliable = isPriceUnreliable(market)
   const price = market.sides[0]?.price ?? null
   let value = '—'
   let note: ReactNode = 'No usable book'
   let muted = true
+  let title: string | undefined
 
   if (view.best !== null && view.best.ask !== null) {
     value = formatAsk(view.best.ask)
+    const checked = clockLabel(times(view.best.venue))
+    title = checked !== null ? `Ask as of ${checked}` : undefined
     note =
       view.linked > 0 ? (
         <>
@@ -103,7 +115,9 @@ function BestCell({ market, view }: { market: OutcomeMarket; view: CrossVenueVie
 
   return (
     <TableCell numeric>
-      <div className={cn('text-base', muted ? 'text-fg-4' : 'text-fg')}>{value}</div>
+      <div className={cn('text-base', muted ? 'text-fg-4' : 'text-fg')} title={title}>
+        {value}
+      </div>
       {note !== null && (
         <div className="mt-0.5 flex items-center justify-end gap-1 font-sans text-sm text-fg-3">{note}</div>
       )}
@@ -163,6 +177,7 @@ interface MarketRowProps extends RowNav {
 
 function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocusRow, onOpenMarket }: MarketRowProps) {
   const view = crossVenueView(market, entries)
+  const times = (venue: QuoteVenue) => askTime(market, entries, venue)
   const unreliable = isPriceUnreliable(market)
   const change = visibleChange(market)
   const title = nested ? (market.parent?.outcomeLabel ?? market.question) : market.question
@@ -223,9 +238,9 @@ function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocu
         </div>
       </TableCell>
       <TableCell>
-        <VenueQuotes view={view} unreliable={unreliable} />
+        <VenueQuotes view={view} unreliable={unreliable} times={times} />
       </TableCell>
-      <BestCell market={market} view={view} />
+      <BestCell market={market} view={view} times={times} />
       <TableCell numeric>{view.gap !== null ? <GapBadge gap={view.gap} /> : DASH}</TableCell>
       <TableCell numeric>{change !== null ? <ChangeValue change={change} /> : DASH}</TableCell>
       <TrendCell market={market} sparklines={sparklines} />

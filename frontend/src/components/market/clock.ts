@@ -26,3 +26,9 @@ export function clockTime(value: string | null): ClockTime | null {
   if (Number.isNaN(date.getTime())) return null
   return { utc: `${utcClock.format(date)} UTC`, local: localClock.format(date) }
 }
+
+// "21:35:10 UTC (3:35:10 PM)" for a tooltip; null without a usable time.
+export function clockLabel(value: string | null): string | null {
+  const time = clockTime(value)
+  return time === null ? null : `${time.utc} (${time.local})`
+}

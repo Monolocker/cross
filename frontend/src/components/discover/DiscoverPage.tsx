@@ -42,6 +42,9 @@ import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
 import ChangeValue from '../market/ChangeValue'
 import { formatAsk } from '../market/askFormat'
+import { oldestAskTime } from '../market/askTime'
+import { clockTime } from '../market/clock'
+import { isOldQuote } from '../event/eventText'
 import GapBadge from '../market/GapBadge'
 import MarketLink from '../market/MarketLink'
 import DiscoverTable from './DiscoverTable'
@@ -271,6 +274,9 @@ function DiscoverPage({
   const bucketsShown = bucketView && !noList && listed.length > 0
 
   const shownOutcomes = listed.reduce((total, entry) => total + entryMembers(entry).length, 0)
+  // The oldest ask the view's markets put on screen (M3d, D-F1): asks come
+  // from book checks and venue quotes, each with its own time.
+  const oldestAsk = noList ? null : oldestAskTime(entries.flatMap(entryMembers), elsewhereByMarket)
 
   const tabCounts: Record<DiscoverTab, number> = {
     all: visible.length,
@@ -390,12 +396,27 @@ function DiscoverPage({
       refreshed for over <span className="font-mono tabular-nums">{STALE_AFTER_MS / 1000}</span> seconds.
     </Callout>
   ) : null
+  // How old the asks are, not just when the list arrived (D-F1, D-F5):
+  // the oldest ask in view, amber past 10 minutes as on the Event strip.
+  // The list time stays, muted, in the same line.
+  const askClock = clockTime(oldestAsk)
+  const oldAsks = isOldQuote(oldestAsk, clock)
   const updated =
     updatedAt > 0 ? (
-      <span className="flex shrink-0 items-center gap-1.5 text-sm text-fg-3" title={new Date(updatedAt).toISOString()}>
-        Updated <span className="font-mono text-fg-2 tabular-nums">{utcClock(updatedAt)}</span>
-        <span className="font-mono tabular-nums">({new Date(updatedAt).toLocaleTimeString()})</span>
-        <span className={cn('size-1.5 rounded-full', stale ? 'bg-warn' : 'bg-up')} aria-hidden="true" />
+      <span className="flex shrink-0 items-center gap-1.5 text-sm text-fg-3" title={`List updated ${utcClock(updatedAt)}`}>
+        {askClock !== null && (
+          <span className={cn(oldAsks && 'text-warn-text')}>
+            Asks as of <span className={cn('font-mono tabular-nums', !oldAsks && 'text-fg-2')}>{askClock.utc}</span>{' '}
+            <span className="font-mono tabular-nums">({askClock.local})</span> at the oldest
+            {oldAsks && ', over 10 min old'}
+          </span>
+        )}
+        {askClock === null && (
+          <>
+            List updated <span className="font-mono text-fg-2 tabular-nums">{utcClock(updatedAt)}</span>
+          </>
+        )}
+        {stale && <span className="size-1.5 rounded-full bg-warn" aria-hidden="true" />}
       </span>
     ) : null
 
@@ -581,12 +602,13 @@ function DiscoverPage({
                   now={now}
                   watchedIds={watched}
                   onToggleWatch={onToggleWatch}
+                  onUnwatch={onRemoveUnlisted}
                   onOpenMarket={onOpenMarket}
                 />
                 <div className="flex items-center justify-between gap-4 border-t border-line pt-3 text-sm text-fg-3">
                   <span>
                     Each category shows its first <span className="font-mono tabular-nums">{BUCKET_SIZE}</span> by the current
-                    sort; open a category for all of them · Hyperliquid asks come from a book check minutes old
+                    sort; open a category for all of them
                   </span>
                 </div>
               </>
@@ -608,7 +630,7 @@ function DiscoverPage({
                           </>
                         )}{' '}
                         · greyed prices have no
-                        usable order book · Hyperliquid asks come from a book check minutes old
+                        usable order book
                       </>
                     )}
                   </span>

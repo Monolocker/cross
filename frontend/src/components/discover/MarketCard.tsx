@@ -1,6 +1,5 @@
 import type { MouseEvent } from 'react'
 import { Star } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Panel } from '@/components/ui/panel'
 import { cn } from '@/lib/utils'
@@ -14,11 +13,20 @@ import { SERIES_COLORS } from '../charts/series'
 import Sparkline from '../charts/Sparkline'
 import AskValue from '../market/AskValue'
 import ChangeValue from '../market/ChangeValue'
-import GapBadge from '../market/GapBadge'
+import MarketFlags from '../market/MarketFlags'
 import { formatAsk } from '../market/askFormat'
 import MarketLink from '../market/MarketLink'
-import { entryTitle, entryVolume, featuredOutcomes, formatMultiple, payoutMultiple, type FeaturedOutcome } from './featured'
+import {
+  entryTitle,
+  entryVolume,
+  featuredOutcomes,
+  formatMultiple,
+  largestGap,
+  payoutMultiple,
+  type FeaturedOutcome,
+} from './featured'
 import { isSurfaceClick } from './panelClick'
+import { cardWatch } from './watchState'
 
 const TREND_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -32,6 +40,8 @@ export interface MarketCardProps {
   now: number
   watchedIds: ReadonlySet<string>
   onToggleWatch: (marketId: string) => void
+  // Stops watching several outcomes at once (the watchlist's remove).
+  onUnwatch: (marketIds: string[]) => void
   onOpenMarket: (marketId: string) => void
 }
 
@@ -46,6 +56,7 @@ export default function MarketCard({
   now,
   watchedIds,
   onToggleWatch,
+  onUnwatch,
   onOpenMarket,
 }: MarketCardProps) {
   const first = entryMembers(entry)[0]
@@ -58,17 +69,11 @@ export default function MarketCard({
   // A Yes/No market has one line worth drawing, so its card shows the
   // price and its 7-day trend; games and questions list their outcomes.
   const trendCard = entry.kind === 'market' && !(outcomes[1]?.charted ?? false)
-  const watched = watchedIds.has(lead.marketId)
-  // Name what the star watches: for a question, its lead outcome.
-  const watchName = entry.kind === 'question' ? `${lead.label}, ${title}` : title
-  // The flags the table shows per row, for the card as a whole (D-F2):
-  // a lookalike title or a wide book on any outcome it lists, and the
-  // largest price gap across linked venues (D-F3).
-  const members = entryMembers(entry)
-  const lookalike = members.some((market) => market.lookalikes.length > 0)
-  const wide = members.some((market) => market.book?.quality === 'wide')
-  const gaps = outcomes.map((outcome) => outcome.gap).filter((gap): gap is number => gap !== null)
-  const gap = gaps.length > 0 ? Math.max(...gaps) : null
+  // Filled when any outcome on the card is watched (M3d, D-F3); named,
+  // since a match card's star is about one team or the draw.
+  const watch = cardWatch(entry, lead, watchedIds)
+  const watched = watch.watched.length > 0
+  const watchName = watch.names !== '' ? `${watch.names}, ${title}` : title
 
   function handleSurfaceClick(event: MouseEvent<HTMLElement>) {
     if (isSurfaceClick(event)) onOpenMarket(lead.marketId)
@@ -95,33 +100,20 @@ export default function MarketCard({
           size="icon-sm"
           aria-pressed={watched}
           aria-label={watched ? `Stop watching ${watchName}` : `Watch ${watchName}`}
-          title={watched ? 'Watching. Click to stop.' : 'Watch'}
-          onClick={() => onToggleWatch(lead.marketId)}
+          title={
+            watched
+              ? `Watching ${watch.names !== '' ? watch.names : 'this market'}. Click to stop.`
+              : `Watch ${watch.names !== '' ? watch.names : 'this market'}`
+          }
+          onClick={() => (watched ? onUnwatch(watch.toggle) : onToggleWatch(lead.marketId))}
           className={cn('-mr-2 shrink-0', watched && 'text-primary-text')}
         >
           <Star className="size-4" fill={watched ? 'currentColor' : 'none'} aria-hidden="true" />
         </Button>
       </header>
 
-      {(lookalike || wide || gap !== null) && (
-        <div className="flex flex-wrap items-center gap-1.5 px-4 pt-2 text-sm text-fg-3">
-          {gap !== null && (
-            <span className="inline-flex items-center gap-1" title="Dearest minus cheapest Yes ask across linked venues">
-              Gap <GapBadge gap={gap} />
-            </span>
-          )}
-          {lookalike && (
-            <Badge variant="warn" title="Another market has this title with different rules">
-              Lookalike
-            </Badge>
-          )}
-          {wide && (
-            <Badge variant="warn" title="Bid and ask are 2–10¢ apart">
-              Wide spread
-            </Badge>
-          )}
-        </div>
-      )}
+      {/* The flags the table shows per row, for the card as a whole (D-F2, D-F3). */}
+      <MarketFlags markets={entryMembers(entry)} gap={largestGap(outcomes)} className="px-4 pt-2" />
 
       <div className="flex-1 px-4 py-3">
         {trendCard ? (
@@ -196,6 +188,7 @@ function OutcomeRows({ outcomes, onOpenMarket }: { outcomes: FeaturedOutcome[]; 
                   ask={outcome.ask}
                   venue={outcome.venue}
                   comparableNote={outcome.comparableNote}
+                  at={outcome.askAt}
                   unreliable={outcome.unreliable}
                   className="min-w-16 justify-end rounded-control border border-line px-2 py-1 text-right text-fg group-hover/row:border-line-strong"
                 />
@@ -231,6 +224,7 @@ function TrendBody({
             ask={outcome.ask}
             venue={outcome.venue}
             comparableNote={outcome.comparableNote}
+            at={outcome.askAt}
             unreliable={outcome.unreliable}
             className={outcome.ask !== null ? 'text-lg font-semibold text-fg' : 'py-1'}
           />

@@ -20,7 +20,7 @@ import { clockTime } from '../market/clock'
 import LinkTypeBadge from '../market/LinkTypeBadge'
 import VenueBadge from '../market/VenueBadge'
 import { firstSentence } from './eventText'
-import { comparableRows, isOldBook, isUnavailableRow } from './venueRows'
+import { comparableRows, isHighSlippage, isOldBook, isUnavailableRow } from './venueRows'
 
 const QUICK_SIZES = [100, 500, 1000, 5000]
 const COLUMNS = 10
@@ -33,6 +33,14 @@ function cents(value: number | null): string {
 
 function contracts(value: number): string {
   return value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+}
+
+// " Filling 500 Yes walks the book from 7.69¢ to a 9.66¢ average." when
+// the winning row's slippage is high (M3d, E-F4); empty otherwise.
+function walkClause(cost: VenueCost | null, amount: string): string {
+  if (cost === null || !isHighSlippage(cost) || cost.bestAsk === null || cost.averagePrice === null) return ''
+  const where = cost.venue === 'hyperliquid' ? 'the book' : `${VENUE_FULL[cost.venue]}'s book`
+  return ` Filling ${amount} walks ${where} from ${cents(cost.bestAsk)} to a ${cents(cost.averagePrice)} average.`
 }
 
 // One sentence on what the table says, so nobody has to read every
@@ -63,14 +71,14 @@ function verdict(venues: VenueCost[], size: number, sideLabel: string, hlUnrelia
   const cheapest = cheapestCost(venues)
 
   if (venues.length === 1) {
-    return 'Only Hyperliquid quotes this market so far. Link it to Polymarket or Kalshi under Venue links to compare costs.'
+    return `Only Hyperliquid quotes this market so far.${walkClause(hl, amount)} Link it to Polymarket or Kalshi under Venue links to compare costs.`
   }
   if (cheapest === null) {
     return `No two venues can fill all ${amount} right now, so there is no like-for-like winner. Partial fills are shown below.`
   }
   const best = allInCost(cheapest)
   if (cheapest.venue === 'hyperliquid' || best === null) {
-    return `Hyperliquid is cheapest for ${amount} at ${cents(best)} all-in.`
+    return `Hyperliquid is cheapest for ${amount} at ${cents(best)} all-in.${walkClause(cheapest, amount)}`
   }
 
   let sentence = `${VENUE_FULL[cheapest.venue]} is cheapest for ${amount} at ${cents(best)} all-in`
@@ -79,6 +87,7 @@ function verdict(venues: VenueCost[], size: number, sideLabel: string, hlUnrelia
     sentence += `, ${cents(hlCost - best)} per contract (${formatMoney((hlCost - best) * size)}) less than Hyperliquid`
   }
   sentence += '.'
+  sentence += walkClause(cheapest, amount)
 
   // The trap the table exists to show: the lowest ask is not always the
   // cheapest fill once depth and fees are counted.
@@ -169,6 +178,7 @@ function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowPro
   }
 
   const allIn = allInCost(cost)
+  const highSlippage = isHighSlippage(cost)
   const fees = cost.feeNow + cost.feeIfWins
   const feeTitle = [
     cost.feeBasis,
@@ -193,7 +203,12 @@ function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowPro
       </TableCell>
       <TableCell numeric>{cents(cost.bestAsk)}</TableCell>
       <TableCell numeric>{cents(cost.averagePrice)}</TableCell>
-      <TableCell numeric className="text-fg-3">
+      {/* Amber when the fill walks far from the top of book (M3d, E-F4). */}
+      <TableCell
+        numeric
+        className={highSlippage ? 'text-warn-text' : 'text-fg-3'}
+        title={highSlippage ? 'At least 1¢, or 10% of the best ask, above the top of book' : undefined}
+      >
         {cost.slippage === null ? '—' : `+${cents(cost.slippage)}`}
       </TableCell>
       <TableCell numeric className="text-fg-3" title={feeTitle}>

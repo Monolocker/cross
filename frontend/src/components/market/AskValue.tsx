@@ -1,5 +1,6 @@
 import { TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { clockLabel } from './clock'
 import type { QuoteVenue } from '../../features/markets/crossVenue'
 import { formatAsk } from './askFormat'
 import VenueBadge from './VenueBadge'
@@ -10,6 +11,8 @@ interface AskValueProps {
   venue: QuoteVenue | null
   comparableNote: string | null
   unreliable: boolean
+  // When the ask was read (askTime), shown in its tooltip (M3d, D-F1).
+  at?: string | null
   className?: string
 }
 
@@ -17,7 +20,7 @@ interface AskValueProps {
 // when another venue is cheapest, plain "15.90¢" on Hyperliquid. A book
 // with no reliable price says so in words with a warning mark, instead
 // of a bare dash that reads as missing data (D-F2).
-export default function AskValue({ ask, venue, comparableNote, unreliable, className }: AskValueProps) {
+export default function AskValue({ ask, venue, comparableNote, unreliable, at = null, className }: AskValueProps) {
   if (unreliable && ask === null) {
     return (
       <span className={cn('inline-flex items-center gap-1 text-sm whitespace-nowrap text-fg-3', className)}>
@@ -29,7 +32,12 @@ export default function AskValue({ ask, venue, comparableNote, unreliable, class
   if (ask === null) {
     return <span className={cn('text-fg-4', className)}>—</span>
   }
-  const price = <span className="font-mono tabular-nums">{formatAsk(ask)}</span>
+  const checked = clockLabel(at)
+  const price = (
+    <span className="font-mono tabular-nums" title={checked !== null ? `Ask as of ${checked}` : undefined}>
+      {formatAsk(ask)}
+    </span>
+  )
   if (venue === null || venue === 'hyperliquid') {
     return <span className={className}>{price}</span>
   }

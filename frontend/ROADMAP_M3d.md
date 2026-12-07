@@ -1,6 +1,6 @@
 # Milestone 3d roadmap: the P1s left after the M3c re-critique
 
-Status: **approved 2026-12-07 with all four recommendations (1a, 2a, 3a, 4a); in progress.** M4 (the trade ticket) starts after M3d is committed.
+Status: **done 2026-12-07 (approved with all four recommendations: 1a, 2a, 3a, 4a).** M4 (the trade ticket) starts after M3d is committed.
 
 ## Goal
 
@@ -95,3 +95,10 @@ Everything here is presentational. Nothing changes in `src/features/`, `src/api/
 - Discover's composition (D-F6, the comparison buried under a one-venue hero).
 - The ticker's motion under reduced motion (the owner kept it moving).
 - The audit's P2s (search combobox state, chart readout for screen readers, selected-state contrast, Compare venues at 1024px, lazy-loaded pages).
+
+## What changed from the plan
+
+- **Decision 1a:** the "Asks as of … at the oldest" line replaced the Updated stamp instead of sitting beside it. The list's fetch time went into the line's tooltip ("List updated …"), and shows inline only when no ask has a time. The dot shows only when the list is stale (amber). The footers' vague clause ("Hyperliquid asks come from a book check minutes old") is gone, since the line now says it with a time.
+- **Names:** `askAge` became `askTime` and `oldestAskTime` (`market/askTime.ts`), because the card, table and featured tooltips need each ask's own time as well. `watchState` became `cardWatch` (`discover/watchState.ts`).
+- **Watch star:** stopping watching several outcomes at once uses the hook's `remove(ids)` through a new `onUnwatch` prop on the card, not one `toggle` per outcome (two toggles in the same render would read the same list and lose one).
+- **Shots:** the high-slippage comparison needed no new shot; `event-wide` already has it (1.97¢ at 500).

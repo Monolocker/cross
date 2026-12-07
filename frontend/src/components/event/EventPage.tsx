@@ -197,7 +197,8 @@ function EventPage({
     impliedNote = 'Scalar payout: not a probability'
   } else if (pricesAreProbabilities(market) && first?.price != null) {
     impliedValue = formatProbability(first.price)
-    impliedNote = undefined
+    // Says which kind of number it is (M3d, E-F3): a mid, beside asks.
+    impliedNote = 'Hyperliquid mid'
   }
 
   // The gap reads by contrast, not hue (M2 decision 3, as GapBadge): a
@@ -313,7 +314,10 @@ function EventPage({
                   noAsk !== null
                     ? `ask on ${VENUE_FULL[noAsk.venue]}`
                     : market.payout === 'binary'
-                      ? 'No bids to price it'
+                      ? // The last book check's reading, not the live book (E-F30).
+                        unreliable
+                        ? 'No reliable price in the last check'
+                        : 'No bids in the last check'
                       : 'Binary markets only'
                 }
               />
@@ -373,7 +377,7 @@ function EventPage({
                 . The order book streams live, so its prices can differ.
               </p>
             )}
-            <BookQualityNote book={market.book} />
+            <BookQualityNote book={market.book} now={now} />
             <LookalikesSection lookalikes={market.lookalikes} onSelectMarket={onSelectMarket} />
           </section>
 

@@ -5,6 +5,7 @@ import { isPriceUnreliable, visibleChange } from '../../features/markets/pricing
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
 import { MAX_SERIES } from '../charts/series'
+import { askTime } from '../market/askTime'
 
 // Discover's featured chart panel (M2b): which markets it pages through
 // and which outcomes it shows. Pure functions, tested in featured.test.ts.
@@ -57,6 +58,8 @@ export interface FeaturedOutcome {
   // market is only comparable (null for Hyperliquid and identical links).
   venue: QuoteVenue | null
   comparableNote: string | null
+  // When that ask was read (askTime); null without one.
+  askAt: string | null
   // Dearest minus cheapest Yes ask across venues; null below 2 asks.
   gap: number | null
   // Hyperliquid's book has no reliable price (isPriceUnreliable).
@@ -67,10 +70,19 @@ export interface FeaturedOutcome {
 }
 
 // Where an ask comes from, for the venue badge beside it.
-function askSource(view: CrossVenueView, venue: QuoteVenue | null): Pick<FeaturedOutcome, 'venue' | 'comparableNote'> {
-  if (venue === null) return { venue: null, comparableNote: null }
+function askSource(
+  view: CrossVenueView,
+  venue: QuoteVenue | null,
+  market: OutcomeMarket,
+  elsewhere: ElsewhereEntry[] | undefined,
+): Pick<FeaturedOutcome, 'venue' | 'comparableNote' | 'askAt'> {
+  if (venue === null) return { venue: null, comparableNote: null, askAt: null }
   const quote = view.quotes.find((candidate) => candidate.venue === venue)
-  return { venue, comparableNote: quote?.matchLevel === 'comparable' ? quote.note : null }
+  return {
+    venue,
+    comparableNote: quote?.matchLevel === 'comparable' ? quote.note : null,
+    askAt: askTime(market, elsewhere, venue),
+  }
 }
 
 export interface FeaturedOutcomes {
@@ -93,7 +105,8 @@ export function featuredOutcomes(
 ): FeaturedOutcomes {
   if (entry.kind === 'market') {
     const market = entry.market
-    const view = crossVenueView(market, elsewhereByMarket.get(market.id))
+    const elsewhere = elsewhereByMarket.get(market.id)
+    const view = crossVenueView(market, elsewhere)
     const change = visibleChange(market)
     const [first, second] = market.sides
     const outcomes: FeaturedOutcome[] = [
@@ -103,7 +116,7 @@ export function featuredOutcomes(
         marketId: market.id,
         mirrored: false,
         ask: view.best?.ask ?? null,
-        ...askSource(view, view.best?.venue ?? null),
+        ...askSource(view, view.best?.venue ?? null, market, elsewhere),
         gap: view.gap,
         unreliable: isPriceUnreliable(market),
         change,
@@ -118,7 +131,7 @@ export function featuredOutcomes(
         marketId: market.id,
         mirrored: true,
         ask: noAsk?.ask ?? null,
-        ...askSource(view, noAsk?.venue ?? null),
+        ...askSource(view, noAsk?.venue ?? null, market, elsewhere),
         // The gap compares Yes asks; the side-0 row carries it.
         gap: null,
         unreliable: isPriceUnreliable(market),
@@ -139,14 +152,15 @@ export function featuredOutcomes(
   const shown = byPrice.slice(0, MAX_SERIES)
   return {
     outcomes: shown.map((market) => {
-      const view = crossVenueView(market, elsewhereByMarket.get(market.id))
+      const elsewhere = elsewhereByMarket.get(market.id)
+      const view = crossVenueView(market, elsewhere)
       return {
         key: market.id,
         label: market.parent?.outcomeLabel ?? market.question,
         marketId: market.id,
         mirrored: false,
         ask: view.best?.ask ?? null,
-        ...askSource(view, view.best?.venue ?? null),
+        ...askSource(view, view.best?.venue ?? null, market, elsewhere),
         gap: view.gap,
         unreliable: isPriceUnreliable(market),
         change: visibleChange(market),
@@ -155,6 +169,13 @@ export function featuredOutcomes(
     }),
     hidden: entry.totalNamed - shown.length,
   }
+}
+
+// The largest price gap among the outcomes shown (cards and the featured
+// panel flag it); null when none is quoted on two venues.
+export function largestGap(outcomes: FeaturedOutcome[]): number | null {
+  const gaps = outcomes.map((outcome) => outcome.gap).filter((gap): gap is number => gap !== null)
+  return gaps.length > 0 ? Math.max(...gaps) : null
 }
 
 // What one contract returns per dollar if the outcome wins, before

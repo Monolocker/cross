@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { VenueCost } from '../../types/execution'
-import { NO_SIDE_UNAVAILABLE, comparableRows, isOldBook, isUnavailableRow } from './venueRows'
+import { NO_SIDE_UNAVAILABLE, comparableRows, isHighSlippage, isOldBook, isUnavailableRow } from './venueRows'
 
 const row = (error: string | null) => ({ venue: 'polymarket', error }) as VenueCost
 
@@ -29,5 +29,26 @@ describe('comparableRows', () => {
   it('drops Hyperliquid only when its book is unreliable', () => {
     expect(comparableRows(venues, true).map((cost) => cost.venue)).toEqual(['kalshi'])
     expect(comparableRows(venues, false)).toBe(venues)
+  })
+})
+
+describe('isHighSlippage', () => {
+  const fill = (bestAsk: number | null, slippage: number | null, error: string | null = null) =>
+    ({ venue: 'hyperliquid', bestAsk, slippage, error }) as VenueCost
+
+  it('flags a walk of at least 1¢', () => {
+    expect(isHighSlippage(fill(0.6, 0.01))).toBe(true)
+    expect(isHighSlippage(fill(0.6, 0.0099))).toBe(false)
+  })
+  it('flags a walk of at least 10% of the best ask on a cheap outcome', () => {
+    expect(isHighSlippage(fill(0.05, 0.005))).toBe(true)
+    expect(isHighSlippage(fill(0.05, 0.004))).toBe(false)
+  })
+  it('flags the wide-book case from the critique (7.69¢ → 9.66¢)', () => {
+    expect(isHighSlippage(fill(0.0769, 0.0197))).toBe(true)
+  })
+  it('ignores rows with no slippage or an error', () => {
+    expect(isHighSlippage(fill(0.5, null))).toBe(false)
+    expect(isHighSlippage(fill(0.5, 0.05, 'timed out'))).toBe(false)
   })
 })

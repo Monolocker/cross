@@ -16,12 +16,14 @@ import LineChart, { type LineSeries } from '../charts/LineChart'
 import { SERIES_COLORS, mirrorPoints } from '../charts/series'
 import AskValue from '../market/AskValue'
 import ChangeValue from '../market/ChangeValue'
+import MarketFlags from '../market/MarketFlags'
 import MarketLink from '../market/MarketLink'
 import {
   entryTitle,
   entryVolume,
   featuredOutcomes,
   formatMultiple,
+  largestGap,
   payoutMultiple,
   type FeaturedOutcome,
 } from './featured'
@@ -104,6 +106,9 @@ export default function FeaturedPanel({ candidates, elsewhereByMarket, now, stal
               {closes.when}
             </span>
           </p>
+          {/* The same warnings as the cards (D-F2): the busiest market is the
+              most prominent price on the page. */}
+          <MarketFlags markets={members} gap={largestGap(outcomes)} className="mt-2" />
         </div>
         {candidates.length > 1 && (
           <div
@@ -214,6 +219,7 @@ function OutcomeTable({
                     ask={outcome.ask}
                     venue={outcome.venue}
                     comparableNote={outcome.comparableNote}
+                    at={outcome.askAt}
                     unreliable={outcome.unreliable}
                   />
                 </td>

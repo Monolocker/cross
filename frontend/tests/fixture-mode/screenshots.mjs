@@ -104,6 +104,21 @@ async function withLookalike() {
   return body
 }
 
+// The captured market list with the first featured market's book made
+// wide, for discover-featured-wide: no featured market had a wide book
+// when the fixtures were captured (M3d, critique D-F2).
+async function withWideFeatured() {
+  const body = JSON.parse(await readFile(join(FIXTURES, manifest.routes['/markets'].file), 'utf8'))
+  const list = Array.isArray(body) ? body : body.markets
+  const target = list.find((market) => market.id === manifest.featuredMarkets[0])
+  target.book = { ...target.book, quality: 'wide', bid: 0.2101, spread: target.book.ask - 0.2101 }
+  return body
+}
+
+// A soccer match whose lead outcome is Brighton (55683); the watched one
+// is Nottingham Forest, for discover-watched-non-lead (critique D-F3).
+const WATCHED_NON_LEAD = '55681'
+
 const SHOTS = [
   { name: 'discover', query: '' },
   // M2 Discover states.
@@ -148,6 +163,21 @@ const SHOTS = [
     name: 'discover-featured-thin',
     query: '',
     before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ marketId: '0', coin: '', range: '1w', interval: '1h', candles: [] }) }));`,
+  },
+  // M3d: the featured panel carries the cards' flags (a wide book here).
+  {
+    name: 'discover-featured-wide',
+    query: '',
+    before: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await withWideFeatured()))} }));`,
+  },
+  // M3d: a card whose watched outcome isn't its lead keeps a filled star.
+  {
+    name: 'discover-watched-non-lead',
+    query: '',
+    action: `await page.evaluate((id) => localStorage.setItem('cross.watchlist', JSON.stringify([id])), ${JSON.stringify(WATCHED_NON_LEAD)});
+      await page.reload();
+      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});`,
+    after: `await page.evaluate(() => localStorage.removeItem('cross.watchlist'));`,
   },
   // M2c buckets with a filter applied (All markets, closes in 1–7 days).
   { name: 'discover-buckets-filtered', query: '?closes=1-7d' },

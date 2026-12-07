@@ -165,9 +165,8 @@ function CompareMenu({ outcomes, charted, colors, currentId, onToggle }: Compare
             >
               <Swatch color={on && slot !== undefined ? SERIES_COLORS[slot] : null} />
               <span className="min-w-0 flex-1 truncate">{outcomeLabel(outcome)}</span>
-              <span className="font-mono text-sm text-fg-3 tabular-nums">
-                {isPriceUnreliable(outcome) ? '—' : formatPrice(outcome.sides[0]?.price ?? null)}
-              </span>
+              {/* The Yes ask, as on the row's Yes button (M3d, E-F3). */}
+              <span className="font-mono text-sm text-fg-3 tabular-nums">{formatAsk(sideAsks(outcome).yes)}</span>
             </DropdownMenuCheckboxItem>
           )
         })}
@@ -445,7 +444,8 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
         <div className="min-w-[640px]">
           <div className={cn(TABLE_GRID, 'border-b border-line py-2 text-xs font-medium tracking-[0.04em] text-fg-3 uppercase')}>
             <span className="pl-10">Outcome</span>
-            <span className="text-right">{pricesAreProbabilities(current) ? 'Implied probability' : 'Price'}</span>
+            {/* A mid, beside the Yes/No asks (M3d, E-F3). */}
+            <span className="text-right">{pricesAreProbabilities(current) ? 'Implied prob. (mid)' : 'Price (mid)'}</span>
             <span>24h</span>
             <span className="text-center">Buy</span>
           </div>
