@@ -20,10 +20,10 @@ import { clockTime } from '../market/clock'
 import LinkTypeBadge from '../market/LinkTypeBadge'
 import VenueBadge from '../market/VenueBadge'
 import { firstSentence } from './eventText'
-import { comparableRows, isHighSlippage, isOldBook, isUnavailableRow } from './venueRows'
+import { comparableRows, isHighSlippage, isOldBook, isUnavailableRow, perContract } from './venueRows'
 
 const QUICK_SIZES = [100, 500, 1000, 5000]
-const COLUMNS = 10
+const COLUMNS = 11
 
 // Costs differ by fractions of a cent, so two decimals: 38.81¢ vs 39.34¢
 // is the whole story here.
@@ -54,7 +54,7 @@ function verdict(venues: VenueCost[], size: number, sideLabel: string, hlUnrelia
     const hlAllIn = hl !== null && hl.error === null ? allInCost(hl) : null
     const warning =
       hl !== null && hl.averagePrice !== null && hlAllIn !== null
-        ? `Hyperliquid's book has no reliable price: filling ${amount} there would average ${cents(hl.averagePrice)}, ${cents(hlAllIn)} all-in.`
+        ? `Hyperliquid's book has no reliable price: filling ${amount} there would average ${cents(hl.averagePrice)} and break even at ${cents(hlAllIn)}.`
         : "Hyperliquid's book has no reliable price."
     const others = comparableRows(venues, true)
     if (others.length === 0) {
@@ -64,7 +64,7 @@ function verdict(venues: VenueCost[], size: number, sideLabel: string, hlUnrelia
     const bestAllIn = best === null ? null : allInCost(best)
     return best === null || bestAllIn === null
       ? `${warning} No other venue can fill all ${amount} right now.`
-      : `${warning} ${VENUE_FULL[best.venue]} fills it at ${cents(bestAllIn)} all-in.`
+      : `${warning} ${VENUE_FULL[best.venue]} fills it, breaking even at ${cents(bestAllIn)}.`
   }
 
   const hl = venues.find((cost) => cost.venue === 'hyperliquid') ?? null
@@ -78,10 +78,10 @@ function verdict(venues: VenueCost[], size: number, sideLabel: string, hlUnrelia
   }
   const best = allInCost(cheapest)
   if (cheapest.venue === 'hyperliquid' || best === null) {
-    return `Hyperliquid is cheapest for ${amount} at ${cents(best)} all-in.${walkClause(cheapest, amount)}`
+    return `Hyperliquid is cheapest for ${amount}, breaking even at ${cents(best)}.${walkClause(cheapest, amount)}`
   }
 
-  let sentence = `${VENUE_FULL[cheapest.venue]} is cheapest for ${amount} at ${cents(best)} all-in`
+  let sentence = `${VENUE_FULL[cheapest.venue]} is cheapest for ${amount}, breaking even at ${cents(best)}`
   const hlCost = hl !== null && hl.error === null && hl.unfilled === 0 ? allInCost(hl) : null
   if (hlCost !== null) {
     sentence += `, ${cents(hlCost - best)} per contract (${formatMoney((hlCost - best) * size)}) less than Hyperliquid`
@@ -149,8 +149,8 @@ function VenueName({ cost, note, isCheapest, unreliable, now }: VenueNameProps) 
       )}
       {time !== null && (
         <p className={cn('text-sm', old ? 'text-warn-text' : 'text-fg-3')}>
-          Book <span className="font-mono tabular-nums">{time.utc}</span>{' '}
-          <span className="font-mono tabular-nums">({time.local})</span>
+          Book <span className="font-mono whitespace-nowrap tabular-nums">{time.utc}</span>{' '}
+          <span className="font-mono whitespace-nowrap tabular-nums">({time.local})</span>
           {old && ' · over a minute old'}
         </p>
       )}
@@ -177,15 +177,16 @@ function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowPro
     )
   }
 
-  const allIn = allInCost(cost)
+  // allInCost is the backend's break-even (critique E-F3, owner's call:
+  // the column is named for what it is): (avg fill + fee now) ÷ (1 − fee
+  // if it wins), per $1 contract.
+  const breakEven = allInCost(cost)
   const highSlippage = isHighSlippage(cost)
-  const fees = cost.feeNow + cost.feeIfWins
-  const feeTitle = [
-    cost.feeBasis,
-    cost.feeIfWins > 0 ? `${formatMoney(cost.feeNow)} now, ${formatMoney(cost.feeIfWins)} if it wins` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  // Fees per contract, in the prices' unit; the dollar totals for the
+  // whole fill and the venue's fee rule are in the tooltip.
+  const feeNow = perContract(cost.feeNow, cost.filled)
+  const feeIfWins = perContract(cost.feeIfWins, cost.filled)
+  const feeTitle = (total: number, when: string) => `${formatMoney(total)} ${when} on ${contracts(cost.filled)} · ${cost.feeBasis}`
 
   return (
     <TableRow
@@ -211,15 +212,18 @@ function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowPro
       >
         {cost.slippage === null ? '—' : `+${cents(cost.slippage)}`}
       </TableCell>
-      <TableCell numeric className="text-fg-3" title={feeTitle}>
-        {formatMoney(fees)}
+      <TableCell numeric className="text-fg-3" title={feeTitle(cost.feeNow, 'paid now')}>
+        {cents(feeNow)}
+      </TableCell>
+      <TableCell numeric className="text-fg-3" title={feeTitle(cost.feeIfWins, 'taken at settlement if it wins')}>
+        {cents(feeIfWins)}
       </TableCell>
       <TableCell
         numeric
         className={cn(unreliable ? 'text-fg-3' : 'font-semibold', isCheapest ? 'text-primary-text' : !unreliable && 'text-fg')}
-        title="Break-even price per $1 contract after every fee"
+        title="The price per $1 contract at which this fill pays back, every fee counted"
       >
-        {cents(allIn)}
+        {cents(breakEven)}
       </TableCell>
       <TableCell numeric>{cost.costPerContract === null ? '—' : formatMoney(cost.costPerContract * cost.filled)}</TableCell>
       <TableCell numeric className={cost.unfilled > 0 ? 'text-warn-text' : undefined}>
@@ -256,8 +260,9 @@ const HEADS: { label: string; numeric: boolean }[] = [
   { label: 'Best ask', numeric: true },
   { label: 'Avg fill', numeric: true },
   { label: 'Slippage', numeric: true },
-  { label: 'Fees', numeric: true },
-  { label: 'All-in', numeric: true },
+  { label: 'Fee now', numeric: true },
+  { label: 'Fee if wins', numeric: true },
+  { label: 'Break-even', numeric: true },
   { label: 'Cost now', numeric: true },
   { label: 'Filled', numeric: true },
 ]
@@ -329,6 +334,11 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
             ))}
           </TableBody>
         </Table>
+        {/* How the columns add up (critique E-F3). */}
+        <p className="border-t border-line-soft px-4 py-2 text-sm text-fg-3">
+          Per $1 contract: break-even = (avg fill + fee now) ÷ (1 − fee if wins). Cost now = (avg fill + fee now) × filled; a fee if
+          it wins is taken from the payout at settlement.
+        </p>
       </div>
     )
   }
@@ -341,7 +351,7 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
       <PanelHeader className="flex-wrap">
         <div className="min-w-0">
           <PanelTitle id="compare-heading">Compare venues</PanelTitle>
-          <p className="text-sm text-fg-3">All-in cost to buy {sideLabel} at current books, every fee included</p>
+          <p className="text-sm text-fg-3">What buying {sideLabel} costs at current books, every fee included</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={side === 0 ? 'up' : 'down'}>Buy {sideLabel}</Badge>

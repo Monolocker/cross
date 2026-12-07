@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { VenueCost } from '../../types/execution'
-import { NO_SIDE_UNAVAILABLE, comparableRows, isHighSlippage, isOldBook, isUnavailableRow } from './venueRows'
+import { NO_SIDE_UNAVAILABLE, comparableRows, isHighSlippage, isOldBook, isUnavailableRow, perContract } from './venueRows'
 
 const row = (error: string | null) => ({ venue: 'polymarket', error }) as VenueCost
 
@@ -50,5 +50,16 @@ describe('isHighSlippage', () => {
   it('ignores rows with no slippage or an error', () => {
     expect(isHighSlippage(fill(0.5, null))).toBe(false)
     expect(isHighSlippage(fill(0.5, 0.05, 'timed out'))).toBe(false)
+  })
+})
+
+describe('perContract', () => {
+  it('spreads a dollar total over the contracts filled', () => {
+    expect(perContract(5.17, 500)).toBeCloseTo(0.01034)
+    expect(perContract(0, 500)).toBe(0)
+  })
+
+  it('is null when nothing filled', () => {
+    expect(perContract(0.7, 0)).toBeNull()
   })
 })

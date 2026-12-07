@@ -32,7 +32,7 @@ export function comparableRows(venues: VenueCost[], hyperliquidUnreliable: boole
 
 // Slippage worth calling out (M3d decision 4a, critique E-F4): at least
 // 1¢, or at least 10% of the best ask. Thin HIP-4 books move a lot when
-// a fill walks them, and the all-in already counts it, but a trader
+// a fill walks them, and the break-even already counts it, but a trader
 // sizing up needs to see that the average is far from the top of book.
 export const HIGH_SLIPPAGE = 0.01
 export const HIGH_SLIPPAGE_SHARE = 0.1
@@ -42,4 +42,11 @@ export function isHighSlippage(cost: VenueCost): boolean {
   // A hair of tolerance: 1¢ computed from two prices can land at 0.00999…
   const slip = cost.slippage + 1e-9
   return slip >= HIGH_SLIPPAGE || (cost.bestAsk !== null && cost.bestAsk > 0 && slip >= HIGH_SLIPPAGE_SHARE * cost.bestAsk)
+}
+
+// A row's fees per $1 contract, so they sit in the same unit as the
+// prices beside them (critique E-F3): the backend sends dollar totals
+// for the whole fill. Null when nothing filled.
+export function perContract(dollars: number, filled: number): number | null {
+  return filled > 0 ? dollars / filled : null
 }
