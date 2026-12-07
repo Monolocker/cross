@@ -10,6 +10,7 @@ import AccountPage from "./components/AccountPage"
 import DeployerDirectory from "./components/DeployerDirectory"
 import DiscoverPage from "./components/discover/DiscoverPage"
 import EventPage from "./components/event/EventPage"
+import { focusTicket, TICKET_ID } from "./components/ticket/focusTicket"
 import { questionOutcomes } from "./components/event/outcomes"
 import { withoutFallbacks } from "./components/market/fallback"
 import LeaderboardPage from "./components/LeaderboardPage"
@@ -217,6 +218,8 @@ function App() {
   }
 
   let page
+  // The Event page has a ticket to skip to (M4, E-F28).
+  let hasTicket = false
   if (view === "portfolio") {
     page = <AccountPage network={TESTNET} master={wallet.address} onOpenSettings={() => handleView("settings")} />
   } else if (view === "settings") {
@@ -241,6 +244,7 @@ function App() {
         />
       )
   } else if (selectedMarketId !== null && selectedMarket !== null) {
+    hasTicket = true
     page = (
       <EventPage
         // One page per question (M3b): picking another outcome keeps the
@@ -250,6 +254,7 @@ function App() {
         detail={detail}
         detailError={detailError}
         network={TESTNET}
+        master={wallet.address}
         watched={watchlist.has(selectedMarket.id)}
         onToggleWatch={() => watchlist.toggle(selectedMarket.id)}
         onBack={closeMarket}
@@ -333,6 +338,15 @@ function App() {
         >
           Skip to content
         </a>
+        {hasTicket && (
+          <a
+            href={`#${TICKET_ID}`}
+            onClick={focusTicket}
+            className="sr-only rounded-control border border-primary bg-raised text-sm font-medium text-fg outline-2 outline-offset-2 outline-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2"
+          >
+            Skip to ticket
+          </a>
+        )}
         <AppHeader
           view={view}
           markets={listed}

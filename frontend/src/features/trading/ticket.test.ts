@@ -6,6 +6,8 @@ import {
     describeOrderResult,
     estimateFill,
     marketLimitPrice,
+    MAX_ORDER_VALUE,
+    PRICE_BAND,
     type BookTop,
     type TicketInput,
   } from './ticket'
@@ -95,8 +97,11 @@ describe('what would happen', () => {
     expect(checkTicket(sell, BOOK, { ...FUNDS, heldContracts: 5 }).notes[0]).toMatch(/starting at 0.55263/)
   })
 
-  it('says nothing about execution when the book is unknown', () => {
-    expect(checkTicket(BUY, null, FUNDS).notes).toEqual([])
+  it('says nothing about execution when the book is unknown, and waits for it', () => {
+    const check = checkTicket(BUY, null, FUNDS)
+    expect(check.notes).toEqual([])
+    expect(check.errors).toEqual(['Waiting for the book: a limit price must stay within 0.05 of the best price.'])
+    expect(check.action).toBeNull()
   })
 })
 
@@ -261,11 +266,58 @@ describe('adjustable slippage (28.0c)', () => {
     expect(sell.action?.orders[0].p).toBe('0.55')
   })
 
-  it('notes a slippage above the suggestion, without blocking it', () => {
+  it('blocks a slippage past the price band (M4)', () => {
     const wide = checkTicket({ ...MARKET_BUY, slippage: '0.2' }, BOOK, FUNDS)
-    expect(wide.errors).toEqual([])
-    expect(wide.price).toBe('0.90526')
-    expect(wide.notes).toContain('Slippage 0.2 is above the suggested 0.05: on a thin book it can fill far from the best price.')
-    expect(checkTicket(MARKET_BUY, BOOK, FUNDS).notes.some((note) => note.includes('above the suggested'))).toBe(false)
+    expect(wide.errors).toEqual(['Slippage can be at most 0.05 (the price band): this order could fill up to 0.2 past the best price.'])
+    expect(wide.action).toBeNull()
+    expect(checkTicket({ ...MARKET_BUY, slippage: '0.05001' }, BOOK, FUNDS).errors[0]).toMatch(/at most 0.05/)
+    expect(checkTicket(MARKET_BUY, BOOK, FUNDS).errors).toEqual([])
+  })
+})
+
+// M4: the owner's testnet safeguards, a 900 USDC cap on buys and a
+// 0.05 price band past the best price.
+describe('safeguards (M4)', () => {
+  it('has the owner\'s testnet values', () => {
+    expect(MAX_ORDER_VALUE).toBe(900)
+    expect(PRICE_BAND).toBe(0.05)
+  })
+
+  it('caps a buy at 900 USDC at its limit price', () => {
+    const rich = { ...FUNDS, availableUsdc: 10_000 }
+    expect(checkTicket({ ...BUY, price: '0.6', size: '1500' }, BOOK, rich).errors).toEqual([])  // exactly 900
+    const over = checkTicket({ ...BUY, price: '0.6', size: '1501' }, BOOK, rich)
+    expect(over.errors).toEqual(['A buy can be worth at most 900 USDC (the order cap); this one is 900.60.'])
+    expect(over.action).toBeNull()
+  })
+
+  it('caps a market buy at its worst price', () => {
+    const rich = { ...FUNDS, availableUsdc: 10_000 }
+    const market: TicketInput = { ...BUY, kind: 'market', price: '', size: '1200', slippage: '0.05' }
+    expect(checkTicket(market, BOOK, rich).errors[0]).toMatch(/at most 900 USDC .*906.31 at its worst price 0.75526/)
+  })
+
+  it('does not cap sells, which only close contracts held', () => {
+    const sell = { ...BUY, isBuy: false, price: '0.6', size: '2000' }
+    expect(checkTicket(sell, BOOK, { ...FUNDS, heldContracts: 2000 }).errors).toEqual([])
+  })
+
+  it('keeps a buy limit within best ask + 0.05', () => {
+    expect(checkTicket({ ...BUY, price: '0.75526' }, BOOK, FUNDS).errors).toEqual([])
+    expect(checkTicket({ ...BUY, price: '0.75527' }, BOOK, FUNDS).errors)
+      .toEqual(['A buy can be priced at most 0.75526 (best ask 0.70526 + 0.05, the price band).'])
+  })
+
+  it('keeps a sell limit within best bid - 0.05', () => {
+    const held = { ...FUNDS, heldContracts: 10 }
+    expect(checkTicket({ ...BUY, isBuy: false, price: '0.50263' }, BOOK, held).errors).toEqual([])
+    expect(checkTicket({ ...BUY, isBuy: false, price: '0.50262' }, BOOK, held).errors)
+      .toEqual(['A sell can be priced at least 0.50263 (best bid 0.55263 − 0.05, the price band).'])
+  })
+
+  it('lets a limit rest away from the book, and allows any price with no side to fill against', () => {
+    expect(checkTicket({ ...BUY, price: '0.1' }, BOOK, FUNDS).errors).toEqual([])
+    const noAsks = { ...BOOK, bestAsk: null, asks: [] }
+    expect(checkTicket({ ...BUY, price: '0.99' }, noAsks, FUNDS).errors).toEqual([])
   })
 })

@@ -1,0 +1,88 @@
+import { allInCost } from '../../features/markets/crossVenue'
+import type { ExecutionVenue, VenueCost } from '../../types/execution'
+import { formatAsk } from '../market/askFormat'
+import { isHighSlippage } from './venueRows'
+
+// What the Event ticket says about its Hyperliquid estimate (M4, critique
+// E-F7, E-F56): the warnings Compare venues gives for the same row,
+// carried into the ticket so it never looks calmer than the table, and a
+// cheaper venue named in a plain line. Pure, tested in
+// ticketEstimate.test.ts.
+
+export interface TicketEstimate {
+  // Hyperliquid's row, or null while it loads or when it failed.
+  row: VenueCost | null
+  warnings: string[]
+  // A venue that breaks even lower for the same full fill, and by how
+  // much per contract; null when Hyperliquid is cheapest, when either
+  // side is incomplete, or when Hyperliquid's book has no reliable price
+  // (the warning already says so, and Compare venues leaves it out).
+  cheaper: { venue: ExecutionVenue; saving: number } | null
+}
+
+function contracts(value: number): string {
+  return value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+}
+
+export function ticketEstimate(hyperliquid: VenueCost | null, cheapest: VenueCost | null, unreliable: boolean): TicketEstimate {
+  const row = hyperliquid !== null && hyperliquid.error === null ? hyperliquid : null
+  if (row === null) return { row: null, warnings: [], cheaper: null }
+
+  const warnings: string[] = []
+  const size = row.filled + row.unfilled
+  const breakEven = allInCost(row)
+  if (unreliable) {
+    warnings.push(
+      row.averagePrice !== null && breakEven !== null
+        ? `Hyperliquid's book has no reliable price: this fill would average ${formatAsk(row.averagePrice)} and break even at ${formatAsk(breakEven)}.`
+        : "Hyperliquid's book has no reliable price.",
+    )
+  } else if (isHighSlippage(row) && row.bestAsk !== null && row.averagePrice !== null) {
+    warnings.push(
+      `Filling ${contracts(size)} walks the book from ${formatAsk(row.bestAsk)} to a ${formatAsk(row.averagePrice)} average.`,
+    )
+  }
+  if (row.unfilled > 0) {
+    warnings.push(`The book can fill only ${contracts(row.filled)} of ${contracts(size)} contracts right now.`)
+  }
+
+  let cheaper: TicketEstimate['cheaper'] = null
+  const otherBreakEven = cheapest === null ? null : allInCost(cheapest)
+  if (
+    !unreliable &&
+    cheapest !== null &&
+    cheapest.venue !== 'hyperliquid' &&
+    breakEven !== null &&
+    otherBreakEven !== null &&
+    otherBreakEven < breakEven
+  ) {
+    cheaper = { venue: cheapest.venue, saving: breakEven - otherBreakEven }
+  }
+  return { row, warnings, cheaper }
+}
+
+// The contracts box's text as a size, by the rule the page uses to ask
+// for an estimate (EventPage: a number above 0, at most 1,000,000); null
+// for anything else.
+export const MAX_CONTRACTS = 1_000_000
+
+export function typedContracts(text: string): number | null {
+  if (text.trim() === '') return null
+  const value = Number(text)
+  return Number.isFinite(value) && value > 0 && value <= MAX_CONTRACTS ? value : null
+}
+
+// Whether the estimate on screen is for the size in the box (M4 audit
+// P1): the box can hold an invalid size, or a new one whose estimate is
+// still on its way (debounce, then the request), while the last estimate
+// is kept for continuity.
+export type EstimateState =
+  | { kind: 'invalid' }
+  | { kind: 'updating'; size: number }
+  | { kind: 'current'; size: number }
+
+export function estimateState(sizeText: string, estimateSize: number | null, loading: boolean): EstimateState {
+  const size = typedContracts(sizeText)
+  if (size === null) return { kind: 'invalid' }
+  return loading || estimateSize !== size ? { kind: 'updating', size } : { kind: 'current', size }
+}

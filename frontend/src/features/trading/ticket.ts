@@ -64,6 +64,19 @@ const WHOLE = /^[1-9]\d*$/
 const MAX_PRICE_DECIMALS = 5
 export const MIN_ORDER_VALUE = 1    // 1 USDC
 
+// Safeguards the owner set for testnet (M4, 2026-12-07). Mainnet order
+// placement is not built; it will need its own values.
+//   MAX_ORDER_VALUE: a buy may put at most this much USDC at risk, at its
+//     limit (worst) price. Sells only close contracts you hold, so they
+//     are not capped: a cap would block getting out of a position.
+//   PRICE_BAND: no order may fill more than this far past the best price
+//     now. A buy's limit stays within best ask + 0.05, a sell's within
+//     best bid - 0.05, and a market order's slippage is at most 0.05. A
+//     limit that rests away from the book cannot fill badly and is
+//     allowed.
+export const MAX_ORDER_VALUE = 900  // USDC, testnet
+export const PRICE_BAND = 0.05
+
 // How far past the best price a market order may fill. The user sets it
 // per order (28.0c); the ticket suggests 0.05, the same ±0.05 band
 // decided for mainnet (28). The SDK's default is 5% of the mid; outcome
@@ -138,6 +151,8 @@ export function checkTicket(input: TicketInput, book: BookTop | null, funds: Fun
       errors.push(`Slippage must be a plain decimal between 0 and 1 (e.g. ${SUGGESTED_SLIPPAGE}).`)
     } else if (priceDecimals(input.slippage) > MAX_PRICE_DECIMALS) {
       errors.push(`Slippage can have at most ${MAX_PRICE_DECIMALS} decimals.`)
+    } else if (Number(input.slippage) > PRICE_BAND + 1e-9) {
+      errors.push(`Slippage can be at most ${PRICE_BAND} (the price band): this order could fill up to ${input.slippage} past the best price.`)
     } else {
       slippage = Number(input.slippage)
     }
@@ -190,6 +205,29 @@ export function checkTicket(input: TicketInput, book: BookTop | null, funds: Fun
     } else if (notional > funds.availableUsdc) {
       errors.push(`This buy needs up to ${notional.toFixed(2)} USDC; ${funds.availableUsdc.toFixed(2)} is available.`)
     }
+    if (Math.round(notional * 1e6) / 1e6 > MAX_ORDER_VALUE) {
+      const at = market ? ` at its worst price ${priceText}` : ''
+      errors.push(`A buy can be worth at most ${MAX_ORDER_VALUE} USDC (the order cap); this one is ${notional.toFixed(2)}${at}.`)
+    }
+  }
+
+  // The price band for a limit order (a market order's is its slippage,
+  // checked above): measured from the best price on the side it would
+  // fill against. With no such side it cannot fill now, so nothing to check.
+  if (!market && priceText !== null) {
+    if (book === null) {
+      errors.push(`Waiting for the book: a limit price must stay within ${PRICE_BAND} of the best price.`)
+    } else {
+      const opposite = input.isBuy ? book.bestAsk : book.bestBid
+      if (opposite !== null) {
+        const bound = input.isBuy ? opposite.px + PRICE_BAND : opposite.px - PRICE_BAND
+        if (input.isBuy ? price > bound + 1e-9 : price < bound - 1e-9) {
+          errors.push(input.isBuy
+            ? `A buy can be priced at most ${showPx(bound)} (best ask ${opposite.px} + ${PRICE_BAND}, the price band).`
+            : `A sell can be priced at least ${showPx(bound)} (best bid ${opposite.px} − ${PRICE_BAND}, the price band).`)
+        }
+      }
+    }
   }
   if (sizeOk && !input.isBuy) {
     // Selling more than you hold is not offered: what Hyperliquid does
@@ -207,9 +245,6 @@ export function checkTicket(input: TicketInput, book: BookTop | null, funds: Fun
     notes.push(`Market ${input.isBuy ? 'buy' : 'sell'}: an IOC limit at ${priceText} `
         + `(best ${input.isBuy ? 'ask' : 'bid'} ${best?.px} ${input.isBuy ? '+' : '-'} ${input.slippage}). `
         + 'It never fills at a worse price, and never rests.')
-      if (slippage !== null && slippage > SUGGESTED_SLIPPAGE) {
-        notes.push(`Slippage ${input.slippage} is above the suggested ${SUGGESTED_SLIPPAGE}: on a thin book it can fill far from the best price.`)
-      }
     if (estimate.averagePx !== null) {
       notes.push(`The book now offers ${estimate.filled} of ${size} contracts by that price, `
         + `at an average of about ${showPx(estimate.averagePx)}.`)

@@ -21,6 +21,7 @@ import LinkTypeBadge from '../market/LinkTypeBadge'
 import VenueBadge from '../market/VenueBadge'
 import { firstSentence } from './eventText'
 import { comparableRows, isHighSlippage, isOldBook, isUnavailableRow, perContract } from './venueRows'
+import { focusTicket, TICKET_ID } from '../ticket/focusTicket'
 
 const QUICK_SIZES = [100, 500, 1000, 5000]
 const COLUMNS = 11
@@ -231,8 +232,12 @@ function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowPro
       </TableCell>
       <TableCell className="text-right">
         {cost.venue === 'hyperliquid' ? (
-          <Button asChild variant="primary" size="sm">
-            <a href="#trade-panel">Ticket</a>
+          // Moves focus into the ticket (E-F28); secondary on a book with
+          // no reliable price, which is not the row to act on (E-F9).
+          <Button asChild variant={unreliable ? 'secondary' : 'primary'} size="sm">
+            <a href={`#${TICKET_ID}`} onClick={focusTicket}>
+              Ticket
+            </a>
           </Button>
         ) : (
           <span className="text-sm whitespace-nowrap text-fg-4">In-app soon</span>

@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { applyFilters, filterOptions, positionRows, sortByValue, type RowKey } from '../features/trading/account'
 import { readAgent } from '../features/trading/agentStore'
@@ -300,9 +301,19 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
       </section>
 
       {/* Until the ticket moves to market pages (28.2), new testnet orders are placed here. */}
-      <details className="card fold legacy-dark account-ticket-fold">
-        <summary>Place a {network.name} order</summary>
-        <div className="fold-body">
+      {/* M4: styled like the shared Fold, outside .legacy-dark (whose
+          bare input rules would beat the ticket's utilities). A native
+          details, not the Radix Fold, so a half-built order survives
+          closing the fold. */}
+      <details id="order-ticket" className="group mt-4 rounded-panel border border-line bg-surface">
+        <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 py-2 text-lg font-semibold text-fg outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden list-none hover:bg-row-hover rounded-panel">
+          <ChevronRight
+            className="size-4 shrink-0 text-fg-3 transition-transform duration-100 group-open:rotate-90 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
+          Place a {network.name} order
+        </summary>
+        <div className="border-t border-line p-4">
           <OrderTicket key={`order-ticket:${master}`} network={network} master={master} />
         </div>
       </details>

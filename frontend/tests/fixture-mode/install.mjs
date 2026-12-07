@@ -16,7 +16,14 @@
 //   - stubs wss://api.hyperliquid.xyz/ws: answers `subscribe` for l2Book
 //     with a fixed snapshot (an empty book for coins without one) and
 //     `ping` with `pong`, so the live book renders the same every time,
-//   - serves the testnet /info calls the order ticket makes,
+//   - serves the testnet /info calls the order ticket makes (a fixed
+//     book for one testnet outcome, and a USDC balance for the fixture
+//     wallet),
+//   - can announce a read-only fixture wallet (EIP-6963) on pages where
+//     localStorage 'cross.fixture.wallet' is '1': it answers eth_accounts
+//     and eth_chainId with a fixture address and refuses every other
+//     request, so nothing can be signed. Off unless a shot turns it on,
+//     since a connected wallet changes the header on every page,
 //   - freezes Date at the capture time, so "closes in 3h" and
 //     "updated 12s ago" read the same on every run. Timers keep running.
 
@@ -93,8 +100,13 @@ async function installFixtureMode(page, CONFIG) {
     if (file !== undefined) {
       return route.fulfill({ status: 200, contentType: 'application/json', headers, path: CONFIG.fixtures + '/' + file })
     }
-    if (body.type === 'l2Book') return json(emptyBook(body.coin))
-    if (body.type === 'spotClearinghouseState') return json({ balances: [] })
+    if (body.type === 'l2Book') {
+      const book = CONFIG.testnetBooks[body.coin]
+      return json(book ? { ...book, coin: body.coin, time: CONFIG.frozenAtMs } : emptyBook(body.coin))
+    }
+    if (body.type === 'spotClearinghouseState') {
+      return json(String(body.user).toLowerCase() === CONFIG.fixtureWallet ? { balances: CONFIG.fixtureBalances } : { balances: [] })
+    }
     if (body.type === 'userRole') return json({ role: 'missing' })
     return json([])
   })
@@ -141,8 +153,61 @@ async function installFixtureMode(page, CONFIG) {
     })
   })
 
+  // The read-only fixture wallet (M4): lets the testnet ticket render.
+  // It runs in the page, so it is a string with its config spliced in.
+  await context.addInitScript(
+    `(() => {
+      let on = false
+      try { on = window.localStorage.getItem('cross.fixture.wallet') === '1' } catch { on = false }
+      if (!on) return
+      const address = ${JSON.stringify(CONFIG.fixtureWallet)}
+      const provider = {
+        request: async ({ method }) => {
+          if (method === 'eth_accounts' || method === 'eth_requestAccounts') return [address]
+          if (method === 'eth_chainId') return '0x66eee'
+          const error = new Error('Fixture wallet is read-only: it signs nothing.')
+          error.code = 4200
+          throw error
+        },
+        on: () => {},
+        removeListener: () => {},
+      }
+      const detail = Object.freeze({
+        info: { uuid: '00000000-0000-4000-8000-000000000001', name: 'Fixture wallet', icon: '', rdns: 'test.cross.fixture' },
+        provider,
+      })
+      const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail }))
+      window.addEventListener('eip6963:requestProvider', announce)
+      announce()
+    })()`,
+  )
+
   await page.clock.setFixedTime(new Date(CONFIG.frozenAtMs))
   return `fixture mode on: ${Object.keys(CONFIG.routes).length} backend routes, clock frozen at ${new Date(CONFIG.frozenAtMs).toISOString()}`
+}
+
+// The fixture wallet and what testnet shows it (M4). The address holds
+// nothing on any network; the balance and the book are made up so the
+// ticket's checks (minimum, order cap, price band) have something to
+// measure. Testnet outcome 20115 is "BTC-USD above 100000 on Oct 01";
+// its Yes coin is #201150.
+export const FIXTURE_TRADING = {
+  fixtureWallet: '0x00000000000000000000000000000000c0ffee01',
+  fixtureBalances: [{ coin: 'USDC', token: 0, total: '1500.0', hold: '0.0', entryNtl: '0.0' }],
+  testnetBooks: {
+    '#201150': {
+      levels: [
+        [
+          { px: '0.4', sz: '220', n: 2 },
+          { px: '0.38', sz: '500', n: 3 },
+        ],
+        [
+          { px: '0.42', sz: '180', n: 1 },
+          { px: '0.45', sz: '900', n: 4 },
+        ],
+      ],
+    },
+  },
 }
 
 export async function loadConfig() {
@@ -158,6 +223,7 @@ export async function loadConfig() {
       wsBooks,
       coinIcons: manifest.hyperliquid.coinIcons ?? {},
       frozenAtMs: Date.parse(manifest.finishedAt ?? manifest.capturedAt),
+      ...FIXTURE_TRADING,
     },
   }
 }

@@ -345,11 +345,6 @@
     font-size: 13px;
   }
   
-  .button--block {
-    width: 100%;
-    margin-top: 10px;
-  }
-  
   .callout {
     margin: 12px 0 0;
     padding: 10px 12px;
@@ -790,128 +785,6 @@
     font-weight: 400;
   }
 
-  /* Ticket */
-  .trade-tabs {
-    display: flex;
-    gap: 18px;
-    margin-top: 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  
-  .trade-tab {
-    margin-bottom: -1px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid transparent;
-    color: var(--text-4);
-    cursor: default;
-  }
-  
-  .trade-tab--active {
-    border-bottom-color: var(--accent);
-    color: var(--text);
-    font-weight: 600;
-  }
-  
-  .outcome-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 14px;
-  }
-  
-  .outcome {
-    padding: 10px;
-    border: 1px solid #262b35;
-    border-radius: 10px;
-    background: var(--bg);
-    color: var(--text-3);
-  }
-  
-  .outcome--active.outcome--yes {
-    border-color: #2f7a57;
-    background: var(--up-soft);
-    color: var(--up-text);
-  }
-
-  /* M3b: No is selectable too. M4 moves the ticket to Tailwind. */
-  .outcome--active.outcome--no {
-    border-color: var(--down);
-    background: var(--down-soft);
-    color: var(--down-text);
-  }
-  
-  .outcome-label {
-    display: block;
-    overflow: hidden;
-    font-size: 12px;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  
-  .outcome-price {
-    display: block;
-    margin-top: 2px;
-    font-family: var(--mono);
-    font-size: 20px;
-  }
-  
-  .stacked-field {
-    display: block;
-    margin-top: 14px;
-    color: var(--text-3);
-    font-size: 12px;
-  }
-  
-  .stacked-field input {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    height: 42px;
-    margin-top: 6px;
-    padding: 0 12px;
-    border: 1px solid #262b35;
-    border-radius: 9px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: 15px;
-  }
-  
-  .stacked-field input:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-  
-  .summary {
-    display: grid;
-    gap: 8px;
-    margin: 16px 0 0;
-    font-size: 13px;
-  }
-  
-  .summary div {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  
-  .summary dt {
-    color: var(--text-3);
-  }
-  
-  .summary dd {
-    margin: 0;
-    font-family: var(--mono);
-  }
-  
-  .trade-note {
-    margin: 10px 0 0;
-    color: var(--text-3);
-    font-size: 11px;
-    text-align: center;
-  }
-  
   /* Folded sections: rules, spec, question, venue links */
   .fold > summary {
     padding: 14px 16px;
@@ -1372,10 +1245,6 @@
   padding: 0 18px 12px;
 }
 
-.account-ticket-fold {
-  margin-top: 20px;
-}
-
 /* ---- Reused components on dark cards ------------------------------ */
 
 /* PositionsTable, OpenOrdersTable, HistoryTables */
@@ -1471,54 +1340,6 @@
   background: var(--down-soft);
 }
 
-/* OrderTicket */
-.legacy-dark .order-ticket {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.legacy-dark .order-ticket-dry,
-.legacy-dark .order-ticket-results small,
-.legacy-dark .order-ticket-market small,
-.legacy-dark .order-ticket-results-heading {
-  color: var(--text-3);
-}
-
-.legacy-dark .order-ticket-results,
-.legacy-dark .order-ticket-results-heading,
-.legacy-dark .order-ticket-results button {
-  border-color: var(--line);
-}
-
-.legacy-dark .order-ticket-results button {
-  color: var(--text);
-}
-
-.legacy-dark .order-ticket-results button:hover {
-  background: var(--raised);
-}
-
-.legacy-dark .order-ticket-row label {
-  color: var(--text-3);
-}
-
-.legacy-dark .order-ticket-row button[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
-.legacy-dark .order-ticket-preview pre {
-  background: var(--bg-sunk);
-  color: var(--text-2);
-}
-
-.legacy-dark .order-ticket-confirm {
-  border-color: var(--warn-line);
-  background: var(--warn-soft);
-}
-
-.legacy-dark .order-ticket-errors,
 .legacy-dark .wallet-error {
   color: var(--down-text);
 }

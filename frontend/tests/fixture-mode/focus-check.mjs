@@ -35,6 +35,45 @@ const PAGES = [
   { name: 'discover-category', query: '?category=sports' },
   { name: 'event-multi-outcome', query: `?market=${m.multiOutcome}` },
   { name: 'event-tight-price', query: `?market=${m.tightPrice}` },
+  // M4: Portfolio with the read-only fixture wallet (install.mjs) and
+  // the testnet ticket open on an outcome, so its controls are stops.
+  {
+    name: 'portfolio-ticket',
+    query: '?view=portfolio',
+    before: `if (!page.url().startsWith(${JSON.stringify(base)})) await page.goto(${JSON.stringify(base + '/')});
+      await page.evaluate(() => { localStorage.setItem('cross.fixture.wallet', '1'); localStorage.setItem('cross.wallet.rdns', 'test.cross.fixture'); });`,
+    // Keyboard only (M4 audit P0/P1): open the fold, search, pick with
+    // the arrow keys and Enter, fill the order, Review, Back. Focus must
+    // never fall to <body> on the way; the result joins this page's list.
+    action: `const keyboardBad = [];
+      const lost = async (step) => {
+        if (await page.evaluate(() => document.activeElement === document.body || document.activeElement === null)) keyboardBad.push('focus fell to <body> after ' + step);
+      };
+      await page.getByText('Place a Testnet order').focus();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Tab');
+      await page.keyboard.type('BTC-USD above 100000 on Oct 01');
+      await page.getByRole('option', { name: /BTC-USD above 100000 on Oct 01/ }).first().waitFor();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowUp');
+      await page.keyboard.press('Enter');
+      await lost('picking an outcome');
+      await page.getByLabel('Price (0 to 1)').waitFor();
+      await page.getByLabel('Price (0 to 1)').focus();
+      await page.keyboard.type('0.41');
+      await page.getByLabel('Contracts').focus();
+      await page.keyboard.type('100');
+      await page.getByRole('button', { name: 'Review order' }).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(200);
+      await lost('Review order');
+      await page.getByRole('button', { name: 'Back' }).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(200);
+      await lost('Back');
+      await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
+    after: `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); });`,
+  },
 ]
 
 function cli(...args) {
@@ -61,11 +100,14 @@ for (const target of PAGES) {
   const out = cli(
     'run-code',
     `async (page) => {
+      ${target.before ?? ''}
       await page.goto(${JSON.stringify(url)});
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
       await page.waitForTimeout(400);
+      ${target.action ?? ''}
       const seen = new Set();
       const bad = [];
+      ${target.action ? '' : 'const keyboardBad = [];'}
       for (let i = 0; i < ${tabs}; i++) {
         await page.keyboard.press('Tab');
         const result = await page.evaluate(() => {
@@ -100,7 +142,8 @@ for (const target of PAGES) {
         seen.add(result.key);
         if (!result.ok) bad.push(result.path + ' "' + result.label + '" (' + result.why + ')');
       }
-      return JSON.stringify({ checked: seen.size, bad });
+      ${target.after ?? ''}
+      return JSON.stringify({ checked: seen.size, bad: [...keyboardBad, ...bad] });
     }`,
   )
   // run-code prints the returned string JSON-encoded on the line after

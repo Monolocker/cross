@@ -119,6 +119,39 @@ async function withWideFeatured() {
 // is Nottingham Forest, for discover-watched-non-lead (critique D-F3).
 const WATCHED_NON_LEAD = '55681'
 
+// Code for a shot's `before`: localStorage written on the app's origin
+// before the first load (M4: seeding after a load and reloading made
+// discover-watched-non-lead land a sub-pixel off now and then).
+function seedStorage(entries) {
+  return `if (!page.url().startsWith(${JSON.stringify(base)})) await page.goto(${JSON.stringify(base + '/')});
+      await page.evaluate((entries) => { for (const [key, value] of entries) localStorage.setItem(key, value); }, ${JSON.stringify(entries)});`
+}
+function clearStorage(keys) {
+  return `await page.evaluate((keys) => { for (const key of keys) localStorage.removeItem(key); }, ${JSON.stringify(keys)});`
+}
+
+// The read-only fixture wallet (install.mjs), remembered so the app
+// reconnects to it silently on load, for the testnet ticket shots.
+const WALLET_KEYS = ['cross.fixture.wallet', 'cross.wallet.rdns']
+const WITH_WALLET = seedStorage([
+  ['cross.fixture.wallet', '1'],
+  ['cross.wallet.rdns', 'test.cross.fixture'],
+])
+const WITHOUT_WALLET = clearStorage(WALLET_KEYS)
+// Opens Portfolio's ticket fold and picks testnet outcome 20115, whose
+// Yes book is the fixture's (bid 0.40, ask 0.42).
+const OPEN_TICKET = `await page.getByText('Place a Testnet order').click();
+      await page.getByRole('combobox', { name: 'Search Testnet outcomes' }).fill('BTC-USD above 100000 on Oct 01');
+      await page.getByRole('option', { name: /BTC-USD above 100000 on Oct 01/ }).first().waitFor();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(600);`
+function fillOrder(price, size) {
+  return `${OPEN_TICKET}
+      await page.getByLabel('Price (0 to 1)').fill(${JSON.stringify(price)});
+      await page.getByLabel('Contracts').fill(${JSON.stringify(size)});
+      await page.waitForTimeout(300);`
+}
+
 const SHOTS = [
   { name: 'discover', query: '' },
   // M2 Discover states.
@@ -174,10 +207,8 @@ const SHOTS = [
   {
     name: 'discover-watched-non-lead',
     query: '',
-    action: `await page.evaluate((id) => localStorage.setItem('cross.watchlist', JSON.stringify([id])), ${JSON.stringify(WATCHED_NON_LEAD)});
-      await page.reload();
-      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});`,
-    after: `await page.evaluate(() => localStorage.removeItem('cross.watchlist'));`,
+    before: seedStorage([['cross.watchlist', JSON.stringify([WATCHED_NON_LEAD])]]),
+    after: clearStorage(['cross.watchlist']),
   },
   // M2c buckets with a filter applied (All markets, closes in 1–7 days).
   { name: 'discover-buckets-filtered', query: '?closes=1-7d' },
@@ -296,7 +327,7 @@ const SHOTS = [
     // No on the page's own outcome: the ticket and Compare venues price No.
     name: 'event-outcome-no',
     query: `?market=${m.multiOutcome}`,
-    action: `await page.getByRole('button', { name: /^Buy No on Buffalo Bills/ }).click(); await page.waitForTimeout(800);`,
+    action: `await page.getByRole('button', { name: /^Buy No on Buffalo Bills/ }).first().click(); await page.waitForTimeout(800);`,
   },
   {
     // A venue that cannot price No (a comparable Polymarket link to a
@@ -306,15 +337,62 @@ const SHOTS = [
     name: 'event-outcome-no-unavailable',
     query: `?market=${m.multiOutcome}`,
     before: `await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === '1', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await noSideUnavailable()))} }));`,
-    action: `await page.getByRole('button', { name: /^Buy No on Buffalo Bills/ }).click(); await page.waitForTimeout(800);`,
+    action: `await page.getByRole('button', { name: /^Buy No on Buffalo Bills/ }).first().click(); await page.waitForTimeout(800);`,
   },
   {
     // A plain Yes/No market keeps its chart and book; the ticket's No is a button.
     name: 'event-ticket-no',
     query: `?market=${m.tightPrice}`,
-    action: `await page.locator('.outcome--no').click(); await page.waitForTimeout(500);`,
+    action: `await page.locator('#trade-panel').getByRole('button', { name: /^Buy No on/ }).click(); await page.waitForTimeout(500);`,
+  },
+  // M4: "Skip to ticket", the second Tab stop on an Event page, and the
+  // ticket focused by it (E-F28).
+  {
+    name: 'event-skip-ticket',
+    query: `?market=${m.tightPrice}`,
+    action: `await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.waitForTimeout(200);`,
+  },
+  {
+    name: 'event-ticket-focus',
+    query: `?market=${m.tightPrice}`,
+    keepScroll: true,
+    action: `await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);`,
   },
   { name: 'portfolio', query: '?view=portfolio' },
+  // M4: the testnet ticket, with the read-only fixture wallet connected:
+  // empty, a limit order reviewed, and orders the checks refuse.
+  {
+    name: 'portfolio-ticket-empty',
+    query: '?view=portfolio',
+    before: WITH_WALLET,
+    action: `await page.getByText('Place a Testnet order').click(); await page.waitForTimeout(300);`,
+    after: WITHOUT_WALLET,
+  },
+  {
+    name: 'portfolio-ticket-review',
+    query: '?view=portfolio',
+    before: WITH_WALLET,
+    action: `${fillOrder('0.41', '100')}
+      await page.getByRole('button', { name: 'Review order' }).click(); await page.waitForTimeout(300);`,
+    after: WITHOUT_WALLET,
+  },
+  {
+    // 1 contract at 0.41 is 0.41 USDC, under Hyperliquid's 1 USDC minimum.
+    name: 'portfolio-ticket-below-minimum',
+    query: '?view=portfolio',
+    before: WITH_WALLET,
+    action: fillOrder('0.41', '1'),
+    after: WITHOUT_WALLET,
+  },
+  {
+    // 2000 at 0.48: 960 USDC is over the 900 cap, and 0.48 is more than
+    // 0.05 past the 0.42 ask.
+    name: 'portfolio-ticket-cap-band',
+    query: '?view=portfolio',
+    before: WITH_WALLET,
+    action: fillOrder('0.48', '2000'),
+    after: WITHOUT_WALLET,
+  },
   { name: 'leaderboard', query: '?view=leaderboard' },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },
   { name: 'deployers', query: '?view=deployers' },

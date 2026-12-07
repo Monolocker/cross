@@ -76,6 +76,8 @@ interface EventPageProps {
   detail: OutcomeMarketDetail | null
   detailError: string | null
   network: Network
+  // The connected wallet, or null: the ticket's safeguards name its key.
+  master: string | null
   watched: boolean
   onToggleWatch: () => void
   // Back to Discover as the trader left it, and where that link points.
@@ -100,13 +102,14 @@ interface EventPageProps {
 // venues", the price chart, the order book, the rules beside the facts,
 // and the spec and links folded below. An outcome of a multi-outcome
 // question (M3b) gets the Outcomes panel instead of the chart and book:
-// every outcome charted and listed, each with its books and Yes/No. The ticket rail on the right is
-// M4's and keeps its look until then.
+// every outcome charted and listed, each with its books and Yes/No. The ticket rail on the right
+// (M4) estimates the cost on Hyperliquid and hands off to the testnet ticket.
 function EventPage({
   market,
   detail,
   detailError,
   network,
+  master,
   watched,
   onToggleWatch,
   onBack,
@@ -471,11 +474,13 @@ function EventPage({
           <TradePanel
             market={market}
             network={network}
+            master={master}
             isSettled={isSettled}
             sizeText={sizeText}
             onSizeText={setSizeText}
             hyperliquid={hlCost}
             cheapest={cheapest}
+            estimateSize={execution.data?.size ?? null}
             loading={execution.isPending || execution.isPlaceholderData}
             onOpenPortfolio={onOpenPortfolio}
             side={side}
