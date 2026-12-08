@@ -13,6 +13,7 @@ Observed in the 22 probes (Nov 2026):
 
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -225,6 +226,27 @@ def kalshi_levels(
     return asks, bids
 
 
+def kalshi_url(raw: dict[str, Any]) -> str | None:
+    """The market's event page on kalshi.com (M5), in the shape
+    reference_ticker reads: /markets/{series}/{slug}/{event}, lower case.
+    Kalshi routes on the series and event tickers, so the series stands in
+    for the slug. The series is the event ticker's first part. None
+    without an event ticker.
+
+    {"event_ticker": "KXLIGUE1GAME-26DEC04TFCPSG"} ->
+    "https://kalshi.com/markets/kxligue1game/kxligue1game/kxligue1game-26dec04tfcpsg"
+    """
+    event = raw.get("event_ticker")
+    if not isinstance(event, str) or event.strip() == "":
+        return None
+    event = event.strip().lower()
+    series_raw = raw.get("series_ticker")
+    series = series_raw.strip().lower() if isinstance(series_raw, str) and series_raw.strip() != "" else event.split("-")[0]
+    # One escaped path segment each (audit M5-9).
+    series, event = quote(series, safe=""), quote(event, safe="")
+    return f"https://kalshi.com/markets/{series}/{series}/{event}"
+
+
 def kalshi_quote(raw: dict[str, Any]) -> VenueQuote:
     """Translate one Kalshi market into a VenueQuote for its Yes side."""
     title = str(raw.get("title", ""))
@@ -244,4 +266,5 @@ def kalshi_quote(raw: dict[str, Any]) -> VenueQuote:
         closes_at=_time(raw.get("close_time")),
         rules=rules,
         fetched_at=datetime.now(timezone.utc),
+        url=kalshi_url(raw),
     )

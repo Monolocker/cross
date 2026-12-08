@@ -6,6 +6,8 @@ Sources:
 - **E**: Event critique, 2026-12-07T17-34-09Z (after M4), 26/40
 - **A**: ticket audit, 2026-12-07T17-34-09Z (after M4), 14/20
 - **D**: Discover critique, 2026-12-07T16-11-54Z (after M3d)
+- **L**: Event critique, 2026-12-08 (after M5, venue links and linking tools), 28/40
+- **LA**: linking-tools audit, 2026-12-08T19-20-33Z (after M5), 15/20
 
 Tick a finding when it lands and name the commit or milestone.
 
@@ -53,7 +55,7 @@ Tick a finding when it lands and name the commit or milestone.
 | E-F35 | P2 | Event page at 390 | Page 915px wide; stats collide; Compare clips break-even | Mobile pass (not a goal yet) |
 | E-F36 | P2 | Order book at 390 | Bid and ask tables overlap | Mobile pass |
 | E-F37 | P3 | EventPage rail at 390 (ticket) | Stacked layout puts the ticket ~4,000px down | Mobile pass |
-| E-F38 | P3 | LookalikesSection | Raw spec keys, dex codes and prefixes in copy | Readable labels (M5) |
+| E-F38 | P3 | LookalikesSection | Raw spec keys, dex codes and prefixes in copy | **Done in M5:** readable spec labels (`humanizeSpecKey`) and the source named ("Hyperliquid", "Deployer xyz", `links/linking.ts`) |
 | E-F39 | P3 | OrderBookPanel tables | Book table names read from the maker's side | Taker-side names |
 | E-F40 | P3 | OrderBookPanel | Grouping control unlabelled | `aria-label` |
 | E-F41 | P3 | TradePanel rail (ticket) | Ticket ~760px with warnings: the sticky rail can clip safeguards | Scroll inside the rail, or unstick when taller than the window |
@@ -105,3 +107,52 @@ The owner deferred these after M3d. P1 and P2 are listed here; the P3s are in th
 | D-F34 | P2 | 390: main column crushed, Testnet badge off-screen |
 | D-F38 | P2 | Two "All"s; 11 filter controls |
 | D-F39 | P2 | Rail gaps lack ≈ |
+
+
+## After M5 (2026-12-08)
+
+Fixed in M5 before commit, from the M5 critique (L), the linking audit (LA) and the detector:
+
+- [x] **LA M5-1 (P1)** After a confirmed link the success message gave way to "Already linked… remove it first". The panel now keeps what it just linked, and focus moves to the success message.
+- [x] **L-F8 / LA M5-2** Focus after the remove dialog: Cancel or Esc now returns focus to the Remove button that asked. After a removal, focus goes to a status line naming what was removed (L-F9).
+- [x] **LA M5-3 (part)** A Confirm with no note focuses the note field.
+- [x] **LA M5-4** A failed links request said "none yet" and offered the tools. It now shows an error with Try again in the fold and in the sheet.
+- [x] **LA M5-7** The remove dialog can't be closed while the delete runs.
+- [x] **LA M5-9** URL segments are escaped in the backend (tests for odd slugs and tickers), and the frontend renders "Open on …" only for https links to polymarket.com or kalshi.com.
+- [x] **L-F3 (part)** Lookup results list open markets first, and closed ones are marked "Closed" with a warning once picked. They can still be picked.
+- [x] **L-F4** Picking a lookup result scrolls the confirm step into view.
+- [x] **L-F7** On a settled market the remove dialog no longer promises you can link again.
+- [x] **L-F12** Lookup close times are UTC, then local.
+- [x] **L-F15** The note placeholder is no longer about football draws.
+- [x] **L-F16** The refused-write message no longer stutters ("Nothing saved" plus the reason).
+- [x] **L-F18 / LA M5-12** DESIGN.md's Sheet entry now says Heading-size title (as built). HelpTip's focus ring is offset 2px.
+- [x] **L-F19** The sheet opens with focus in the lookup field.
+- [x] **L-F20** "Quoted 21:36" became "Last read 21:36".
+- [x] **L-F22** A linked venue with no page says "No link", not "In-app soon".
+- [x] **L-F23** The Venue links fold says "checking…" while loading.
+- [x] **L-F27** "Link a venue" is outside the verdict's live region.
+- [x] **L-F1 / LA M5-5 / L-F28 (P1)** Every linking tool names the pairing both ways. The backend prices Hyperliquid's first side against the venue market's first outcome (its Yes) and the second side against the other one, so Paste a market says "Hyperliquid's ATL is compared with Yes on '…', and DET with that market's other side". Suggested says each row compares the outcome's Yes with the venue market's Yes. The lookup legend asks for "the market that pays out when Hyperliquid's ATL does" (`hyperliquidSides` in `links/linking.ts`).
+- [x] **L-F2 (P1)** A close-date check (`closeGap` in `links/linking.ts`). A venue market is flagged if it closes more than a day before this market's event, more than 30 days after it, or (with no event time) more than 14 days after the resolve-by. The flag is an amber line on lookup results and existing links, and an amber callout with both times in the confirm step. Identical is unavailable while a flag is up. On 1488, the Kalshi link shows "723 days after" and the Polymarket one "39 days after".
+- [x] **Detector / LA M5-10** Rule headings no longer skip from h2 to h4, and they no longer repeat the venue name. Each "Remove link" button names its venue.
+
+### Open (L, LA)
+
+| ID | Sev | Where | Finding | Fix |
+|---|---|---|---|---|
+| L-F3 | P2 | ManualLinkPanel | Closed markets can still be picked and confirmed | Disable them, or keep the warning (owner call) |
+| L-F5 | P2 | SuggestionsPanel | A suggestion is all-or-nothing; one wrong pair can't be left out | A checkbox per pair; the button count follows |
+| L-F6 | P2 | LinkingSheet title | In Suggested mode the title names one outcome; the write covers every pair | Title after the question in Suggested mode |
+| L-F10 | P2 | EventPage fold placement | Adding a second venue or removing one means a closed fold about 2,000px down | "Link another venue" in Compare while fewer than two are linked; open the fold when it has links |
+| L-F11 | P2 | LinkingSheet | The sheet hides this market's event time, resolve-by and sides | A one-line reference under the sheet description |
+| LA M5-6 | P2 | LinkingSheet | Esc or the scrim throws away a lookup, a pick and a typed note | Confirm when a draft exists, or keep the draft in EventPage state |
+| LA M5-8 | P2 | backend kalshi.py `kalshi_url` | The Kalshi page format was never opened (kalshi.com showed a bot check) | The owner opens a few generated links, or leave Kalshi's `url` out until confirmed |
+| LA M5-3 | P3 | ManualLinkPanel | Lookup results arrive with no live region | One persistent status region for result counts |
+| L-F13 | P3 | SuggestionsPanel | "Ask" doesn't name the side or when it was read | "Yes ask" plus the quote time |
+| L-F14 | P3 | SuggestionsPanel / RulesCompare | In Suggested mode the left well is "This market" though the link covers the question | "This question", question rules first |
+| L-F17 | P3 | LinkConfirmForm success | No next step after linking; the sheet still covers Compare | "Close and see Compare venues" |
+| L-F21 | P3 | ElsewhereSection, LinkTypeBadge | The visible note is also a tooltip tab stop and sr-only text | A `noteVisible` prop |
+| L-F24 | P3 | ManualLinkPanel (Kalshi) | Searching words on Kalshi dead-ends | Say first that Kalshi takes a link or ticker |
+| L-F25 | P3 | ElsewhereSection | A link's note or level can't be edited | "Edit note", or say it can't be |
+| L-F26 | P3 | EventPage header vs fold | "Linked on 3 venues" vs "2 confirmed" | One count |
+| LA M5-12 | P3 | tailwind.css | No `color-scheme: dark`, so native radios render light | Add it to the root (changes native controls on every page) |
+| LA M5-13 | P3 | screenshots.mjs `asFootballMatch` | The suggestions shot shows Buffalo Bills rules against a La Liga match | Patch the detail fixture too, or capture a real football market's links |

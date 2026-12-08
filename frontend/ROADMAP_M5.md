@@ -1,6 +1,6 @@
 # Milestone 5 roadmap: venue links and the linking tools
 
-Status: **approved 2026-12-08 with 1a, 2a, 3b and 4a** (the owner approved every recommendation, including the backend `url` field in 3b); building.
+Status: **built 2026-12-08 with 1a, 2a, 3b and 4a** (the owner approved every recommendation, including the backend `url` field in 3b). After the M5 critique (28/40) and the linking audit (15/20) the owner had the two P1s fixed in M5 as well: the side pairing named in every tool (L-F1) and a close-date check that flags far-apart markets and blocks Identical (L-F2). The other findings are parked in `OPEN_FINDINGS.md`. Open: the Kalshi page URL format is built from the ticker but couldn't be opened to check (kalshi.com showed a bot check).
 
 Before this, the owner had two post-M4 findings fixed: Compare venues as the page's headline (E-F5) and one Hyperliquid ask per side (E-F3). Every other open finding is parked in `OPEN_FINDINGS.md`. Outbound venue links (E-F4 from the M3d critique) were deferred to this milestone.
 
@@ -61,54 +61,54 @@ Everything is presentational except decision 3 (b), which needs a backend field.
 ## Work
 
 ### 1. Venue links list (decision 2)
-- [ ] Rebuild the list on the design system, out of `.legacy-dark`, following decision 2.
-- [ ] Use the existing `VenueBadge` and `LinkTypeBadge`.
-- [ ] Times UTC first, local second.
-- [ ] The fold's "Elsewhere" h3 goes (the fold already says "Venue links").
-- [ ] Empty state, plus the two tool buttons as secondary Buttons.
+- [x] Rebuild the list on the design system, out of `.legacy-dark`, following decision 2.
+- [x] Use the existing `VenueBadge` and `LinkTypeBadge`.
+- [x] Times UTC first, local second.
+- [x] The fold's "Elsewhere" h3 goes (the fold already says "Venue links").
+- [x] Empty state, plus the two tool buttons as secondary Buttons.
 
 ### 2. Linking tools (decision 1)
-- [ ] Suggestions and manual lookup in the chosen container:
+- [x] Suggestions and manual lookup in the chosen container:
   - venue as a `SegmentedControl`;
   - reference as an `Input`, with the hint as helper text rather than only a placeholder;
   - results as a radio list with the title, side, ask in ¢ (`formatAsk`), status and close time.
-- [ ] This market's rules next to the other venue's, using RulesPanel's text.
-- [ ] Loading, empty, error with Try again, and "already linked" states.
+- [x] This market's rules next to the other venue's, using RulesPanel's text.
+- [x] Loading, empty, error with Try again, and "already linked" states.
 
 ### 3. Confirm form
-- [ ] Radio group and textarea on the design system.
-- [ ] The note required for "Comparable", with `aria-invalid` and a visible reason while Confirm is unavailable.
-- [ ] The exact write named on the button ("Confirm 1 link on Kalshi").
-- [ ] A success state that says what was saved and that Compare venues now includes it.
-- [ ] Errors in an error `Callout`.
+- [x] Radio group and textarea on the design system.
+- [x] The note required for "Comparable", with `aria-invalid` and a visible reason while Confirm is unavailable.
+- [x] The exact write named on the button ("Confirm 1 link on Kalshi").
+- [x] A success state that says what was saved and that Compare venues now includes it.
+- [x] Errors in an error `Callout`.
 
 ### 4. Remove (decision 4)
-- [ ] Styled confirmation and a pending state.
-- [ ] Focus returns to the list afterwards.
+- [x] Styled confirmation and a pending state.
+- [x] Focus returns to the list afterwards.
 
 ### 5. Outbound links (decision 3)
-- [ ] Per the decision.
-- [ ] Links open in a new tab with `rel="noopener noreferrer"` and an external-link icon, and their name says where they go.
+- [x] Per the decision.
+- [x] Links open in a new tab with `rel="noopener noreferrer"` and an external-link icon, and their name says where they go.
 
 ### 6. Compare venues' empty-venue line
-- [ ] "Link it to Polymarket or Kalshi under Venue links" becomes a link button that opens the linking tools (with decision 1a, the sheet) instead of sending the trader to scroll.
+- [x] "Link it to Polymarket or Kalshi under Venue links" becomes a link button that opens the linking tools (with decision 1a, the sheet) instead of sending the trader to scroll.
 
 ### 7. Lookalikes copy (E-F38)
-- [ ] Readable labels for the spec keys and dex codes in `LookalikesSection`. The copy only, through a small pure function next to the component.
+- [x] Readable labels for the spec keys and dex codes in `LookalikesSection`. The copy only, through a small pure function next to the component.
 
 ### 8. Fixture mode and checks
-- [ ] Capture suggestion and lookup responses from the real backend into `tests/fixtures/` (read-only GETs).
-- [ ] Refuse POST and DELETE `/links` in fixture mode, with a visible error.
-- [ ] New shots:
+- [x] Capture suggestion and lookup responses from the real backend into `tests/fixtures/` (read-only GETs).
+- [x] Refuse POST and DELETE `/links` in fixture mode, with a visible error.
+- [x] New shots:
   - the fold's list;
   - empty links;
   - each tool open (results, chosen market, note missing);
   - the remove confirmation;
   - a refused write.
-- [ ] Add the sheet (or panel) to `focus:check`: open, Tab through, Esc, focus returns.
-- [ ] Delete the legacy CSS for these four components.
-- [ ] Update DESIGN.md and REDESIGN_AUDIT.md.
-- [ ] Re-run the Event critique and an audit of the linking tools.
+- [x] Add the sheet (or panel) to `focus:check`: open, Tab through, Esc, focus returns.
+- [x] Delete the legacy CSS for these four components.
+- [x] Update DESIGN.md and REDESIGN_AUDIT.md.
+- [x] Re-run the Event critique and an audit of the linking tools.
 
 ## Out of scope
 

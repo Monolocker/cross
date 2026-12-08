@@ -27,7 +27,7 @@ function HelpTip({ label, children, side = 'top', className }: HelpTipProps) {
         className={cn(
           'inline-flex size-5 shrink-0 cursor-help items-center justify-center rounded-full align-middle text-fg-3 outline-none',
           'transition-colors duration-100 hover:text-fg',
-          'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-primary',
+          'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
           className,
         )}
       >

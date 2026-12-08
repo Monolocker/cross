@@ -1,209 +1,231 @@
-import { useState } from 'react'
-import { useDeleteLink, useElsewhere } from '../api/queries'
-import {
-  formatChange,
-  formatProbability,
-  pricesAreProbabilities,
-} from '../features/markets/pricing'
+import { useRef, useState } from 'react'
+import { ConfirmDialog } from '@/components/ui/alert-dialog'
+import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
+import { cn } from '@/lib/utils'
+import { useDeleteLink } from '../api/queries'
 import { VENUE_NAMES } from '../features/markets/venues'
 import type { OutcomeMarket } from '../types/market'
-import type { ElsewhereEntry, VenueQuote } from '../types/venue'
-import { formatPrice, formatTime } from '../utils/format'
-import ManualLinkPanel from './ManualLinkPanel'
-import SuggestionsPanel from './SuggestionsPanel'
+import type { ElsewhereEntry } from '../types/venue'
+import { formatTime } from '../utils/format'
+import { outcomeLabel } from './event/outcomes'
+import CloseGapNote from './links/CloseGapNote'
+import { canSuggest, closeGap, type LinkTool } from './links/linking'
+import VenueSiteLink from './links/VenueSiteLink'
+import { clockTime } from './market/clock'
+import LinkTypeBadge from './market/LinkTypeBadge'
+import VenueBadge from './market/VenueBadge'
 
-// A quote's single reference price: the middle of its bid and ask when
-// both exist (comparable with our mid), else the venue's own price.
-function quoteMid(quote: VenueQuote): number | null {
-  if (quote.bid !== null && quote.ask !== null) {
-    return (quote.bid + quote.ask) / 2
-  }
-  return quote.price
-}
-
-// Suggestions cover Hyperliquid's football match questions only
-// (22.2, decision 3): "Competition: Team A v Team B". Every other
-// market is linked by hand (22.5).
-function canSuggest(market: OutcomeMarket): boolean {
-  return (
-    market.parent !== null &&
-    market.category === 'sports' &&
-    (market.parent.title ?? '').includes(' v ')
-  )
-}
-
-interface EntryProps {
+interface LinkRowProps {
   entry: ElsewhereEntry
-  ourPrice: number | null
-  formatValue: (value: number) => string
+  // This market's times, for the close-date check (critique F2).
+  market: OutcomeMarket
+  // The button that asked, so focus can go back to it on Cancel.
+  onRemove: (entry: ElsewhereEntry, trigger: HTMLElement) => void
+  canRemove: boolean
 }
 
-function ElsewhereRow({ entry, ourPrice, formatValue }: EntryProps) {
+// One confirmed link (M5, decision 2a): what it points at and how it was
+// judged, with no prices (Compare venues, above, has them).
+function LinkRow({ entry, market, onRemove, canRemove }: LinkRowProps) {
   const { link, quote, error } = entry
-  const remove = useDeleteLink()
-  const theirs = quote !== null ? quoteMid(quote) : null
-  const difference = theirs !== null && ourPrice !== null ? theirs - ourPrice : null
-  const show = (value: number | null) => (value !== null ? formatValue(value) : '—')
-
-  function handleRemove() {
-    // window.confirm: a deliberate second step before deleting data
-    // that a person curated by hand.
-    if (window.confirm(`Remove the ${VENUE_NAMES[link.venue]} link for this outcome?`)) {
-      remove.mutate(link.id)
-    }
-  }
-
+  const name = VENUE_NAMES[link.venue]
+  const quoted = clockTime(quote?.fetchedAt ?? null)
+  const closes = formatTime(quote?.closesAt ?? null)
+  const gap = closeGap(market, quote?.closesAt ?? null)
   return (
-    <li className="elsewhere-row">
-      <div className="elsewhere-header">
-        <strong>{VENUE_NAMES[link.venue]}</strong>
-        <span className={`match-badge match-badge--${link.matchLevel}`}>
-          {link.matchLevel === 'identical' ? 'Identical rules' : 'Comparable'}
-        </span>
+    <li className="flex flex-col gap-2 py-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <VenueBadge venue={link.venue} />
+        <span className="font-medium text-fg">{name}</span>
+        <LinkTypeBadge matchLevel={link.matchLevel} note={link.note} />
       </div>
-
       {quote === null ? (
-        <p className="detail-note detail-note--error">
-          {error ?? 'No quote available'}
-        </p>
+        <p className="text-sm text-fg-3">{error ?? 'No quote available right now.'}</p>
       ) : (
         <>
-          <p className="elsewhere-title">{quote.title}</p>
-          <p className="elsewhere-prices">
-            <span>
-              There <strong>{show(theirs)}</strong>{' '}
-              <span className="elsewhere-muted">
-                (bid {show(quote.bid)} / ask {show(quote.ask)})
-              </span>
-            </span>
-            <span>
-              Here <strong>{show(ourPrice)}</strong>
-            </span>
-            {difference !== null && (
-              <span className="elsewhere-muted">
-                difference {formatChange(difference)}
-              </span>
+          <p className="text-base text-fg-2">{quote.title}</p>
+          <p className="text-sm text-fg-3">
+            {quoted !== null && (
+              <>
+                Last read <span className="font-mono tabular-nums">{quoted.utc}</span>{' '}
+                <span className="font-mono tabular-nums">({quoted.local})</span>
+              </>
+            )}
+            {closes !== null && (
+              <>
+                {quoted !== null && ' · '}
+                Closes <span className="font-mono tabular-nums">{closes.utc}</span>
+                {closes.local !== null && <span className="font-mono tabular-nums"> ({closes.local})</span>}
+              </>
             )}
           </p>
-          <p className="elsewhere-muted">
-            Quoted {formatTime(quote.fetchedAt)?.utc ?? '—'}
-            {quote.closesAt !== null &&
-              ` · closes ${formatTime(quote.closesAt)?.utc ?? '—'}`}
-          </p>
+          {gap !== null && <CloseGapNote gap={gap} variant="line" />}
         </>
       )}
-
-      {link.note !== '' && <p className="elsewhere-note">⚠ {link.note}</p>}
-
-      <div className="elsewhere-actions">
-        {remove.isError && (
-          <span className="detail-note--error">{remove.error.message}</span>
+      {link.note !== '' && <p className="max-w-[72ch] text-sm text-fg-2">{link.note}</p>}
+      <div className="flex flex-wrap items-center gap-2">
+        {quote?.url != null && <VenueSiteLink venue={link.venue} url={quote.url} />}
+        {canRemove && (
+          <Button variant="ghost" size="sm" aria-label={`Remove the ${name} link`} onClick={(event) => onRemove(entry, event.currentTarget)}>
+            Remove link
+          </Button>
         )}
-        <button
-          type="button"
-          className="elsewhere-remove"
-          disabled={remove.isPending}
-          onClick={handleRemove}
-        >
-          {remove.isPending ? 'Removing…' : 'Remove link'}
-        </button>
       </div>
     </li>
   )
 }
 
-// Which linking panel is open under the list, if any.
-type OpenPanel = 'none' | 'suggestions' | 'manual'
-
 interface ElsewhereSectionProps {
   market: OutcomeMarket
+  entries: ElsewhereEntry[]
+  loading: boolean
+  // The links request failed: the list can't say what's linked.
+  error: string | null
+  onRetry: () => void
+  onOpenTool: (tool: LinkTool) => void
 }
 
-// Confirmed links to the same event on other venues, with live prices
-// (22.3a), plus two ways to create them: suggestions for football
-// matches (22.3b) and manual linking for everything else (22.5).
-function ElsewhereSection({ market }: ElsewhereSectionProps) {
-  const elsewhere = useElsewhere(market.id)
-  const [panel, setPanel] = useState<OpenPanel>('none')
-  const entries = elsewhere.data ?? []
+// "Venue links" (M5): the confirmed links to the same event on other
+// venues, how to add one (the linking sheet) and how to remove one (a
+// confirmation naming exactly what goes).
+function ElsewhereSection({ market, entries, loading, error, onRetry, onOpenTool }: ElsewhereSectionProps) {
+  const [removing, setRemoving] = useState<ElsewhereEntry | null>(null)
+  // What the last removal took away, said in a status line.
+  const [removed, setRemoved] = useState<string | null>(null)
+  const remove = useDeleteLink()
+  const trigger = useRef<HTMLElement | null>(null)
+  const justRemoved = useRef(false)
+  const statusRef = useRef<HTMLParagraphElement>(null)
   const isOpen = market.status === 'open'
+  const label = outcomeLabel(market)
 
-  // A settled market cannot gain links; show the section only if it
-  // already has some.
+  if (loading) {
+    return <p className="text-sm text-fg-3">Loading venue links…</p>
+  }
+  if (error !== null && entries.length === 0) {
+    // Not "none yet": a failed request says nothing about what's linked,
+    // so no tools either (they couldn't tell what's already linked).
+    return (
+      <Callout variant="error" role="alert">
+        <p>Could not load the venue links: {error}</p>
+        <Button variant="secondary" size="sm" className="mt-2" onClick={onRetry}>
+          Try again
+        </Button>
+      </Callout>
+    )
+  }
+  // A settled market cannot gain links.
   if (!isOpen && entries.length === 0) {
-    return null
+    return <p className="text-sm text-fg-3">This market has settled and was never linked to another venue.</p>
   }
 
-  // Same unit rule as the chart (19.3): percent only when this market's
-  // prices are probabilities; then the other venues' prices are too.
-  const formatValue = pricesAreProbabilities(market)
-    ? formatProbability
-    : formatPrice
-  const linkedVenues = entries.map((entry) => entry.link.venue)
+  const removingName = removing !== null ? VENUE_NAMES[removing.link.venue] : ''
 
   return (
-    <section className="detail-section">
-      <div className="section-heading">
-        <h3>Elsewhere</h3>
-        {isOpen && panel === 'none' && (
-          <div className="side-toggle">
-            {canSuggest(market) && (
-              <button
-                type="button"
-                className="side-toggle-button"
-                onClick={() => setPanel('suggestions')}
-              >
-                Find on other venues
-              </button>
-            )}
-            <button
-              type="button"
-              className="side-toggle-button"
-              onClick={() => setPanel('manual')}
-            >
-              Link manually
-            </button>
-          </div>
+    <div className="flex flex-col gap-3">
+      {/* Always rendered, so a removal is announced when it fills. */}
+      <p
+        ref={statusRef}
+        role="status"
+        tabIndex={-1}
+        className={cn(
+          'text-sm text-fg-2 outline-none empty:hidden',
+          'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
         )}
-      </div>
-
+      >
+        {removed}
+      </p>
       {entries.length > 0 ? (
-        <>
-          <p className="detail-note">
-            The same event on other venues, linked by hand after comparing
-            the rules. Prices refer to this outcome resolving Yes.
-          </p>
-          <ul className="elsewhere-list">
-            {entries.map((entry) => (
-              <ElsewhereRow
-                key={entry.link.id}
-                entry={entry}
-                ourPrice={market.sides[0]?.price ?? null}
-                formatValue={formatValue}
-              />
-            ))}
-          </ul>
-        </>
+        <ul className={cn('flex flex-col divide-y divide-line-soft')}>
+          {entries.map((entry) => (
+            <LinkRow
+              key={entry.link.id}
+              entry={entry}
+              market={market}
+              canRemove
+              onRemove={(target, button) => {
+                remove.reset()
+                trigger.current = button
+                setRemoving(target)
+              }}
+            />
+          ))}
+        </ul>
       ) : (
-        <p className="detail-note">No linked markets on other venues yet.</p>
+        <p className="text-base text-fg-3">
+          Not linked to Polymarket or Kalshi yet. Link the same market there and Compare venues ranks what it costs on each.
+        </p>
       )}
 
-      {panel === 'suggestions' && market.parent !== null && (
-        <SuggestionsPanel
-          questionId={market.parent.id}
-          linkedVenues={linkedVenues}
-          onClose={() => setPanel('none')}
-        />
+      {isOpen && (
+        <div className="flex flex-wrap gap-2">
+          {canSuggest(market) && (
+            <Button variant="secondary" size="sm" onClick={() => onOpenTool('suggestions')}>
+              Find on other venues
+            </Button>
+          )}
+          <Button variant="secondary" size="sm" onClick={() => onOpenTool('manual')}>
+            Paste a market
+          </Button>
+        </div>
       )}
-      {panel === 'manual' && (
-        <ManualLinkPanel
-          marketId={market.id}
-          outcomeLabel={market.parent?.outcomeLabel ?? market.question}
-          linkedVenues={linkedVenues}
-          onClose={() => setPanel('none')}
-        />
-      )}
-    </section>
+
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null)
+        }}
+        title={`Remove the ${removingName} link for ${label}?`}
+        confirmLabel="Remove link"
+        pendingLabel="Removing…"
+        pending={remove.isPending}
+        onConfirm={() => {
+          if (removing === null) return
+          const target = removing
+          remove.mutate(target.link.id, {
+            onSuccess: () => {
+              justRemoved.current = true
+              setRemoved(`${VENUE_NAMES[target.link.venue]} link removed. Compare venues no longer ranks ${VENUE_NAMES[target.link.venue]} for ${label}.`)
+              setRemoving(null)
+            },
+          })
+        }}
+        onCloseAutoFocus={(event) => {
+          // Removed: the row's button is gone, so focus the line saying
+          // what happened. Cancelled: back to the button that asked.
+          event.preventDefault()
+          if (justRemoved.current) {
+            justRemoved.current = false
+            statusRef.current?.focus()
+          } else if (trigger.current?.isConnected === true) {
+            trigger.current.focus()
+          }
+          trigger.current = null
+        }}
+        error={
+          remove.isError ? (
+            <Callout variant="error" role="alert">
+              Could not remove it: {remove.error.message}
+            </Callout>
+          ) : undefined
+        }
+      >
+        {removing !== null && (
+          <>
+            <p>
+              {removingName} market: <span className="text-fg">{removing.quote?.title ?? removing.link.externalId}</span>
+            </p>
+            <p className="mt-2 text-fg-3">
+              Compare venues stops ranking {removingName} for this outcome.{' '}
+              {isOpen
+                ? "To link it again you'll compare the rules and confirm from scratch."
+                : 'This market has settled, so it cannot be linked again.'}
+            </p>
+          </>
+        )}
+      </ConfirmDialog>
+    </div>
   )
 }
 

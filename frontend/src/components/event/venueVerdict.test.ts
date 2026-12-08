@@ -57,7 +57,7 @@ describe('venueVerdict', () => {
   it('shows a lone Hyperliquid break-even without calling it cheapest', () => {
     const verdict = venueVerdict([row('hyperliquid', 0.16)], 500, 'No', false)
     expect(verdict.lead).toEqual({ venue: 'hyperliquid', label: 'Only venue quoting 500 No', breakEven: 0.16, cheapest: false })
-    expect(verdict.sentence).toBe('Link it to Polymarket or Kalshi under Venue links to compare costs.')
+    expect(verdict.sentence).toBe('Link it to Polymarket or Kalshi to compare costs.')
   })
 
   it('has no lead when no two venues fill the whole size', () => {
@@ -77,6 +77,7 @@ describe('venueVerdict', () => {
 
     const alone = venueVerdict([row('hyperliquid', 0.9)], 500, 'Yes', true)
     expect(alone.lead).toBeNull()
-    expect(alone.sentence).toMatch(/Link it to Polymarket or Kalshi under Venue links/)
+    expect(alone.sentence).toMatch(/Link it to Polymarket or Kalshi to compare costs/)
+    expect(alone.invite).toBe(true)
   })
 })

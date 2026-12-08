@@ -14,7 +14,7 @@ Observed in the 22 probes (Nov 2026):
 
 import json
 from datetime import datetime, timezone
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 from typing import Any
 
 import httpx
@@ -218,6 +218,26 @@ def _time(value: Any) -> datetime | None:
         return None
 
 
+def polymarket_url(raw: dict[str, Any]) -> str | None:
+    """The market's page on polymarket.com (M5): the event page with the
+    market's slug when Gamma sends the event, else the market path, which
+    polymarket.com redirects to its event. None without a slug.
+
+    {"slug": "will-x", "events": [{"slug": "x-event"}]} ->
+    "https://polymarket.com/event/x-event/will-x"
+    """
+    slug = raw.get("slug")
+    if not isinstance(slug, str) or slug == "":
+        return None
+    events = raw.get("events")
+    event_slug = events[0].get("slug") if isinstance(events, list) and events and isinstance(events[0], dict) else None
+    # Each slug is one path segment: escaped, so "/", "?" or "#" in a slug
+    # can't change the path or start a query (audit M5-9).
+    if isinstance(event_slug, str) and event_slug != "":
+        return f"https://polymarket.com/event/{quote(event_slug, safe='')}/{quote(slug, safe='')}"
+    return f"https://polymarket.com/market/{quote(slug, safe='')}"
+
+
 def polymarket_quote(raw: dict[str, Any]) -> VenueQuote:
     """Translate one Gamma market into a VenueQuote for its first outcome.
 
@@ -244,4 +264,5 @@ def polymarket_quote(raw: dict[str, Any]) -> VenueQuote:
         closes_at=_time(raw.get("endDate")),
         rules=str(raw.get("description") or ""),
         fetched_at=datetime.now(timezone.utc),
+        url=polymarket_url(raw),
     )

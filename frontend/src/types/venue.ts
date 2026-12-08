@@ -19,6 +19,9 @@ export interface VenueQuote {
   closesAt: string | null
   rules: string
   fetchedAt: string
+  // The market's page on the venue's site (M5); absent from older
+  // backends, null when the venue's response lacks what it needs.
+  url?: string | null
 }
 
 export interface VenueLink {

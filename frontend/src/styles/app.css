@@ -99,7 +99,7 @@
     font-weight: 700;
   }
 
-  :where(p.muted, p.elsewhere-muted) {
+  :where(p.muted) {
     margin-block: 1em;
   }
 
@@ -831,20 +831,10 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
-
+  
   /* ------------------------------------------------------------------ */
-  /* Reused components on dark cards (PriceChart, OrderBookPanel,        */
-  /* LookalikesSection, ElsewhereSection and its linking panels)         */
+  /* Reused components on dark cards (Trader pages until M7)             */
   /* ------------------------------------------------------------------ */
-  
-  .legacy-dark .detail-section {
-    margin: 0;
-  }
-  
-  .legacy-dark .detail-section + .detail-section {
-    margin-top: 16px;
-  }
-  
   .legacy-dark h3 {
     margin: 0;
     font-size: 16px;
@@ -858,10 +848,6 @@
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-  }
-  
-  .legacy-dark .section-heading {
-    gap: 12px;
   }
   
   .legacy-dark .side-toggle-button {
@@ -911,58 +897,6 @@
 
   .legacy-dark .price-chart-dot {
     fill: var(--hl);
-  }
-
-  .legacy-dark .elsewhere-row {
-    border-color: var(--line);
-    background: var(--bg);
-  }
-  
-  .legacy-dark .elsewhere-muted,
-  .legacy-dark .elsewhere-remove {
-    color: var(--text-3);
-  }
-  
-  .legacy-dark .elsewhere-note {
-    color: var(--warn);
-  }
-
-  .legacy-dark .suggestions-panel {
-    border-color: var(--line-strong);
-  }
-  
-  .legacy-dark .suggestion,
-  .legacy-dark .suggestion-level,
-  .legacy-dark .lookup-result {
-    border-color: var(--line);
-    background: var(--bg);
-  }
-  
-  .legacy-dark .lookup-result--chosen {
-    border-color: var(--accent);
-  }
-  
-  .legacy-dark .suggestion-pairs th,
-  .legacy-dark .suggestion-pairs td {
-    border-bottom-color: var(--line-soft);
-  }
-  
-  .legacy-dark .suggestion--done,
-  .legacy-dark .suggestion-linked {
-    color: var(--up-text);
-  }
-  
-  .legacy-dark .suggestion-confirm {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-  }
-  
-  .legacy-dark .suggestion-confirm:disabled {
-    border-color: var(--line);
-    background: var(--raised);
-    color: var(--text-4);
   }
   
   .legacy-dark input,

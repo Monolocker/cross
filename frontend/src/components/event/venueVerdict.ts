@@ -23,6 +23,8 @@ export interface Verdict {
   sentence: string
   // Hyperliquid's book has no reliable price: the sentence is a warning.
   warn: boolean
+  // No other venue is linked: offer "Link a venue" (M5).
+  invite?: boolean
 }
 
 function contracts(value: number): string {
@@ -62,7 +64,7 @@ export function venueVerdict(venues: VenueCost[], size: number, sideLabel: strin
         : "Hyperliquid's book has no reliable price."
     const others = comparableRows(venues, true)
     if (others.length === 0) {
-      return { lead: null, sentence: `${warning} Link it to Polymarket or Kalshi under Venue links to compare costs.`, warn: true }
+      return { lead: null, sentence: `${warning} Link it to Polymarket or Kalshi to compare costs.`, warn: true, invite: true }
     }
     const best = completeRows(others)[0] ?? null
     const bestAllIn = best === null ? null : allInCost(best)
@@ -86,9 +88,10 @@ export function venueVerdict(venues: VenueCost[], size: number, sideLabel: strin
       sentence: join(
         hlAllIn === null ? 'Only Hyperliquid quotes this market so far.' : '',
         walkClause(hl, amount),
-        'Link it to Polymarket or Kalshi under Venue links to compare costs.',
+        'Link it to Polymarket or Kalshi to compare costs.',
       ),
       warn: false,
+      invite: true,
     }
   }
 

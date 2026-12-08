@@ -39,6 +39,8 @@ import OrderBookPanel from '../OrderBookPanel'
 import PriceChart from '../PriceChart'
 import { discoverHref, isModifiedClick } from '../shell/location'
 import TimeValue from '../TimeValue'
+import { defaultTool, ourRules, type LinkTool } from '../links/linking'
+import LinkingSheet from '../links/LinkingSheet'
 import { eventCrumbs } from './crumbs'
 import { isOldQuote, quoteTimes, type StripAsk } from './eventText'
 import { withLatestWalk } from './latestAsk'
@@ -192,8 +194,17 @@ function EventPage({
   const noTime = noAsk !== null ? askTime({ venue: noAsk.venue, side: 1 }) : null
 
   const notes = new Map<ExecutionVenue, string>()
+  const urls = new Map<ExecutionVenue, string>()
   for (const entry of elsewhere.data ?? []) {
     notes.set(entry.link.venue, entry.link.note)
+    if (entry.quote?.url != null) urls.set(entry.link.venue, entry.quote.url)
+  }
+  // The linking sheet (M5), opened from Venue links or Compare venues.
+  const [linkingOpen, setLinkingOpen] = useState(false)
+  const [linkTool, setLinkTool] = useState<LinkTool>(() => defaultTool(market))
+  function openLinking(tool: LinkTool) {
+    setLinkTool(tool)
+    setLinkingOpen(true)
   }
   const venues = execution.data?.venues ?? []
   const hlCost = venues.find((cost) => cost.venue === 'hyperliquid') ?? null
@@ -433,6 +444,8 @@ function EventPage({
               size={size}
               execution={execution}
               notes={notes}
+              urls={urls}
+              onLinkVenue={() => openLinking(defaultTool(market))}
             />
           )}
 
@@ -499,16 +512,35 @@ function EventPage({
                 </Fold>
               )}
 
-              <Fold title="Venue links" meta={`· ${view.linked === 0 ? 'none yet' : `${view.linked} confirmed`}`}>
-                {/* M5 restyles the linking tools; until then they keep
-                    their legacy look inside the fold. */}
-                <div className="legacy-dark">
-                  <ElsewhereSection key={`elsewhere-${market.id}`} market={market} />
-                </div>
+              <Fold
+                title="Venue links"
+                meta={`· ${elsewhere.isPending ? 'checking…' : elsewhere.isError && view.linked === 0 ? 'unavailable' : view.linked === 0 ? 'none yet' : `${view.linked} confirmed`}`}
+              >
+                <ElsewhereSection
+                  key={`elsewhere-${market.id}`}
+                  market={market}
+                  entries={elsewhere.data ?? []}
+                  loading={elsewhere.isPending}
+                  error={elsewhere.isError ? elsewhere.error.message : null}
+                  onRetry={() => void elsewhere.refetch()}
+                  onOpenTool={openLinking}
+                />
               </Fold>
             </div>
           </div>
         </div>
+
+        <LinkingSheet
+          open={linkingOpen}
+          onOpenChange={setLinkingOpen}
+          tool={linkTool}
+          onTool={setLinkTool}
+          market={market}
+          linkedVenues={(elsewhere.data ?? []).map((entry) => entry.link.venue)}
+          linksError={elsewhere.isError && elsewhere.data === undefined ? elsewhere.error.message : null}
+          onRetryLinks={() => void elsewhere.refetch()}
+          ourRules={ourRules(detail)}
+        />
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
           <TradePanel

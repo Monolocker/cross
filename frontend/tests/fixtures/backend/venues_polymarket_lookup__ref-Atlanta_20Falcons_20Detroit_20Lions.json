@@ -6,11 +6,12 @@
     "sideLabel": "Yes",
     "bid": null,
     "ask": 0.001,
-    "price": 0.0005,
-    "status": "active",
+    "price": 0,
+    "status": "closed",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692698Z"
+    "fetchedAt": "2026-12-08T18:52:07.314902Z",
+    "url": "https://polymarket.com/market/will-the-arizona-cardinals-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
@@ -23,7 +24,8 @@
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692750Z"
+    "fetchedAt": "2026-12-08T18:52:07.314943Z",
+    "url": "https://polymarket.com/market/will-the-atlanta-falcons-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
@@ -36,98 +38,106 @@
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692762Z"
+    "fetchedAt": "2026-12-08T18:52:07.314953Z",
+    "url": "https://polymarket.com/market/will-the-baltimore-ravens-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
     "externalId": "1357374",
     "title": "Will the Buffalo Bills win the 2027 NFL league championship?",
     "sideLabel": "Yes",
-    "bid": 0.17,
-    "ask": 0.18,
-    "price": 0.175,
+    "bid": 0.14,
+    "ask": 0.15,
+    "price": 0.145,
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692772Z"
+    "fetchedAt": "2026-12-08T18:52:07.314961Z",
+    "url": "https://polymarket.com/market/will-the-buffalo-bills-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
     "externalId": "1357375",
     "title": "Will the Carolina Panthers win the 2027 NFL league championship?",
     "sideLabel": "Yes",
-    "bid": 0.014,
-    "ask": 0.015,
-    "price": 0.0145,
+    "bid": 0.007,
+    "ask": 0.008,
+    "price": 0.0075,
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692782Z"
+    "fetchedAt": "2026-12-08T18:52:07.314968Z",
+    "url": "https://polymarket.com/market/will-the-carolina-panthers-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
     "externalId": "1357376",
     "title": "Will the Chicago Bears win the 2027 NFL league championship?",
     "sideLabel": "Yes",
-    "bid": 0.08,
-    "ask": 0.088,
-    "price": 0.084,
+    "bid": 0.114,
+    "ask": 0.118,
+    "price": 0.116,
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692791Z"
+    "fetchedAt": "2026-12-08T18:52:07.314974Z",
+    "url": "https://polymarket.com/market/will-the-chicago-bears-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
     "externalId": "1357377",
     "title": "Will the Cincinnati Bengals win the 2027 NFL league championship?",
     "sideLabel": "Yes",
-    "bid": 0.072,
-    "ask": 0.073,
-    "price": 0.0725,
+    "bid": 0.045,
+    "ask": 0.048,
+    "price": 0.0465,
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692804Z"
+    "fetchedAt": "2026-12-08T18:52:07.314981Z",
+    "url": "https://polymarket.com/market/will-the-cincinnati-bengals-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
     "externalId": "1357378",
     "title": "Will the Cleveland Browns win the 2027 NFL league championship?",
     "sideLabel": "Yes",
-    "bid": 0.003,
-    "ask": 0.004,
-    "price": 0.0035,
+    "bid": 0.004,
+    "ask": 0.005,
+    "price": 0.0045,
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692831Z"
+    "fetchedAt": "2026-12-08T18:52:07.314987Z",
+    "url": "https://polymarket.com/market/will-the-cleveland-browns-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
     "externalId": "1357379",
     "title": "Will the Dallas Cowboys win the 2027 NFL league championship?",
     "sideLabel": "Yes",
-    "bid": 0.002,
-    "ask": 0.003,
-    "price": 0.0025,
+    "bid": null,
+    "ask": 0.001,
+    "price": 0.0005,
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692842Z"
+    "fetchedAt": "2026-12-08T18:52:07.314993Z",
+    "url": "https://polymarket.com/market/will-the-dallas-cowboys-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
     "externalId": "1357380",
     "title": "Will the Denver Broncos win the 2027 NFL league championship?",
     "sideLabel": "Yes",
-    "bid": 0.037,
-    "ask": 0.038,
-    "price": 0.0375,
+    "bid": 0.046,
+    "ask": 0.047,
+    "price": 0.0465,
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692854Z"
+    "fetchedAt": "2026-12-08T18:52:07.315000Z",
+    "url": "https://polymarket.com/market/will-the-denver-broncos-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
@@ -140,7 +150,8 @@
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692865Z"
+    "fetchedAt": "2026-12-08T18:52:07.315006Z",
+    "url": "https://polymarket.com/market/will-the-detroit-lions-win-the-2027-nfl-league-championship"
   },
   {
     "venue": "polymarket",
@@ -148,11 +159,12 @@
     "title": "Will the Green Bay Packers win the 2027 NFL league championship?",
     "sideLabel": "Yes",
     "bid": 0.01,
-    "ask": 0.011,
-    "price": 0.0105,
+    "ask": 0.014,
+    "price": 0.012,
     "status": "active",
     "closesAt": "2027-04-01T03:59:00Z",
     "rules": "This market will resolve according to the team that wins the 2027 NFL league championship. \n\nIf at any point it becomes impossible for a listed team to win the 2027 NFL league championship per the rules of the NFL (e.g., they are eliminated in the playoffs), the corresponding market will resolve to “No”.\n\nIf the 2027 NFL league championship game is cancelled, postponed after March 31, 2027 ET, or there is otherwise no winner declared within that timeframe, this market will resolve to “Other”.\n\nThe primary resolution source will be official information from NFL (https://www.nfl.com/); however, a consensus of credible reporting may also be used.",
-    "fetchedAt": "2026-12-04T21:39:00.692877Z"
+    "fetchedAt": "2026-12-08T18:52:07.315012Z",
+    "url": "https://polymarket.com/market/will-the-green-bay-packers-win-the-2027-nfl-league-championship"
   }
 ]

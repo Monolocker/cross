@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { Link as LinkIcon, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
@@ -24,6 +24,7 @@ import { firstSentence } from './eventText'
 import { comparableRows, isHighSlippage, isOldBook, isUnavailableRow, perContract } from './venueRows'
 import { venueVerdict, type Verdict } from './venueVerdict'
 import { focusTicket, TICKET_ID } from '../ticket/focusTicket'
+import VenueSiteLink from '../links/VenueSiteLink'
 
 const QUICK_SIZES = [100, 500, 1000, 5000]
 
@@ -49,6 +50,8 @@ interface VenueRowProps {
   cost: VenueCost
   size: number
   note: string
+  // The linked market's page on its venue, when the backend sent one.
+  url: string | undefined
   isCheapest: boolean
   // Hyperliquid's book has no reliable price (isPriceUnreliable).
   unreliable: boolean
@@ -77,7 +80,10 @@ function VenueName({ cost, note, isCheapest, unreliable, now }: VenueNameProps) 
         {isCheapest && <Badge variant="selected">Cheapest</Badge>}
         {cost.warnings.length > 0 && (
           <Tooltip content={cost.warnings.join(' ')}>
-            <span tabIndex={0} className="inline-flex rounded-control text-warn outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary">
+            <span
+              tabIndex={0}
+              className="inline-flex rounded-control text-warn outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary"
+            >
               <TriangleAlert className="size-3.5" aria-hidden="true" />
               <span className="sr-only">Warnings: {cost.warnings.join('; ')}</span>
             </span>
@@ -104,7 +110,7 @@ function VenueName({ cost, note, isCheapest, unreliable, now }: VenueNameProps) 
   )
 }
 
-function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowProps) {
+function VenueRow({ cost, size, note, url, isCheapest, unreliable, now }: VenueRowProps) {
   if (cost.error !== null) {
     return (
       <TableRow>
@@ -183,8 +189,13 @@ function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowPro
               Ticket
             </a>
           </Button>
+        ) : url !== undefined ? (
+          // The venue's own page (M5, decision 3b), weighted like the
+          // Ticket: primary only on the cheapest row, whichever venue.
+          <VenueSiteLink venue={cost.venue} url={url} variant={isCheapest ? 'primary' : 'secondary'} compact />
         ) : (
-          <span className="text-sm whitespace-nowrap text-fg-4">In-app soon</span>
+          // Linked, but the backend sent no page for it.
+          <span className="text-sm whitespace-nowrap text-fg-4">No link</span>
         )}
       </TableCell>
     </TableRow>
@@ -195,33 +206,44 @@ function VenueRow({ cost, size, note, isCheapest, unreliable, now }: VenueRowPro
 // venue and its break-even in Title-size mono (Signal Blue when it is the
 // table's cheapest row), then one sentence on why. Unboxed, on a hairline
 // above the table, so it reads as the panel's lead rather than a note.
-function VerdictHero({ verdict }: { verdict: Verdict }) {
+function VerdictHero({ verdict, onLinkVenue }: { verdict: Verdict; onLinkVenue: () => void }) {
   const { lead } = verdict
   return (
-    <div role="status" className="flex flex-col gap-2 border-b border-line px-4 py-4">
-      {lead !== null && (
-        <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium tracking-[0.04em] text-fg-3">{lead.label}</span>
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="flex items-center gap-2 self-center">
-              <VenueBadge venue={lead.venue} />
-              <span className="text-lg font-semibold text-fg">{VENUE_FULL[lead.venue]}</span>
-            </span>
-            <span className={cn('font-mono text-xl font-semibold tabular-nums', lead.cheapest ? 'text-primary-text' : 'text-fg')}>
-              {cents(lead.breakEven)}
-            </span>
-            <span className="inline-flex items-center gap-1 text-sm text-fg-3">
-              break-even per $1 contract
-              <HelpTip label={FORMULA_LABEL}>{FORMULA}</HelpTip>
-            </span>
+    <div className="flex flex-col gap-2 border-b border-line px-4 py-4">
+      {/* The live region is the answer only, not the button under it. */}
+      <div role="status" className="flex flex-col gap-2">
+        {lead !== null && (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium tracking-[0.04em] text-fg-3">{lead.label}</span>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="flex items-center gap-2 self-center">
+                <VenueBadge venue={lead.venue} />
+                <span className="text-lg font-semibold text-fg">{VENUE_FULL[lead.venue]}</span>
+              </span>
+              <span className={cn('font-mono text-xl font-semibold tabular-nums', lead.cheapest ? 'text-primary-text' : 'text-fg')}>
+                {cents(lead.breakEven)}
+              </span>
+              <span className="inline-flex items-center gap-1 text-sm text-fg-3">
+                break-even per $1 contract
+                <HelpTip label={FORMULA_LABEL}>{FORMULA}</HelpTip>
+              </span>
+            </div>
           </div>
-        </div>
-      )}
-      {verdict.sentence !== '' && (
-        <p className={cn('flex max-w-[80ch] gap-2 text-base', verdict.warn ? 'text-warn-text' : 'text-fg-2')}>
-          {verdict.warn && <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
-          <span>{verdict.sentence}</span>
-        </p>
+        )}
+        {verdict.sentence !== '' && (
+          <p className={cn('flex max-w-[80ch] gap-2 text-base', verdict.warn ? 'text-warn-text' : 'text-fg-2')}>
+            {verdict.warn && <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
+            <span>{verdict.sentence}</span>
+          </p>
+        )}
+      </div>
+      {/* Nothing to compare yet: open the linking tools right here (M5)
+          instead of sending the trader to the fold at the bottom. */}
+      {verdict.invite === true && (
+        <Button variant="secondary" size="sm" className="self-start" onClick={onLinkVenue}>
+          <LinkIcon aria-hidden="true" />
+          Link a venue
+        </Button>
       )}
     </div>
   )
@@ -237,6 +259,10 @@ interface VenueComparisonProps {
   notes: Map<ExecutionVenue, string>
   // The side being priced, as the ticket has it (M3b): 0 Yes, 1 No.
   side: 0 | 1
+  // Each linked market's page on its venue (M5, decision 3b).
+  urls: Map<ExecutionVenue, string>
+  // Opens the linking tools (M5).
+  onLinkVenue: () => void
 }
 
 const HEADS: { label: string; numeric: boolean }[] = [
@@ -255,7 +281,7 @@ const HEADS: { label: string; numeric: boolean }[] = [
 // "Compare venues" (redesign of 22.4's "Cost to buy"): what buying the
 // chosen size costs on Hyperliquid and every confirmed link, all fees
 // included, with the cheapest complete fill outlined.
-function VenueComparison({ market, sizeText, onSizeText, size, execution, notes, side }: VenueComparisonProps) {
+function VenueComparison({ market, sizeText, onSizeText, size, execution, notes, side, urls, onLinkVenue }: VenueComparisonProps) {
   const sideLabel = market.sides[side]?.label ?? (side === 0 ? 'Yes' : 'No')
   const hlUnreliable = isPriceUnreliable(market)
   const now = useNow(15_000)
@@ -293,7 +319,7 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
     const hasLead = verdict.lead !== null
     body = (
       <div className={cn('transition-opacity duration-100', execution.isPlaceholderData && 'opacity-80')}>
-        <VerdictHero verdict={verdict} />
+        <VerdictHero verdict={verdict} onLinkVenue={onLinkVenue} />
         <Table>
           <TableHeader>
             <TableRow>
@@ -323,6 +349,7 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
                 cost={cost}
                 size={estimate.size}
                 note={notes.get(cost.venue) ?? ''}
+                url={urls.get(cost.venue)}
                 isCheapest={cheapest !== null && cost.venue === cheapest.venue}
                 unreliable={hlUnreliable && cost.venue === 'hyperliquid'}
                 now={now}
@@ -363,7 +390,10 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
           <SegmentedControl
             aria-label="Quick sizes"
             value={preset === undefined ? '' : String(preset)}
-            options={QUICK_SIZES.map((quick) => ({ value: String(quick), label: quick.toLocaleString('en-US') }))}
+            options={QUICK_SIZES.map((quick) => ({
+              value: String(quick),
+              label: quick.toLocaleString('en-US'),
+            }))}
             onValueChange={onSizeText}
           />
           <label className="flex items-center gap-2 text-sm text-fg-3">
@@ -382,7 +412,6 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
       </PanelHeader>
 
       {body}
-
     </Panel>
   )
 }

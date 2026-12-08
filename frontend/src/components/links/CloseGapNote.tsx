@@ -1,0 +1,47 @@
+import { TriangleAlert } from 'lucide-react'
+import { Callout } from '@/components/ui/callout'
+import { formatTime } from '../../utils/format'
+import { closeGapText, type CloseGap } from './linking'
+
+interface CloseGapNoteProps {
+  gap: CloseGap
+  // "line" under a lookup result or a link; "callout" in the confirm step,
+  // with both times spelled out.
+  variant: 'line' | 'callout'
+  venueName?: string
+  closesAt?: string | null
+}
+
+// Critique F2: a linked market that closes far from when this one is
+// decided. Amber, never in a tooltip: it's a warning about the link.
+function CloseGapNote({ gap, variant, venueName, closesAt = null }: CloseGapNoteProps) {
+  if (variant === 'line') {
+    return (
+      <span className="flex items-start gap-1 text-sm text-warn-text">
+        <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        {closeGapText(gap)}
+      </span>
+    )
+  }
+  const close = formatTime(closesAt)
+  const ours = formatTime(gap.against)
+  const ourName = gap.relation === 'after-deadline' ? "this market's resolve-by date" : "this market's event"
+  return (
+    <Callout variant="warn" title={closeGapText(gap)}>
+      {close !== null && ours !== null && (
+        <p>
+          {venueName ?? 'It'} closes <span className="font-mono tabular-nums">{close.utc}</span>
+          {close.local !== null && <span className="font-mono tabular-nums"> ({close.local})</span>}; {ourName} is{' '}
+          <span className="font-mono tabular-nums">{ours.utc}</span>
+          {ours.local !== null && <span className="font-mono tabular-nums"> ({ours.local})</span>}.
+        </p>
+      )}
+      <p className="mt-1">
+        A link should cover the same event. If this is still the right market, it can only be Comparable, with the difference in the
+        note.
+      </p>
+    </Callout>
+  )
+}
+
+export default CloseGapNote

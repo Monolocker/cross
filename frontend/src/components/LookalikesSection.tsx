@@ -1,8 +1,9 @@
 import { Callout } from '@/components/ui/callout'
-import { venueLabel } from '../features/markets/discovery'
 import { humanizeSpecKey } from '../features/markets/lookalikes'
 import type { Lookalike } from '../types/market'
+import { lookalikeSource } from './links/linking'
 import MarketLink from './market/MarketLink'
+
 
 interface LookalikesSectionProps {
   lookalikes: Lookalike[]
@@ -27,7 +28,7 @@ function LookalikesSection({ lookalikes, onSelectMarket }: LookalikesSectionProp
           <li key={lookalike.marketId}>
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="font-medium">
-                {venueLabel(lookalike.venue)} · market <span className="font-mono tabular-nums">{lookalike.marketId}</span>
+                {lookalikeSource(lookalike.venue)} · market <span className="font-mono tabular-nums">{lookalike.marketId}</span>
               </span>
               <MarketLink
                 marketId={lookalike.marketId}

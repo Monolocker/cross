@@ -40,6 +40,10 @@ class VenueQuote(BaseModel):
     closes_at: datetime | None = Field(validation_alias="closesAt", serialization_alias="closesAt")
     rules: str 
     fetched_at: datetime = Field(validation_alias="fetchedAt", serialization_alias="fetchedAt")
+    # The market's page on the venue's own site (M5, decision 3b), for an
+    # "Open on Polymarket / Kalshi" link. None when the venue's response
+    # lacks what the address needs.
+    url: str | None = None
 
 class VenueLink(BaseModel):
     """A confirmed link: one HL outcome <-> one external market"""
