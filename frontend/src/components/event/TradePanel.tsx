@@ -16,12 +16,16 @@ import { formatAsk } from '../market/askFormat'
 import { clockLabel, clockTime } from '../market/clock'
 import TicketSafeguards from '../ticket/TicketSafeguards'
 import { TICKET_ID } from '../ticket/focusTicket'
+import type { SideTimes } from './latestAsk'
 import { sideAsks, type SideIndex } from './outcomes'
 import { estimateState, MAX_CONTRACTS, ticketEstimate } from './ticketEstimate'
 import { isOldBook } from './venueRows'
 
 interface TradePanelProps {
+  // The market to read the side asks from (withLatestWalk), and when
+  // each was read.
   market: OutcomeMarket
+  askTimes: SideTimes
   network: Network
   // The connected wallet (null without one): the safeguards name its
   // trading key.
@@ -72,7 +76,7 @@ function SideChoice({
       type="button"
       aria-pressed={selected}
       aria-label={`Buy ${label} on ${outcome}, ask ${formatAsk(ask)}`}
-      title={ask === null ? 'No reliable ask in the last book check' : asOf === null ? undefined : `Ask as of ${asOf}`}
+      title={ask === null ? 'No reliable ask on the book' : asOf === null ? undefined : `Ask as of ${asOf}`}
       onClick={() => onSide(index)}
       className={cn(
         'flex h-12 cursor-pointer flex-col items-start justify-center gap-0.5 rounded-control px-3 text-left outline-none',
@@ -139,6 +143,7 @@ function Row({ label, children, strong = false, muted = false }: { label: string
 // ticket has no venue tabs.
 function TradePanel({
   market,
+  askTimes,
   network,
   master,
   isSettled,
@@ -159,7 +164,6 @@ function TradePanel({
   const chosen = market.sides[side] ?? first
   const unreliable = isPriceUnreliable(market)
   const asks = sideAsks(market)
-  const asOf = clockLabel(market.book?.checkedAt ?? null)
   const outcome = outcomeName ?? market.question
   const estimate = ticketEstimate(hyperliquid, cheapest, unreliable)
   const hl = estimate.row
@@ -209,10 +213,10 @@ function TradePanel({
           {!isSettled && (
             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Side to buy">
               {first !== null && (
-                <SideChoice index={0} label={first.label} ask={asks.yes} asOf={asOf} selected={side === 0} outcome={outcome} onSide={onSide} />
+                <SideChoice index={0} label={first.label} ask={asks.yes} asOf={clockLabel(askTimes.yes)} selected={side === 0} outcome={outcome} onSide={onSide} />
               )}
               {second !== null && (
-                <SideChoice index={1} label={second.label} ask={asks.no} asOf={asOf} selected={side === 1} outcome={outcome} onSide={onSide} />
+                <SideChoice index={1} label={second.label} ask={asks.no} asOf={clockLabel(askTimes.no)} selected={side === 1} outcome={outcome} onSide={onSide} />
               )}
             </div>
           )}

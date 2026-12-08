@@ -9,8 +9,9 @@ interface StatProps {
   note?: ReactNode
   // Beside the value, e.g. a 24h change.
   extra?: ReactNode
-  // lg: the Event page's headline numbers (Title size). md: dense
-  // panels such as the order book (Heading size).
+  // lg: Title size (the default). md: Heading size, for the Event page's
+  // stat strip (Compare venues' verdict is that page's headline) and dense
+  // panels such as the order book.
   size?: 'lg' | 'md'
   // The value is shown but not usable (an unreliable book): fainter ink.
   muted?: boolean

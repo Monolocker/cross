@@ -3,6 +3,7 @@ import { Check, Link as LinkIcon, Star } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
+import { HelpTip } from '@/components/ui/help-tip'
 import { Fold } from '@/components/ui/collapsible'
 import { Panel, PanelHeader, PanelTitle } from '@/components/ui/panel'
 import { Stat } from '@/components/ui/stat'
@@ -14,6 +15,7 @@ import {
   crossVenueView,
   dearestQuote,
   formatGap,
+  type QuoteVenue,
   gapTone,
   VENUE_FULL,
   VENUE_SHORT,
@@ -38,7 +40,8 @@ import PriceChart from '../PriceChart'
 import { discoverHref, isModifiedClick } from '../shell/location'
 import TimeValue from '../TimeValue'
 import { eventCrumbs } from './crumbs'
-import { isOldQuote, quoteTimes } from './eventText'
+import { isOldQuote, quoteTimes, type StripAsk } from './eventText'
+import { withLatestWalk } from './latestAsk'
 import RulesPanel from './RulesPanel'
 import OutcomesPanel from './OutcomesPanel'
 import { outcomeLabel, type SideIndex } from './outcomes'
@@ -47,6 +50,17 @@ import VenueComparison from './VenueComparison'
 
 const COPIED_MS = 1500
 
+// One fact in the header's meta line, boxed like the status badges so
+// each reads as its own piece (owner's call after M4): a faint label,
+// then the value.
+function MetaFact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Badge variant="neutral" className="font-normal text-fg-3">
+      {label} <span className="text-fg">{children}</span>
+    </Badge>
+  )
+}
+
 // A market time in the header's meta line: UTC, then local, fainter.
 function MetaTime({ label, value }: { label: string; value: string | null }) {
   const time = formatTime(value)
@@ -54,9 +68,34 @@ function MetaTime({ label, value }: { label: string; value: string | null }) {
     return null
   }
   return (
-    <span>
-      {label} <span className="font-mono text-fg-2 tabular-nums">{time.utc}</span>
-      {time.local !== null && <span className="font-mono text-fg-4 tabular-nums"> ({time.local})</span>}
+    <MetaFact label={label}>
+      <span className="font-mono tabular-nums">{time.utc}</span>
+      {time.local !== null && <span className="font-mono text-fg-3 tabular-nums"> ({time.local})</span>}
+    </MetaFact>
+  )
+}
+
+// What the strip's ask is and when it was read (critique E-F1, E-F3): the
+// venue in words, the time behind a "?" (owner's call after M4: it was a
+// line under the strip), and an amber "over 10 min old" kept visible.
+function AskNote({ venue, at, now }: { venue: QuoteVenue; at: string | null; now: number }) {
+  const time = clockTime(at)
+  const old = isOldQuote(at, now)
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1">
+      <span>ask on {VENUE_FULL[venue]}</span>
+      <HelpTip label={`When the ${VENUE_FULL[venue]} ask was read`}>
+        {time !== null ? (
+          <>
+            Ask as of <span className="font-mono tabular-nums">{time.utc}</span>{' '}
+            <span className="font-mono tabular-nums">({time.local})</span>
+          </>
+        ) : (
+          'Ask time unknown'
+        )}
+        {old && ', over 10 min old'}. The order book streams live, so its prices can differ.
+      </HelpTip>
+      {old && <span className="text-warn-text">· over 10 min old</span>}
     </span>
   )
 }
@@ -136,17 +175,21 @@ function EventPage({
 
   const execution = useExecution(market.id, isSettled ? null : size, side)
   const elsewhere = useElsewhere(market.id)
-  const view = crossVenueView(market, elsewhere.data)
+  // One Hyperliquid ask per side everywhere on the page (critique E-F3):
+  // the execution walk for the side it priced, the book check for the
+  // other. `priced` is the market to read asks from.
+  const latest = withLatestWalk(market, execution.data, side)
+  const priced = latest.market
+  const view = crossVenueView(priced, elsewhere.data)
   const dearest = dearestQuote(view)
   const noAsk = market.payout === 'binary' && market.sides.length === 2 ? bestNoAsk(view) : null
   const now = useNow(15_000)
-  // The strip's asks are snapshots (book check, venue quote fetch); the
-  // order book below streams live. Their times say which is which.
-  const stripTimes = quoteTimes(
-    market,
-    elsewhere.data,
-    [view.best?.ask != null ? view.best.venue : null, noAsk?.venue ?? null].filter((venue) => venue !== null),
-  )
+  // When each strip ask was read (walk, book check, venue quote fetch);
+  // the order book below streams live. Each ask's "?" says which.
+  const sideLabels: [string, string] = [market.sides[0]?.label ?? 'Yes', market.sides[1]?.label ?? 'No']
+  const askTime = (ask: StripAsk) => quoteTimes(elsewhere.data, [ask], latest.times, sideLabels)[0]?.at ?? null
+  const yesTime = view.best?.ask != null ? askTime({ venue: view.best.venue, side: 0 }) : null
+  const noTime = noAsk !== null ? askTime({ venue: noAsk.venue, side: 1 }) : null
 
   const notes = new Map<ExecutionVenue, string>()
   for (const entry of elsewhere.data ?? []) {
@@ -185,10 +228,15 @@ function EventPage({
 
   // --- Stat strip ------------------------------------------------------
   let bestValue = '—'
-  let bestNote = 'No usable book'
+  let bestNote: ReactNode = 'No usable book'
   if (view.best !== null && view.best.ask !== null) {
     bestValue = formatAsk(view.best.ask)
-    bestNote = `ask on ${VENUE_FULL[view.best.venue]}${view.best.matchLevel === 'comparable' ? ' ≈' : ''}`
+    bestNote = (
+      <>
+        <AskNote venue={view.best.venue} at={yesTime} now={now} />
+        {view.best.matchLevel === 'comparable' ? ' ≈' : ''}
+      </>
+    )
   } else if (!unreliable && first?.price != null) {
     bestValue = formatPrice(first.price)
     bestNote = 'mid on Hyperliquid'
@@ -262,23 +310,37 @@ function EventPage({
       <header className="flex items-start justify-between gap-6">
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-xl font-semibold text-fg">{market.question}</h1>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-3">
-            <span className="flex flex-wrap items-center gap-2">
-              {isSettled && <Badge variant="neutral">Settled</Badge>}
+          <ul aria-label="Market facts" className="flex flex-wrap items-center gap-2">
+            {isSettled && (
+              <li>
+                <Badge variant="neutral">Settled</Badge>
+              </li>
+            )}
+            <li>
               <Badge variant="neutral">{market.payout === 'binary' ? 'Binary' : 'Scalar'}</Badge>
-              {!linksPending && (
+            </li>
+            {!linksPending && (
+              <li>
                 <Badge variant="neutral">{view.linked > 0 ? `Linked on ${view.linked + 1} venues` : 'Hyperliquid only'}</Badge>
-              )}
-            </span>
-            <MetaTime label="Event" value={market.eventAt} />
-            {market.resolvesBy !== market.eventAt && <MetaTime label="Resolves by" value={market.resolvesBy} />}
-            <span>
-              Vol 24h <span className="font-mono text-fg-2 tabular-nums">{formatUsdVolume(market.volume24h)}</span>
-            </span>
-            <span>
-              Deployer <span className="text-fg-2">{venueLabel(market.venue)}</span>
-            </span>
-          </div>
+              </li>
+            )}
+            <li>
+              <MetaTime label="Event" value={market.eventAt} />
+            </li>
+            {market.resolvesBy !== market.eventAt && (
+              <li>
+                <MetaTime label="Resolves by" value={market.resolvesBy} />
+              </li>
+            )}
+            <li>
+              <MetaFact label="Vol 24h:">
+                <span className="font-mono tabular-nums">{formatUsdVolume(market.volume24h)}</span>
+              </MetaFact>
+            </li>
+            <li>
+              <MetaFact label="Deployer:">{venueLabel(market.venue)}</MetaFact>
+            </li>
+          </ul>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button
@@ -307,15 +369,16 @@ function EventPage({
         <div className="flex min-w-0 flex-col gap-4">
           <section aria-label="Prices" className="flex flex-col gap-2">
             <Panel className="grid grid-cols-4 divide-x divide-line">
-              <Stat className="p-4" label={`Best ${first?.label ?? 'Yes'}`} value={bestValue} note={bestNote} muted={bestValue === '—'} />
+              <Stat size="md" className="p-4" label={`Best ${first?.label ?? 'Yes'}`} value={bestValue} note={bestNote} muted={bestValue === '—'} />
               <Stat
+                size="md"
                 className="p-4"
                 label={`Best ${second?.label ?? 'No'}`}
                 value={noAsk !== null ? formatAsk(noAsk.ask) : '—'}
                 muted={noAsk === null}
                 note={
                   noAsk !== null
-                    ? `ask on ${VENUE_FULL[noAsk.venue]}`
+                    ? <AskNote venue={noAsk.venue} at={noTime} now={now} />
                     : market.payout === 'binary'
                       ? // The last book check's reading, not the live book (E-F30).
                         unreliable
@@ -325,6 +388,7 @@ function EventPage({
                 }
               />
               <Stat
+                size="md"
                 className="p-4"
                 label={`${first?.label ?? 'Yes'} price gap`}
                 value={view.gap !== null ? `+${formatGap(view.gap)}` : '—'}
@@ -341,6 +405,7 @@ function EventPage({
                 note={gapNote}
               />
               <Stat
+                size="md"
                 className="p-4"
                 label="Implied probability"
                 value={impliedValue}
@@ -355,31 +420,6 @@ function EventPage({
                 note={impliedNote}
               />
             </Panel>
-            {stripTimes.length > 0 && (
-              <p className="px-1 text-sm text-fg-3">
-                Asks as of{' '}
-                {stripTimes.map(({ venue, at }, index) => {
-                  const time = clockTime(at)
-                  const old = isOldQuote(at, now)
-                  return (
-                    <span key={venue} className={cn(old && 'text-warn-text')}>
-                      {index > 0 && ', '}
-                      {VENUE_FULL[venue]}{' '}
-                      {time !== null ? (
-                        <>
-                          <span className="font-mono tabular-nums">{time.utc}</span>{' '}
-                          <span className="font-mono tabular-nums">({time.local})</span>
-                          {old && ', over 10 min old'}
-                        </>
-                      ) : (
-                        'time unknown'
-                      )}
-                    </span>
-                  )
-                })}
-                . The order book streams live, so its prices can differ.
-              </p>
-            )}
             <BookQualityNote book={market.book} now={now} />
             <LookalikesSection lookalikes={market.lookalikes} onSelectMarket={onSelectMarket} />
           </section>
@@ -398,7 +438,7 @@ function EventPage({
 
           {outcomes.length >= 2 ? (
             <OutcomesPanel
-              outcomes={outcomes}
+              outcomes={outcomes.map((outcome) => (outcome.id === market.id ? priced : outcome))}
               current={market}
               ticketSide={side}
               isSettled={isSettled}
@@ -472,7 +512,8 @@ function EventPage({
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
           <TradePanel
-            market={market}
+            market={priced}
+            askTimes={latest.times}
             network={network}
             master={master}
             isSettled={isSettled}

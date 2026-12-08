@@ -56,23 +56,37 @@ describe('eventCrumbs', () => {
 })
 
 describe('quoteTimes', () => {
-  const hl = market({ book: { quality: 'tight', source: 'sweep', bid: 0.2, ask: 0.21, spread: 0.01, checkedAt: '2026-12-04T21:38:00Z' } })
   const pm = {
     link: { venue: 'polymarket' },
     quote: { fetchedAt: '2026-12-04T21:39:30Z' },
   } as ElsewhereEntry
+  const labels: [string, string] = ['Yes', 'No']
+  const same = { yes: '2026-12-04T21:38:00Z', no: '2026-12-04T21:38:00Z' }
 
-  it('takes Hyperliquid from its book check and a linked venue from its quote', () => {
-    expect(quoteTimes(hl, [pm], ['polymarket', 'hyperliquid', 'polymarket'])).toEqual([
-      { venue: 'polymarket', at: '2026-12-04T21:39:30Z' },
-      { venue: 'hyperliquid', at: '2026-12-04T21:38:00Z' },
+  it('takes a linked venue from its quote and Hyperliquid from the side it shows', () => {
+    expect(
+      quoteTimes([pm], [{ venue: 'polymarket', side: 0 }, { venue: 'hyperliquid', side: 1 }, { venue: 'polymarket', side: 1 }], same, labels),
+    ).toEqual([
+      { key: 'polymarket', label: 'Polymarket', at: '2026-12-04T21:39:30Z' },
+      { key: 'hyperliquid', label: 'Hyperliquid', at: '2026-12-04T21:38:00Z' },
+    ])
+  })
+
+  it('names each Hyperliquid side when their times differ', () => {
+    const walked = { yes: '2026-12-04T21:39:40Z', no: '2026-12-04T21:35:00Z' }
+    expect(quoteTimes(undefined, [{ venue: 'hyperliquid', side: 0 }, { venue: 'hyperliquid', side: 1 }], walked, labels)).toEqual([
+      { key: 'hyperliquid-0', label: 'Hyperliquid Yes', at: '2026-12-04T21:39:40Z' },
+      { key: 'hyperliquid-1', label: 'Hyperliquid No', at: '2026-12-04T21:35:00Z' },
+    ])
+    expect(quoteTimes(undefined, [{ venue: 'hyperliquid', side: 1 }], walked, labels)).toEqual([
+      { key: 'hyperliquid', label: 'Hyperliquid', at: '2026-12-04T21:35:00Z' },
     ])
   })
 
   it('is null for a venue with no quote or book check', () => {
-    expect(quoteTimes(market({ book: null }), undefined, ['hyperliquid', 'kalshi'])).toEqual([
-      { venue: 'hyperliquid', at: null },
-      { venue: 'kalshi', at: null },
+    expect(quoteTimes(undefined, [{ venue: 'hyperliquid', side: 0 }, { venue: 'kalshi', side: 0 }], { yes: null, no: null }, labels)).toEqual([
+      { key: 'hyperliquid', label: 'Hyperliquid', at: null },
+      { key: 'kalshi', label: 'Kalshi', at: null },
     ])
   })
 })

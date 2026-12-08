@@ -358,6 +358,13 @@ const SHOTS = [
     keepScroll: true,
     action: `await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);`,
   },
+  // After M4: the footnotes became "?" tips; keyboard focus opens one.
+  {
+    name: 'event-help-tip',
+    query: `?market=${m.multiOutcome}`,
+    keepScroll: true,
+    action: `await page.getByRole('button', { name: 'How break-even is worked out' }).focus(); await page.waitForTimeout(500);`,
+  },
   { name: 'portfolio', query: '?view=portfolio' },
   // M4: the testnet ticket, with the read-only fixture wallet connected:
   // empty, a limit order reviewed, and orders the checks refuse.
