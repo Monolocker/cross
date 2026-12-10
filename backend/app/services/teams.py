@@ -128,3 +128,12 @@ def team_in_text(team: Team, text: str | None) -> bool:
     win…", "49ers")."""
     words = f" {_key(text or '')} "
     return f" {_key(team.name)} " in words or any(f" {_key(n)} " in words for n in team.nicknames)
+
+
+def venue_team(league: str, venue: str, name: str) -> Team | None:
+    """A venue's participant name -> the team: Kalshi's exact short name
+    ("Los Angeles C"), or Polymarket's full name or nickname."""
+    teams = [t for t in TEAMS if t.league == league]
+    if venue == "kalshi":
+        return next((t for t in teams if is_kalshi_name(t, name)), None)
+    return team_by_name(league, name) or next((t for t in teams if team_in_text(t, name)), None)

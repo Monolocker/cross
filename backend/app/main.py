@@ -53,6 +53,7 @@ from app.services.polymarket import (
     side_token_id,
 )
 from app.services.autolink import AutoLinker
+from app.services.futures_matching import FuturesMatcher
 from app.services.game_matching import GameMatcher
 from app.services.venue_outcomes import VenueOutcomeFinder
 from app.services.suggestions import SuggestionFinder
@@ -211,6 +212,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.suggestions,
         GameMatcher(app.state.polymarket, app.state.kalshi),
         live_markets,
+        FuturesMatcher(app.state.polymarket, app.state.kalshi),
     )
     autolink_task = asyncio.create_task(app.state.autolinker.run_forever())
     app.state.recorder = HistoryRecorder(

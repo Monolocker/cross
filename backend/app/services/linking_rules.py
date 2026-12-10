@@ -44,3 +44,21 @@ def close_gap(
     if resolves_by is not None and closes_at > resolves_by + timedelta(days=CLOSE_GAP_DAYS["afterDeadline"]):
         return CloseGap("after-deadline", _days(closes_at - resolves_by))
     return None
+
+
+# A season-winner market (futures) on another venue settles at its own
+# season deadline, not at our resolve-by date: Polymarket's "Pro Football:
+# 2027 Champion" ends Apr 1 in case the final is postponed, Kalshi's
+# KXNBA-27 a month after the Finals. The same competition's market for
+# another season is a year away, so a two-month window tells the seasons
+# apart while letting those deadlines through.
+SEASON_WINDOW = timedelta(days=60)
+
+
+def season_fits(event_at: datetime | None, resolves_by: datetime | None, closes_at: datetime | None) -> bool:
+    """True when a venue market closes within SEASON_WINDOW of our
+    resolve-by date (or our event time when there is none)."""
+    ours = resolves_by or event_at
+    if ours is None or closes_at is None:
+        return False
+    return abs(closes_at - ours) <= SEASON_WINDOW

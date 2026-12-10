@@ -158,6 +158,13 @@ Frontend:
   - the verdict mentions an auto-matched cheapest venue;
   - settled markets get rows without asks.
   - Remove the bottom "Venue links" fold.
+- [x] Season-winner questions (added 2026-12-10 at your request): every named team of "2027 NFL winner", "2026/2027 NBA winner", "English Premier League winner", "UEFA Champions League winner" and their kind is auto-linked to its market in the venue's champion event (`futures_matching.py`). **As built:**
+  - The event comes from an existing link on that venue (Bills → Polymarket keeps the event you chose), else from the competition's Kalshi series (KXSB, KXNBA, KXPREMIERLEAGUE, KXUCL; La Liga, Serie A, Bundesliga, Ligue 1, Europa and Conference League, NHL are in the table too) or a Polymarket event titled exactly "<competition>: <year> Champion", never "Eastern Conference Champion" or "2nd Place".
+  - Teams pair by name: NFL/NBA through the team table, other sports by strict tiers (same words, alias such as PSG, one name inside the other, one shared distinctive word). An ambiguous name pairs with nothing. A discovered event needs at least half of our teams (two at least) to pair.
+  - Each venue market must be open and close within 60 days of our resolve-by date (`linking_rules.season_fits`): Polymarket's Super Bowl market ends Apr 1 and Kalshi's KXNBA-27 a month after the Finals, while another season is a year away. The Venues row still shows the close-date note for these.
+  - A team the venue doesn't list stays unlinked; the others are linked anyway. A removed auto link stays rejected.
+  - Venue-only participants appear for every such question once a link exists, and soccer names are told apart strictly ("Manchester United" is no longer hidden by "Manchester City").
+  - Dry run on a copy of your links (2026-12-10): 54 links, 27 per venue, all four questions.
 - [x] Outcomes table (decision 5): `VenueOutcome` type and `useVenueOutcomes` hook (a `src/types` / `src/api` change, which needs your OK as in decision 1), the venue-only group, venue-only rows and their opened state. The header count says e.g. "6 outcomes · 26 more on Polymarket and Kalshi".
 - [x] Review flow in the sheet: the confirm form opens on an existing auto link, with both rule texts. Saving sends PATCH instead of POST.
 - [x] Discover: no layout change. Auto links reach Discover's best-ask columns through `/elsewhere` already. The best-ask tooltip says "auto-matched" where it applies.

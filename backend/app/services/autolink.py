@@ -7,18 +7,27 @@ and links, on Polymarket and Kalshi:
   - football three-way matches, through SuggestionFinder (the same
     candidates the "Find on other venues" tool shows);
   - NFL and NBA games, through GameMatcher (a Polymarket game whose
-    teams are listed the other way round is saved as a flipped link).
+    teams are listed the other way round is saved as a flipped link);
+  - season-winner questions ("2026/2027 NBA winner", "2026/2027 UEFA
+    Champions League winner"...), through FuturesMatcher: each named
+    team with its market in the venue's champion event (2026-12-10).
 
 A candidate is saved only when ALL of these hold, because no person
 looks first:
 
   - every named outcome of the question pairs up (a partial match is
-    left for a person), each with a different venue market;
-  - none of the outcomes is linked to that venue yet;
+    left for a person), each with a different venue market; for a
+    season-winner question, enough teams pair to identify the event
+    (futures_matching.min_pairs) and each team that pairs is linked,
+    while a team the venue doesn't list stays unlinked;
+  - none of the outcomes is linked to that venue yet (a season-winner
+    question links its still-unlinked teams, inside the event an
+    existing link already points to);
   - no pair was rejected before (a person removed it: decision 3a);
   - every venue market is open and closes within AUTO_CLOSE_WINDOW of
     our event, which also passes the shared close-date check
-    (linking_rules.close_gap);
+    (linking_rules.close_gap); a season-winner market closes within the
+    season window of our resolve-by date (linking_rules.season_fits);
   - the whole question is saved in one transaction.
 
 Auto links are "comparable", never "identical", with a note saying they
@@ -37,7 +46,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from app.models.market import OutcomeMarket
-from app.models.venue import LinkGroupCreate, LinkTarget, Venue, VenueQuote
+from app.models.venue import LinkGroupCreate, LinkTarget, Venue, VenueLink, VenueQuote
+from app.services.futures_matching import FuturesMatcher, competition_of, is_futures_question
 from app.services.game_matching import GameMatcher, parse_game
 from app.services.linking_rules import close_gap
 from app.services.links import DuplicateLinkError, LinkStore
@@ -75,8 +85,12 @@ class PlannedGroup:
     question: str
     kickoff: datetime | None
     links: tuple[PlannedLink, ...]
+    # The venue's champion event, for a season-winner question.
+    event_title: str | None = None
 
     def note(self) -> str:
+        if self.event_title is not None:
+            return f"Matched automatically on team name in {self.event_title} (same season). Rules not reviewed."
         when = (
             f" ({self.kickoff:%b} {self.kickoff.day}, {self.kickoff:%H:%M} UTC)" if self.kickoff is not None else ""
         )
@@ -103,10 +117,12 @@ class AutoLinker:
         suggestions: SuggestionFinder,
         games: GameMatcher,
         markets: Callable[[], Awaitable[list[OutcomeMarket]]],
+        futures: FuturesMatcher | None = None,
     ) -> None:
         self._store = store
         self._suggestions = suggestions
         self._games = games
+        self._futures = futures
         self._markets = markets
         self.last_run_at: datetime | None = None
         self.last_created = 0
@@ -133,7 +149,12 @@ class AutoLinker:
         rejected = await asyncio.to_thread(self._store.rejections)
 
         planned: list[PlannedGroup] = []
-        for venue, group in [*await self._football(markets, linked), *await self._games_plan(markets, linked)]:
+        families = [
+            *await self._football(markets, linked),
+            *await self._games_plan(markets, linked),
+            *await self._futures_plan(markets, links, taken, rejected),
+        ]
+        for venue, group in families:
             refused = self._refusal(group, linked, taken, rejected)
             if refused is not None:
                 logger.info("Auto-link skipped %s on %s: %s", group.question, venue, refused)
@@ -262,4 +283,64 @@ class AutoLinker:
                         links=(PlannedLink(market.id, market.sides[0].label, match.quote, match.flipped),),
                     ),
                 ))
+        return found
+
+    async def _futures_plan(
+        self,
+        markets: list[OutcomeMarket],
+        links: list[VenueLink],
+        taken: set[tuple[Venue, str]],
+        rejected: set[tuple[str, Venue, str]],
+    ) -> list[tuple[Venue, PlannedGroup]]:
+        if self._futures is None:
+            return []
+        questions: dict[str, list[OutcomeMarket]] = {}
+        for market in markets:
+            parent = market.parent
+            if (
+                parent is not None
+                and parent.role == "named"
+                and is_futures_question(parent.title)
+                and competition_of(parent.title, market.competition) is not None
+            ):
+                questions.setdefault(parent.id, []).append(market)
+
+        found: list[tuple[Venue, PlannedGroup]] = []
+        for named in questions.values():
+            title = (named[0].parent.title if named[0].parent else None) or ""
+            ids = {m.id for m in named}
+            for venue in VENUES:
+                existing = [l for l in links if l.venue == venue and l.market_id in ids]
+                linked_here = {l.market_id for l in existing}
+                if len(linked_here) == len(named):
+                    continue
+                # The event a person (or an earlier run) chose wins.
+                anchor = next((l.external_id for l in sorted(existing, key=lambda l: l.source != "person")), None)
+                try:
+                    match = await self._futures.find(named, venue, anchor)
+                except Exception:
+                    logger.exception("Futures lookup failed for %s on %s", title, venue)
+                    continue
+                if match is None:
+                    logger.info("Auto-link skipped %s on %s: no champion event found", title, venue)
+                    continue
+                for label, why in match.unfit:
+                    logger.info("Auto-link skipped %s: %s on %s: %s", title, label, venue, why)
+                new: list[PlannedLink] = []
+                for pair in match.pairs:
+                    label = (pair.member.parent.outcome_label if pair.member.parent else None) or pair.member.question
+                    if pair.member.id in linked_here:
+                        continue
+                    if (venue, pair.quote.external_id) in taken:
+                        logger.info("Auto-link skipped %s: %s on %s: venue market already linked", title, label, venue)
+                        continue
+                    if (pair.member.id, venue, pair.quote.external_id) in rejected:
+                        logger.info("Auto-link skipped %s: %s on %s: rejected before", title, label, venue)
+                        continue
+                    new.append(PlannedLink(pair.member.id, label, pair.quote))
+                if new:
+                    found.append((
+                        venue,
+                        PlannedGroup(venue=venue, question=title, kickoff=None, links=tuple(new), event_title=match.event_title),
+                    ))
         return found

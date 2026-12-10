@@ -9,15 +9,18 @@ Outcomes table, marked with their venue. They can't be traded in Cross.
 
 Rules:
   - The event comes from a link a person confirmed, or from an automatic
-    link whose venue market passes the shared close-date check. A
-    person-confirmed link may be flagged on purpose (Polymarket's Super
-    Bowl market runs to March 31 in case the final is postponed), but an
-    unreviewed far-off link never brings in a whole field of teams.
+    link whose venue market passes the shared close-date check or, for a
+    season-winner question (no event time), closes within the season
+    window (linking_rules.season_fits). A person-confirmed link may be
+    flagged on purpose (Polymarket's Super Bowl market runs to March 31
+    in case the final is postponed), but an unreviewed link from another
+    season never brings in a whole field of teams.
   - A venue market already linked to one of our outcomes is ours.
   - A participant that names one of our outcomes is ours too, even
     unlinked: NFL/NBA through the team table (Kalshi's "Los Angeles R"
-    is the Rams, not the Chargers), anything else through the same
-    loose team matching as suggestions.
+    is the Rams, not the Chargers), anything else through the same strict
+    name pairing as the auto-linker (futures_matching.pair_outcomes), so
+    "Manchester City" never hides "Manchester United".
   - Closed or settled venue markets, and "Other"/field markets, are left
     out.
   - A participant on both venues is one entry with both quotes.
@@ -29,11 +32,12 @@ from typing import Any
 
 from app.models.market import OutcomeMarket
 from app.models.venue import ElsewhereEntry, Venue, VenueOutcome, VenueQuote
+from app.services.futures_matching import pair_outcomes
 from app.services.kalshi import KalshiClient, kalshi_quote
-from app.services.linking_rules import close_gap
+from app.services.linking_rules import close_gap, season_fits
 from app.services.polymarket import PolymarketClient, polymarket_quote
-from app.services.suggestions import fold, team_present
-from app.services.teams import TEAMS, Team, is_kalshi_name, team_by_name, team_in_text
+from app.services.suggestions import fold
+from app.services.teams import team_by_name, venue_team
 
 logger = logging.getLogger(__name__)
 
@@ -48,13 +52,6 @@ def question_league(title: str | None) -> str | None:
         if re.search(rf"\b{league}\b", title or ""):
             return league
     return None
-
-
-def venue_team(league: str, venue: Venue, name: str) -> Team | None:
-    teams = [t for t in TEAMS if t.league == league]
-    if venue == "kalshi":
-        return next((t for t in teams if is_kalshi_name(t, name)), None)
-    return team_by_name(league, name) or next((t for t in teams if team_in_text(t, name)), None)
 
 
 def mid(quote: VenueQuote) -> float:
@@ -74,6 +71,8 @@ def extra_participants(
     """{key: (label, quote)} for one venue event's markets that aren't ours."""
     labels = [m.parent.outcome_label or "" for m in named if m.parent is not None]
     ours = {t.name for t in (team_by_name(league, label) for label in labels) if t is not None} if league else set()
+    # Other sports: the venue markets our labels pair with strictly.
+    paired = {id(raw) for raw in pair_outcomes(venue, None, labels, markets).values()} if league is None else set()
     found: dict[str, tuple[str, VenueQuote]] = {}
     for raw in markets:
         quote = to_quote(raw)
@@ -88,11 +87,21 @@ def extra_participants(
                 continue
             label = team.name
         else:
-            if any(team_present(name, label) or team_present(label, name) for label in labels):
+            if id(raw) in paired:
                 continue
             label = name
         found[fold(label).lower()] = (label, quote)
     return found
+
+
+def usable_source(entry: ElsewhereEntry, member: OutcomeMarket) -> bool:
+    """May this link's venue event bring in its whole field?"""
+    if entry.link.source == "person":
+        return True
+    closes = entry.quote.closes_at if entry.quote is not None else None
+    if member.event_at is None:
+        return season_fits(None, member.resolves_by, closes)
+    return close_gap(member.event_at, member.resolves_by, closes) is None
 
 
 class VenueOutcomeFinder:
@@ -116,10 +125,7 @@ class VenueOutcomeFinder:
                     e for e in venue_entries
                     if e.quote is not None
                     and e.link.market_id in by_id
-                    and (
-                        e.link.source == "person"
-                        or close_gap(by_id[e.link.market_id].event_at, by_id[e.link.market_id].resolves_by, e.quote.closes_at) is None
-                    )
+                    and usable_source(e, by_id[e.link.market_id])
                 ),
                 None,
             )

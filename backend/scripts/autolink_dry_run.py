@@ -20,6 +20,7 @@ import httpx
 
 from app.main import Snapshot
 from app.services.autolink import AutoLinker
+from app.services.futures_matching import FuturesMatcher
 from app.services.game_matching import GameMatcher
 from app.services.history import DEFAULT_DB_PATH
 from app.services.hyperliquid import HyperliquidClient
@@ -67,7 +68,13 @@ async def main() -> None:
             async def live() -> list:
                 return markets
 
-            linker = AutoLinker(store, SuggestionFinder(polymarket, kalshi), GameMatcher(polymarket, kalshi), live)
+            linker = AutoLinker(
+                store,
+                SuggestionFinder(polymarket, kalshi),
+                GameMatcher(polymarket, kalshi),
+                live,
+                FuturesMatcher(polymarket, kalshi),
+            )
             planned = await linker.run_once(dry_run=True)
 
     print(f"\n{len(planned)} groups would be linked ({sum(len(g.links) for g in planned)} links):\n")

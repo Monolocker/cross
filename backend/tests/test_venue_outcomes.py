@@ -9,7 +9,7 @@ Run from backend/:  python -m unittest discover -s tests
 
 import json
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -91,11 +91,19 @@ class VenueOutcomesTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("Other", labels)
         self.assertNotIn("Arizona Cardinals", labels)  # closed on both venues
 
-    async def test_unreviewed_far_off_link_brings_nothing(self) -> None:
-        # Polymarket's market runs to Apr 1, 39 days past our resolve-by date.
-        self.assertEqual(await self.find([entry("polymarket", "1357374", source="auto")]), [])
-        found = await self.find([entry("polymarket", "1357374", source="person")])
+    async def test_unreviewed_link_from_another_season_brings_nothing(self) -> None:
+        # Polymarket's market runs to Apr 1, 39 days past our resolve-by
+        # date: inside the season window, so an automatic link counts.
+        found = await self.find([entry("polymarket", "1357374", source="auto")])
         self.assertTrue(found and all(q.venue == "polymarket" for o in found for q in o.quotes))
+        # The same market a year later is another season.
+        far = entry("polymarket", "1357374", source="auto")
+        assert far.quote is not None and far.quote.closes_at is not None
+        far = far.model_copy(update={"quote": far.quote.model_copy(update={"closes_at": far.quote.closes_at + timedelta(days=365)})})
+        self.assertEqual(await self.find([far]), [])
+        # A person may link it anyway.
+        person = far.model_copy(update={"link": far.link.model_copy(update={"source": "person"})})
+        self.assertTrue(await self.find([person]))
 
     async def test_no_links_no_participants(self) -> None:
         self.assertEqual(await self.find([]), [])
