@@ -32,7 +32,9 @@ from app.models.trader import TraderDashboard
 from app.models.venue import (
     ElsewhereEntry,
     LinkGroupCreate,
+    LinkReview,
     Suggestion,
+    VenueOutcome,
     Venue,
     VenueLink,
     VenueQuote
@@ -51,6 +53,9 @@ from app.services.polymarket import (
     polymarket_quote,
     yes_token_id,
 )
+from app.services.autolink import AutoLinker
+from app.services.game_matching import GameMatcher
+from app.services.venue_outcomes import VenueOutcomeFinder
 from app.services.suggestions import SuggestionFinder
 from app.services.fill_collector import LEADERBOARD_WEIGHT_PER_MINUTE, FillCollector
 from app.services.trade_watcher import TradeWatcher
@@ -167,6 +172,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.polymarket = PolymarketClient(app.state.http)
     app.state.kalshi = KalshiClient(app.state.http)
     app.state.suggestions = SuggestionFinder(app.state.polymarket, app.state.kalshi)
+    app.state.venue_outcomes = VenueOutcomeFinder(app.state.polymarket, app.state.kalshi)
+    # question id -> (fetched_at_monotonic, [VenueOutcome])
+    app.state.venue_outcome_cache = {}
     # (venue, external_id) -> (fetched_at_monotonic, VenueQuote | None)
     app.state.venue_quotes = {}
     # Execution-cost inputs (22.4): key -> (fetched_at_monotonic, value)
@@ -198,6 +206,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await asyncio.to_thread(app.state.history_store.initialize)
     app.state.link_store = LinkStore()
     await asyncio.to_thread(app.state.link_store.initialize)
+    # Automatic venue links (M5 extension). Off unless CROSS_AUTO_LINK=1.
+    app.state.autolinker = AutoLinker(
+        app.state.link_store,
+        app.state.suggestions,
+        GameMatcher(app.state.polymarket, app.state.kalshi),
+        live_markets,
+    )
+    autolink_task = asyncio.create_task(app.state.autolinker.run_forever())
     app.state.recorder = HistoryRecorder(
         app.state.history_store, 
         live_markets,
@@ -219,9 +235,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     # Shutdown order matters: stop the background tasks before closing the HTTP
     # client they use, then wait for the cancellations.
-    for task in (collect_task, watch_task, record_task, sweep_task):
+    for task in (collect_task, watch_task, record_task, autolink_task, sweep_task):
         task.cancel()
-    for task in (collect_task, watch_task, record_task, sweep_task):
+    for task in (collect_task, watch_task, record_task, autolink_task, sweep_task):
         with contextlib.suppress(asyncio.CancelledError):
             await task
     await app.state.http.aclose()
@@ -234,7 +250,7 @@ app.add_middleware(
         "http://localhost:5173",  # Vite frontend
         "http://127.0.0.1:5173",
     ],
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -714,13 +730,41 @@ async def market_links(market_id: str) -> list[VenueLink]:
 
 @app.get("/markets/{market_id}/elsewhere")
 async def market_elsewhere(market_id: str) -> list[ElsewhereEntry]:
-    """Each confirmed link of this outcome with its live quote.
+    """Each link of this outcome with its live quote.
 
     A venue failing affects only its own entry (error set, quote None):
     one slow or broken venue never blanks the others.
     """
     store: LinkStore = app.state.link_store
     links = await asyncio.to_thread(store.links_for_market, market_id)
+    return await entries_with_quotes(links)
+
+
+VENUE_OUTCOMES_TTL = 30.0
+
+
+@app.get("/questions/{question_id}/venue-outcomes")
+async def question_venue_outcomes(question_id: str) -> list[VenueOutcome]:
+    """Participants that only Polymarket and/or Kalshi list, read from the
+    venue events behind this question's links (M5 extension, 5a). Empty
+    when the question has no usable link."""
+    cache: dict[str, tuple[float, list[VenueOutcome]]] = app.state.venue_outcome_cache
+    cached = cache.get(question_id)
+    if cached is not None and time.monotonic() - cached[0] < VENUE_OUTCOMES_TTL:
+        return cached[1]
+    snapshot = await get_snapshot()
+    members = [m for m in snapshot.markets if m.parent and m.parent.id == question_id]
+    if not members:
+        raise HTTPException(status_code=404, detail=f"Unknown live question {question_id}")
+    store: LinkStore = app.state.link_store
+    links = [link for m in members for link in await asyncio.to_thread(store.links_for_market, m.id)]
+    finder: VenueOutcomeFinder = app.state.venue_outcomes
+    outcomes = await finder.find(members, await entries_with_quotes(links))
+    cache[question_id] = (time.monotonic(), outcomes)
+    return outcomes
+
+
+async def entries_with_quotes(links: list[VenueLink]) -> list[ElsewhereEntry]:
     entries = []
     for link in links:
         try:
@@ -800,6 +844,25 @@ async def delete_link(link_id: int) -> Response:
     if not await asyncio.to_thread(store.delete, link_id):
         raise HTTPException(status_code=404, detail=f"No link {link_id}")
     return Response(status_code=204)
+
+
+@app.patch("/links/{link_id}")
+async def review_link(link_id: int, review: LinkReview) -> VenueLink:
+    """A person reviewed a link (M5 extension, decision 1a): it becomes a
+    person-confirmed link at the level they chose."""
+    if review.match_level == "comparable" and not review.note.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="A comparable link needs a note saying how the venues differ",
+        )
+    store: LinkStore = app.state.link_store
+    try:
+        link = await asyncio.to_thread(store.review, link_id, review.match_level, review.note)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if link is None:
+        raise HTTPException(status_code=404, detail=f"No link {link_id}")
+    return link
 
 
 

@@ -32,13 +32,8 @@ export default function DiscoverBuckets({
   return (
     <div className={cn('flex flex-col gap-6 transition-opacity duration-200', stale && 'opacity-80')}>
       {buckets.map((bucket) => (
-        <section key={bucket.category ?? 'other'} aria-labelledby={`bucket-${bucket.category ?? 'other'}`}>
-          <BucketHeading
-            bucket={bucket}
-            count={bucket.category !== null ? counts[bucket.category] : null}
-            href={bucket.category !== null ? categoryHref(bucket.category) : null}
-            onOpen={onOpenCategory}
-          />
+        <section key={bucket.category} aria-labelledby={`bucket-${bucket.category}`}>
+          <BucketHeading bucket={bucket} count={counts[bucket.category]} href={categoryHref(bucket.category)} onOpen={onOpenCategory} />
           <div className="mt-3 grid grid-cols-3 gap-4">
             {bucket.entries.slice(0, BUCKET_SIZE).map((entry) => (
               <MarketCard key={entry.key} entry={entry} {...cardProps} />
@@ -58,22 +53,15 @@ function BucketHeading({
 }: {
   bucket: Bucket
   count: number | null
-  href: string | null
+  href: string
   onOpen: (category: BucketCategory) => void
 }) {
-  const id = `bucket-${bucket.category ?? 'other'}`
+  const id = `bucket-${bucket.category}`
   const category = bucket.category
-  if (category === null || href === null) {
-    return (
-      <h2 id={id} className="text-lg font-semibold text-fg">
-        {bucket.label}
-      </h2>
-    )
-  }
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     // Cmd/Ctrl/Shift-click keeps the browser's own behavior (new tab).
-    if (isModifiedClick(event) || category === null) return
+    if (isModifiedClick(event)) return
     event.preventDefault()
     onOpen(category)
   }

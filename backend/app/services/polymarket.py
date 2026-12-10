@@ -52,6 +52,24 @@ class PolymarketClient:
             raise PolymarketError(f"Unexpected market shape: {type(data).__name__}")
         return data
 
+    async def fetch_event_of_market(self, market_id: str) -> dict[str, Any] | None:
+        """The event a market belongs to, with all its markets (M5
+        extension: venue-only participants). GET /markets/{id} leaves the
+        event out, the list form (?id=) includes it."""
+        markets = await self._get_list(f"{GAMMA_URL}/markets", {"id": market_id})
+        events = markets[0].get("events") if markets else None
+        event_id = events[0].get("id") if isinstance(events, list) and events and isinstance(events[0], dict) else None
+        if event_id is None:
+            return None
+        try:
+            response = await self._http.get(f"{GAMMA_URL}/events/{quote(str(event_id), safe='')}", timeout=REQUEST_TIMEOUT)
+        except httpx.HTTPError as exc:
+            raise PolymarketError(f"Polymarket request failed: {exc}") from exc
+        if response.status_code != 200:
+            return None
+        data = response.json()
+        return data if isinstance(data, dict) else None
+
     async def search_events(self, query: str) -> list[dict[str, Any]]:
         """Gamma public search: matching events, markets nested inside.
 
@@ -265,4 +283,5 @@ def polymarket_quote(raw: dict[str, Any]) -> VenueQuote:
         rules=str(raw.get("description") or ""),
         fetched_at=datetime.now(timezone.utc),
         url=polymarket_url(raw),
+        volume_24h=_number(raw.get("volume24hr")),
     )

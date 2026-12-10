@@ -67,7 +67,20 @@ function withTime(title: string, at: string | null): string {
   return checked !== null ? `${title} · as of ${checked}` : title
 }
 
-function VenueQuotes({ view, unreliable, times }: { view: CrossVenueView; unreliable: boolean; times: (venue: QuoteVenue) => string | null }) {
+// A link matched automatically and not yet reviewed says so (M5
+// extension, decision 1a).
+function withSource(title: string, auto: boolean): string {
+  return auto ? `${title} · auto-matched, rules not reviewed` : title
+}
+
+interface VenueQuotesProps {
+  view: CrossVenueView
+  unreliable: boolean
+  times: (venue: QuoteVenue) => string | null
+  autoMatched: (venue: QuoteVenue) => boolean
+}
+
+function VenueQuotes({ view, unreliable, times, autoMatched }: VenueQuotesProps) {
   return (
     <div className="flex flex-wrap gap-1">
       {view.quotes.map((quote) => (
@@ -76,7 +89,7 @@ function VenueQuotes({ view, unreliable, times }: { view: CrossVenueView; unreli
           venue={quote.venue}
           value={chipValue(quote, unreliable)}
           comparableNote={quote.matchLevel === 'comparable' ? quote.note : undefined}
-          title={withTime(chipTitle(quote), quote.ask !== null ? times(quote.venue) : null)}
+          title={withTime(withSource(chipTitle(quote), autoMatched(quote.venue)), quote.ask !== null ? times(quote.venue) : null)}
         />
       ))}
     </div>
@@ -178,6 +191,7 @@ interface MarketRowProps extends RowNav {
 function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocusRow, onOpenMarket }: MarketRowProps) {
   const view = crossVenueView(market, entries)
   const times = (venue: QuoteVenue) => askTime(market, entries, venue)
+  const autoMatched = (venue: QuoteVenue) => entries?.find((entry) => entry.link.venue === venue)?.link.source === 'auto'
   const unreliable = isPriceUnreliable(market)
   const change = visibleChange(market)
   const title = nested ? (market.parent?.outcomeLabel ?? market.question) : market.question
@@ -238,7 +252,7 @@ function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocu
         </div>
       </TableCell>
       <TableCell>
-        <VenueQuotes view={view} unreliable={unreliable} times={times} />
+        <VenueQuotes view={view} unreliable={unreliable} times={times} autoMatched={autoMatched} />
       </TableCell>
       <BestCell market={market} view={view} times={times} />
       <TableCell numeric>{view.gap !== null ? <GapBadge gap={view.gap} /> : DASH}</TableCell>

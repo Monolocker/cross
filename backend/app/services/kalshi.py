@@ -102,6 +102,26 @@ class KalshiClient:
         markets = event.get("markets") or data.get("markets") or []
         return [m for m in markets if isinstance(m, dict)]
 
+    async def fetch_event(self, event_ticker: str) -> list[dict[str, Any]]:
+        """Every market of one event (M5 extension: venue-only participants).
+        Empty when Kalshi has no such event."""
+        try:
+            response = await self._http.get(
+                f"{KALSHI_URL}/events/{quote(event_ticker, safe='')}",
+                params={"with_nested_markets": "true"},
+                timeout=REQUEST_TIMEOUT,
+            )
+        except httpx.HTTPError as exc:
+            raise KalshiError(f"Kalshi request failed: {exc}") from exc
+        if response.status_code == 404:
+            return []
+        if response.status_code != 200:
+            raise KalshiError(f"Kalshi returned HTTP {response.status_code}")
+        data = response.json()
+        event = data.get("event") if isinstance(data, dict) else None
+        markets = (event or {}).get("markets") or (data.get("markets") if isinstance(data, dict) else None) or []
+        return [m for m in markets if isinstance(m, dict)]
+
     async def fetch_open_events(self, series_ticker: str) -> list[dict[str, Any]]:
         """Open events of one series, each with its markets nested inside."""
         data = await self._get_json(
@@ -247,6 +267,19 @@ def kalshi_url(raw: dict[str, Any]) -> str | None:
     return f"https://kalshi.com/markets/{series}/{series}/{event}"
 
 
+def closes_at(raw: dict[str, Any]) -> datetime | None:
+    """When the market is expected to settle (M5 extension).
+
+    Kalshi's close_time is a backstop, not the expected end: on a Ligue 1
+    game it is two days after kickoff, on KXSB-27 (the 2027 Super Bowl)
+    it is 2029-02-13, while expected_expiration_time is the final whistle
+    and 2027-02-14. The close-date check (and the auto-linker's gate)
+    compare this time with ours, so the expected time is used whenever
+    Kalshi sends it, and close_time only as a fallback.
+    """
+    return _time(raw.get("expected_expiration_time")) or _time(raw.get("close_time"))
+
+
 def kalshi_quote(raw: dict[str, Any]) -> VenueQuote:
     """Translate one Kalshi market into a VenueQuote for its Yes side."""
     title = str(raw.get("title", ""))
@@ -263,8 +296,11 @@ def kalshi_quote(raw: dict[str, Any]) -> VenueQuote:
         ask=_side(raw.get("yes_ask_dollars"), raw.get("yes_ask_size_fp")),
         price=_dollars(raw.get("last_price_dollars")),
         status=str(raw.get("status", "")),
-        closes_at=_time(raw.get("close_time")),
+        closes_at=closes_at(raw),
         rules=rules,
         fetched_at=datetime.now(timezone.utc),
         url=kalshi_url(raw),
+        # Contracts, not dollars: left out (M5 extension shows dollar
+        # volume only, and Kalshi doesn't give one).
+        volume_24h=None,
     )

@@ -12,7 +12,7 @@
 // Once installed on a browser session, fixture mode:
 //   - serves every GET to http://127.0.0.1:8000/* from tests/fixtures/backend
 //     (exact path + query match; anything else is a 404 naming the path),
-//   - refuses POST /links and DELETE /links/{id} (fixtures are read-only),
+//   - refuses POST /links, PATCH and DELETE /links/{id} (read-only),
 //   - stubs wss://api.hyperliquid.xyz/ws: answers `subscribe` for l2Book
 //     with a fixed snapshot (an empty book for coins without one) and
 //     `ping` with `pong`, so the live book renders the same every time,
@@ -58,13 +58,13 @@ async function installFixtureMode(page, CONFIG) {
         status: 204,
         headers: {
           'access-control-allow-origin': '*',
-          'access-control-allow-methods': 'GET, POST, DELETE',
+          'access-control-allow-methods': 'GET, POST, PATCH, DELETE',
           'access-control-allow-headers': 'content-type',
         },
       })
     }
     if (request.method() !== 'GET') {
-      return json(503, { detail: 'Fixture mode is read-only: links cannot be created or removed.' })
+      return json(503, { detail: 'Fixture mode is read-only: links cannot be created, reviewed or removed.' })
     }
     const hit = CONFIG.routes[key]
     if (hit === undefined) {

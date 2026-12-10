@@ -30,15 +30,18 @@ interface ManualLinkPanelProps {
   market: OutcomeMarket
   linkedVenues: Venue[]
   ourRules: string | null
+  // The venue to start on: a "Find on Kalshi" row picks Kalshi (M5
+  // extension, decision 4a).
+  initialVenue?: Venue
 }
 
 // "Paste a market" (22.5): for markets the suggestions don't cover. The
 // person pastes the other venue's market, picks the right result, reads
 // both rules side by side, and the confirm form saves one link for this
 // one outcome.
-function ManualLinkPanel({ market, linkedVenues, ourRules }: ManualLinkPanelProps) {
+function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polymarket' }: ManualLinkPanelProps) {
   const sides = hyperliquidSides(market)
-  const [venue, setVenue] = useState<Venue>('polymarket')
+  const [venue, setVenue] = useState<Venue>(initialVenue)
   const [text, setText] = useState('')
   // What was last looked up; null until "Look up" is pressed.
   const [reference, setReference] = useState<string | null>(null)

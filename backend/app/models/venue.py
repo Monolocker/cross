@@ -19,6 +19,10 @@ Venue = Literal["polymarket", "kalshi"]
 # then a note stating how is required)
 MatchLevel = Literal["identical", "comparable"]
 
+# M5 extension, decision 1a: who made the link. "auto" links are always
+# comparable, with a generated note, until a person reviews them.
+LinkSource = Literal["person", "auto"]
+
 class VenueQuote(BaseModel):
     """One binary market elsewhere, priced on its "Yes side."""
 
@@ -44,9 +48,13 @@ class VenueQuote(BaseModel):
     # "Open on Polymarket / Kalshi" link. None when the venue's response
     # lacks what the address needs.
     url: str | None = None
+    # Dollar volume over the last 24 hours, where the venue gives one
+    # (Polymarket). None for Kalshi, whose volume is in contracts.
+    volume_24h: float | None = Field(default=None, validation_alias="volume24h", serialization_alias="volume24h")
 
 class VenueLink(BaseModel):
-    """A confirmed link: one HL outcome <-> one external market"""
+    """A link: one HL outcome <-> one external market, confirmed by a
+    person or made by the auto-linker (source)."""
 
     model_config = ConfigDict(populate_by_name=True)
 
@@ -57,8 +65,19 @@ class VenueLink(BaseModel):
     match_level: MatchLevel = Field(validation_alias="matchLevel", serialization_alias="matchLevel")
     note: str
     created_at: datetime = Field(validation_alias="createdAt", serialization_alias="createdAt")
+    source: LinkSource = "person"
 
-    
+
+class LinkReview(BaseModel):
+    """Request body for PATCH /links/{id}: a person reviewed the link
+    (usually an automatic one) and states its level and note."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    match_level: MatchLevel = Field(validation_alias="matchLevel", serialization_alias="matchLevel")
+    note: str = ""
+
+
 class LinkTarget(BaseModel):
     """one outcome-to-market pair inside a confirmation"""
 
@@ -101,6 +120,19 @@ class Suggestion(BaseModel):
     unmatched: list[str]
     # One market's full rules: what the person compares before confirming.
     rules: str
+
+
+class VenueOutcome(BaseModel):
+    """A participant that only Polymarket and/or Kalshi list (M5
+    extension, decision 5a), read from the venue events behind a
+    question's links: e.g. the 49ers in the Super Bowl winner question.
+    It can't be traded in Cross, only opened on its venue."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    label: str
+    # One quote per venue that lists it, Polymarket first.
+    quotes: list[VenueQuote]
 
 
 class ElsewhereEntry(BaseModel):

@@ -2,12 +2,18 @@ import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Sheet } from '@/components/ui/sheet'
+import { VENUE_NAMES } from '../../features/markets/venues'
 import type { OutcomeMarket } from '../../types/market'
-import type { Venue } from '../../types/venue'
+import type { ElsewhereEntry, Venue } from '../../types/venue'
+import LinkConfirmForm from '../LinkConfirmForm'
 import ManualLinkPanel from '../ManualLinkPanel'
 import SuggestionsPanel from '../SuggestionsPanel'
 import { outcomeLabel } from '../event/outcomes'
-import { canSuggest, type LinkTool } from './linking'
+import { AUTO_MATCH_TEXT } from '../market/LinkTypeBadge'
+import CloseGapNote from './CloseGapNote'
+import { canSuggest, closeGap, hyperliquidSides, type LinkTool } from './linking'
+import RulesCompare from './RulesCompare'
+import VenueSiteLink from './VenueSiteLink'
 
 interface LinkingSheetProps {
   open: boolean
@@ -21,22 +27,86 @@ interface LinkingSheetProps {
   linksError: string | null
   onRetryLinks: () => void
   ourRules: string | null
+  // "Paste a market" starts on this venue (a "Find on …" row).
+  venue: Venue
+  // An automatic link being reviewed (M5 extension, decision 1a): the
+  // sheet shows both rule texts and the review form instead of the tools.
+  reviewing: ElsewhereEntry | null
+}
+
+function ReviewBody({ market, entry, ourRules }: { market: OutcomeMarket; entry: ElsewhereEntry; ourRules: string | null }) {
+  const { link, quote } = entry
+  const name = VENUE_NAMES[link.venue]
+  const sides = hyperliquidSides(market)
+  const gap = closeGap(market, quote?.closesAt ?? null)
+  return (
+    <div className="flex flex-col gap-4">
+      <Callout variant="info" title="Auto-matched">
+        {AUTO_MATCH_TEXT} Read both rule texts, then save how they compare. Saving makes the link yours.
+      </Callout>
+      <div className="flex flex-col gap-1">
+        <p className="text-base text-fg">{quote?.title ?? link.externalId}</p>
+        <p className="text-sm text-fg-2">
+          Hyperliquid's <span className="font-medium text-fg">{sides.first}</span> is compared with{' '}
+          <span className="font-medium text-fg">{quote?.sideLabel ?? 'Yes'}</span> on this {name} market, and {sides.second} with its other
+          side. Check both pay out in the same case.
+        </p>
+        {quote?.url != null && (
+          <div className="mt-1">
+            <VenueSiteLink venue={link.venue} url={quote.url} />
+          </div>
+        )}
+      </div>
+      {gap !== null && quote !== null && <CloseGapNote gap={gap} variant="callout" venueName={name} closesAt={quote.closesAt} />}
+      <RulesCompare ours={ourRules} venue={link.venue} theirs={quote?.rules ?? ''} headingLevel={3} />
+      <LinkConfirmForm
+        venue={link.venue}
+        links={[{ marketId: link.marketId, externalId: link.externalId }]}
+        identicalUnavailable={gap !== null ? 'Unavailable: the close dates differ, so the payout cannot match in every case' : null}
+        reviewLinkId={link.id}
+      />
+    </div>
+  )
 }
 
 // The linking tools in a sheet over the Event page (M5, decision 1a):
-// room for both venues' rules side by side. Opened from Venue links and
-// from Compare venues' "Link a venue". Suggestions exist only for
+// room for both venues' rules side by side. Opened from Venues' "Find on
+// …" rows and "Review" (M5 extension). Suggestions exist only for
 // football matches, so the switch shows only there.
-function LinkingSheet({ open, onOpenChange, tool, onTool, market, linkedVenues, linksError, onRetryLinks, ourRules }: LinkingSheetProps) {
+function LinkingSheet({
+  open,
+  onOpenChange,
+  tool,
+  onTool,
+  market,
+  linkedVenues,
+  linksError,
+  onRetryLinks,
+  ourRules,
+  venue,
+  reviewing,
+}: LinkingSheetProps) {
   const suggest = canSuggest(market)
   const active: LinkTool = suggest ? tool : 'manual'
   const label = outcomeLabel(market)
+  if (reviewing !== null) {
+    return (
+      <Sheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title={`Review the ${VENUE_NAMES[reviewing.link.venue]} link for ${label}`}
+        description="Compare the rules, then say whether the markets are identical or comparable."
+      >
+        <ReviewBody key={reviewing.link.id} market={market} entry={reviewing} ourRules={ourRules} />
+      </Sheet>
+    )
+  }
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
       title={`Link ${label} to another venue`}
-      description="Find the same market on Polymarket or Kalshi, compare the rules, then confirm. Compare venues ranks every linked venue."
+      description="Find the same market on Polymarket or Kalshi, compare the rules, then confirm. Venues compares every linked venue."
       actions={
         suggest ? (
           <SegmentedControl
@@ -61,7 +131,7 @@ function LinkingSheet({ open, onOpenChange, tool, onTool, market, linkedVenues, 
       ) : active === 'suggestions' && market.parent !== null ? (
         <SuggestionsPanel questionId={market.parent.id} market={market} linkedVenues={linkedVenues} ourRules={ourRules} />
       ) : (
-        <ManualLinkPanel market={market} linkedVenues={linkedVenues} ourRules={ourRules} />
+        <ManualLinkPanel key={venue} market={market} linkedVenues={linkedVenues} ourRules={ourRules} initialVenue={venue} />
       )}
     </Sheet>
   )

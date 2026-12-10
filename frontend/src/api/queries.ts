@@ -18,6 +18,8 @@ import {
     fetchTraderDashboard,
     createLinks,
     deleteLink,
+    reviewLink,
+    fetchVenueOutcomes,
     fetchElsewhere,
     fetchExecution,
     fetchSuggestions,
@@ -45,6 +47,10 @@ export const marketKeys = {
         ['markets', 'elsewhere', marketId] as const,
     suggestions: (questionId: string | null) =>
         ['markets', 'suggestions', questionId] as const,
+    // Under the 'elsewhere' prefix: a link write changes which venue
+    // events a question's participants come from.
+    venueOutcomes: (questionId: string | null) =>
+        ['markets', 'elsewhere', 'venueOutcomes', questionId] as const,
 }
 
 // Backend snapshots refreshes every 15s, so data younger than 15s
@@ -269,6 +275,30 @@ export function useCreateLinks() {
     return useMutation({
         mutationFn: createLinks,
         onSuccess: invalidate,
+    })
+}
+
+// A person reviewed a link (M5 extension, decision 1a): an automatic
+// link becomes theirs at the level they chose.
+export function useReviewLink() {
+    const invalidate = useInvalidateElsewhere()
+    return useMutation({
+        mutationFn: reviewLink,
+        onSuccess: invalidate,
+    })
+}
+
+// Participants only Polymarket and/or Kalshi list (M5 extension, 5a),
+// for a question with links. Same cadence as the quotes behind them.
+export function useVenueOutcomes(questionId: string | null) {
+    return useQuery({
+        queryKey: marketKeys.venueOutcomes(questionId),
+        queryFn:
+            questionId === null
+                ? skipToken
+                : ({ signal }) => fetchVenueOutcomes(questionId, signal),
+        staleTime: ELSEWHERE_MS,
+        refetchInterval: ELSEWHERE_MS,
     })
 }
 

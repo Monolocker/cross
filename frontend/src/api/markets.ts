@@ -14,9 +14,11 @@ import type {
 import type { 
   ElsewhereEntry,
   LinkGroupCreate,
+  LinkReview,
   Suggestion,
   VenueLink,
   Venue, 
+  VenueOutcome,
   VenueQuote,
 } from '../types/venue'
 
@@ -59,7 +61,7 @@ export async function requestJson<T>(
 async function sendJson<T>(
   path: string,
   label: string,
-  method: 'POST' | 'DELETE',
+  method: 'POST' | 'PATCH' | 'DELETE',
   body?: unknown,
 ): Promise<T | null> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -112,6 +114,20 @@ export async function fetchVenueLookup(
 
 export async function createLinks(group: LinkGroupCreate): Promise<VenueLink[]> {
   return (await sendJson<VenueLink[]>('/links', 'confirm the links', 'POST', group)) ?? []
+}
+
+// A person reviewed a link, usually an automatic one (M5 extension).
+export async function reviewLink({ linkId, review }: { linkId: number; review: LinkReview }): Promise<VenueLink | null> {
+  return sendJson<VenueLink>(`/links/${linkId}`, 'save the review', 'PATCH', review)
+}
+
+// Participants only the linked venue events list (M5 extension, 5a).
+export async function fetchVenueOutcomes(questionId: string, signal?: AbortSignal): Promise<VenueOutcome[]> {
+  return requestJson<VenueOutcome[]>(
+    `/questions/${encodeURIComponent(questionId)}/venue-outcomes`,
+    `other venues' participants for question ${questionId}`,
+    signal,
+  )
 }
 
 export async function deleteLink(linkId: number): Promise<void> {

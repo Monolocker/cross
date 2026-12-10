@@ -1,7 +1,9 @@
-import { Link as LinkIcon, TriangleAlert } from 'lucide-react'
+import { Ellipsis, Search, TriangleAlert } from 'lucide-react'
+import { useRef, type ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Input } from '@/components/ui/input'
 import { Panel, PanelHeader, PanelTitle } from '@/components/ui/panel'
@@ -16,6 +18,7 @@ import { isPriceUnreliable } from '../../features/markets/pricing'
 import { useNow } from '../../hooks/useNow'
 import type { ExecutionVenue, VenueCost } from '../../types/execution'
 import type { OutcomeMarket } from '../../types/market'
+import type { ElsewhereEntry, Venue } from '../../types/venue'
 import { formatMoney, formatTime } from '../../utils/format'
 import { clockTime } from '../market/clock'
 import LinkTypeBadge from '../market/LinkTypeBadge'
@@ -25,6 +28,8 @@ import { comparableRows, isHighSlippage, isOldBook, isUnavailableRow, perContrac
 import { venueVerdict, type Verdict } from './venueVerdict'
 import { focusTicket, TICKET_ID } from '../ticket/focusTicket'
 import VenueSiteLink from '../links/VenueSiteLink'
+import CloseGapNote from '../links/CloseGapNote'
+import { closeGap } from '../links/linking'
 
 const QUICK_SIZES = [100, 500, 1000, 5000]
 
@@ -35,6 +40,7 @@ const FORMULA =
   'Per $1 contract: break-even = (avg fill + fee now) ÷ (1 − fee if wins). Cost now = (avg fill + fee now) × filled; a fee if it wins is taken from the payout at settlement.'
 const FORMULA_LABEL = 'How break-even is worked out'
 const COLUMNS = 11
+const LINKABLE: Venue[] = ['polymarket', 'kalshi']
 
 // Costs differ by fractions of a cent, so two decimals: 38.81¢ vs 39.34¢
 // is the whole story here.
@@ -46,10 +52,20 @@ function contracts(value: number): string {
   return value.toLocaleString('en-US', { maximumFractionDigits: 2 })
 }
 
-interface VenueRowProps {
+// What a linked row can do with its link (M5 extension, decision 4a).
+interface LinkActions {
+  onReview: (entry: ElsewhereEntry, trigger: HTMLElement) => void
+  onRemove: (entry: ElsewhereEntry, trigger: HTMLElement) => void
+}
+
+interface VenueRowProps extends LinkActions {
   cost: VenueCost
   size: number
   note: string
+  // The link behind a Polymarket or Kalshi row; undefined for Hyperliquid
+  // (or while the links load).
+  entry: ElsewhereEntry | undefined
+  market: OutcomeMarket
   // The linked market's page on its venue, when the backend sent one.
   url: string | undefined
   isCheapest: boolean
@@ -61,20 +77,27 @@ interface VenueRowProps {
 interface VenueNameProps {
   cost: VenueCost
   note: string
+  entry: ElsewhereEntry | undefined
+  market: OutcomeMarket
   isCheapest: boolean
   unreliable: boolean
   now: number
 }
 
-function VenueName({ cost, note, isCheapest, unreliable, now }: VenueNameProps) {
-  const lead = firstSentence(note)
+function VenueName({ cost, note, entry, market, isCheapest, unreliable, now }: VenueNameProps) {
+  // An automatic note only repeats the Auto-matched badge.
+  const lead = entry?.link.source === 'auto' ? '' : firstSentence(note)
+  const quote = entry?.quote ?? null
+  const gap = quote !== null ? closeGap(market, quote.closesAt) : null
   // When the book this row walked was read (E-F2): UTC, then local; amber
   // past a minute, since the estimate may no longer hold.
   const time = clockTime(cost.bookTime)
   const old = isOldBook(cost.bookTime, now)
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex items-center gap-2">
+      {/* Wraps (the Cheapest badge under the name) only when the window
+          is too narrow for every column. */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <VenueBadge venue={cost.venue} />
         <span className="font-medium text-fg">{VENUE_FULL[cost.venue]}</span>
         {isCheapest && <Badge variant="selected">Cheapest</Badge>}
@@ -90,6 +113,10 @@ function VenueName({ cost, note, isCheapest, unreliable, now }: VenueNameProps) 
           </Tooltip>
         )}
       </div>
+      {/* Which market on that venue the row prices (it was a fold at the
+          bottom of the page before the M5 extension). */}
+      {quote !== null && <p className="line-clamp-1 max-w-[44ch] text-sm text-fg-2" title={quote.title}>{quote.title}</p>}
+      {gap !== null && <CloseGapNote gap={gap} variant="line" />}
       {unreliable && (
         <p className="flex items-center gap-1 text-sm text-warn-text">
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
@@ -110,18 +137,45 @@ function VenueName({ cost, note, isCheapest, unreliable, now }: VenueNameProps) 
   )
 }
 
-function VenueRow({ cost, size, note, url, isCheapest, unreliable, now }: VenueRowProps) {
+// Review (automatic links only) and Remove, behind one quiet button so
+// the row's weight stays on its price and Open action.
+function LinkMenu({ entry, onReview, onRemove }: LinkActions & { entry: ElsewhereEntry }) {
+  const name = VENUE_FULL[entry.link.venue]
+  // Focus comes back here after the dialog or sheet: the menu item that
+  // opened it is gone by then.
+  const trigger = useRef<HTMLButtonElement>(null)
+  const from = (event: Event) => trigger.current ?? (event.currentTarget as HTMLElement)
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button ref={trigger} variant="ghost" size="icon-sm" aria-label={`More for the ${name} link`}>
+          <Ellipsis aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {entry.link.source === 'auto' && (
+          <DropdownMenuItem onSelect={(event) => onReview(entry, from(event))}>Review link…</DropdownMenuItem>
+        )}
+        <DropdownMenuItem onSelect={(event) => onRemove(entry, from(event))}>Remove link…</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function VenueRow({ cost, size, note, entry, market, url, isCheapest, unreliable, now, onReview, onRemove }: VenueRowProps) {
+  const menu = entry !== undefined ? <LinkMenu entry={entry} onReview={onReview} onRemove={onRemove} /> : null
   if (cost.error !== null) {
     return (
       <TableRow>
         <TableCell>
-          <VenueName cost={cost} note={note} isCheapest={false} unreliable={unreliable} now={now} />
+          <VenueName cost={cost} note={note} entry={entry} market={market} isCheapest={false} unreliable={unreliable} now={now} />
         </TableCell>
         {/* A venue that does not price this side is muted; a request
             that failed reads as an error. */}
-        <TableCell colSpan={COLUMNS - 1} className={cn('text-sm', isUnavailableRow(cost) ? 'text-fg-3' : 'text-down-text')}>
+        <TableCell colSpan={COLUMNS - 2} className={cn('text-sm', isUnavailableRow(cost) ? 'text-fg-3' : 'text-down-text')}>
           {cost.error}
         </TableCell>
+        <TableCell className="text-right">{menu}</TableCell>
       </TableRow>
     )
   }
@@ -146,10 +200,14 @@ function VenueRow({ cost, size, note, url, isCheapest, unreliable, now }: VenueR
       )}
     >
       <TableCell className="py-2">
-        <VenueName cost={cost} note={note} isCheapest={isCheapest} unreliable={unreliable} now={now} />
+        <VenueName cost={cost} note={note} entry={entry} market={market} isCheapest={isCheapest} unreliable={unreliable} now={now} />
       </TableCell>
+      {/* The link's status and what can be done with it, side by side. */}
       <TableCell>
-        <LinkTypeBadge matchLevel={cost.matchLevel} note={note} />
+        <div className="flex items-center gap-1">
+          <LinkTypeBadge matchLevel={cost.matchLevel} note={note} source={entry?.link.source} />
+          {menu}
+        </div>
       </TableCell>
       <TableCell numeric>{cents(cost.bestAsk)}</TableCell>
       <TableCell numeric>{cents(cost.averagePrice)}</TableCell>
@@ -179,6 +237,7 @@ function VenueRow({ cost, size, note, url, isCheapest, unreliable, now }: VenueR
         {cost.unfilled > 0 ? `${contracts(cost.filled)} of ${contracts(size)}` : contracts(cost.filled)}
       </TableCell>
       <TableCell className="text-right">
+        <div className="flex items-center justify-end gap-1">
         {cost.venue === 'hyperliquid' ? (
           // Moves focus into the ticket (E-F28). Primary only when
           // Hyperliquid is the cheapest fill: on a dearer row (or a book
@@ -197,6 +256,34 @@ function VenueRow({ cost, size, note, url, isCheapest, unreliable, now }: VenueR
           // Linked, but the backend sent no page for it.
           <span className="text-sm whitespace-nowrap text-fg-4">No link</span>
         )}
+        </div>
+      </TableCell>
+    </TableRow>
+  )
+}
+
+// A venue with no link to this outcome (M5 extension, decision 4a): said
+// in its row, with the tool to find one on that venue.
+function UnlinkedRow({ venue, onFind }: { venue: Venue; onFind: (venue: Venue) => void }) {
+  const name = VENUE_FULL[venue]
+  // The note sits under the name and the way to link in the Match column,
+  // so both stay in view when a phone scrolls the table sideways.
+  return (
+    <TableRow>
+      <TableCell className="py-2">
+        <div className="flex items-center gap-2">
+          <VenueBadge venue={venue} />
+          <span className="font-medium text-fg-2">{name}</span>
+        </div>
+        <p className="max-w-[44ch] text-sm text-fg-3">Not linked: no {name} market is compared for this outcome.</p>
+      </TableCell>
+      {/* Spans the rest of the row, so the button doesn't widen the
+          Match column for every other row. */}
+      <TableCell colSpan={COLUMNS - 1}>
+        <Button variant="secondary" size="sm" onClick={() => onFind(venue)}>
+          <Search aria-hidden="true" />
+          Find on {name}
+        </Button>
       </TableCell>
     </TableRow>
   )
@@ -206,7 +293,15 @@ function VenueRow({ cost, size, note, url, isCheapest, unreliable, now }: VenueR
 // venue and its break-even in Title-size mono (Signal Blue when it is the
 // table's cheapest row), then one sentence on why. Unboxed, on a hairline
 // above the table, so it reads as the panel's lead rather than a note.
-function VerdictHero({ verdict, onLinkVenue }: { verdict: Verdict; onLinkVenue: () => void }) {
+interface VerdictHeroProps {
+  verdict: Verdict
+  // The lead venue's link was matched automatically (M5 extension, 1a):
+  // the answer says so, with the way to review it.
+  autoLead: ElsewhereEntry | null
+  onReview: (entry: ElsewhereEntry, trigger: HTMLElement) => void
+}
+
+function VerdictHero({ verdict, autoLead, onReview }: VerdictHeroProps) {
   const { lead } = verdict
   return (
     <div className="flex flex-col gap-2 border-b border-line px-4 py-4">
@@ -237,13 +332,15 @@ function VerdictHero({ verdict, onLinkVenue }: { verdict: Verdict; onLinkVenue: 
           </p>
         )}
       </div>
-      {/* Nothing to compare yet: open the linking tools right here (M5)
-          instead of sending the trader to the fold at the bottom. */}
-      {verdict.invite === true && (
-        <Button variant="secondary" size="sm" className="self-start" onClick={onLinkVenue}>
-          <LinkIcon aria-hidden="true" />
-          Link a venue
-        </Button>
+      {autoLead !== null && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-2">
+          <span>
+            {VENUE_FULL[autoLead.link.venue]}'s market was matched automatically. No one has compared its rules with this market's yet.
+          </span>
+          <Button variant="ghost" size="sm" onClick={(event) => onReview(autoLead, event.currentTarget)}>
+            Review the link
+          </Button>
+        </p>
       )}
     </div>
   )
@@ -261,8 +358,18 @@ interface VenueComparisonProps {
   side: 0 | 1
   // Each linked market's page on its venue (M5, decision 3b).
   urls: Map<ExecutionVenue, string>
-  // Opens the linking tools (M5).
-  onLinkVenue: () => void
+  // This outcome's links by venue (M5 extension, decision 4a), and
+  // whether that list can be trusted yet.
+  entries: Map<Venue, ElsewhereEntry>
+  linksLoading: boolean
+  linksError: string | null
+  onRetryLinks: () => void
+  // "Find on …" for a venue with no link, and a link's Review and Remove.
+  onFindVenue: (venue: Venue) => void
+  onReview: (entry: ElsewhereEntry, trigger: HTMLElement) => void
+  onRemove: (entry: ElsewhereEntry, trigger: HTMLElement) => void
+  // The status line of the last removal, kept in the panel it happened in.
+  removalStatus: ReactNode
 }
 
 const HEADS: { label: string; numeric: boolean }[] = [
@@ -281,7 +388,24 @@ const HEADS: { label: string; numeric: boolean }[] = [
 // "Compare venues" (redesign of 22.4's "Cost to buy"): what buying the
 // chosen size costs on Hyperliquid and every confirmed link, all fees
 // included, with the cheapest complete fill outlined.
-function VenueComparison({ market, sizeText, onSizeText, size, execution, notes, side, urls, onLinkVenue }: VenueComparisonProps) {
+function VenueComparison({
+  market,
+  sizeText,
+  onSizeText,
+  size,
+  execution,
+  notes,
+  side,
+  urls,
+  entries,
+  linksLoading,
+  linksError,
+  onRetryLinks,
+  onFindVenue,
+  onReview,
+  onRemove,
+  removalStatus,
+}: VenueComparisonProps) {
   const sideLabel = market.sides[side]?.label ?? (side === 0 ? 'Yes' : 'No')
   const hlUnreliable = isPriceUnreliable(market)
   const now = useNow(15_000)
@@ -317,14 +441,28 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
     const cheapest = cheapestCost(comparableRows(estimate.venues, hlUnreliable))
     verdict = venueVerdict(estimate.venues, estimate.size, sideLabel, hlUnreliable)
     const hasLead = verdict.lead !== null
+    const leadVenue = verdict.lead?.venue
+    const leadEntry = leadVenue !== undefined && leadVenue !== 'hyperliquid' ? entries.get(leadVenue) : undefined
+    const autoLead = leadEntry?.link.source === 'auto' ? leadEntry : null
+    const priced = new Set(estimate.venues.map((cost) => cost.venue))
+    // Venues with no link at all; while the links load (or failed) the
+    // rows can't say "not linked", so none are added.
+    const unlinked = linksLoading || linksError !== null ? [] : LINKABLE.filter((venue) => !entries.has(venue) && !priced.has(venue))
     body = (
       <div className={cn('transition-opacity duration-100', execution.isPlaceholderData && 'opacity-80')}>
-        <VerdictHero verdict={verdict} onLinkVenue={onLinkVenue} />
-        <Table>
+        <VerdictHero verdict={verdict} autoLead={autoLead} onReview={onReview} />
+        {/* Too narrow for every column (a narrow window, a phone), the
+            table scrolls sideways instead of the panel clipping its
+            actions. Cells sit 12px apart rather than 16px, so the eleven
+            columns fit a 1280px window. */}
+        <div className="overflow-x-auto">
+        <Table className="min-w-[820px] [&_td]:px-1.5 [&_th]:px-1.5">
           <TableHeader>
             <TableRow>
               {HEADS.map((head) => (
-                <TableHead key={head.label} numeric={head.numeric}>
+                // Two-word heads may wrap ("Fee if / wins"), so the
+                // numbers set the column widths, not their labels.
+                <TableHead key={head.label} numeric={head.numeric} className="whitespace-normal leading-4">
                   {/* With no verdict lead, the formula's "?" sits on the
                       column it explains. */}
                   {head.label === 'Break-even' && !hasLead ? (
@@ -349,14 +487,22 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
                 cost={cost}
                 size={estimate.size}
                 note={notes.get(cost.venue) ?? ''}
+                entry={cost.venue === 'hyperliquid' ? undefined : entries.get(cost.venue)}
+                market={market}
+                onReview={onReview}
+                onRemove={onRemove}
                 url={urls.get(cost.venue)}
                 isCheapest={cheapest !== null && cost.venue === cheapest.venue}
                 unreliable={hlUnreliable && cost.venue === 'hyperliquid'}
                 now={now}
               />
             ))}
+            {unlinked.map((venue) => (
+              <UnlinkedRow key={venue} venue={venue} onFind={onFindVenue} />
+            ))}
           </TableBody>
         </Table>
+        </div>
       </div>
     )
   }
@@ -366,6 +512,7 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
     execution.data?.assumptions.join(' ') ?? `Buying the ${sideLabel} side by crossing each book now, at base fee rates.`,
     settlesAt !== null ? `Capital is held until settlement: ${formatTime(settlesAt)?.utc}.` : '',
     'Polymarket and Kalshi orders are placed on their own sites for now.',
+    'Auto-matched links were paired on teams and kickoff by Cross; no one has compared their rules yet.',
   ]
     .filter((part) => part !== '')
     .join(' ')
@@ -375,9 +522,9 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
     <Panel aria-labelledby="compare-heading" className="overflow-clip">
       <PanelHeader className="flex-wrap">
         <div className="min-w-0">
-          <PanelTitle id="compare-heading">Compare venues</PanelTitle>
+          <PanelTitle id="compare-heading">Venues</PanelTitle>
           <p className="flex items-center gap-1 text-sm text-fg-3">
-            What buying {sideLabel} costs at current books, every fee included
+            What buying {sideLabel} costs on each venue at current books, every fee included
             {/* The estimate's assumptions (owner's call after M4: they were
                 a footnote under the panel). */}
             <HelpTip label="What these estimates assume" side="bottom">
@@ -411,6 +558,17 @@ function VenueComparison({ market, sizeText, onSizeText, size, execution, notes,
         </div>
       </PanelHeader>
 
+      {linksError !== null && (
+        <div className="border-b border-line p-4">
+          <Callout variant="error" role="alert">
+            <p>Could not load this outcome's venue links, so the rows can't say which venues are linked: {linksError}</p>
+            <Button variant="secondary" size="sm" className="mt-2" onClick={onRetryLinks}>
+              Try again
+            </Button>
+          </Callout>
+        </div>
+      )}
+      <div className="px-4 pt-3 has-[>p:empty]:hidden">{removalStatus}</div>
       {body}
     </Panel>
   )

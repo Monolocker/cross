@@ -1,0 +1,156 @@
+{
+ "events": [
+  {
+   "event_ticker": "KXNFLGAME-26DEC10MINNE",
+   "title": "Minnesota vs New England",
+   "markets": [
+    {
+     "ticker": "KXNFLGAME-26DEC10MINNE-NE",
+     "event_ticker": "KXNFLGAME-26DEC10MINNE",
+     "title": "New England wins",
+     "yes_sub_title": "New England",
+     "status": "active",
+     "occurrence_datetime": "2026-12-11T04:15:00Z",
+     "expected_expiration_time": "2026-12-11T04:15:00Z",
+     "close_time": "2026-12-13T01:15:00Z",
+     "yes_bid_dollars": "0.3100",
+     "yes_ask_dollars": "0.3200",
+     "yes_bid_size_fp": "180963.30",
+     "yes_ask_size_fp": "992721.25",
+     "last_price_dollars": "0.3200",
+     "rules_primary": "If New England wins the Minnesota vs New England Pro Football game originally scheduled for Dec 10, 2026, then the market resolves to Yes."
+    },
+    {
+     "ticker": "KXNFLGAME-26DEC10MINNE-MIN",
+     "event_ticker": "KXNFLGAME-26DEC10MINNE",
+     "title": "Minnesota wins",
+     "yes_sub_title": "Minnesota",
+     "status": "active",
+     "occurrence_datetime": "2026-12-11T04:15:00Z",
+     "expected_expiration_time": "2026-12-11T04:15:00Z",
+     "close_time": "2026-12-13T01:15:00Z",
+     "yes_bid_dollars": "0.6800",
+     "yes_ask_dollars": "0.6900",
+     "yes_bid_size_fp": "19627.53",
+     "yes_ask_size_fp": "2273231.46",
+     "last_price_dollars": "0.6900",
+     "rules_primary": "If Minnesota wins the Minnesota vs New England Pro Football game originally scheduled for Dec 10, 2026, then the market resolves to Yes."
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXNFLGAME-26DEC13LACLV",
+   "title": "Los Angeles C vs Las Vegas",
+   "markets": [
+    {
+     "ticker": "KXNFLGAME-26DEC13LACLV-LV",
+     "event_ticker": "KXNFLGAME-26DEC13LACLV",
+     "title": "Las Vegas wins",
+     "yes_sub_title": "Las Vegas",
+     "status": "active",
+     "occurrence_datetime": "2026-12-14T00:05:00Z",
+     "expected_expiration_time": "2026-12-14T00:05:00Z",
+     "close_time": "2026-12-15T21:05:00Z",
+     "yes_bid_dollars": "0.5900",
+     "yes_ask_dollars": "0.6000",
+     "yes_bid_size_fp": "347.66",
+     "yes_ask_size_fp": "233927.03",
+     "last_price_dollars": "0.6000",
+     "rules_primary": "If Las Vegas wins the Los Angeles C vs Las Vegas Pro Football game originally scheduled for Dec 13, 2026, then the market resolves to Yes."
+    },
+    {
+     "ticker": "KXNFLGAME-26DEC13LACLV-LAC",
+     "event_ticker": "KXNFLGAME-26DEC13LACLV",
+     "title": "Los Angeles C wins",
+     "yes_sub_title": "Los Angeles C",
+     "status": "active",
+     "occurrence_datetime": "2026-12-14T00:05:00Z",
+     "expected_expiration_time": "2026-12-14T00:05:00Z",
+     "close_time": "2026-12-15T21:05:00Z",
+     "yes_bid_dollars": "0.4100",
+     "yes_ask_dollars": "0.4200",
+     "yes_bid_size_fp": "9.91",
+     "yes_ask_size_fp": "79626.44",
+     "last_price_dollars": "0.4100",
+     "rules_primary": "If Los Angeles C wins the Los Angeles C vs Las Vegas Pro Football game originally scheduled for Dec 13, 2026, then the market resolves to Yes."
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXNFLGAME-26DEC13LARSF",
+   "title": "Los Angeles R vs San Francisco",
+   "markets": [
+    {
+     "ticker": "KXNFLGAME-26DEC13LARSF-SF",
+     "event_ticker": "KXNFLGAME-26DEC13LARSF",
+     "title": "San Francisco wins",
+     "yes_sub_title": "San Francisco",
+     "status": "active",
+     "occurrence_datetime": "2026-12-14T00:25:00Z",
+     "expected_expiration_time": "2026-12-14T00:25:00Z",
+     "close_time": "2026-12-15T21:25:00Z",
+     "yes_bid_dollars": "0.7000",
+     "yes_ask_dollars": "0.7100",
+     "yes_bid_size_fp": "339596.36",
+     "yes_ask_size_fp": "25530.61",
+     "last_price_dollars": "0.7100",
+     "rules_primary": "If San Francisco wins the Los Angeles R vs San Francisco Pro Football game originally scheduled for Dec 13, 2026, then the market resolves to Yes."
+    },
+    {
+     "ticker": "KXNFLGAME-26DEC13LARSF-LAR",
+     "event_ticker": "KXNFLGAME-26DEC13LARSF",
+     "title": "Los Angeles R wins",
+     "yes_sub_title": "Los Angeles R",
+     "status": "active",
+     "occurrence_datetime": "2026-12-14T00:25:00Z",
+     "expected_expiration_time": "2026-12-14T00:25:00Z",
+     "close_time": "2026-12-15T21:25:00Z",
+     "yes_bid_dollars": "0.3000",
+     "yes_ask_dollars": "0.3100",
+     "yes_bid_size_fp": "18461.89",
+     "yes_ask_size_fp": "741367.44",
+     "last_price_dollars": "0.3100",
+     "rules_primary": "If Los Angeles R wins the Los Angeles R vs San Francisco Pro Football game originally scheduled for Dec 13, 2026, then the market resolves to Yes."
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXNFLGAME-26DEC17SFLAC",
+   "title": "San Francisco vs Los Angeles C",
+   "markets": [
+    {
+     "ticker": "KXNFLGAME-26DEC17SFLAC-LAC",
+     "event_ticker": "KXNFLGAME-26DEC17SFLAC",
+     "title": "Los Angeles C wins",
+     "yes_sub_title": "Los Angeles C",
+     "status": "active",
+     "occurrence_datetime": "2026-12-18T04:15:00Z",
+     "expected_expiration_time": "2026-12-18T04:15:00Z",
+     "close_time": "2026-12-20T01:15:00Z",
+     "yes_bid_dollars": "0.1000",
+     "yes_ask_dollars": "0.1200",
+     "yes_bid_size_fp": "180.00",
+     "yes_ask_size_fp": "2108.76",
+     "last_price_dollars": "0.1200",
+     "rules_primary": "If Los Angeles C wins the San Francisco vs Los Angeles C Pro Football game originally scheduled for Dec 17, 2026, then the market resolves to Yes."
+    },
+    {
+     "ticker": "KXNFLGAME-26DEC17SFLAC-SF",
+     "event_ticker": "KXNFLGAME-26DEC17SFLAC",
+     "title": "San Francisco wins",
+     "yes_sub_title": "San Francisco",
+     "status": "active",
+     "occurrence_datetime": "2026-12-18T04:15:00Z",
+     "expected_expiration_time": "2026-12-18T04:15:00Z",
+     "close_time": "2026-12-20T01:15:00Z",
+     "yes_bid_dollars": "0.8800",
+     "yes_ask_dollars": "0.9000",
+     "yes_bid_size_fp": "1319.00",
+     "yes_ask_size_fp": "160.80",
+     "last_price_dollars": "0.9000",
+     "rules_primary": "If San Francisco wins the San Francisco vs Los Angeles C Pro Football game originally scheduled for Dec 17, 2026, then the market resolves to Yes."
+    }
+   ]
+  }
+ ]
+}

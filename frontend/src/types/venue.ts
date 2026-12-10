@@ -6,6 +6,11 @@ export type Venue = 'polymarket' | 'kalshi'
 // normal case, different at the edges, explained by the link's note.
 export type MatchLevel = 'identical' | 'comparable'
 
+// Who made a link (M5 extension, decision 1a). "auto" links come from
+// the backend's auto-linker: always comparable, with a generated note,
+// until a person reviews them. Absent from older backends = "person".
+export type LinkSource = 'person' | 'auto'
+
 export interface VenueQuote {
   venue: Venue
   externalId: string
@@ -22,6 +27,9 @@ export interface VenueQuote {
   // The market's page on the venue's site (M5); absent from older
   // backends, null when the venue's response lacks what it needs.
   url?: string | null
+  // Dollar volume over 24 hours where the venue gives one (Polymarket);
+  // null for Kalshi, whose volume is in contracts (M5 extension).
+  volume24h?: number | null
 }
 
 export interface VenueLink {
@@ -32,6 +40,21 @@ export interface VenueLink {
   matchLevel: MatchLevel
   note: string
   createdAt: string
+  source?: LinkSource
+}
+
+// Body of PATCH /links/{id}: a person reviewed the link (M5 extension).
+export interface LinkReview {
+  matchLevel: MatchLevel
+  note: string
+}
+
+// A participant only Polymarket and/or Kalshi list, read from the venue
+// events behind a question's links (M5 extension, decision 5a). It can't
+// be traded in Cross. One quote per venue, Polymarket first.
+export interface VenueOutcome {
+  label: string
+  quotes: VenueQuote[]
 }
 
 export interface ElsewhereEntry {

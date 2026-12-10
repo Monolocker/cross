@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { cn } from '@/lib/utils'
-import { useCreateLinks } from '../api/queries'
+import { useCreateLinks, useReviewLink } from '../api/queries'
 import { VENUE_NAMES } from '../features/markets/venues'
 import type { MatchLevel, Venue } from '../types/venue'
 
@@ -17,6 +17,9 @@ interface LinkConfirmFormProps {
   // Why "Identical" can't be chosen here (critique F2: the markets close
   // far apart), or null when it can.
   identicalUnavailable?: string | null
+  // Reviewing an existing (automatic) link instead of creating one (M5
+  // extension, decision 1a): the same judgement, saved with PATCH.
+  reviewLinkId?: number
 }
 
 const LEVELS: { value: MatchLevel; label: string; detail: string }[] = [
@@ -29,11 +32,15 @@ const LEVELS: { value: MatchLevel; label: string; detail: string }[] = [
 // confirm. Both flows enforce decision 2 (22.2) identically. On the
 // design system in M5: the missing note is said, not just a disabled
 // button, and the button names the exact write.
-function LinkConfirmForm({ venue, links, onSaved, identicalUnavailable = null }: LinkConfirmFormProps) {
+function LinkConfirmForm({ venue, links, onSaved, identicalUnavailable = null, reviewLinkId }: LinkConfirmFormProps) {
   const [level, setLevel] = useState<MatchLevel>('comparable')
   const [note, setNote] = useState('')
   const [tried, setTried] = useState(false)
-  const create = useCreateLinks()
+  const createLinks = useCreateLinks()
+  const review = useReviewLink()
+  const reviewing = reviewLinkId !== undefined
+  // One shape for both writes: pending, error, success.
+  const create = reviewing ? review : createLinks
   const name = VENUE_NAMES[venue]
   // What would be sent: never Identical while it's blocked.
   const effective: MatchLevel = identicalUnavailable !== null ? 'comparable' : level
@@ -49,13 +56,22 @@ function LinkConfirmForm({ venue, links, onSaved, identicalUnavailable = null }:
     if (create.isSuccess) doneRef.current?.focus()
   }, [create.isSuccess])
 
-  if (create.isSuccess) {
-    const saved = create.data.length
+  if (reviewing && review.isSuccess) {
+    return (
+      <div ref={doneRef} tabIndex={-1} className="rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <Callout variant="info" role="status" title={`Reviewed: the ${name} link is ${effective === 'identical' ? 'Identical' : 'Comparable'}`}>
+          It no longer shows as auto-matched. Remove it from its row in Venues if it turns out wrong.
+        </Callout>
+      </div>
+    )
+  }
+  if (!reviewing && createLinks.isSuccess) {
+    const saved = createLinks.data.length
     return (
       <div ref={doneRef} tabIndex={-1} className="rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary">
         <Callout variant="info" role="status" title={`Linked ${saved} ${saved === 1 ? 'outcome' : 'outcomes'} on ${name}`}>
-          Compare venues now includes {name} for {saved === 1 ? 'this outcome' : 'these outcomes'}. Remove the link under Venue links
-          if it turns out wrong.
+          Venues now compares {name} for {saved === 1 ? 'this outcome' : 'these outcomes'}. Remove the link from its row in Venues if it
+          turns out wrong.
         </Callout>
       </div>
     )
@@ -71,7 +87,11 @@ function LinkConfirmForm({ venue, links, onSaved, identicalUnavailable = null }:
     }
     // A blocked Identical can't be sent even if it was picked before the
     // block applied.
-    create.mutate({ venue, matchLevel: effective, note: note.trim(), links }, { onSuccess: () => onSaved?.() })
+    if (reviewLinkId !== undefined) {
+      review.mutate({ linkId: reviewLinkId, review: { matchLevel: effective, note: note.trim() } }, { onSuccess: () => onSaved?.() })
+    } else {
+      createLinks.mutate({ venue, matchLevel: effective, note: note.trim(), links }, { onSuccess: () => onSaved?.() })
+    }
   }
 
   return (
@@ -150,9 +170,11 @@ function LinkConfirmForm({ venue, links, onSaved, identicalUnavailable = null }:
 
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="primary" disabled={create.isPending} onClick={confirm} aria-describedby={needsNote ? hintId : undefined}>
-          {create.isPending ? 'Saving…' : `Confirm ${count} on ${name}`}
+          {create.isPending ? 'Saving…' : reviewing ? `Save review of the ${name} link` : `Confirm ${count} on ${name}`}
         </Button>
-        <span className="text-sm text-fg-3">Saved to your links: Compare venues starts ranking {name}.</span>
+        <span className="text-sm text-fg-3">
+          {reviewing ? 'Saved to your links: the link becomes yours, at this level.' : `Saved to your links: Venues starts comparing ${name}.`}
+        </span>
       </div>
     </div>
   )

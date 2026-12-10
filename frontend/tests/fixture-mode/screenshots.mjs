@@ -90,6 +90,27 @@ async function noSideUnavailable() {
 // The markets list with the three-venue outcome moved under the La Liga
 // match question (769), so "Find on other venues" opens on a market the
 // suggestion finder covers, against the captured 769 suggestions.
+// The captured 1488 links with the Kalshi one marked automatic (M5
+// extension), for event-venues-auto and event-link-review. Quotes and
+// prices stay as captured; only the source and its generated note change.
+async function withAutoLink() {
+  const body = JSON.parse(await readFile(join(FIXTURES, manifest.routes[`/markets/${m.multiOutcome}/elsewhere`].file), 'utf8'))
+  return body.map((entry) =>
+    entry.link.venue === 'kalshi'
+      ? { ...entry, link: { ...entry.link, source: 'auto', note: 'Matched automatically on teams and kickoff. Rules not reviewed.' } }
+      : entry,
+  )
+}
+
+// The captured 1488 Yes estimate priced on Hyperliquid alone, for shots
+// that route its links away: the backend prices only linked venues.
+async function hyperliquidOnlyEstimate() {
+  const file = manifest.routes[`/markets/${m.multiOutcome}/execution?size=500`].file
+  const body = JSON.parse(await readFile(join(FIXTURES, file), 'utf8'))
+  body.venues = body.venues.filter((venue) => venue.venue === 'hyperliquid')
+  return body
+}
+
 async function asFootballMatch() {
   const body = JSON.parse(await readFile(join(FIXTURES, manifest.routes['/markets'].file), 'utf8'))
   const list = Array.isArray(body) ? body : body.markets
@@ -376,23 +397,60 @@ const SHOTS = [
     keepScroll: true,
     action: `await page.getByRole('button', { name: 'How break-even is worked out' }).focus(); await page.waitForTimeout(500);`,
   },
-  // M5: venue links and the linking tools. Writes are refused in
-  // fixture mode, so confirming shows the refusal.
+  // M5 and its extension: venue links as rows in Venues, the linking
+  // tools in a sheet. Writes are refused in fixture mode, so confirming
+  // shows the refusal.
   {
     name: 'event-venue-links',
+    keepScroll: true,
     query: `?market=${m.multiOutcome}`,
-    action: `await page.getByRole('button', { name: /^Venue links/ }).click(); await page.waitForTimeout(300);`,
+    viewportOnly: true,
+    action: `await page.locator('#compare-heading').scrollIntoViewIfNeeded(); await page.evaluate(() => document.getElementById('compare-heading')?.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);`,
   },
   {
     name: 'event-venue-links-empty',
+    keepScroll: true,
     query: `?market=${m.tightSports}`,
-    action: `await page.getByRole('button', { name: /^Venue links/ }).click(); await page.waitForTimeout(300);`,
+    viewportOnly: true,
+    action: `await page.locator('#compare-heading').scrollIntoViewIfNeeded(); await page.evaluate(() => document.getElementById('compare-heading')?.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);`,
+  },
+  {
+    // An automatic link (M5 extension, decision 1a). Fixture-only: the
+    // captured Kalshi link on 1488, its source set to "auto". The quote
+    // and prices are the captured ones.
+    name: 'event-venues-auto',
+    keepScroll: true,
+    query: `?market=${m.multiOutcome}`,
+    viewportOnly: true,
+    before: `await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await withAutoLink()))} }));`,
+    action: `await page.locator('#compare-heading').scrollIntoViewIfNeeded(); await page.evaluate(() => document.getElementById('compare-heading')?.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);`,
+  },
+  {
+    name: 'event-link-review',
+    query: `?market=${m.multiOutcome}`,
+    viewportOnly: true,
+    before: `await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await withAutoLink()))} }));`,
+    action: `await page.getByRole('button', { name: 'More for the Kalshi link' }).click(); await page.getByRole('menuitem', { name: 'Review link…' }).click(); await page.getByRole('dialog').waitFor(); await page.waitForTimeout(400);`,
   },
   {
     name: 'event-link-remove',
     query: `?market=${m.multiOutcome}`,
     viewportOnly: true,
-    action: `await page.getByRole('button', { name: /^Venue links/ }).click(); await page.waitForTimeout(300); await page.getByRole('button', { name: /^Remove the .* link$/ }).first().click(); await page.waitForTimeout(400);`,
+    action: `await page.getByRole('button', { name: /^More for the .* link$/ }).first().click(); await page.getByRole('menuitem', { name: 'Remove link…' }).click(); await page.getByRole('alertdialog').waitFor(); await page.waitForTimeout(400);`,
+  },
+  {
+    name: 'event-venue-only',
+    keepScroll: true,
+    query: `?market=${m.multiOutcome}`,
+    viewportOnly: true,
+    action: `await page.evaluate(() => document.getElementById('venue-only-heading')?.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);`,
+  },
+  {
+    name: 'event-venue-only-open',
+    keepScroll: true,
+    query: `?market=${m.multiOutcome}`,
+    viewportOnly: true,
+    action: `await page.getByRole('list', { name: /only on other venues/ }).getByRole('button', { name: /San Francisco 49ers/ }).first().click(); await page.evaluate(() => document.getElementById('venue-only-heading')?.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);`,
   },
   {
     name: 'event-link-suggestions',
@@ -400,26 +458,26 @@ const SHOTS = [
     viewportOnly: true,
     // No links yet on this outcome, so each venue's match offers the
     // confirm form instead of "Already linked".
-    before: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await asFootballMatch()))} })); await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }));`,
-    action: `await page.getByRole('button', { name: /^Venue links/ }).click(); await page.waitForTimeout(300); await page.getByRole('button', { name: 'Find on other venues' }).click(); await page.getByRole('table').first().waitFor(); await page.waitForTimeout(400);`,
+    before: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await asFootballMatch()))} })); await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' })); await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === null, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await hyperliquidOnlyEstimate()))} }));`,
+    action: `await page.getByRole('button', { name: 'Find on Polymarket' }).click(); await page.waitForTimeout(300); await page.getByRole('table').last().waitFor(); await page.waitForTimeout(400);`,
   },
   {
     name: 'event-link-lookup',
     query: `?market=${m.tightSports}`,
     viewportOnly: true,
-    action: `await page.getByRole('button', { name: 'Link a venue' }).click(); await page.waitForTimeout(300); await page.getByLabel('Polymarket market').fill('Atlanta Falcons Detroit Lions'); await page.getByRole('button', { name: 'Look up' }).click(); const pick = page.getByRole('radio', { name: /Atlanta Falcons win/ }); await pick.waitFor(); await pick.check(); await page.waitForTimeout(300);`,
+    action: `await page.getByRole('button', { name: 'Find on Polymarket' }).click(); await page.waitForTimeout(300); await page.getByLabel('Polymarket market').fill('Atlanta Falcons Detroit Lions'); await page.getByRole('button', { name: 'Look up' }).click(); const pick = page.getByRole('radio', { name: /Atlanta Falcons win/ }); await pick.waitFor(); await pick.check(); await page.waitForTimeout(300);`,
   },
   {
     name: 'event-link-note-missing',
     query: `?market=${m.tightSports}`,
     viewportOnly: true,
-    action: `await page.getByRole('button', { name: 'Link a venue' }).click(); await page.waitForTimeout(300); await page.getByLabel('Polymarket market').fill('Atlanta Falcons Detroit Lions'); await page.getByRole('button', { name: 'Look up' }).click(); const pick = page.getByRole('radio', { name: /Atlanta Falcons win/ }); await pick.waitFor(); await pick.check(); await page.waitForTimeout(300); await page.getByRole('button', { name: /^Confirm 1 link/ }).click(); await page.waitForTimeout(300);`,
+    action: `await page.getByRole('button', { name: 'Find on Polymarket' }).click(); await page.waitForTimeout(300); await page.getByLabel('Polymarket market').fill('Atlanta Falcons Detroit Lions'); await page.getByRole('button', { name: 'Look up' }).click(); const pick = page.getByRole('radio', { name: /Atlanta Falcons win/ }); await pick.waitFor(); await pick.check(); await page.waitForTimeout(300); await page.getByRole('button', { name: /^Confirm 1 link/ }).click(); await page.waitForTimeout(300);`,
   },
   {
     name: 'event-link-refused',
     query: `?market=${m.tightSports}`,
     viewportOnly: true,
-    action: `await page.getByRole('button', { name: 'Link a venue' }).click(); await page.waitForTimeout(300); await page.getByLabel('Polymarket market').fill('Atlanta Falcons Detroit Lions'); await page.getByRole('button', { name: 'Look up' }).click(); const pick = page.getByRole('radio', { name: /Atlanta Falcons win/ }); await pick.waitFor(); await pick.check(); await page.waitForTimeout(300); await page.getByLabel(/^Note/).fill('Season market against one game: closes after this game resolves.'); await page.getByRole('button', { name: /^Confirm 1 link/ }).click(); await page.getByText('Nothing saved').waitFor(); await page.waitForTimeout(300);`,
+    action: `await page.getByRole('button', { name: 'Find on Polymarket' }).click(); await page.waitForTimeout(300); await page.getByLabel('Polymarket market').fill('Atlanta Falcons Detroit Lions'); await page.getByRole('button', { name: 'Look up' }).click(); const pick = page.getByRole('radio', { name: /Atlanta Falcons win/ }); await pick.waitFor(); await pick.check(); await page.waitForTimeout(300); await page.getByLabel(/^Note/).fill('Season market against one game: closes after this game resolves.'); await page.getByRole('button', { name: /^Confirm 1 link/ }).click(); await page.getByText('Nothing saved').waitFor(); await page.waitForTimeout(300);`,
   },
   { name: 'portfolio', query: '?view=portfolio' },
   // M4: the testnet ticket, with the read-only fixture wallet connected:

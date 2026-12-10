@@ -35,7 +35,8 @@ const PAGES = [
   { name: 'discover-category', query: '?category=sports' },
   { name: 'event-multi-outcome', query: `?market=${m.multiOutcome}` },
   { name: 'event-tight-price', query: `?market=${m.tightPrice}` },
-  // M5: the linking sheet, by keyboard. "Link a venue" opens it, focus
+  // M5: the linking sheet, by keyboard. "Find on Polymarket" (a Venues
+  // row, M5 extension) opens it, focus
   // moves inside, a lookup and a pick work from the keys; the Tab loop
   // then runs inside the sheet (stops outside it are a trap leak). Esc
   // closes it and focus returns to the button that opened it.
@@ -44,7 +45,7 @@ const PAGES = [
     query: `?market=${m.tightSports}`,
     action: `const keyboardBad = [];
       const inSheet = () => page.evaluate(() => document.activeElement?.closest('[role=dialog]') !== null && document.activeElement !== null);
-      await page.getByRole('button', { name: 'Link a venue' }).focus();
+      await page.getByRole('button', { name: 'Find on Polymarket' }).focus();
       await page.keyboard.press('Enter');
       await page.getByRole('dialog').waitFor();
       await page.waitForTimeout(300);
@@ -64,22 +65,26 @@ const PAGES = [
       await page.waitForTimeout(300);
       if (await page.getByRole('dialog').count() > 0) keyboardBad.push('Esc did not close the sheet');
       const back = await page.evaluate(() => document.activeElement?.textContent?.trim());
-      if (back !== 'Link a venue') keyboardBad.push('focus went to "' + back + '" after Esc, not back to Link a venue');`,
+      if (back !== 'Find on Polymarket') keyboardBad.push('focus went to "' + back + '" after Esc, not back to Find on Polymarket');`,
   },
-  // M5: the remove confirmation. Cancel (Esc) puts focus back on the
-  // Remove button that asked; nothing is removed (fixture mode refuses
-  // writes anyway, and this never presses the dialog's Remove link).
+  // M5: the remove confirmation, from a Venues row's menu (M5
+  // extension). Cancel (Esc) puts focus back on the menu button that
+  // asked; nothing is removed (fixture mode refuses writes anyway, and
+  // this never presses the dialog's Remove link).
   {
     name: 'event-remove-dialog',
     query: `?market=${m.multiOutcome}`,
     action: `const keyboardBad = [];
-      await page.getByRole('button', { name: /^Venue links/ }).click();
-      await page.waitForTimeout(300);
-      const asker = page.getByRole('button', { name: /^Remove the .* link$/ }).first();
+      const asker = page.getByRole('button', { name: /^More for the .* link$/ }).first();
       const askerName = await asker.getAttribute('aria-label');
       await asker.focus();
       await page.keyboard.press('Enter');
+      await page.getByRole('menu').waitFor();
+      const item = page.getByRole('menuitem', { name: 'Remove link…' });
+      await item.focus();
+      await page.keyboard.press('Enter');
       await page.getByRole('alertdialog').waitFor();
+      await page.waitForTimeout(200);
       const onCancel = await page.evaluate(() => document.activeElement?.textContent?.trim());
       if (onCancel !== 'Cancel') keyboardBad.push('the remove dialog opened with focus on "' + onCancel + '", not Cancel');
       await page.keyboard.press('Escape');

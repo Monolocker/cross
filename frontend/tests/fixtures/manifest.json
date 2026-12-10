@@ -861,6 +861,122 @@
     "/markets/1492/execution?size=500&side=1": {
       "status": 200,
       "file": "backend/markets_1492_execution__size-500_side-1.json"
+    },
+    "/questions/198/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/199/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/200/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_200_venue-outcomes.json"
+    },
+    "/questions/430/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/545/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/750/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/753/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/754/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/757/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/758/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/759/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/760/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/761/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/762/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/764/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/765/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/766/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/767/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/768/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/769/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/770/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/771/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/772/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/773/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/774/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/775/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/776/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/777/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
+    },
+    "/questions/778/venue-outcomes": {
+      "status": 200,
+      "file": "backend/questions_venue-outcomes_none.json"
     }
   },
   "hyperliquid": {
@@ -887,5 +1003,8 @@
       "xyz:SPCX": "hyperliquid/coins/xyz_SPCX.svg",
       "xyz:NVDA": "hyperliquid/coins/xyz_NVDA.svg"
     }
+  },
+  "notes": {
+    "venueOutcomes": "M5 extension: /questions/200/venue-outcomes is built by the real VenueOutcomeFinder from the captured question and links (2026-12-04) and the Kalshi KXSB-27 / Polymarket Super Bowl events recorded on 2026-12-09 (backend/tests/fixtures). Other questions have no usable link and answer []."
   }
 }

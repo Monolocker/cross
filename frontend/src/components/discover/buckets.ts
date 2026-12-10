@@ -13,9 +13,7 @@ export const BUCKET_SIZE = 6
 export type BucketCategory = Exclude<CategoryFilter, 'all'>
 
 export interface Bucket {
-  // null: entries in none of the four categories. They have no category
-  // page, so their bucket has no link.
-  category: BucketCategory | null
+  category: BucketCategory
   label: string
   // Every entry in the bucket, in input order; the page shows the first
   // BUCKET_SIZE.
@@ -34,17 +32,19 @@ function categoryOf(entry: ListEntry): BucketCategory | null {
   return CATEGORIES.find(({ category }) => inTab(lead, category))?.category ?? null
 }
 
-// Fixed order (Sports, Crypto, Econ, Tradfi, then Other), empty buckets
-// left out.
+// Fixed order (Sports, Crypto, Econ, Tradfi), empty buckets left out.
+// Entries in none of the four have no bucket: the owner removed the
+// "Other" section (2026-12-09). Search still finds them.
 export function bucketEntries(entries: ListEntry[]): Bucket[] {
-  const byCategory = new Map<BucketCategory | null, ListEntry[]>()
+  const byCategory = new Map<BucketCategory, ListEntry[]>()
   for (const entry of entries) {
     const category = categoryOf(entry)
+    if (category === null) continue
     const list = byCategory.get(category)
     if (list === undefined) byCategory.set(category, [entry])
     else list.push(entry)
   }
-  const buckets: Bucket[] = [...CATEGORIES, { category: null, label: 'Other' }].map(({ category, label }) => ({
+  const buckets: Bucket[] = CATEGORIES.map(({ category, label }) => ({
     category,
     label,
     entries: byCategory.get(category) ?? [],

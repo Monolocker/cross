@@ -15,24 +15,32 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import { usePriceHistories } from '../../api/queries'
+import { usePriceHistories, useVenueOutcomes } from '../../api/queries'
+import { useAllElsewhere } from '../../api/allElsewhere'
+import { VENUE_FULL } from '../../features/markets/crossVenue'
 import { toPoints } from '../../features/markets/chart'
 import { formatUsdVolume } from '../../features/markets/discoverView'
 import { formatProbability, isPriceUnreliable, pricesAreProbabilities, visibleChange } from '../../features/markets/pricing'
 import type { CandleRange } from '../../types/candle'
 import type { OutcomeMarket } from '../../types/market'
-import { formatPrice } from '../../utils/format'
+import type { Venue, VenueOutcome } from '../../types/venue'
+import { formatPrice, formatTime } from '../../utils/format'
 import LineChart, { type LineSeries } from '../charts/LineChart'
 import { MAX_SERIES, SERIES_COLORS } from '../charts/series'
 import { isSurfaceClick } from '../discover/panelClick'
 import { formatAsk } from '../market/askFormat'
 import ChangeValue from '../market/ChangeValue'
+import VenueBadge from '../market/VenueBadge'
+import VenueSiteLink from '../links/VenueSiteLink'
 import { EmbeddedOrderBook } from '../OrderBookPanel'
 import { CHART_RANGES, PriceHistoryBody } from '../PriceChart'
 import { FINEST_UNIT, type GroupingUnit } from '../bookGrouping'
 import { assignColors, defaultCharted, outcomeLabel, sideAsks, toggleCharted, withCurrent, type SideIndex } from './outcomes'
+import { cheapestQuote, linkedVenuesById, outcomeMid, outcomeVolume, venueSourcesText } from './venueOutcomes'
 
 const CHART_HEIGHT = 240
+// Venue-only participants shown before "Show all" (M5 extension, 5a).
+const VENUE_ONLY_SHOWN = 6
 
 // One column grid for the table's header and every row, so each heading
 // sits over what it names: the price right-aligned over the prices, the
@@ -48,6 +56,19 @@ function Swatch({ color }: { color: string | null }) {
     <span className="size-2 shrink-0 rounded-full border border-fg-4" aria-hidden="true" />
   ) : (
     <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
+  )
+}
+
+// Where an outcome trades (M5 extension, owner's reference: small venue
+// marks under the name). Hyperliquid first when it lists the outcome,
+// then each venue it's linked to or listed on.
+function VenueMarks({ venues }: { venues: ('hyperliquid' | Venue)[] }) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      {venues.map((venue) => (
+        <VenueBadge key={venue} venue={venue} className="px-1 py-0 text-xs" />
+      ))}
+    </span>
   )
 }
 
@@ -224,11 +245,13 @@ interface OutcomeRowProps {
   onPick: (side: SideIndex) => void
   isSettled: boolean
   // This row was just picked with Yes or No: say what moved, since the
-  // header, ticket and Compare venues it changed may be out of view.
+  // header, ticket and Venues it changed may be out of view.
   picked: boolean
+  // The other venues this outcome is linked to (M5 extension).
+  linked: Venue[]
 }
 
-function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSettled, picked }: OutcomeRowProps) {
+function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSettled, picked, linked }: OutcomeRowProps) {
   const bodyId = useId()
   const [chartRange, setChartRange] = useState<CandleRange>('1w')
   const [bookUnit, setBookUnit] = useState<GroupingUnit>(FINEST_UNIT)
@@ -268,8 +291,11 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
           <Swatch color={color} />
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-fg">{outcomeLabel(outcome)}</span>
-            <span className="text-sm text-fg-3">
-              <span className="font-mono tabular-nums">{formatUsdVolume(outcome.volume24h)}</span> vol 24h
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-fg-3">
+              <VenueMarks venues={['hyperliquid', ...linked]} />
+              <span className="whitespace-nowrap">
+                <span className="font-mono tabular-nums">{formatUsdVolume(outcome.volume24h)}</span> vol 24h
+              </span>
             </span>
           </span>
         </button>
@@ -313,7 +339,7 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
       {picked && ticketSide !== null && (
         <p role="status" className="flex flex-wrap items-center gap-x-2 px-4 pb-2 pl-14 text-sm text-fg-2">
           <span>
-            Ticket and Compare venues now show {outcomeLabel(outcome)} · Buy{' '}
+            Ticket and Venues now show {outcomeLabel(outcome)} · Buy{' '}
             {outcome.sides[ticketSide]?.label ?? (ticketSide === 0 ? 'Yes' : 'No')}
           </span>
           <Button
@@ -322,7 +348,7 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
             className="h-auto px-0"
             onClick={() => document.getElementById('compare-heading')?.scrollIntoView({ block: 'start' })}
           >
-            Go to Compare venues <ArrowUp className="size-3.5" aria-hidden="true" />
+            Go to Venues <ArrowUp className="size-3.5" aria-hidden="true" />
           </Button>
         </p>
       )}
@@ -377,6 +403,126 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
   )
 }
 
+interface VenueOnlyRowProps {
+  outcome: VenueOutcome
+  open: boolean
+  onToggle: () => void
+  // Prices read as implied probabilities (a question), else as prices.
+  probabilities: boolean
+}
+
+// A participant only Polymarket and/or Kalshi list (M5 extension, 5a):
+// its venue marks, the venue mid, and in the Buy column the cheapest ask
+// with the way to its venue. Nothing here trades in Cross.
+function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowProps) {
+  const bodyId = useId()
+  const lead = cheapestQuote(outcome)
+  const mid = outcomeMid(outcome)
+  const volume = outcomeVolume(outcome)
+  const venues = outcome.quotes.map((quote) => quote.venue)
+  const value = mid === null ? '—' : probabilities ? formatProbability(mid.mid) : formatPrice(mid.mid)
+
+  function handleSurface(event: MouseEvent<HTMLDivElement>) {
+    if (isSurfaceClick(event)) onToggle()
+  }
+
+  return (
+    <li className={cn('border-b border-line-soft last:border-0', open && 'bg-bg-sunk/40')}>
+      <div className={cn(TABLE_GRID, 'cursor-pointer py-2 transition-colors duration-100 hover:bg-row-hover')} onClick={handleSurface}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={bodyId}
+          onClick={onToggle}
+          className="flex min-w-0 items-center gap-2 rounded-control text-left outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <ChevronRight
+            className={cn('size-4 shrink-0 text-fg-3 transition-transform duration-100 motion-reduce:transition-none', open && 'rotate-90')}
+            aria-hidden="true"
+          />
+          {/* Keeps the name in line with the swatched rows above. */}
+          <span className="size-2 shrink-0" aria-hidden="true" />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-medium text-fg">{outcome.label}</span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-fg-3">
+              <VenueMarks venues={venues} />
+              {volume !== null ? (
+                <span className="whitespace-nowrap">
+                  <span className="font-mono tabular-nums">{formatUsdVolume(volume)}</span> vol 24h
+                </span>
+              ) : (
+                <span className="whitespace-nowrap">Not on Hyperliquid</span>
+              )}
+            </span>
+          </span>
+        </button>
+
+        <div className="flex items-center justify-end text-right">
+          {mid === null ? (
+            <span className="font-mono text-lg text-fg-3">—</span>
+          ) : (
+            <Tooltip content={`${VENUE_FULL[mid.venue]} mid`}>
+              <span
+                tabIndex={0}
+                className="rounded-control font-mono text-lg text-fg tabular-nums outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary"
+              >
+                {value}
+                <span className="sr-only"> ({VENUE_FULL[mid.venue]} mid)</span>
+              </span>
+            </Tooltip>
+          )}
+        </div>
+        <div className="text-sm text-fg-4">
+          <span aria-hidden="true">—</span>
+          <span className="sr-only">No 24h change from the venues</span>
+        </div>
+
+        <div className="flex items-center justify-end gap-2">
+          {lead !== null && (
+            <>
+              <VenueBadge venue={lead.venue} value={`Yes ${formatAsk(lead.ask)}`} title={`Best Yes ask, on ${VENUE_FULL[lead.venue]}`} />
+              {lead.url != null && <VenueSiteLink venue={lead.venue} url={lead.url} compact />}
+            </>
+          )}
+        </div>
+      </div>
+
+      {open && (
+        <div id={bodyId} className="flex flex-col gap-3 px-4 pt-1 pb-3 pl-14">
+          <p className="text-sm text-fg-3">Not listed on Hyperliquid, so it can't be traded in Cross. Each venue's market:</p>
+          {outcome.quotes.map((quote) => {
+            const closes = formatTime(quote.closesAt)
+            return (
+              <div key={quote.venue} className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <VenueBadge venue={quote.venue} />
+                  <span className="text-base text-fg-2">{quote.title}</span>
+                </div>
+                <p className="text-sm text-fg-3">
+                  Yes ask <span className="font-mono text-fg-2 tabular-nums">{formatAsk(quote.ask)}</span> · bid{' '}
+                  <span className="font-mono text-fg-2 tabular-nums">{formatAsk(quote.bid)}</span>
+                  {closes !== null && (
+                    <>
+                      {' '}
+                      · closes <span className="font-mono tabular-nums">{closes.utc}</span>
+                      {closes.local !== null && <span className="font-mono tabular-nums"> ({closes.local})</span>}
+                    </>
+                  )}
+                </p>
+                {quote.url != null && (
+                  <div>
+                    <VenueSiteLink venue={quote.venue} url={quote.url} />
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </li>
+  )
+}
+
 interface OutcomesPanelProps {
   // Every outcome of the question, in table order (questionOutcomes).
   outcomes: OutcomeMarket[]
@@ -412,6 +558,14 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
   const charted = withCurrent(chartedState, current.id)
   const colors = assignColors(colorState, charted)
   const question = current.parent?.title ?? 'Outcomes'
+  // M5 extension: which venues each outcome is linked to, and the
+  // participants only the linked venue events list (decision 5a).
+  const allLinks = useAllElsewhere()
+  const linked = linkedVenuesById(allLinks.data)
+  const venueOnly = useVenueOutcomes(isSettled ? null : (current.parent?.id ?? null)).data ?? []
+  const [showAllVenueOnly, setShowAllVenueOnly] = useState(false)
+  const shownVenueOnly = showAllVenueOnly ? venueOnly : venueOnly.slice(0, VENUE_ONLY_SHOWN)
+  const probabilities = pricesAreProbabilities(current)
 
   function toggle(id: string) {
     const next = toggleCharted(charted, id, current.id)
@@ -426,6 +580,12 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
           <PanelTitle id="outcomes-heading">Outcomes</PanelTitle>
           <p className="truncate text-sm text-fg-3">
             {question} · <span className="font-mono tabular-nums">{outcomes.length}</span> outcomes
+            {venueOnly.length > 0 && (
+              <>
+                {' '}
+                · <span className="font-mono tabular-nums">{venueOnly.length}</span> more {venueSourcesText(venueOnly)}
+              </>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -463,10 +623,47 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
                   onPick={(side) => pick(outcome.id, side)}
                   isSettled={isSettled}
                   picked={pickedId === outcome.id}
+                  linked={linked.get(outcome.id) ?? []}
                 />
               )
             })}
           </ul>
+
+          {venueOnly.length > 0 && (
+            <section aria-labelledby="venue-only-heading" className="border-t border-line">
+              {/* Pinned to the panel's left edge, so it reads whole while
+                  a phone scrolls the table sideways. */}
+              <div className="sticky left-0 max-w-[calc(100vw-3rem)] px-4 pt-3 pb-2">
+                <h3 id="venue-only-heading" className="text-sm font-medium text-fg-2">
+                  Not on Hyperliquid · <span className="font-mono tabular-nums">{venueOnly.length}</span> {venueSourcesText(venueOnly)}
+                </h3>
+                <p className="text-sm text-fg-3">
+                  From the linked venue markets. They can't be traded in Cross: open one on its venue.
+                </p>
+              </div>
+              <ul aria-label={`${question}: only on other venues`}>
+                {shownVenueOnly.map((outcome) => {
+                  const id = `venue:${outcome.label}`
+                  return (
+                    <VenueOnlyRow
+                      key={id}
+                      outcome={outcome}
+                      open={openId === id}
+                      onToggle={() => setOpenId((open) => (open === id ? null : id))}
+                      probabilities={probabilities}
+                    />
+                  )
+                })}
+              </ul>
+              {venueOnly.length > VENUE_ONLY_SHOWN && (
+                <div className="px-4 py-2">
+                  <Button variant="ghost" size="sm" aria-expanded={showAllVenueOnly} onClick={() => setShowAllVenueOnly((all) => !all)}>
+                    {showAllVenueOnly ? 'Show fewer' : `Show all ${venueOnly.length}`}
+                  </Button>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       </div>
     </Panel>

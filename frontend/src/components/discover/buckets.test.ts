@@ -22,12 +22,9 @@ describe('bucketEntries', () => {
     expect(buckets[0].entries.map((one) => one.key)).toEqual(['nfl1', 'nfl2'])
   })
 
-  it('puts entries in no category last, without a category page', () => {
+  it('leaves out entries in no category (no "Other" section)', () => {
     const buckets = bucketEntries([entry('x', { category: 'weather' }), entry('nfl', { category: 'sports' })])
-    expect(buckets.map((bucket) => [bucket.category, bucket.label])).toEqual([
-      ['sports', 'Sports'],
-      [null, 'Other'],
-    ])
+    expect(buckets.map((bucket) => [bucket.category, bucket.label])).toEqual([['sports', 'Sports']])
   })
 
   it('leaves out empty buckets', () => {

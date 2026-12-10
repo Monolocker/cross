@@ -28,6 +28,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useNow } from '../../hooks/useNow'
 import type { ExecutionVenue } from '../../types/execution'
 import type { OutcomeMarket, OutcomeMarketDetail } from '../../types/market'
+import type { ElsewhereEntry, Venue } from '../../types/venue'
 import { formatPrice, formatTime, shortAddress } from '../../utils/format'
 import BookQualityNote from '../BookQualityNote'
 import ElsewhereSection from '../ElsewhereSection'
@@ -40,6 +41,7 @@ import PriceChart from '../PriceChart'
 import { discoverHref, isModifiedClick } from '../shell/location'
 import TimeValue from '../TimeValue'
 import { defaultTool, ourRules, type LinkTool } from '../links/linking'
+import { useRemoveLink } from '../links/useRemoveLink'
 import LinkingSheet from '../links/LinkingSheet'
 import { eventCrumbs } from './crumbs'
 import { isOldQuote, quoteTimes, type StripAsk } from './eventText'
@@ -199,13 +201,24 @@ function EventPage({
     notes.set(entry.link.venue, entry.link.note)
     if (entry.quote?.url != null) urls.set(entry.link.venue, entry.quote.url)
   }
-  // The linking sheet (M5), opened from Venue links or Compare venues.
+  const entries = new Map<Venue, ElsewhereEntry>((elsewhere.data ?? []).map((entry) => [entry.link.venue, entry]))
+  // The linking sheet (M5), opened from a Venues row: "Find on …" for an
+  // unlinked venue, "Review" for an automatic link (M5 extension).
   const [linkingOpen, setLinkingOpen] = useState(false)
   const [linkTool, setLinkTool] = useState<LinkTool>(() => defaultTool(market))
-  function openLinking(tool: LinkTool) {
-    setLinkTool(tool)
+  const [linkVenue, setLinkVenue] = useState<Venue>('polymarket')
+  const [reviewing, setReviewing] = useState<ElsewhereEntry | null>(null)
+  function findOn(venue: Venue) {
+    setReviewing(null)
+    setLinkVenue(venue)
+    setLinkTool(defaultTool(market))
     setLinkingOpen(true)
   }
+  function review(entry: ElsewhereEntry) {
+    setReviewing(entry)
+    setLinkingOpen(true)
+  }
+  const removal = useRemoveLink(market)
   const venues = execution.data?.venues ?? []
   const hlCost = venues.find((cost) => cost.venue === 'hyperliquid') ?? null
   const cheapest = cheapestCost(venues)
@@ -444,9 +457,39 @@ function EventPage({
               size={size}
               execution={execution}
               notes={notes}
+              entries={entries}
+              linksLoading={elsewhere.isPending}
+              linksError={elsewhere.isError && elsewhere.data === undefined ? elsewhere.error.message : null}
+              onRetryLinks={() => void elsewhere.refetch()}
+              onFindVenue={findOn}
+              onReview={review}
+              onRemove={removal.request}
+              removalStatus={removal.status}
               urls={urls}
-              onLinkVenue={() => openLinking(defaultTool(market))}
             />
+          )}
+
+          {/* A settled market's links, near the top as on an open one (M5
+              extension, decision 4a), without prices. */}
+          {isSettled && (
+            <Panel aria-labelledby="venues-heading">
+              <PanelHeader>
+                <div className="min-w-0">
+                  <PanelTitle id="venues-heading">Venues</PanelTitle>
+                  <p className="text-sm text-fg-3">The markets on other venues this one was linked to</p>
+                </div>
+              </PanelHeader>
+              <div className="px-4 py-2">
+                <ElsewhereSection
+                  key={`elsewhere-${market.id}`}
+                  market={market}
+                  entries={elsewhere.data ?? []}
+                  loading={elsewhere.isPending}
+                  error={elsewhere.isError ? elsewhere.error.message : null}
+                  onRetry={() => void elsewhere.refetch()}
+                />
+              </div>
+            </Panel>
           )}
 
           {outcomes.length >= 2 ? (
@@ -511,21 +554,6 @@ function EventPage({
                   {market.description !== '' && <p className="mt-2 text-sm text-fg-3">{market.description}</p>}
                 </Fold>
               )}
-
-              <Fold
-                title="Venue links"
-                meta={`· ${elsewhere.isPending ? 'checking…' : elsewhere.isError && view.linked === 0 ? 'unavailable' : view.linked === 0 ? 'none yet' : `${view.linked} confirmed`}`}
-              >
-                <ElsewhereSection
-                  key={`elsewhere-${market.id}`}
-                  market={market}
-                  entries={elsewhere.data ?? []}
-                  loading={elsewhere.isPending}
-                  error={elsewhere.isError ? elsewhere.error.message : null}
-                  onRetry={() => void elsewhere.refetch()}
-                  onOpenTool={openLinking}
-                />
-              </Fold>
             </div>
           </div>
         </div>
@@ -540,7 +568,10 @@ function EventPage({
           linksError={elsewhere.isError && elsewhere.data === undefined ? elsewhere.error.message : null}
           onRetryLinks={() => void elsewhere.refetch()}
           ourRules={ourRules(detail)}
+          venue={linkVenue}
+          reviewing={reviewing}
         />
+        {removal.dialog}
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
           <TradePanel
