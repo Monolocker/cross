@@ -17,7 +17,7 @@ from urllib.parse import quote
 
 import httpx
 
-from app.models.venue import VenueQuote
+from app.models.venue import VenueQuote, flipped_quote
 
 KALSHI_URL = "https://api.elections.kalshi.com/trade-api/v2"
 REQUEST_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
@@ -280,14 +280,15 @@ def closes_at(raw: dict[str, Any]) -> datetime | None:
     return _time(raw.get("expected_expiration_time")) or _time(raw.get("close_time"))
 
 
-def kalshi_quote(raw: dict[str, Any]) -> VenueQuote:
-    """Translate one Kalshi market into a VenueQuote for its Yes side."""
+def kalshi_quote(raw: dict[str, Any], flipped: bool = False) -> VenueQuote:
+    """Translate one Kalshi market into a VenueQuote for its Yes side, or
+    its No side when the link is flipped (VenueLink.flipped)."""
     title = str(raw.get("title", ""))
     subtitle = raw.get("yes_sub_title")
     rules = "\n\n".join(
         str(part) for part in (raw.get("rules_primary"), raw.get("rules_secondary")) if part
     )
-    return VenueQuote(
+    quote = VenueQuote(
         venue="kalshi",
         external_id=str(raw.get("ticker", "")),
         title=f"{title} ({subtitle})" if subtitle and subtitle not in title else title,
@@ -304,3 +305,4 @@ def kalshi_quote(raw: dict[str, Any]) -> VenueQuote:
         # volume only, and Kalshi doesn't give one).
         volume_24h=None,
     )
+    return flipped_quote(quote, side_label="No") if flipped else quote

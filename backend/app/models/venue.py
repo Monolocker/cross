@@ -52,6 +52,24 @@ class VenueQuote(BaseModel):
     # (Polymarket). None for Kalshi, whose volume is in contracts.
     volume_24h: float | None = Field(default=None, validation_alias="volume24h", serialization_alias="volume24h")
 
+def flipped_quote(quote: VenueQuote, side_label: str, price: float | None = None) -> VenueQuote:
+    """The same binary market priced on its OTHER outcome: what pays when
+    the quoted one doesn't. Buying it at 1 - p meets a bid of p on the
+    quoted side, so its ask is 1 - bid and its bid is 1 - ask. `price`
+    is the venue's own figure for that outcome when it gives one."""
+
+    def other(value: float | None) -> float | None:
+        # round(): 1 - 0.74 is 0.26000000000000004 in binary floating point.
+        return None if value is None else round(1 - value, 6)
+
+    return quote.model_copy(update={
+        "side_label": side_label,
+        "bid": other(quote.ask),
+        "ask": other(quote.bid),
+        "price": price if price is not None else other(quote.price),
+    })
+
+
 class VenueLink(BaseModel):
     """A link: one HL outcome <-> one external market, confirmed by a
     person or made by the auto-linker (source)."""
@@ -66,6 +84,11 @@ class VenueLink(BaseModel):
     note: str
     created_at: datetime = Field(validation_alias="createdAt", serialization_alias="createdAt")
     source: LinkSource = "person"
+    # The venue market lists the two sides the other way round: our side 0
+    # is its SECOND outcome (a Polymarket game moneyline puts the away
+    # team first, Hyperliquid the home team). Quotes and estimates for
+    # this link price that second outcome.
+    flipped: bool = False
 
 
 class LinkReview(BaseModel):
@@ -85,6 +108,8 @@ class LinkTarget(BaseModel):
 
     market_id: str = Field(validation_alias="marketId", serialization_alias="marketId")
     external_id: str = Field(validation_alias="externalId", serialization_alias="externalId")
+    # See VenueLink.flipped.
+    flipped: bool = False
 
 class LinkGroupCreate(BaseModel):
     """Request body for POST /links: a whole match confirmed at once

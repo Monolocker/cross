@@ -1,0 +1,77 @@
+{
+ "_note": "Gamma public-search?q=Patriots Vikings, recorded 2026-12-09 (read-only). Trimmed to moneyline markets and the fields the backend reads.",
+ "events": [
+  {
+   "id": "1462125",
+   "slug": "nfl-min-ne-2026-12-11",
+   "title": "Vikings vs. Patriots",
+   "closed": false,
+   "markets": [
+    {
+     "id": "7364484",
+     "question": "Vikings vs. Patriots",
+     "slug": "nfl-min-ne-2026-12-11",
+     "outcomes": "[\"Vikings\", \"Patriots\"]",
+     "outcomePrices": "[\"0.685\", \"0.315\"]",
+     "bestBid": 0.68,
+     "bestAsk": 0.69,
+     "sportsMarketType": "moneyline",
+     "gameStartTime": "2026-12-11 01:15:00+00",
+     "endDate": "2026-12-11T01:15:00Z",
+     "closed": false,
+     "active": true,
+     "clobTokenIds": "[\"93507200467508695532184759035103076265159585836897058390953546488743883827030\", \"5883849307655384022155164154274208385746913223851879082346698185438278911162\"]",
+     "volume24hr": 13165.365027,
+     "feesEnabled": true,
+     "orderMinSize": 5
+    }
+   ]
+  },
+  {
+   "id": "37145",
+   "slug": "nfl-ne-min-2025-08-16",
+   "title": "Patriots vs. Vikings ",
+   "closed": true,
+   "markets": [
+    {
+     "id": "575172",
+     "question": "Patriots vs. Vikings ",
+     "slug": "nfl-ne-min-2025-08-16",
+     "outcomes": "[\"Patriots \", \"Vikings \"]",
+     "outcomePrices": "[\"1\", \"0\"]",
+     "bestBid": 0.995,
+     "bestAsk": 0.999,
+     "sportsMarketType": "moneyline",
+     "gameStartTime": "2025-08-16 17:00:00+00",
+     "endDate": "2025-08-23T00:00:00Z",
+     "closed": true,
+     "active": true,
+     "clobTokenIds": "[\"44040595470341820871096185456427418008360046123703499359277982169952177003322\", \"89637945103926636173631341025538949238398331960073957319814823734822314911746\"]",
+     "feesEnabled": false,
+     "orderMinSize": 5
+    }
+   ]
+  },
+  {
+   "id": "37987",
+   "slug": "patriots-vs-vikings-spread-total",
+   "title": "Patriots vs. Vikings - Spread & Total ",
+   "closed": true,
+   "markets": []
+  },
+  {
+   "id": "902786",
+   "slug": "nfl-dailies-2023-11-05",
+   "title": "NFL",
+   "closed": true,
+   "markets": []
+  },
+  {
+   "id": "903567",
+   "slug": "which-team-will-draft-caleb-williams",
+   "title": "Which team will draft Caleb Williams?",
+   "closed": true,
+   "markets": []
+  }
+ ]
+}

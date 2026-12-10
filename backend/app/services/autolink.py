@@ -6,7 +6,8 @@ and links, on Polymarket and Kalshi:
 
   - football three-way matches, through SuggestionFinder (the same
     candidates the "Find on other venues" tool shows);
-  - NFL and NBA games, through GameMatcher.
+  - NFL and NBA games, through GameMatcher (a Polymarket game whose
+    teams are listed the other way round is saved as a flipped link).
 
 A candidate is saved only when ALL of these hold, because no person
 looks first:
@@ -62,7 +63,10 @@ def enabled() -> bool:
 class PlannedLink:
     market_id: str
     label: str
+    # Priced on the outcome paired with our side 0.
     quote: VenueQuote
+    # Our side 0 is the venue market's second outcome (VenueLink.flipped).
+    flipped: bool = False
 
 
 @dataclass(frozen=True)
@@ -149,7 +153,10 @@ class AutoLinker:
                             venue=group.venue,
                             match_level="comparable",
                             note=group.note(),
-                            links=[LinkTarget(market_id=l.market_id, external_id=l.quote.external_id) for l in group.links],
+                            links=[
+                                LinkTarget(market_id=l.market_id, external_id=l.quote.external_id, flipped=l.flipped)
+                                for l in group.links
+                            ],
                         ),
                         "auto",
                     )
@@ -236,13 +243,13 @@ class AutoLinker:
                 if (market.id, venue) in linked:
                     continue
                 try:
-                    quote = await self._games.find(market, venue)
+                    match = await self._games.find(market, venue)
                 except Exception:
                     logger.exception("Game lookup failed for %s on %s", market.question, venue)
                     continue
-                if quote is None:
+                if match is None:
                     continue
-                why = quote_fits(quote, market)
+                why = quote_fits(match.quote, market)
                 if why is not None:
                     logger.info("Auto-link skipped %s on %s: %s", market.question, venue, why)
                     continue
@@ -252,7 +259,7 @@ class AutoLinker:
                         venue=venue,
                         question=market.question,
                         kickoff=market.event_at,
-                        links=(PlannedLink(market.id, market.sides[0].label, quote),),
+                        links=(PlannedLink(market.id, market.sides[0].label, match.quote, match.flipped),),
                     ),
                 ))
         return found

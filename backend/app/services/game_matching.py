@@ -8,9 +8,10 @@ FIRST outcome, so a match must put Hyperliquid's first team there:
   - Kalshi lists one market per team (yes_sub_title "Atlanta"): the one
     whose Yes is our first team always fits.
   - Polymarket lists one moneyline market with both teams as outcomes
-    (["Vikings", "Patriots"]). It fits only when its first outcome is
-    our first team; when the order is flipped there is no match (a
-    person can still link a different market by hand).
+    (["Vikings", "Patriots"], away team first, while Hyperliquid puts the
+    home team first). When its first outcome is our first team it fits
+    as is; when the order is the other way round it fits as a FLIPPED
+    link (VenueLink.flipped): our side 0 is priced on its second outcome.
 
 Observed live on 2026-12-09: Kalshi series KXNFLGAME / KXNBAGAME, events
 "Minnesota vs New England" with expected_expiration_time at the game;
@@ -24,6 +25,7 @@ no match. These results are saved without a person looking first.
 import logging
 import re
 import time
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -89,8 +91,10 @@ def kalshi_game_market(
 
 def polymarket_moneyline(
     events: list[dict[str, Any]], league: str, first: Team, second: Team, kickoff: datetime | None
-) -> dict[str, Any] | None:
-    """The open moneyline market whose FIRST outcome is `first`."""
+) -> tuple[dict[str, Any], bool] | None:
+    """The open moneyline market between `first` and `second`, and whether
+    its outcomes are in the other order (flipped: `first` is its second
+    outcome)."""
     prefix = f"{league.lower()}-"
     for event in events:
         if event.get("closed") or not str(event.get("slug", "")).startswith(prefix):
@@ -103,14 +107,27 @@ def polymarket_moneyline(
             outcomes = [str(o).strip() for o in _decode_list(market.get("outcomes"))]
             if len(outcomes) != 2:
                 continue
-            if not (is_nickname(first, outcomes[0]) and is_nickname(second, outcomes[1])):
-                continue  # other teams, or flipped sides: no match
+            if is_nickname(first, outcomes[0]) and is_nickname(second, outcomes[1]):
+                flipped = False
+            elif is_nickname(second, outcomes[0]) and is_nickname(first, outcomes[1]):
+                flipped = True
+            else:
+                continue  # other teams
             if not strictly_near(market.get("gameStartTime") or market.get("endDate"), kickoff):
                 continue
             # The quote's URL needs the event's slug; search nests the
             # market inside its event without repeating it.
-            return {**market, "events": market.get("events") or [{"slug": event.get("slug")}]}
+            return {**market, "events": market.get("events") or [{"slug": event.get("slug")}]}, flipped
     return None
+
+
+@dataclass(frozen=True)
+class GameMatch:
+    """A venue market for one Hyperliquid game. The quote is already
+    priced on the outcome paired with our side 0 (our first team)."""
+
+    quote: VenueQuote
+    flipped: bool = False
 
 
 class GameMatcher:
@@ -119,7 +136,7 @@ class GameMatcher:
         self._kalshi = kalshi
         self._kalshi_events: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 
-    async def find(self, market: OutcomeMarket, venue: Venue) -> VenueQuote | None:
+    async def find(self, market: OutcomeMarket, venue: Venue) -> GameMatch | None:
         """The venue market for a Hyperliquid game, or None."""
         game = parse_game(market)
         if game is None:
@@ -128,11 +145,14 @@ class GameMatcher:
         if venue == "kalshi":
             events = await self._open_kalshi_events(KALSHI_GAME_SERIES[league])
             raw = kalshi_game_market(events, first, second, market.event_at)
-            return kalshi_quote(raw) if raw is not None else None
+            return GameMatch(kalshi_quote(raw)) if raw is not None else None
         query = f"{first.nicknames[0]} {second.nicknames[0]}"
         events = await self._polymarket.search_events(query)
-        raw = polymarket_moneyline(events, league, first, second, market.event_at)
-        return polymarket_quote(raw) if raw is not None else None
+        found = polymarket_moneyline(events, league, first, second, market.event_at)
+        if found is None:
+            return None
+        raw, flipped = found
+        return GameMatch(polymarket_quote(raw, flipped), flipped)
 
     async def _open_kalshi_events(self, series: str) -> list[dict[str, Any]]:
         cached = self._kalshi_events.get(series)

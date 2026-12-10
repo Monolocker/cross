@@ -41,6 +41,10 @@ export interface VenueLink {
   note: string
   createdAt: string
   source?: LinkSource
+  // The venue lists the two sides the other way round (a Polymarket game
+  // puts the away team first): the backend prices our first side on its
+  // second outcome, and the quote's sideLabel names that outcome.
+  flipped?: boolean
 }
 
 // Body of PATCH /links/{id}: a person reviewed the link (M5 extension).

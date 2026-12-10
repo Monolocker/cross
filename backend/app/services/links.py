@@ -56,7 +56,11 @@ SOURCE_COLUMN = (
     "CHECK (source IN ('person', 'auto'))"
 )
 
-COLUMNS = "id, market_id, venue, external_id, match_level, note, created_at, source"
+# Added for Polymarket games (sides listed the other way round); every
+# link made before it pairs side 0 with the venue's first outcome.
+FLIPPED_COLUMN = "ALTER TABLE venue_links ADD COLUMN flipped INTEGER NOT NULL DEFAULT 0 CHECK (flipped IN (0, 1))"
+
+COLUMNS = "id, market_id, venue, external_id, match_level, note, created_at, source, flipped"
 
 
 class DuplicateLinkError(Exception):
@@ -64,7 +68,7 @@ class DuplicateLinkError(Exception):
 
 
 def _row_to_link(row: tuple) -> VenueLink:
-    id_, market_id, venue, external_id, match_level, note, created_at, source = row
+    id_, market_id, venue, external_id, match_level, note, created_at, source, flipped = row
     return VenueLink(
         id=id_,
         market_id=market_id,
@@ -74,6 +78,7 @@ def _row_to_link(row: tuple) -> VenueLink:
         note=note,
         created_at=datetime.fromisoformat(created_at),
         source=source,
+        flipped=bool(flipped),
     )
 
 
@@ -92,6 +97,9 @@ class LinkStore:
             if "source" not in columns:
                 with connection:
                     connection.execute(SOURCE_COLUMN)
+            if "flipped" not in columns:
+                with connection:
+                    connection.execute(FLIPPED_COLUMN)
 
     def create_group(self, group: LinkGroupCreate, source: LinkSource = "person") -> list[VenueLink]:
         """Insert every link of a confirmed match in ONE transaction:
@@ -105,7 +113,7 @@ class LinkStore:
                 for target in group.links:
                     cursor = connection.execute(
                         "INSERT INTO venue_links (market_id, venue, external_id, "
-                        "match_level, note, created_at, source) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        "match_level, note, created_at, source, flipped) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                         (
                             target.market_id,
                             group.venue,
@@ -114,6 +122,7 @@ class LinkStore:
                             group.note.strip(),
                             created_at,
                             source,
+                            int(target.flipped),
                         ),
                     )
                     ids.append(cursor.lastrowid)

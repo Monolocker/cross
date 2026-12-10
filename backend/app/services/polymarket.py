@@ -19,7 +19,7 @@ from typing import Any
 
 import httpx
 
-from app.models.venue import VenueQuote
+from app.models.venue import VenueQuote, flipped_quote
 
 GAMMA_URL = "https://gamma-api.polymarket.com"
 CLOB_URL = "https://clob.polymarket.com"
@@ -191,6 +191,30 @@ def is_yes_no_market(raw_market: dict[str, Any]) -> bool:
     return outcomes == ["yes", "no"]
 
 
+class NoSideToken(Exception):
+    """This link can't honestly price our No side on this market."""
+
+
+def side_token_id(raw_market: dict[str, Any], side: int, flipped: bool, match_level: str) -> str | None:
+    """The CLOB token that prices our `side` (0 Yes, 1 No) on a linked market.
+
+    Our side 0 is the market's first outcome, or its SECOND on a flipped
+    link (VenueLink.flipped: a game listing the away team first). Our
+    side 1 is the other token, but it only means "our outcome's No" when
+    the link is identical or the market is literally Yes/No: a comparable
+    link to named outcomes (team A vs team B) may differ from our No at
+    the edges in ways the link's note does not cover, so that raises
+    NoSideToken. None when the market has no such token.
+    """
+    ours, theirs = (no_token_id, yes_token_id) if flipped else (yes_token_id, no_token_id)
+    if side == 0:
+        return ours(raw_market)
+    token = theirs(raw_market)
+    if token is None or (match_level == "comparable" and not is_yes_no_market(raw_market)):
+        raise NoSideToken
+    return token
+
+
 def polymarket_levels(raw_book: dict[str, Any]) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
     """(asks, bids) as (price, size) pairs, sorted BEST FIRST:
     asks ascending, bids descending. Malformed levels are skipped."""
@@ -256,11 +280,13 @@ def polymarket_url(raw: dict[str, Any]) -> str | None:
     return f"https://polymarket.com/market/{quote(slug, safe='')}"
 
 
-def polymarket_quote(raw: dict[str, Any]) -> VenueQuote:
+def polymarket_quote(raw: dict[str, Any], flipped: bool = False) -> VenueQuote:
     """Translate one Gamma market into a VenueQuote for its first outcome.
 
     bestBid/bestAsk refer to the first outcome's token, so the quote is
     for outcomes[0] ("Yes" in a yes/no market) and says so in side_label.
+    flipped: price outcomes[1] instead (a game whose teams are listed the
+    other way round from Hyperliquid's, VenueLink.flipped).
     """
     outcomes = _decode_list(raw.get("outcomes"))
     prices = _decode_list(raw.get("outcomePrices"))
@@ -270,7 +296,7 @@ def polymarket_quote(raw: dict[str, Any]) -> VenueQuote:
         status = "active"
     else:
         status = "inactive"
-    return VenueQuote(
+    quote = VenueQuote(
         venue="polymarket",
         external_id=str(raw.get("id", "")),
         title=str(raw.get("question", "")),
@@ -284,4 +310,11 @@ def polymarket_quote(raw: dict[str, Any]) -> VenueQuote:
         fetched_at=datetime.now(timezone.utc),
         url=polymarket_url(raw),
         volume_24h=_number(raw.get("volume24hr")),
+    )
+    if not flipped:
+        return quote
+    return flipped_quote(
+        quote,
+        side_label=str(outcomes[1]) if len(outcomes) > 1 else "No",
+        price=_number(prices[1]) if len(prices) > 1 else None,
     )

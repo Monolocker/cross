@@ -1,4 +1,4 @@
-"""Link store: sources, review and rejections (M5 extension).
+"""Link store: sources, review, rejections and flipped links (M5 extension).
 
 Every test uses a temporary database; none touches the real one.
 
@@ -60,6 +60,36 @@ class LinkStoreTest(unittest.TestCase):
         store.initialize()  # twice is harmless
         [link] = store.all_links()
         self.assertEqual(link.source, "person")
+        # The flipped column comes with it: every older link pairs side 0
+        # with the venue's first outcome.
+        self.assertFalse(link.flipped)
+
+    def test_a_database_with_source_gains_flipped(self) -> None:
+        # A database migrated by the M5 extension, before flipped existed.
+        with closing(sqlite3.connect(self.path)) as connection:
+            connection.executescript(OLD_SCHEMA)
+            connection.execute(
+                "ALTER TABLE venue_links ADD COLUMN source TEXT NOT NULL DEFAULT 'person' "
+                "CHECK (source IN ('person', 'auto'))"
+            )
+            connection.commit()
+        [link] = self.store().all_links()
+        self.assertEqual((link.source, link.flipped), ("person", False))
+
+    def test_flipped_is_stored_and_survives_review(self) -> None:
+        store = self.store()
+        flipped = LinkGroupCreate(
+            venue="polymarket",
+            match_level="comparable",
+            note="Matched automatically",
+            links=[LinkTarget(market_id="64856", external_id="7364484", flipped=True)],
+        )
+        [link] = store.create_group(flipped, source="auto")
+        self.assertTrue(link.flipped)
+        reviewed = store.review(link.id, "comparable", "Same game; a tie pays neither.")
+        assert reviewed is not None
+        self.assertTrue(reviewed.flipped)
+        self.assertEqual([l.flipped for l in store.links_for_market("64856")], [True])
 
     def test_auto_link_is_always_comparable(self) -> None:
         store = self.store()

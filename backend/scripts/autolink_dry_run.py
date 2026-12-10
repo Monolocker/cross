@@ -76,7 +76,12 @@ async def main() -> None:
         for link in group.links:
             q = link.quote
             ask = f"{q.ask * 100:.2f}c" if q.ask is not None else "no ask"
-            print(f"           {link.label:>8} -> {q.external_id}  {q.title}  [{q.side_label}, {ask}, closes {q.closes_at}]")
+            # "flipped": our side 0 is the venue's second outcome, named by side_label.
+            orientation = ", flipped" if link.flipped else ""
+            print(
+                f"           {link.label:>8} -> {q.external_id}  {q.title}  "
+                f"[{q.side_label}, {ask}, closes {q.closes_at}{orientation}]"
+            )
 
 
 if __name__ == "__main__":

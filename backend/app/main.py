@@ -45,13 +45,12 @@ from app.services.execution import hyperliquid_cost, kalshi_cost, polymarket_cos
 from app.services.kalshi import KalshiClient, KalshiError, kalshi_levels, kalshi_quote
 from app.services.links import DuplicateLinkError, LinkStore
 from app.services.polymarket import (
-    PolymarketClient, 
+    NoSideToken,
+    PolymarketClient,
     PolymarketError,
-    is_yes_no_market,
-    no_token_id,
     polymarket_levels,
     polymarket_quote,
-    yes_token_id,
+    side_token_id,
 )
 from app.services.autolink import AutoLinker
 from app.services.game_matching import GameMatcher
@@ -175,7 +174,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.venue_outcomes = VenueOutcomeFinder(app.state.polymarket, app.state.kalshi)
     # question id -> (fetched_at_monotonic, [VenueOutcome])
     app.state.venue_outcome_cache = {}
-    # (venue, external_id) -> (fetched_at_monotonic, VenueQuote | None)
+    # (venue, external_id, flipped) -> (fetched_at_monotonic, VenueQuote | None)
     app.state.venue_quotes = {}
     # Execution-cost inputs (22.4): key -> (fetched_at_monotonic, value)
     app.state.execution_cache = {}
@@ -703,22 +702,25 @@ async def deployers() -> list[DeployerStats]:
 VENUE_QUOTE_TTL_SECONDS = 30.0
 
 
-async def venue_quote(venue: Venue, external_id: str) -> VenueQuote | None:
-    """A live quote for one linked market (cached), or None if gone."""
-    cache: dict[tuple[str, str], tuple[float, VenueQuote | None]] = app.state.venue_quotes
-    cached = cache.get((venue, external_id))
+async def venue_quote(venue: Venue, external_id: str, flipped: bool = False) -> VenueQuote | None:
+    """A live quote for one linked market (cached), or None if gone.
+
+    flipped: the quote prices the market's other outcome, the one paired
+    with our side 0 (VenueLink.flipped). Cached per orientation."""
+    cache: dict[tuple[str, str, bool], tuple[float, VenueQuote | None]] = app.state.venue_quotes
+    cached = cache.get((venue, external_id, flipped))
     now = time.monotonic()
     if cached is not None and now - cached[0] < VENUE_QUOTE_TTL_SECONDS:
         return cached[1]
     if venue == "polymarket":
         client: PolymarketClient = app.state.polymarket
         raw = await client.fetch_market(external_id)
-        quote = polymarket_quote(raw) if raw is not None else None
+        quote = polymarket_quote(raw, flipped) if raw is not None else None
     else:
         kalshi: KalshiClient = app.state.kalshi
         raw = await kalshi.fetch_market(external_id)
-        quote = kalshi_quote(raw) if raw is not None else None
-    cache[(venue, external_id)] = (now, quote)
+        quote = kalshi_quote(raw, flipped) if raw is not None else None
+    cache[(venue, external_id, flipped)] = (now, quote)
     return quote
 
 
@@ -768,7 +770,7 @@ async def entries_with_quotes(links: list[VenueLink]) -> list[ElsewhereEntry]:
     entries = []
     for link in links:
         try:
-            quote = await venue_quote(link.venue, link.external_id)
+            quote = await venue_quote(link.venue, link.external_id, link.flipped)
             error = None if quote is not None else "Market no longer listed on this venue"
         except (PolymarketError, KalshiError) as exc:
             quote, error = None, str(exc)
@@ -797,7 +799,7 @@ async def all_elsewhere() -> list[ElsewhereEntry]:
     async def entry_for(link: VenueLink) -> ElsewhereEntry:
         async with gate:
             try:
-                quote = await venue_quote(link.venue, link.external_id)
+                quote = await venue_quote(link.venue, link.external_id, link.flipped)
                 error = None if quote is not None else "Market no longer listed on this venue"
             except (PolymarketError, KalshiError) as exc:
                 quote, error = None, str(exc)
@@ -951,19 +953,12 @@ async def polymarket_execution(link: VenueLink, size: float, side: int = 0) -> V
     )
     if raw is None:
         raise PolymarketError("Market no longer listed on Polymarket")
-    if side == 0:
-        token = yes_token_id(raw)
-        if token is None:
-            raise PolymarketError("Market has no order-book token")
-    else:
-        # The second token always pays when the first does not, but it
-        # only means "our outcome's No" when the link is identical, or
-        # when the market is literally Yes/No. A comparable link to a
-        # market with named outcomes (team A vs team B) may differ from
-        # our No at the edges in ways the link's note does not cover.
-        token = no_token_id(raw)
-        if token is None or (link.match_level == "comparable" and not is_yes_no_market(raw)):
-            raise SideUnavailable(NO_SIDE_UNAVAILABLE)
+    try:
+        token = side_token_id(raw, side, link.flipped, link.match_level)
+    except NoSideToken as exc:
+        raise SideUnavailable(NO_SIDE_UNAVAILABLE) from exc
+    if token is None:
+        raise PolymarketError("Market has no order-book token")
     book = await cached_input(
         ("polymarket", "book", token), BOOK_INPUT_TTL, lambda: client.fetch_book(token)
     )
@@ -1002,8 +997,9 @@ async def kalshi_execution(link: VenueLink, size: float, side: int = 0) -> Venue
         BOOK_INPUT_TTL,
         lambda: client.fetch_orderbook(link.external_id),
     )
-    # One cached book serves both sides: it lists Yes AND No bids.
-    asks, bids = kalshi_levels(book, side)
+    # One cached book serves both sides: it lists Yes AND No bids. A
+    # flipped link pairs our side 0 with Kalshi's No (VenueLink.flipped).
+    asks, bids = kalshi_levels(book, side ^ int(link.flipped))
     # A Kalshi ticker starts with its series: KXEPLGAME-26NOV08IPSBOU-TIE.
     series_ticker = link.external_id.split("-")[0]
     series = await cached_input(

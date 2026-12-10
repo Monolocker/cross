@@ -121,7 +121,7 @@ Backend, matching:
 
 - [x] Kalshi close time: `closesAt` from `expected_expiration_time`, falling back to `close_time`, with tests. Recheck the two 1488 flags.
 - [x] Move the close-date thresholds into Python (`backend/app/services/linking_rules.py`), mirroring `CLOSE_GAP_DAYS` in `frontend/src/components/links/linking.ts`, with tests that the two sets of numbers agree.
-- [x] Add NBA and NFL game matching (decision 2b), in `game_matching.py` with the team table in `teams.py`. **As built:** Kalshi games only. Polymarket's game markets list the away team first while Hyperliquid lists the home team first, so every Polymarket game pair is flipped and is never auto-matched (see Out of scope):
+- [x] Add NBA and NFL game matching (decision 2b), in `game_matching.py` with the team table in `teams.py`. **As built:** Kalshi games first; Polymarket games followed on 2026-12-09. Polymarket's game markets list the away team first while Hyperliquid lists the home team first, so those links are saved **flipped** (a `flipped` column on `venue_links`): quotes and estimates price our first team on Polymarket's second outcome. Either team order now matches:
   - Kalshi game series, mapped by hand as with football;
   - Polymarket game events found by team names and a start time within 1 day;
   - the side-order rule above.
@@ -185,6 +185,5 @@ Checks:
 - Price-threshold markets, CS2, FOMC (manual linking stays).
 - Venue-only participants on Discover's cards (the Event page only, for now).
 - Saying on a venue-only row that Hyperliquid's hidden fallback covers that team (the fallback stays hidden, as you decided in M3c).
-- Venues with flipped sides (would need a `flipped` column and pricing changes).
 - Trading on Polymarket or Kalshi from Cross (see the answer in chat; not on the current roadmap).
 - The parked M5 findings in `OPEN_FINDINGS.md`.

@@ -2,7 +2,8 @@
 
 Kalshi and Polymarket payloads were recorded from the public APIs on
 2026-12-09 and trimmed (tests/fixtures/kalshi/events_KXNFLGAME.json,
-tests/fixtures/polymarket/search_bulls_magic.json). Every database is
+tests/fixtures/polymarket/search_bulls_magic.json,
+tests/fixtures/polymarket/search_patriots_vikings.json). Every database is
 temporary; no test makes a network call.
 
 Run from backend/:  python -m unittest discover -s tests
@@ -19,6 +20,8 @@ from app.models.market import OutcomeMarket, OutcomeSide, QuestionRef
 from app.models.venue import LinkGroupCreate, LinkTarget, SuggestedPair, Suggestion, VenueQuote
 from app.services.autolink import AutoLinker, enabled, quote_fits
 from app.services.game_matching import (
+    GameMatch,
+    GameMatcher,
     kalshi_game_market,
     parse_game,
     polymarket_moneyline,
@@ -111,18 +114,40 @@ class GameMatchingTest(unittest.TestCase):
         if raw is not None:
             self.assertNotIn("LAR", raw["ticker"])
 
-    def test_polymarket_only_in_our_side_order(self) -> None:
+    def test_polymarket_in_either_side_order(self) -> None:
         events = load("polymarket/search_bulls_magic.json")["events"]
         bulls, magic = team_by_name("NBA", "Chicago Bulls"), team_by_name("NBA", "Orlando Magic")
         assert bulls is not None and magic is not None
         kickoff = at("2026-12-11T00:00:00Z")
-        raw = polymarket_moneyline(events, "NBA", bulls, magic, kickoff)
-        assert raw is not None
+        found = polymarket_moneyline(events, "NBA", bulls, magic, kickoff)
+        assert found is not None
+        raw, flipped = found
         self.assertEqual(raw["events"], [{"slug": "nba-chi-orl-2026-12-10"}])
-        # Hyperliquid lists Orlando first: Polymarket's first outcome is Chicago, so no match.
-        self.assertIsNone(polymarket_moneyline(events, "NBA", magic, bulls, kickoff))
-        # The closed January game never matches.
+        self.assertFalse(flipped)
+        # Hyperliquid lists Orlando first ("Orlando Magic v Chicago Bulls",
+        # live on 2026-12-09): Polymarket's first outcome is Chicago, so
+        # the same market matches flipped.
+        found = polymarket_moneyline(events, "NBA", magic, bulls, kickoff)
+        assert found is not None
+        self.assertEqual((found[0]["id"], found[1]), (raw["id"], True))
+        # The closed January game never matches, in either order.
         self.assertIsNone(polymarket_moneyline(events, "NBA", magic, bulls, at("2026-01-03T01:00:00Z")))
+        self.assertIsNone(polymarket_moneyline(events, "NBA", bulls, magic, at("2026-01-03T01:00:00Z")))
+
+    def test_polymarket_nfl_game_is_flipped(self) -> None:
+        # Hyperliquid: "New England Patriots v Minnesota Vikings" (NE, MIN);
+        # Polymarket: "Vikings vs. Patriots", outcomes ["Vikings", "Patriots"].
+        events = load("polymarket/search_patriots_vikings.json")["events"]
+        patriots, vikings = team_by_name("NFL", "New England Patriots"), team_by_name("NFL", "Minnesota Vikings")
+        assert patriots is not None and vikings is not None
+        found = polymarket_moneyline(events, "NFL", patriots, vikings, at("2026-12-11T01:15:00Z"))
+        assert found is not None
+        raw, flipped = found
+        self.assertEqual((raw["id"], flipped), ("7364484", True))
+        # Other teams never match.
+        bulls = team_by_name("NBA", "Chicago Bulls")
+        assert bulls is not None
+        self.assertIsNone(polymarket_moneyline(events, "NFL", patriots, bulls, at("2026-12-11T01:15:00Z")))
 
     def test_missing_time_never_counts_as_near(self) -> None:
         self.assertFalse(strictly_near(None, at("2026-12-11T00:00:00Z")))
@@ -153,11 +178,24 @@ class FakeSuggestions:
 
 
 class FakeGames:
-    def __init__(self, quotes: dict[tuple[str, str], VenueQuote]) -> None:
+    def __init__(self, quotes: dict[tuple[str, str], VenueQuote | GameMatch]) -> None:
         self.quotes = quotes
 
-    async def find(self, market: OutcomeMarket, venue: str) -> VenueQuote | None:
-        return self.quotes.get((market.id, venue))
+    async def find(self, market: OutcomeMarket, venue: str) -> GameMatch | None:
+        found = self.quotes.get((market.id, venue))
+        return GameMatch(found) if isinstance(found, VenueQuote) else found
+
+
+class FakePolymarket:
+    """Answers GameMatcher's search with a recorded Gamma response."""
+
+    def __init__(self, fixture: str) -> None:
+        self.events = load(fixture)["events"]
+        self.queries: list[str] = []
+
+    async def search_events(self, query: str) -> list[dict[str, Any]]:
+        self.queries.append(query)
+        return self.events
 
 
 def football(kickoff: str = "2026-12-10T17:45:00Z") -> list[OutcomeMarket]:
@@ -239,6 +277,30 @@ class AutoLinkerTest(unittest.IsolatedAsyncioTestCase):
         self.store.delete(link.id)
         self.assertEqual(await self.linker([market], quotes=quotes).run_once(), [])
         self.assertEqual(self.store.all_links(), [])
+
+    async def test_flipped_polymarket_game_is_saved_flipped(self) -> None:
+        market = game("NFL Regular Season: New England Patriots v Minnesota Vikings", ("NE", "MIN"), "2026-12-11T01:15:00Z")
+        matcher = GameMatcher(FakePolymarket("polymarket/search_patriots_vikings.json"), None)  # type: ignore[arg-type]
+        match = await matcher.find(market, "polymarket")
+        assert match is not None
+        self.assertTrue(match.flipped)
+        # Priced on the Patriots, Polymarket's second outcome: its book
+        # mirrors the Vikings' 0.68 bid / 0.69 ask.
+        q = match.quote
+        self.assertEqual((q.external_id, q.side_label, q.bid, q.ask, q.price), ("7364484", "Patriots", 0.31, 0.32, 0.315))
+        self.assertEqual(q.url, "https://polymarket.com/event/nfl-min-ne-2026-12-11/nfl-min-ne-2026-12-11")
+
+        planned = await self.linker([market], quotes={(market.id, "polymarket"): match}).run_once()
+        self.assertEqual([[l.flipped for l in g.links] for g in planned], [[True]])
+        [link] = self.store.all_links()
+        self.assertEqual((link.venue, link.external_id, link.flipped, link.source), ("polymarket", "7364484", True, "auto"))
+
+    async def test_kalshi_game_is_never_flipped(self) -> None:
+        market = game("NFL Regular Season: San Francisco 49ers v Los Angeles Rams", ("SF", "LAR"), "2026-12-14T00:25:00Z")
+        quotes = {(market.id, "kalshi"): quote("KXNFLGAME-26DEC13LARSF-SF", "2026-12-14T00:25:00Z")}
+        await self.linker([market], quotes=quotes).run_once()
+        [link] = self.store.all_links()
+        self.assertFalse(link.flipped)
 
     async def test_off_unless_turned_on(self) -> None:
         import os

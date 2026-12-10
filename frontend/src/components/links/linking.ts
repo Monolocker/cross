@@ -70,9 +70,10 @@ export function safeVenueUrl(url: string | null | undefined): string | null {
 
 // Which Hyperliquid side a link compares with which side of the venue's
 // market (critique F1). The backend prices our first side against the
-// venue market's first outcome (its Yes, `sideLabel`) and our second
-// against the other one (main.py, polymarket_execution and
-// kalshi_execution). A question's outcome reads "Yes on Buffalo Bills";
+// venue market's first outcome (its Yes) and our second against the
+// other one, or the other way round on a flipped link (main.py,
+// polymarket_execution and kalshi_execution); either way the quote's
+// `sideLabel` names the outcome paired with our first side. A question's outcome reads "Yes on Buffalo Bills";
 // a two-sided market uses its own side names ("ATL", "DET").
 export interface HyperliquidSides {
   first: string
