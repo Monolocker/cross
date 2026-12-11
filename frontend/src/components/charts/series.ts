@@ -21,14 +21,6 @@ export function sparklineToPoints(points: SparklinePoint[]): ChartPoint[] {
   return points.map(([seconds, value]) => ({ time: seconds * 1000, value, trades: null, volume: null }))
 }
 
-// Largest step between two points that still counts as continuous. The
-// backend keeps the last recording in each of `buckets` equal slices of
-// the window and skips empty slices, so neighbours can sit up to two
-// slices apart; anything further is a gap in the recordings.
-export function sparklineMaxStepMs(windowMs: number, buckets: number): number {
-  return buckets > 0 ? (windowMs / buckets) * 2 : Infinity
-}
-
 // The price range shared by several series: min..max over all of them,
 // padded like valueDomain (10%, at least 1¢) and clamped to 0..1.
 export function sharedDomain(series: ChartPoint[][]): [number, number] | null {

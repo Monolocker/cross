@@ -1,15 +1,11 @@
 import { useId } from 'react'
-import { linePath, linearScale, isolatedIndices } from '../../features/markets/chart'
+import { linePath, linearScale } from '../../features/markets/chart'
 import type { SparklinePoint } from '../../types/sparkline'
 import { formatPrice } from '../../utils/format'
-import { areaPath, sharedDomain, sparklineMaxStepMs, sparklineToPoints, timeDomain, trendDirection } from './series'
+import { areaPath, sharedDomain, sparklineToPoints, timeDomain, trendDirection } from './series'
 
 interface SparklineProps {
   points: SparklinePoint[]
-  // The window the series covers and how many buckets it was cut into,
-  // which together set what counts as a gap.
-  windowMs: number
-  buckets: number
   // "7-day trend" — prefixed to the accessible label.
   label: string
   // neutral: grey ink. trend: green when the series ends above where it
@@ -25,11 +21,13 @@ const PAD = 3
 const TREND_COLOR = { up: 'var(--color-up)', down: 'var(--color-down)', flat: 'var(--color-fg-3)' }
 const TREND_WORD = { up: 'up', down: 'down', flat: 'flat' }
 
-// A tiny trend line with no axes; the last point is marked.
+// A tiny trend line with no axes; the last point is marked. One unbroken
+// line across a gap in the recordings (owner, 2026-12-11): broken into
+// runs and stray dots, rows with gaps looked unlike the rest. The price
+// charts, which have axes and room, keep their gaps.
+const NO_GAPS = Infinity
 export default function Sparkline({
   points,
-  windowMs,
-  buckets,
   label,
   tone = 'neutral',
   width = 80,
@@ -45,7 +43,6 @@ export default function Sparkline({
 
   const x = linearScale(xDomain, [PAD, width - PAD])
   const y = linearScale(yDomain, [height - PAD, PAD])
-  const maxStepMs = sparklineMaxStepMs(windowMs, buckets)
   const direction = tone === 'trend' ? trendDirection(chartPoints) : 'flat'
   const stroke = TREND_COLOR[direction]
   const filled = tone === 'trend' && direction !== 'flat'
@@ -67,20 +64,17 @@ export default function Sparkline({
               <stop offset="100%" stopColor={stroke} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <path d={areaPath(chartPoints, x, y, maxStepMs, height)} fill={`url(#${gradientId})`} />
+          <path d={areaPath(chartPoints, x, y, NO_GAPS, height)} fill={`url(#${gradientId})`} />
         </>
       )}
       <path
-        d={linePath(chartPoints, x, y, maxStepMs)}
+        d={linePath(chartPoints, x, y, NO_GAPS)}
         fill="none"
         stroke={stroke}
         strokeWidth={1.5}
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      {isolatedIndices(chartPoints, maxStepMs).map((index) => (
-        <circle key={index} cx={x(chartPoints[index].time)} cy={y(chartPoints[index].value)} r={1.5} fill={stroke} />
-      ))}
       <circle cx={x(last.time)} cy={y(last.value)} r={2} fill={tone === 'trend' ? stroke : 'var(--color-fg-2)'} />
     </svg>
   )

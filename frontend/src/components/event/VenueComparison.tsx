@@ -462,21 +462,24 @@ function VenueComparison({
         <VerdictHero verdict={verdict} autoLead={autoLead} onReview={onReview} />
         {/* Too narrow for every column (a narrow window, a phone), the
             table scrolls sideways instead of the panel clipping its
-            actions. Cells sit 12px apart rather than 16px, so the eleven
-            columns fit a 1280px window. */}
+            actions. Cells sit 8px apart, so the eleven columns, with every
+            head on one line, fit a 1280px window. */}
         <div className="overflow-x-auto">
-        <Table className="min-w-[820px] [&_td]:px-1.5 [&_th]:px-1.5">
+        <Table className="min-w-[820px] [&_td]:px-1 [&_th]:px-1">
           <TableHeader>
             <TableRow>
               {HEADS.map((head) => (
-                // Two-word heads may wrap ("Fee if / wins"), so the
-                // numbers set the column widths, not their labels.
+                // One line each (owner, 2026-12-11): wrapped two-word
+                // heads ("Best / ask") beside one-word ones looked ragged.
+                // No letter-spacing here, the one exception to the Label
+                // style, so eleven one-line heads fit a 1280px window.
                 <TableHead
                   key={head.label}
                   numeric={head.numeric}
-                  // The name column keeps 176px (VA-4): on a phone it was
-                  // squeezed to 130px while the table scrolled anyway.
-                  className={cn('whitespace-normal leading-4', head.label === 'Venue' && 'min-w-44')}
+                  // Below 1024px the name column keeps 176px (VA-4): on a
+                  // phone it was squeezed to 130px while the table
+                  // scrolled anyway. Wider, it takes what is left.
+                  className={cn('tracking-normal', head.label === 'Venue' && 'max-lg:min-w-44')}
                 >
                   {/* With no verdict lead, the formula's "?" sits on the
                       column it explains. */}

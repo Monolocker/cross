@@ -4,7 +4,6 @@ import {
   areaPath,
   mirrorPoints,
   sharedDomain,
-  sparklineMaxStepMs,
   sparklineToPoints,
   timeDomain,
   trendDirection,
@@ -19,11 +18,6 @@ describe('series helpers', () => {
 
   it('converts sparkline seconds to milliseconds', () => {
     expect(sparklineToPoints([[1_700_000_000, 0.5]])).toEqual([point(1_700_000_000_000, 0.5)])
-  })
-
-  it('allows two buckets between neighbours before calling it a gap', () => {
-    expect(sparklineMaxStepMs(48 * 1000, 48)).toBe(2000)
-    expect(sparklineMaxStepMs(1000, 0)).toBe(Infinity)
   })
 
   it('pads a shared domain by 10% (at least 1¢) and clamps to 0..1', () => {

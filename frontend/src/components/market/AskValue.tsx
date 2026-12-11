@@ -11,16 +11,20 @@ interface AskValueProps {
   venue: QuoteVenue | null
   comparableNote: string | null
   unreliable: boolean
+  // Other venues were compared: a Hyperliquid ask carries "HL" too, so
+  // every row says where its best ask is (owner, 2026-12-11).
+  compared?: boolean
   // When the ask was read (askTime), shown in its tooltip (M3d, D-F1).
   at?: string | null
   className?: string
 }
 
 // An ask that says where it comes from (M3c, critique D-F3): "PM 15.00¢"
-// when another venue is cheapest, plain "15.90¢" on Hyperliquid. A book
+// when another venue is cheapest, "HL 15.90¢" when Hyperliquid beat its
+// linked venues, plain "15.90¢" on a market with no links. A book
 // with no reliable price says so in words with a warning mark, instead
 // of a bare dash that reads as missing data (D-F2).
-export default function AskValue({ ask, venue, comparableNote, unreliable, at = null, className }: AskValueProps) {
+export default function AskValue({ ask, venue, comparableNote, unreliable, compared = false, at = null, className }: AskValueProps) {
   if (unreliable && ask === null) {
     return (
       <span className={cn('inline-flex items-center gap-1 text-sm whitespace-nowrap text-fg-3', className)}>
@@ -38,7 +42,7 @@ export default function AskValue({ ask, venue, comparableNote, unreliable, at = 
       {formatAsk(ask)}
     </span>
   )
-  if (venue === null || venue === 'hyperliquid') {
+  if (venue === null || (venue === 'hyperliquid' && !compared)) {
     return <span className={className}>{price}</span>
   }
   return (

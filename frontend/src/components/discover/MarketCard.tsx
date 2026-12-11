@@ -28,8 +28,6 @@ import {
 import { isSurfaceClick } from './panelClick'
 import { cardWatch } from './watchState'
 
-const TREND_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
-
 const FOCUS_RING =
   'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary'
 
@@ -117,7 +115,7 @@ export default function MarketCard({
 
       <div className="flex-1 px-4 py-3">
         {trendCard ? (
-          <TrendBody outcome={lead} points={sparklines?.series[lead.marketId]} buckets={sparklines?.points} />
+          <TrendBody outcome={lead} points={sparklines?.series[lead.marketId]} />
         ) : (
           <>
             <OutcomeRows outcomes={outcomes} onOpenMarket={onOpenMarket} />
@@ -188,6 +186,7 @@ function OutcomeRows({ outcomes, onOpenMarket }: { outcomes: FeaturedOutcome[]; 
                   ask={outcome.ask}
                   venue={outcome.venue}
                   comparableNote={outcome.comparableNote}
+                  compared={outcome.compared}
                   at={outcome.askAt}
                   unreliable={outcome.unreliable}
                   className="min-w-16 justify-end rounded-control border border-line px-2 py-1 text-right text-fg group-hover/row:border-line-strong"
@@ -208,11 +207,9 @@ function OutcomeRows({ outcomes, onOpenMarket }: { outcomes: FeaturedOutcome[]; 
 function TrendBody({
   outcome,
   points,
-  buckets,
 }: {
   outcome: FeaturedOutcome
   points: Sparklines['series'][string] | undefined
-  buckets: number | undefined
 }) {
   const multiple = payoutMultiple(outcome.ask)
   return (
@@ -224,6 +221,7 @@ function TrendBody({
             ask={outcome.ask}
             venue={outcome.venue}
             comparableNote={outcome.comparableNote}
+            compared={outcome.compared}
             at={outcome.askAt}
             unreliable={outcome.unreliable}
             className={outcome.ask !== null ? 'text-lg font-semibold text-fg' : 'py-1'}
@@ -248,8 +246,6 @@ function TrendBody({
       {points !== undefined && points.length >= 2 ? (
         <Sparkline
           points={points}
-          windowMs={TREND_WINDOW_MS}
-          buckets={buckets ?? points.length}
           label="7-day trend"
           tone={outcome.unreliable ? 'neutral' : 'trend'}
           width={128}

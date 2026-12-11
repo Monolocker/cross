@@ -170,6 +170,32 @@ describe('featuredOutcomes', () => {
     expect(no.gap).toBeNull()
   })
 
+  it('marks an ask as compared only when the market has linked venues', () => {
+    const linked: ElsewhereEntry = {
+      link: { id: 2, marketId: '9', venue: 'kalshi', externalId: 'k', matchLevel: 'comparable', note: 'Auto.', createdAt: '' },
+      quote: {
+        venue: 'kalshi',
+        externalId: 'k',
+        title: 'K',
+        sideLabel: 'Yes',
+        bid: 0.9,
+        ask: 0.95,
+        price: 0.925,
+        status: 'open',
+        closesAt: null,
+        rules: '',
+        fetchedAt: '',
+      },
+      error: null,
+    }
+    // Hyperliquid's ask is cheaper here, and it still names its venue.
+    const [won] = featuredOutcomes(single(market('9')), new Map([['9', [linked]]])).outcomes
+    expect(won.venue).toBe('hyperliquid')
+    expect(won.compared).toBe(true)
+    const [alone] = featuredOutcomes(single(market('8')), new Map()).outcomes
+    expect(alone.compared).toBe(false)
+  })
+
   it('leaves Hyperliquid asks without a comparable note', () => {
     const [yes] = featuredOutcomes(single(market('8')), new Map()).outcomes
     expect(yes.venue).toBe('hyperliquid')

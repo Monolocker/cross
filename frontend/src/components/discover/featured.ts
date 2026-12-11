@@ -58,6 +58,10 @@ export interface FeaturedOutcome {
   // market is only comparable (null for Hyperliquid and identical links).
   venue: QuoteVenue | null
   comparableNote: string | null
+  // Other venues are linked, so the ask won a comparison: it names its
+  // venue even when that is Hyperliquid ("HL 69.23¢"). Without links a
+  // Hyperliquid ask stays plain (owner, 2026-12-11).
+  compared: boolean
   // When that ask was read (askTime); null without one.
   askAt: string | null
   // Dearest minus cheapest Yes ask across venues; null below 2 asks.
@@ -75,13 +79,15 @@ function askSource(
   venue: QuoteVenue | null,
   market: OutcomeMarket,
   elsewhere: ElsewhereEntry[] | undefined,
-): Pick<FeaturedOutcome, 'venue' | 'comparableNote' | 'askAt'> {
-  if (venue === null) return { venue: null, comparableNote: null, askAt: null }
+): Pick<FeaturedOutcome, 'venue' | 'comparableNote' | 'askAt' | 'compared'> {
+  const compared = view.linked > 0
+  if (venue === null) return { venue: null, comparableNote: null, askAt: null, compared }
   const quote = view.quotes.find((candidate) => candidate.venue === venue)
   return {
     venue,
     comparableNote: quote?.matchLevel === 'comparable' ? quote.note : null,
     askAt: askTime(market, elsewhere, venue),
+    compared,
   }
 }
 

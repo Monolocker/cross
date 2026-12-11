@@ -30,9 +30,6 @@ import VenueBadge from '../market/VenueBadge'
 // A question shows this many outcomes until "Show all" is pressed.
 const QUESTION_PREVIEW = 4
 const COLUMNS = 8
-// The 7d trend column: the sparkline endpoint covers 7 days.
-const TREND_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
-
 const DASH = <span className="text-fg-4">—</span>
 
 // --- Cells ------------------------------------------------------------
@@ -159,8 +156,6 @@ function TrendCell({ market, sparklines }: { market: OutcomeMarket; sparklines: 
       {points !== undefined && points.length >= 2 ? (
         <Sparkline
           points={points}
-          windowMs={TREND_WINDOW_MS}
-          buckets={sparklines?.points ?? points.length}
           label="7-day trend"
           tone="trend"
         />

@@ -219,6 +219,7 @@ function OutcomeTable({
                     ask={outcome.ask}
                     venue={outcome.venue}
                     comparableNote={outcome.comparableNote}
+                    compared={outcome.compared}
                     at={outcome.askAt}
                     unreliable={outcome.unreliable}
                   />
