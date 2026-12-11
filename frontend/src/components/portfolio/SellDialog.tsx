@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog'
@@ -17,6 +18,14 @@ import { walletErrorMessage } from '../../features/wallet/eip1193'
 import { clockTime } from '../market/clock'
 import NetworkBadge from '../shell/NetworkBadge'
 import { contracts, priceCents, usd } from './format'
+import { SELL_OUTCOME_BADGE, sellOutcome, thrownOutcome, type SellOutcome } from './sellResult'
+
+interface SellResult {
+  key: string
+  label: string | null // "{outcome} · {side}"; null for a dialog-wide line
+  outcome: SellOutcome
+  message: string
+}
 
 export interface Closing {
   positions: OutcomePosition[]
@@ -45,7 +54,7 @@ interface SellDialogProps {
 function SellDialog({ network, master, outcomes, closing, slippage, onSlippage, onRefresh, onDone }: SellDialogProps) {
   const queryClient = useQueryClient()
   const [sending, setSending] = useState(false)
-  const [results, setResults] = useState<string[] | null>(null)
+  const [results, setResults] = useState<SellResult[] | null>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const doneRef = useRef<HTMLButtonElement>(null)
 
@@ -81,17 +90,23 @@ function SellDialog({ network, master, outcomes, closing, slippage, onSlippage, 
   async function confirm() {
     const agent = readAgent(network, master)
     if (agent === null) {
-      setResults(['Approve a trading key in Settings first. Nothing was sent.'])
+      setResults([{ key: 'no-key', label: null, outcome: 'not-sent', message: 'Approve a trading key in Settings first. Nothing was sent.' }])
       return
     }
     setSending(true)
-    const messages: string[] = []
+    const messages: SellResult[] = []
     for (const line of ready) {
+      const label = `${line.name} · ${line.side}`
       try {
         const result = await placeOrder(network, agent, line.check!.action!)
-        messages.push(`${line.name} · ${line.side}: ${describeOrderResult(result, String(line.position.available), network.name)}`)
+        messages.push({
+          key: line.position.coin,
+          label,
+          outcome: sellOutcome(result, line.position.available),
+          message: describeOrderResult(result, String(line.position.available), network.name),
+        })
       } catch (exc) {
-        messages.push(`${line.name} · ${line.side}: ${walletErrorMessage(exc)}`)
+        messages.push({ key: line.position.coin, label, outcome: thrownOutcome(exc), message: walletErrorMessage(exc) })
       }
     }
     setResults(messages)
@@ -225,9 +240,13 @@ function SellDialog({ network, master, outcomes, closing, slippage, onSlippage, 
           </>
         ) : (
           <ul role="status" className="flex flex-col divide-y divide-line-soft rounded-control border border-line">
-            {results.map((message) => (
-              <li key={message} className="px-3 py-2 text-base text-fg-2">
-                {message}
+            {results.map(({ key, label, outcome, message }) => (
+              <li key={key} className="flex flex-col gap-1 px-3 py-2">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <Badge variant={SELL_OUTCOME_BADGE[outcome].variant}>{SELL_OUTCOME_BADGE[outcome].label}</Badge>
+                  {label !== null && <span className="text-base text-fg">{label}</span>}
+                </span>
+                <span className="text-sm text-fg-2">{message}</span>
               </li>
             ))}
           </ul>

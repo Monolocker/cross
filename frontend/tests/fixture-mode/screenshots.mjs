@@ -603,6 +603,31 @@ const SHOTS = [
     after: WITHOUT_KEY,
     viewportOnly: true,
   },
+  {
+    // PF-2: Close all with made-up answers, answered in the page (nothing
+    // leaves the browser): the first sell fills in full, the second in
+    // part, so the result shows "Sold" and "Partly sold" side by side.
+    name: 'portfolio-close-all-result',
+    query: '?view=portfolio',
+    before: `${WITH_KEY}
+      let answered = 0;
+      await page.route('https://api.hyperliquid-testnet.xyz/exchange', (route) => {
+        answered += 1;
+        const filled = answered === 1
+          ? { totalSz: '200.0', avgPx: '0.395', oid: 900201 }
+          : { totalSz: '120.0', avgPx: '0.78', oid: 900202 };
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ status: 'ok', response: { type: 'order', data: { statuses: [{ filled }] } } }),
+        });
+      });`,
+    action: `await page.getByRole('button', { name: /close all/i }).first().click(); await page.waitForTimeout(800); ${SELL_SLIPPAGE}
+      await page.getByRole('button', { name: /^Sell \\d+ on Testnet/ }).click(); await page.getByRole('button', { name: 'Done' }).waitFor(); await page.waitForTimeout(300);`,
+    after: WITHOUT_KEY,
+    viewportOnly: true,
+  },
   { name: 'leaderboard', query: '?view=leaderboard' },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },
   { name: 'deployers', query: '?view=deployers' },
