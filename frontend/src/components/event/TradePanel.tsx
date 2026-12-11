@@ -19,6 +19,7 @@ import { TICKET_ID } from '../ticket/focusTicket'
 import type { SideTimes } from './latestAsk'
 import { sideAsks, type SideIndex } from './outcomes'
 import { estimateState, MAX_CONTRACTS, ticketEstimate } from './ticketEstimate'
+import { focusVenues, VENUES_HEADING_ID } from './focusVenues'
 import { isOldBook } from './venueRows'
 
 interface TradePanelProps {
@@ -290,8 +291,14 @@ function TradePanel({
                   <p className="text-sm text-fg-2">
                     {VENUE_FULL[estimate.cheaper.venue]} breaks even{' '}
                     <span className="font-mono tabular-nums">{formatAsk(estimate.cheaper.saving)}</span> lower per contract (
-                    <span className="font-mono tabular-nums">{formatMoney(estimate.cheaper.saving * hl.filled)}</span> on this size). See
-                    Compare venues.
+                    <span className="font-mono tabular-nums">{formatMoney(estimate.cheaper.saving * hl.filled)}</span> on this size).{' '}
+                    <a
+                      href={`#${VENUES_HEADING_ID}`}
+                      onClick={focusVenues}
+                      className="rounded-control text-primary-text underline underline-offset-2 outline-none hover:text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      See Venues
+                    </a>
                   </p>
                 )}
               </EstimateBody>

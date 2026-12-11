@@ -171,12 +171,18 @@ Roadmap decision M6-6a: the P1s were fixed before M6, the rest parked. Two P1s a
 - [x] **VA P1** After Review link… (from a row's "More for the … link" menu) and Esc, focus fell to `<body>`. The Sheet takes a `returnFocus` element; EventPage passes the menu trigger. `focus:check` has an `event-review-sheet` case.
 - [x] **VA P3** The close-date line now starts with sr-only "Warning:".
 
-### Owner calls
+### Owner calls (decided 2026-12-11)
 
-| ID | Sev | Where | Finding | Options |
-|---|---|---|---|---|
-| V-F2 | P1 | `closeGap` (L-F2) in the confirm and review steps | A season-winner link whose venue market settles weeks after Hyperliquid's resolve-by (Polymarket NFL +39 days, Kalshi NBA +31) can never be marked Identical, even after a person has checked the rules | Keep L-F2 as is; or for season-winner questions make the gap a warning to acknowledge instead of a block |
-| V-F3 | P1 | `LinkTypeBadge` source="auto" | The unreviewed "Auto-matched" badge is neutral grey (DESIGN.md, decision 1a), calmer than the amber "≈ Comparable" a person gave | Keep neutral (less amber, see V-F9); or a warn-variant dashed "≈ Auto-matched" |
+- **V-F2** Kept: L-F2 still blocks Identical on a season-winner link whose venue settles weeks after the resolve-by (Polymarket NFL +39 days, Kalshi NBA +31). Such a link is Comparable, with the difference in its note.
+- **V-F3** Kept: the Auto-matched badge stays neutral and dashed, so Venues carries no more amber (see V-F9).
+
+### Fixed after the owner calls (2026-12-11)
+
+- [x] **V-F8** The Venues name cell is three lines at most: name, the venue's market, book time ("… (3:37:14 PM) · old", the full reason in its title and sr-only text). The close-date warning moved under the Match badge as "⚠ Closes 39d late" (`CloseGapNote variant="short"`, a tab stop whose tooltip has the sentence and the date); the link's note is on its Comparable badge only.
+- [x] **VA-2** Highlighted items in menus, selects and the search palette are `primary-soft` (danger items `down-soft`), not `raised-2` on `raised`.
+- [x] **V-F13** A settled page's strip shows what each side paid ("No paid $1.00 per contract · the winning side") instead of a stale "Best Yes" ask (`event/settledPayouts.ts`).
+- [x] **V-F11** The ticket's "See Compare venues." is now a "See Venues" link that moves focus to the Venues heading (`event/focusVenues.ts`).
+- [x] **VA-4** At 390, outcome names wrap to two lines (the table's minimum is 660px, so the name has 132px and the mid stays in view), and the Venues name column keeps at least 176px.
 
 ### Open (V, VA)
 
@@ -184,21 +190,16 @@ Roadmap decision M6-6a: the P1s were fixed before M6, the rest parked. Two P1s a
 |---|---|---|---|---|
 | V-F6 | P2 | OutcomesPanel VenueOnlyRow | Venue-only asks carry no read time | "as of HH:MM:SS UTC (local)" in the chip tooltip and opened row |
 | V-F7 | P2 | Outcomes "Implied prob. (mid)" | Hyperliquid and Polymarket mids share a column; the source is tooltip-only | Visible venue mark beside venue-only values |
-| V-F8 | P2 | VenueComparison VenueName | The name cell stacks title, close-date, book time and note (5–7 lines) | Book time to its own column; close-date as a short label in Match; note in the tooltip |
 | V-F9 | P2 | Venues | 5 amber lines and 2 amber badges on one panel | One panel-level line when every book is old; amber for the exception |
 | V-F10 | P2 | Venues row order | Kalshi before Polymarket; elsewhere Polymarket comes first | Fixed HL, PM, KS order, or by break-even |
-| V-F11 | P2 | TradePanel.tsx:294 | "See Compare venues." after the rename to Venues | "See Venues", linked to #compare-heading |
 | V-F12 | P2 | Stat strip "Yes price gap" | An ask gap (vs Kalshi, one decimal) beside the verdict's break-even gap (vs Polymarket) | "Ask gap (before fees)", two decimals |
-| V-F13 | P2 | Settled page strip | Still quotes "Best Yes … on Polymarket" | Show the result, settle time and payout instead |
 | V-F14 | P2 | Ticket, settled (= E-F9) | Primary "Trade on Testnet" under "nothing left to buy" | Demote or hide when settled |
 | V-F15 | P2 | Ticket "Payout if Yes" | Gross payout is the rail's biggest green number, even on a near-worthless trade | Net profit beside it at the same weight (owner call) |
 | V-F16 | P2 | LinkMenu | Review is behind the icon menu unless the venue leads the verdict | Ghost "Review" in the Match cell for auto links |
 | V-F17 | P2 | OutcomeRow venue marks | Marks mean "linked" but read as "listed"; the Chiefs show only HL | Hollow marks for listed-but-unlinked, or a tooltip |
 | V-F18 | P2 | Stat strip on two-sided markets | "Implied probability 25.9%" doesn't say which side | "ATL implied probability" |
 | V-F33 | P2 | VenueOnlyRow chip | Compares raw asks across venues without fees | "Lowest ask (before fees)" |
-| VA-2 | P2 | ui/dropdown-menu.tsx | Highlighted menu item is about 1.1:1 against the menu | `primary-soft` highlight or an inset Signal Blue bar |
 | VA-3 | P2 | VenueComparison verdict `role="status"` | About 25 words re-announced on every 15 s refetch that moves a number | Announce only user-caused changes, in a short sr-only line |
-| VA-4 | P2 | OutcomesPanel / VenueComparison at 390 | Names truncate to about 7 characters; Venues name column about 130px (E-F35 related) | Min widths from the fixed columns; names on two lines |
 | V-F19 | P3 | ElsewhereSection (settled) | "Remove link" is a visible button there, a menu item elsewhere | One pattern |
 | V-F20 | P3 | Ticket vs Venues fee (= E-F8) | "Fee if it wins" in total vs per contract | Label the unit |
 | V-F21 | P3 | Venues Slippage, venue-only 24h | "+0.00¢" on every row, 22 faint dashes | Faint or blank |

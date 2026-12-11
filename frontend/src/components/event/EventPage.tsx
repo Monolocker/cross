@@ -29,7 +29,7 @@ import { useNow } from '../../hooks/useNow'
 import type { ExecutionVenue } from '../../types/execution'
 import type { OutcomeMarket, OutcomeMarketDetail } from '../../types/market'
 import type { ElsewhereEntry, Venue } from '../../types/venue'
-import { formatPrice, formatTime, shortAddress } from '../../utils/format'
+import { formatMoney, formatPrice, formatTime, shortAddress } from '../../utils/format'
 import BookQualityNote from '../BookQualityNote'
 import ElsewhereSection from '../ElsewhereSection'
 import LookalikesSection from '../LookalikesSection'
@@ -47,6 +47,7 @@ import { eventCrumbs } from './crumbs'
 import { isOldQuote, quoteTimes, type StripAsk } from './eventText'
 import { withLatestWalk } from './latestAsk'
 import RulesPanel from './RulesPanel'
+import { settledPayouts } from './settledPayouts'
 import OutcomesPanel from './OutcomesPanel'
 import { outcomeLabel, type SideIndex } from './outcomes'
 import TradePanel from './TradePanel'
@@ -396,59 +397,84 @@ function EventPage({
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <section aria-label="Prices" className="flex flex-col gap-2">
-            <Panel className="grid grid-cols-4 divide-x divide-line">
-              <Stat size="md" className="p-4" label={`Best ${first?.label ?? 'Yes'}`} value={bestValue} note={bestNote} muted={bestValue === '—'} />
-              <Stat
-                size="md"
-                className="p-4"
-                label={`Best ${second?.label ?? 'No'}`}
-                value={noAsk !== null ? formatAsk(noAsk.ask) : '—'}
-                muted={noAsk === null}
-                note={
-                  noAsk !== null
-                    ? <AskNote venue={noAsk.venue} at={noTime} now={now} />
-                    : market.payout === 'binary'
-                      ? // The last book check's reading, not the live book (E-F30).
-                        unreliable
-                        ? 'No reliable price in the last check'
-                        : 'No bids in the last check'
-                      : 'Binary markets only'
-                }
-              />
-              <Stat
-                size="md"
-                className="p-4"
-                label={`${first?.label ?? 'Yes'} price gap`}
-                value={view.gap !== null ? `+${formatGap(view.gap)}` : '—'}
-                muted={tone === null || tone === 'small'}
-                extra={
-                  tone === 'large' ? (
-                    <Badge variant="neutral" className="border-fg-3 bg-raised-2 text-fg">
-                      Large gap
-                    </Badge>
-                  ) : tone === 'notable' ? (
-                    <Badge variant="neutral">Notable gap</Badge>
-                  ) : null
-                }
-                note={gapNote}
-              />
-              <Stat
-                size="md"
-                className="p-4"
-                label="Implied probability"
-                value={impliedValue}
-                muted={impliedValue === '—'}
-                extra={
-                  change !== null && impliedValue !== '—' ? (
-                    <span className="text-sm text-fg-3">
-                      <ChangeValue change={change} /> 24h
-                    </span>
-                  ) : null
-                }
-                note={impliedNote}
-              />
-            </Panel>
+          <section aria-label={isSettled ? 'Payouts' : 'Prices'} className="flex flex-col gap-2">
+            {isSettled ? (
+              // Settled (V-F13): what each side paid, not the last asks.
+              <Panel className="grid grid-cols-2 divide-x divide-line">
+                {(settlement !== null ? settledPayouts(settlement, market.sides.length) : market.sides.map(() => null)).map((paid, index) => (
+                  <Stat
+                    key={market.sides[index]?.label ?? index}
+                    size="md"
+                    className="p-4"
+                    label={`${market.sides[index]?.label ?? (index === 0 ? 'Yes' : 'No')} paid`}
+                    value={paid === null ? '—' : formatMoney(paid)}
+                    muted={paid === null || paid === 0}
+                    note={
+                      settlement === null
+                        ? 'Loading the settlement…'
+                        : paid === null
+                          ? 'Not in the settlement'
+                          : index === settlement.winningSideIndex
+                            ? 'per contract · the winning side'
+                            : 'per contract'
+                    }
+                  />
+                ))}
+              </Panel>
+            ) : (
+              <Panel className="grid grid-cols-4 divide-x divide-line">
+                <Stat size="md" className="p-4" label={`Best ${first?.label ?? 'Yes'}`} value={bestValue} note={bestNote} muted={bestValue === '—'} />
+                <Stat
+                  size="md"
+                  className="p-4"
+                  label={`Best ${second?.label ?? 'No'}`}
+                  value={noAsk !== null ? formatAsk(noAsk.ask) : '—'}
+                  muted={noAsk === null}
+                  note={
+                    noAsk !== null
+                      ? <AskNote venue={noAsk.venue} at={noTime} now={now} />
+                      : market.payout === 'binary'
+                        ? // The last book check's reading, not the live book (E-F30).
+                          unreliable
+                          ? 'No reliable price in the last check'
+                          : 'No bids in the last check'
+                        : 'Binary markets only'
+                  }
+                />
+                <Stat
+                  size="md"
+                  className="p-4"
+                  label={`${first?.label ?? 'Yes'} price gap`}
+                  value={view.gap !== null ? `+${formatGap(view.gap)}` : '—'}
+                  muted={tone === null || tone === 'small'}
+                  extra={
+                    tone === 'large' ? (
+                      <Badge variant="neutral" className="border-fg-3 bg-raised-2 text-fg">
+                        Large gap
+                      </Badge>
+                    ) : tone === 'notable' ? (
+                      <Badge variant="neutral">Notable gap</Badge>
+                    ) : null
+                  }
+                  note={gapNote}
+                />
+                <Stat
+                  size="md"
+                  className="p-4"
+                  label="Implied probability"
+                  value={impliedValue}
+                  muted={impliedValue === '—'}
+                  extra={
+                    change !== null && impliedValue !== '—' ? (
+                      <span className="text-sm text-fg-3">
+                        <ChangeValue change={change} /> 24h
+                      </span>
+                    ) : null
+                  }
+                  note={impliedNote}
+                />
+              </Panel>
+            )}
             <BookQualityNote book={market.book} now={now} />
             <LookalikesSection lookalikes={market.lookalikes} onSelectMarket={onSelectMarket} />
           </section>

@@ -23,7 +23,7 @@ import { formatMoney, formatTime } from '../../utils/format'
 import { clockTime } from '../market/clock'
 import LinkTypeBadge from '../market/LinkTypeBadge'
 import VenueBadge from '../market/VenueBadge'
-import { firstSentence } from './eventText'
+import { VENUES_HEADING_ID } from './focusVenues'
 import { comparableRows, isHighSlippage, isOldBook, isUnavailableRow, perContract } from './venueRows'
 import { venueVerdict, type Verdict } from './venueVerdict'
 import { focusTicket, TICKET_ID } from '../ticket/focusTicket'
@@ -76,19 +76,17 @@ interface VenueRowProps extends LinkActions {
 
 interface VenueNameProps {
   cost: VenueCost
-  note: string
   entry: ElsewhereEntry | undefined
-  market: OutcomeMarket
   isCheapest: boolean
   unreliable: boolean
   now: number
 }
 
-function VenueName({ cost, note, entry, market, isCheapest, unreliable, now }: VenueNameProps) {
-  // An automatic note only repeats the Auto-matched badge.
-  const lead = entry?.link.source === 'auto' ? '' : firstSentence(note)
+// V-F8: three lines at most (name, the venue's market, book time). The
+// close-date warning sits in the Match cell as two words and the link's
+// note on its Comparable badge.
+function VenueName({ cost, entry, isCheapest, unreliable, now }: VenueNameProps) {
   const quote = entry?.quote ?? null
-  const gap = quote !== null ? closeGap(market, quote.closesAt) : null
   // When the book this row walked was read (E-F2): UTC, then local; amber
   // past a minute, since the estimate may no longer hold.
   const time = clockTime(cost.bookTime)
@@ -116,7 +114,6 @@ function VenueName({ cost, note, entry, market, isCheapest, unreliable, now }: V
       {/* Which market on that venue the row prices (it was a fold at the
           bottom of the page before the M5 extension). */}
       {quote !== null && <p className="line-clamp-1 max-w-[44ch] text-sm text-fg-2" title={quote.title}>{quote.title}</p>}
-      {gap !== null && <CloseGapNote gap={gap} variant="line" closesAt={quote?.closesAt ?? null} />}
       {unreliable && (
         <p className="flex items-center gap-1 text-sm text-warn-text">
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
@@ -124,15 +121,22 @@ function VenueName({ cost, note, entry, market, isCheapest, unreliable, now }: V
         </p>
       )}
       {time !== null && (
-        <p className={cn('text-sm', old ? 'text-warn-text' : 'text-fg-3')}>
+        <p
+          className={cn('text-sm', old ? 'text-warn-text' : 'text-fg-3')}
+          title={old ? 'Read over a minute ago: the estimate may have moved' : undefined}
+        >
           Book <span className="font-mono whitespace-nowrap tabular-nums">{time.utc}</span>{' '}
-          <span className="font-mono whitespace-nowrap tabular-nums">({time.local})</span>
-          {old && ' · over a minute old'}
+          <span className="whitespace-nowrap">
+            <span className="font-mono tabular-nums">({time.local})</span>
+            {old && ' · old'}
+          </span>
+          {old && (
+            <>
+              <span className="sr-only">: read over a minute ago</span>
+            </>
+          )}
         </p>
       )}
-      {/* The note's first sentence stays visible; the rest is on the
-          Comparable badge. */}
-      {lead !== '' && <p className="max-w-[44ch] text-sm text-fg-3">{lead}</p>}
     </div>
   )
 }
@@ -168,7 +172,7 @@ function VenueRow({ cost, size, note, entry, market, url, isCheapest, unreliable
     return (
       <TableRow>
         <TableCell>
-          <VenueName cost={cost} note={note} entry={entry} market={market} isCheapest={false} unreliable={unreliable} now={now} />
+          <VenueName cost={cost} entry={entry} isCheapest={false} unreliable={unreliable} now={now} />
         </TableCell>
         {/* A venue that does not price this side is muted; a request
             that failed reads as an error. */}
@@ -189,6 +193,8 @@ function VenueRow({ cost, size, note, entry, market, url, isCheapest, unreliable
   // whole fill and the venue's fee rule are in the tooltip.
   const feeNow = perContract(cost.feeNow, cost.filled)
   const feeIfWins = perContract(cost.feeIfWins, cost.filled)
+  const quote = entry?.quote ?? null
+  const gap = quote !== null ? closeGap(market, quote.closesAt) : null
   const feeTitle = (total: number, when: string) => `${formatMoney(total)} ${when} on ${contracts(cost.filled)} · ${cost.feeBasis}`
 
   return (
@@ -200,13 +206,16 @@ function VenueRow({ cost, size, note, entry, market, url, isCheapest, unreliable
       )}
     >
       <TableCell className="py-2">
-        <VenueName cost={cost} note={note} entry={entry} market={market} isCheapest={isCheapest} unreliable={unreliable} now={now} />
+        <VenueName cost={cost} entry={entry} isCheapest={isCheapest} unreliable={unreliable} now={now} />
       </TableCell>
       {/* The link's status and what can be done with it, side by side. */}
       <TableCell>
-        <div className="flex items-center gap-1">
-          <LinkTypeBadge matchLevel={cost.matchLevel} note={note} source={entry?.link.source} />
-          {menu}
+        <div className="flex flex-col items-start gap-1">
+          <div className="flex items-center gap-1">
+            <LinkTypeBadge matchLevel={cost.matchLevel} note={note} source={entry?.link.source} />
+            {menu}
+          </div>
+          {gap !== null && <CloseGapNote gap={gap} variant="short" closesAt={entry?.quote?.closesAt ?? null} />}
         </div>
       </TableCell>
       <TableCell numeric>{cents(cost.bestAsk)}</TableCell>
@@ -462,7 +471,13 @@ function VenueComparison({
               {HEADS.map((head) => (
                 // Two-word heads may wrap ("Fee if / wins"), so the
                 // numbers set the column widths, not their labels.
-                <TableHead key={head.label} numeric={head.numeric} className="whitespace-normal leading-4">
+                <TableHead
+                  key={head.label}
+                  numeric={head.numeric}
+                  // The name column keeps 176px (VA-4): on a phone it was
+                  // squeezed to 130px while the table scrolled anyway.
+                  className={cn('whitespace-normal leading-4', head.label === 'Venue' && 'min-w-44')}
+                >
                   {/* With no verdict lead, the formula's "?" sits on the
                       column it explains. */}
                   {head.label === 'Break-even' && !hasLead ? (
@@ -519,10 +534,10 @@ function VenueComparison({
   const preset = QUICK_SIZES.find((quick) => sizeText === String(quick))
 
   return (
-    <Panel aria-labelledby="compare-heading" className="overflow-clip">
+    <Panel aria-labelledby={VENUES_HEADING_ID} className="overflow-clip">
       <PanelHeader className="flex-wrap">
         <div className="min-w-0">
-          <PanelTitle id="compare-heading">Venues</PanelTitle>
+          <PanelTitle id={VENUES_HEADING_ID}>Venues</PanelTitle>
           <p className="flex items-center gap-1 text-sm text-fg-3">
             What buying {sideLabel} costs on each venue at current books, every fee included
             {/* The estimate's assumptions (owner's call after M4: they were

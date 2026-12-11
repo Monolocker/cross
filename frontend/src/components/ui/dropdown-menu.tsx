@@ -43,7 +43,7 @@ function DropdownMenuGroup(props: ComponentProps<typeof DropdownMenuPrimitive.Gr
 
 const ITEM = cn(
   'relative flex h-8 cursor-pointer items-center gap-2 rounded-control px-2 text-fg-2 outline-none select-none',
-  'data-[highlighted]:bg-raised-2 data-[highlighted]:text-fg',
+  'data-[highlighted]:bg-primary-soft data-[highlighted]:text-fg',
   'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 )
@@ -56,7 +56,7 @@ function DropdownMenuItem({
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      className={cn(ITEM, variant === 'danger' && 'text-down-text data-[highlighted]:text-down-text', className)}
+      className={cn(ITEM, variant === 'danger' && 'text-down-text data-[highlighted]:bg-down-soft data-[highlighted]:text-down-text', className)}
       {...props}
     />
   )

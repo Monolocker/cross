@@ -77,7 +77,7 @@ function SelectItem({ option }: { option: SelectOption }): ReactNode {
       disabled={option.disabled}
       className={cn(
         'relative flex h-8 cursor-pointer items-center gap-4 rounded-control pr-2 pl-7 text-fg-2 outline-none select-none',
-        'data-[highlighted]:bg-raised-2 data-[highlighted]:text-fg data-[state=checked]:text-fg',
+        'data-[highlighted]:bg-primary-soft data-[highlighted]:text-fg data-[state=checked]:text-fg',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       )}
     >

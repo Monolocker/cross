@@ -58,7 +58,7 @@ function CommandItem({ className, ...props }: ComponentProps<typeof CommandPrimi
       data-slot="command-item"
       className={cn(
         'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-base text-fg-2 outline-none select-none',
-        'data-[selected=true]:bg-raised-2 data-[selected=true]:text-fg',
+        'data-[selected=true]:bg-primary-soft data-[selected=true]:text-fg',
         'data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
         className,
       )}

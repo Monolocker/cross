@@ -290,7 +290,7 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
           />
           <Swatch color={color} />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-medium text-fg">{outcomeLabel(outcome)}</span>
+            <span className="line-clamp-2 font-medium break-words text-fg">{outcomeLabel(outcome)}</span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-fg-3">
               <VenueMarks venues={['hyperliquid', ...linked]} />
               <span className="whitespace-nowrap">
@@ -443,7 +443,7 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
           {/* Keeps the name in line with the swatched rows above. */}
           <span className="size-2 shrink-0" aria-hidden="true" />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-medium text-fg">{outcome.label}</span>
+            <span className="line-clamp-2 font-medium break-words text-fg">{outcome.label}</span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-fg-3">
               <VenueMarks venues={venues} />
               {volume !== null ? (
@@ -601,10 +601,13 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
         <QuestionChart outcomes={outcomes} charted={charted} colors={colors} range={range} />
       </div>
 
-      {/* Below ~700px the fixed columns don't fit: the table scrolls
-          sideways rather than clipping the Buy buttons. */}
+      {/* Below 660px the table scrolls sideways rather than clipping the
+          Buy buttons. 660 = the fixed columns (528 with gaps and padding)
+          plus 132px for the name, which wraps to two lines: on a phone a
+          name reads whole (it was cut to seven characters, VA-4) and the
+          mid is still in view before scrolling. */}
       <div className="overflow-x-auto">
-        <div className="min-w-[640px]">
+        <div className="min-w-[660px]">
           <div className={cn(TABLE_GRID, 'border-b border-line py-2 text-xs font-medium tracking-[0.04em] text-fg-3 uppercase')}>
             <span className="pl-10">Outcome</span>
             {/* A mid, beside the Yes/No asks (M3d, E-F3). */}

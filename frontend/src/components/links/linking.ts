@@ -141,3 +141,9 @@ export function closeGapText(gap: CloseGap): string {
       return `Closes ${span} after this market's resolve-by date`
   }
 }
+
+// "Closes 39d late": the two-word form in a Venues row (V-F8); the
+// sentence is in its tooltip.
+export function closeGapShort(gap: CloseGap): string {
+  return `Closes ${gap.days}d ${gap.relation === 'before-event' ? 'early' : 'late'}`
+}

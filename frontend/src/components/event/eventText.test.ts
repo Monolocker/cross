@@ -2,27 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { OutcomeMarket } from '../../types/market'
 import { eventCrumbs } from './crumbs'
 import type { ElsewhereEntry } from '../../types/venue'
-import { firstSentence, isOldQuote, quoteTimes } from './eventText'
-
-describe('firstSentence', () => {
-  it('keeps the first sentence of a link note', () => {
-    expect(
-      firstSentence(
-        'Same 2026-27 season championship (Kalshi KXSB-27, expected to settle Feb 14, 2027). Edge cases differ: Kalshi resolves on the declared title holder.',
-      ),
-    ).toBe('Same 2026-27 season championship (Kalshi KXSB-27, expected to settle Feb 14, 2027).')
-  })
-
-  it('does not cut at a period inside a number', () => {
-    expect(firstSentence('Settles at 2026.5 points. Then more.')).toBe('Settles at 2026.5 points.')
-  })
-
-  it('returns a one-sentence or unpunctuated note whole, and "" for none', () => {
-    expect(firstSentence('Same market.')).toBe('Same market.')
-    expect(firstSentence('no period here')).toBe('no period here')
-    expect(firstSentence('  ')).toBe('')
-  })
-})
+import { isOldQuote, quoteTimes } from './eventText'
 
 function market(overrides: Partial<OutcomeMarket>): OutcomeMarket {
   return { category: null, underlying: null, sport: null, ...overrides } as OutcomeMarket
