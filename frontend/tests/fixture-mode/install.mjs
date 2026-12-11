@@ -69,6 +69,9 @@ async function installFixtureMode(page, CONFIG) {
     if (request.method() !== 'GET') {
       return json(503, { detail: 'Fixture mode is read-only: links cannot be created, reviewed or removed.' })
     }
+    if (CONFIG.inlineBodies[key] !== undefined) {
+      return json(200, CONFIG.inlineBodies[key])
+    }
     const hit = CONFIG.routes[key]
     if (hit === undefined) {
       return json(404, { detail: `No fixture for ${key}` })
@@ -279,15 +282,36 @@ export const FIXTURE_TRADING = {
   },
 }
 
+// M7: made-up rank movement for the Leaderboard's arrows. The captured
+// leaderboards predate previousRank, so each row gets one from a fixed
+// pattern by rank (positive: was that many places lower, so it moved up;
+// null: not ranked 24 hours earlier). None of it is real movement.
+const MOVES = [2, 0, -1, 5, null, -3, 0, 1, -2, 9, 0, -1]
+
+async function withMadeUpMovement(file) {
+  const board = JSON.parse(await readFile(join(FIXTURES, file), 'utf8'))
+  board.movementSince = new Date(Date.parse(board.generatedAt) - 24 * 60 * 60 * 1000).toISOString()
+  board.rows = board.rows.map((row, index) => {
+    const move = MOVES[index % MOVES.length]
+    return { ...row, previousRank: move === null ? null : Math.max(1, index + 1 + move) }
+  })
+  return board
+}
+
 export async function loadConfig() {
   const manifest = JSON.parse(await readFile(join(FIXTURES, 'manifest.json'), 'utf8'))
   const wsBooks = JSON.parse(await readFile(join(FIXTURES, manifest.hyperliquid.wsBooks), 'utf8'))
+  const inlineBodies = {}
+  for (const [key, hit] of Object.entries(manifest.routes)) {
+    if (key.startsWith('/leaderboard?') && hit.status === 200) inlineBodies[key] = await withMadeUpMovement(hit.file)
+  }
   return {
     manifest,
     config: {
       apiBase: manifest.apiBase,
       fixtures: FIXTURES,
       routes: manifest.routes,
+      inlineBodies,
       testnetInfo: manifest.hyperliquid.testnetInfo,
       wsBooks,
       coinIcons: manifest.hyperliquid.coinIcons ?? {},

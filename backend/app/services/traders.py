@@ -186,6 +186,18 @@ FROM m
 GROUP BY address
 """
 
+# Net PnL per trader for fills in [start, end): the leaderboard as it
+# stood at `end`, for rank movement (M7). Same completeness rule and the
+# same net PnL as LEADERBOARD, without the per-market breakdown.
+LEADERBOARD_NET_UNTIL = f"""
+SELECT f.address, SUM(f.closed_pnl) - SUM(f.fee) AS net_pnl
+FROM trader_fills f JOIN traders t ON t.address = f.address
+WHERE {COMPLETE}
+  AND f.time >= COALESCE(:start, t.coverage_from)
+  AND f.time < :end
+GROUP BY f.address
+"""
+
 # One trader's dashboard (26.2), same definitions as the leaderboard.
 # Titles come from the history recorder's `markets` table (21.1), which
 # lives in the same database file and remembers settled markets too.
@@ -372,6 +384,14 @@ class TraderStore:
             known, pending, complete = connection.execute(TRADER_SUMMARY, params).fetchone()
             rows = [dict(row) for row in connection.execute(LEADERBOARD, params)]
         return LeaderboardData(known, pending, complete, rows)
+
+    def leaderboard_net_until(
+        self, start_ms: int | None, end_ms: int, lag_ms: int
+    ) -> list[tuple[str, float]]:
+        """(address, net PnL) of complete traders for fills in [start_ms, end_ms)."""
+        params = {"start": start_ms, "end": end_ms, "lag_ms": lag_ms}
+        with closing(self._connect()) as connection:
+            return [(row[0], row[1]) for row in connection.execute(LEADERBOARD_NET_UNTIL, params)]
 
     def trader(self, address: str) -> tuple[int | None, int | None, int] | None:
         """(coverage_from, fills_through, last_trade_at), or None if unknown."""

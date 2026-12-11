@@ -18,7 +18,7 @@ import LeaderboardPage from "./components/LeaderboardPage"
 import SettingsPage from "./components/SettingsPage"
 import AppHeader from "./components/shell/AppHeader"
 import FeedTicker from "./components/shell/FeedTicker"
-import { discoverHref, readDiscoverFilters, readView, viewHref, type AppView } from "./components/shell/location"
+import { discoverHref, readDiscoverFilters, readTraderTab, readView, viewHref, withTraderTab, type AppView } from "./components/shell/location"
 import TraderDashboard from "./components/TraderDashboard"
 import { groupByMarket } from "./features/markets/crossVenue"
 import { DEFAULT_DISCOVER_FILTERS, type DiscoverFilters } from "./features/markets/discoverView"
@@ -187,7 +187,9 @@ function App() {
   function handleTraderWindowChange(next: LeaderboardWindow) {
     setTraderWindow(next)
     if (selectedTrader !== null) {
-      window.history.replaceState(null, "", traderHref({ address: selectedTrader, window: next }))
+      // The activity tab (M7) stays as the window changes.
+      const tab = readTraderTab(window.location.search)
+      window.history.replaceState(null, "", withTraderTab(traderHref({ address: selectedTrader, window: next }), tab))
     }
   }
 

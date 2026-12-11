@@ -10,6 +10,7 @@ import { Panel } from '@/components/ui/panel'
 import { Select, type SelectOption } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Stat } from '@/components/ui/stat'
+import { StatStrip } from '@/components/ui/stat-strip'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { applyFilters, filterOptions, outcomeName, positionRows, sortByValue, type RowKey } from '../features/trading/account'
@@ -294,24 +295,22 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
         </Callout>
       )}
 
-      <Panel className="grid grid-cols-2 gap-px overflow-clip bg-line lg:grid-cols-4">
+      <StatStrip label="Portfolio totals">
         <Stat
-          className="bg-surface px-4 py-3"
           label="Positions value"
           value={positions.isPending ? '—' : usd(totalValue)}
           note={unpriced > 0 ? `+ ${unpriced} unpriced` : 'at mark'}
         />
         <Stat
-          className="bg-surface px-4 py-3"
           label="Unrealized PnL"
           value={
             positions.isPending || pnls.length === 0 ? '—' : <span className={TONE_TEXT[tone(totalPnl)]}>{usd(totalPnl, true)}</span>
           }
           note="at mark, before fees"
         />
-        <Stat className="bg-surface px-4 py-3" label="Open positions" value={positions.data?.length ?? '—'} />
-        <Stat className="bg-surface px-4 py-3" label="Open orders" value={openOrders.data === undefined ? '—' : orderRows.length} />
-      </Panel>
+        <Stat label="Open positions" value={positions.data?.length ?? '—'} />
+        <Stat label="Open orders" value={openOrders.data === undefined ? '—' : orderRows.length} />
+      </StatStrip>
 
       <Tabs value={tab} onValueChange={(value) => chooseTab(readPortfolioTab(`?tab=${value}`))}>
         <div className="overflow-x-auto">

@@ -92,7 +92,7 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
         // preventDefault keeps focus in the box, so a click on a result
         // lands before the box's blur closes the list.
         <div
-          className="absolute top-full left-0 z-50 mt-1 w-[520px] overflow-hidden rounded-panel border border-line-strong bg-raised shadow-lg"
+          className="absolute top-full left-0 z-50 mt-1 w-[min(520px,calc(100vw-2rem))] overflow-hidden rounded-panel border border-line-strong bg-raised shadow-lg"
           onMouseDown={(event) => event.preventDefault()}
         >
           <CommandList>

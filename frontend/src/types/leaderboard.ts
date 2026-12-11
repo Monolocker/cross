@@ -19,6 +19,9 @@ export interface LeaderboardRow {
   // win if its net PnL is above 0, a loss if below.
   wins: number
   losses: number
+  // Rank in the same window 24 hours earlier (M7): the up/down arrows.
+  // null when not ranked then; absent from responses before M7.
+  previousRank?: number | null
 }
 
 export interface Leaderboard {
@@ -29,5 +32,6 @@ export interface Leaderboard {
   tradersPending: number
   tradersRanked: number
   tradersExcluded: number // history does not cover this window yet
+  movementSince?: string | null // when previousRank was taken (M7)
   rows: LeaderboardRow[] // best first, the first `limit` only
 }

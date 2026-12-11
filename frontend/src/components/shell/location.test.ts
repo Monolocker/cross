@@ -7,6 +7,8 @@ import {
   portfolioHref,
   readDiscoverFilters,
   readPortfolioTab,
+  readTraderTab,
+  withTraderTab,
   readView,
   viewHref,
 } from './location'
@@ -159,5 +161,19 @@ describe('Portfolio tab', () => {
       expect(readPortfolioTab(search)).toBe(tab)
       expect(readView(search)).toBe('portfolio')
     }
+  })
+})
+
+describe('trader tab', () => {
+  it('reads the tab, All by default', () => {
+    expect(readTraderTab('?trader=0xabc&window=7d&tab=orders')).toBe('orders')
+    expect(readTraderTab('?trader=0xabc&window=7d')).toBe('all')
+    expect(readTraderTab('?trader=0xabc&tab=nope')).toBe('all')
+  })
+
+  it('adds and removes the tab on a trader URL', () => {
+    expect(withTraderTab('/?trader=0xabc&window=7d', 'open')).toBe('/?trader=0xabc&window=7d&tab=open')
+    expect(withTraderTab('/?trader=0xabc&window=7d&tab=open', 'all')).toBe('/?trader=0xabc&window=7d')
+    expect(withTraderTab('/?trader=0xabc&window=7d&tab=open', 'resolved')).toBe('/?trader=0xabc&window=7d&tab=resolved')
   })
 })

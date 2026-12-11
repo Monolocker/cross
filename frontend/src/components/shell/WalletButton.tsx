@@ -61,7 +61,7 @@ function WalletButton({ wallet, onOpenDashboard }: WalletButtonProps) {
       </span>
     )
   } else if (wallets.length === 0) {
-    control = <span className="text-sm text-fg-3">No browser wallet detected</span>
+    control = <span className="text-sm text-fg-3 max-sm:max-w-28 max-sm:text-right max-sm:leading-tight">No browser wallet detected</span>
   } else if (wallets.length === 1) {
     const only = wallets[0]
     control = (

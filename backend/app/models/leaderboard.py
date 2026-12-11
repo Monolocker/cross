@@ -41,6 +41,12 @@ class LeaderboardRow(BaseModel):
     # the window is a win if its net PnL is above 0, a loss if below.
     wins: int
     losses: int
+    # Rank in the same window as it stood 24 hours earlier (M7): the
+    # Leaderboard's up/down arrows. None when the trader was not ranked
+    # then (no fills in that earlier window, or history not covering it).
+    previous_rank: int | None = Field(
+        default=None, validation_alias="previousRank", serialization_alias="previousRank"
+    )
 
 
 class Leaderboard(BaseModel):
@@ -69,5 +75,9 @@ class Leaderboard(BaseModel):
     # (pending traders included).
     traders_excluded: int = Field(
         validation_alias="tradersExcluded", serialization_alias="tradersExcluded"
+    )
+    # When previous_rank was taken: generated_at minus 24 hours.
+    movement_since: datetime | None = Field(
+        default=None, validation_alias="movementSince", serialization_alias="movementSince"
     )
     rows: list[LeaderboardRow]  # best first; the first 'limit' only

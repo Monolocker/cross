@@ -628,10 +628,52 @@ const SHOTS = [
     after: WITHOUT_KEY,
     viewportOnly: true,
   },
+  // M7: the Leaderboard's arrows use made-up movement (install.mjs).
   { name: 'leaderboard', query: '?view=leaderboard' },
+  {
+    name: 'leaderboard-details',
+    query: '?view=leaderboard',
+    action: `await page.getByRole('button', { name: /^Show details/ }).first().click(); await page.waitForTimeout(300);`,
+  },
+  {
+    name: 'leaderboard-30d',
+    query: '?view=leaderboard',
+    action: `await page.getByRole('radio', { name: '30d' }).click(); await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); await page.mouse.move(0, 0); await page.waitForTimeout(400);`,
+  },
+  {
+    name: 'leaderboard-loading',
+    query: '?view=leaderboard',
+    before: `await page.route(${JSON.stringify(`${config.apiBase}/leaderboard**`)}, () => {});`,
+  },
+  {
+    name: 'leaderboard-error',
+    query: '?view=leaderboard',
+    before: `await page.route(${JSON.stringify(`${config.apiBase}/leaderboard**`)}, (route) => route.fulfill({ status: 500, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ detail: 'fixture: failed on purpose' }) }));`,
+    action: `await page.getByRole('button', { name: 'Retry' }).waitFor({ timeout: 8000 });`,
+  },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },
+  // The activity tabs open from their URLs (M7 decision 6).
+  { name: 'trader-open', query: `?trader=${manifest.topTrader}&window=7d&tab=open` },
+  { name: 'trader-orders', query: `?trader=${manifest.topTrader}&window=7d&tab=orders` },
+  { name: 'trader-not-tracked', query: '?trader=0x000000000000000000000000000000000000dead&window=7d' },
   { name: 'deployers', query: '?view=deployers' },
+  {
+    name: 'deployers-sorted',
+    query: '?view=deployers',
+    action: `await page.getByRole('button', { name: /Next event/ }).click(); await page.mouse.move(0, 0); await page.waitForTimeout(300);`,
+  },
+  { name: 'deployers-active', query: '?view=deployers&deployer=out' },
   { name: 'settings', query: '?view=settings' },
+  { name: 'settings-connected', query: '?view=settings', before: WITH_WALLET, after: WITHOUT_WALLET },
+  { name: 'settings-key-approved', query: '?view=settings', before: WITH_KEY, after: WITHOUT_KEY },
+  {
+    // 40 minutes left on the frozen clock: the expiry line turns amber.
+    name: 'settings-key-expiring',
+    query: '?view=settings',
+    before: `${WITH_WALLET}
+      await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), ${JSON.stringify([AGENT_KEY, JSON.stringify({ ...FIXTURE_AGENT, approvedAt: Date.parse('2026-12-03T22:20:00Z'), validUntil: Date.parse('2026-12-04T22:20:00Z') })])});`,
+    after: WITHOUT_KEY,
+  },
 ].filter((shot) => only.length === 0 || only.includes(shot.name))
 
 function cli(...args) {

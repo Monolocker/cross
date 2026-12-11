@@ -1,101 +1,131 @@
-import { useState, type PointerEvent } from 'react'
-import { formatChartTime, linearScale, ticks } from '../features/markets/chart'
+import { useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { formatChartTime, linearScale } from '../features/markets/chart'
 import { pnlDomain, stepPath, valueIndexAt, type PnlChartPoint } from '../features/trader/chart'
 import type { LeaderboardWindow } from '../types/leaderboard'
 import type { PnlPoint } from '../types/trader'
-import { formatUsd } from '../utils/format'
+import { useElementWidth } from './charts/useElementWidth'
+import { tone, TONE_TEXT, usd } from './portfolio/format'
+import { compactUsd, niceTicks } from './trader/pnlAxis'
 
-// Drawn in this coordinate system; the viewBox scales it to the panel.
-const WIDTH = 520
-const HEIGHT = 230
-const PAD = { left: 8, right: 72, top: 12, bottom: 200 }
-const TIME_LABEL_Y = HEIGHT - 8
-
-// Axis labels: compact dollars, so "-$12.4K" fits beside the plot.
-const compactUsd = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  notation: 'compact',
-  maximumFractionDigits: 1,
-  signDisplay: 'exceptZero',
-})
+const PAD = { top: 8, right: 64, bottom: 22, left: 4 }
+const Y_TICKS = 5
+const LINE = 'var(--color-series-1)'
 
 interface TraderPnlChartProps {
   series: PnlPoint[]
   timeWindow: LeaderboardWindow
+  height?: number
 }
 
-// Cumulative realized PnL after fees over the window (Milestone 26.3),
-// as a step line: realized PnL moves in jumps, never smoothly.
-function TraderPnlChart({ series, timeWindow }: TraderPnlChartProps) {
+// Cumulative realized PnL after fees over the window (26.3; on the M2b
+// chart look in M7): a step line, since realized PnL moves in jumps.
+// Drawn at the container's real width, recessive dashed grid with round
+// ticks, a dashed zero line, and a readout above that shows the latest
+// value or the value at the crosshair (pointer, or ←/→/Home/End).
+function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProps) {
+  const { ref, width } = useElementWidth<HTMLDivElement>()
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
 
-  const points: PnlChartPoint[] = series.map((point) => ({
-    time: Date.parse(point.time),
-    value: point.pnl,
-  }))
+  const points: PnlChartPoint[] = series.map((point) => ({ time: Date.parse(point.time), value: point.pnl }))
   if (points.length < 2) {
-    return <p className="detail-note">No realized PnL in this window.</p>
+    return <p className="py-8 text-center text-base text-fg-3">No realized PnL in this window.</p>
   }
 
   const first = points[0]
   const last = points[points.length - 1]
-  const xDomain: [number, number] = [first.time, last.time]
-  const xRange: [number, number] = [PAD.left, WIDTH - PAD.right]
-  const x = linearScale(xDomain, xRange)
-  const xToTime = linearScale(xRange, xDomain)
-  const yDomain = pnlDomain(points)
-  // [bottom, top]: SVG's y axis grows downward.
-  const y = linearScale(yDomain, [PAD.bottom, PAD.top])
   // 1-day buckets only need dates on the axis; finer ones need times.
   const interval = timeWindow === 'all' ? '1d' : '1h'
+  const plotWidth = Math.max(width - PAD.left - PAD.right, 0)
+  const plotBottom = height - PAD.bottom
+  const x = linearScale([first.time, last.time], [PAD.left, PAD.left + plotWidth])
+  const xToTime = linearScale([PAD.left, PAD.left + plotWidth], [first.time, last.time])
+  const yDomain = pnlDomain(points)
+  const y = linearScale(yDomain, [plotBottom, PAD.top])
 
   const hovered = hoverIndex !== null ? (points[hoverIndex] ?? null) : null
   const shown = hovered ?? last
 
   function handlePointerMove(event: PointerEvent<SVGSVGElement>) {
     const box = event.currentTarget.getBoundingClientRect()
-    const chartX = ((event.clientX - box.left) / box.width) * WIDTH
-    setHoverIndex(valueIndexAt(points, xToTime(chartX)))
+    setHoverIndex(valueIndexAt(points, xToTime(event.clientX - box.left)))
+  }
+
+  function handleKeyDown(event: KeyboardEvent<SVGSVGElement>) {
+    const current = hoverIndex ?? points.length - 1
+    let next: number | null = null
+    if (event.key === 'ArrowLeft') next = Math.max(current - 1, 0)
+    else if (event.key === 'ArrowRight') next = Math.min(current + 1, points.length - 1)
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = points.length - 1
+    else if (event.key === 'Escape') {
+      setHoverIndex(null)
+      return
+    }
+    if (next !== null) {
+      event.preventDefault()
+      setHoverIndex(next)
+    }
   }
 
   return (
-    <>
-      <p className="trader-chart-readout">
-        <span className={shown.value > 0 ? 'pnl pnl--up' : shown.value < 0 ? 'pnl pnl--down' : 'pnl'}>
-          {formatUsd(shown.value)}
-        </span>{' '}
-        <span className="leaderboard-muted">{formatChartTime(shown.time, interval)}</span>
-      </p>
-      <svg
-        className="trader-chart"
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="img"
-        aria-label={`Cumulative realized PnL, latest ${formatUsd(last.value)}`}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={() => setHoverIndex(null)}
-      >
-        {ticks(yDomain, 4).map((value) => (
-          <g key={value}>
-            <line className="price-chart-grid" x1={PAD.left} x2={WIDTH - PAD.right} y1={y(value)} y2={y(value)} />
-            <text className="price-chart-label" x={WIDTH - PAD.right + 6} y={y(value)} dominantBaseline="middle">
-              {compactUsd.format(value)}
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-h-5 flex-wrap items-baseline gap-x-3 gap-y-1 text-sm" aria-live="off">
+        <span className={`font-mono text-lg font-semibold tabular-nums ${TONE_TEXT[tone(shown.value)]}`}>{usd(shown.value, true)}</span>
+        <span className="font-mono text-xs text-fg-3 tabular-nums">
+          {hovered !== null ? formatChartTime(hovered.time, interval) : `Latest · ${formatChartTime(last.time, interval)}`}
+        </span>
+      </div>
+      <div ref={ref} className="relative w-full" style={{ height }}>
+        {width > 0 && (
+          <svg
+            width={width}
+            height={height}
+            role="img"
+            aria-label={`Cumulative realized PnL from ${usd(first.value, true)} to ${usd(last.value, true)}. Use the arrow keys to read earlier values.`}
+            tabIndex={0}
+            className="block cursor-crosshair rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
+            onPointerMove={handlePointerMove}
+            onPointerLeave={() => setHoverIndex(null)}
+            onKeyDown={handleKeyDown}
+            onBlur={() => setHoverIndex(null)}
+          >
+            {niceTicks(yDomain, Y_TICKS).map((value) => (
+              <g key={value}>
+                <line
+                  x1={PAD.left}
+                  x2={PAD.left + plotWidth}
+                  y1={y(value)}
+                  y2={y(value)}
+                  stroke={value === 0 ? 'var(--color-fg-4)' : 'var(--color-line)'}
+                  strokeDasharray={value === 0 ? '4 4' : '2 4'}
+                />
+                <text x={width - 4} y={y(value)} dy="0.32em" textAnchor="end" className="fill-fg-3 font-mono text-xs tabular-nums">
+                  {compactUsd(value)}
+                </text>
+              </g>
+            ))}
+
+            <text x={PAD.left} y={height - 4} className="fill-fg-3 font-mono text-xs tabular-nums">
+              {formatChartTime(first.time, '1d')}
             </text>
-          </g>
-        ))}
-        <line className="trader-chart-zero" x1={PAD.left} x2={WIDTH - PAD.right} y1={y(0)} y2={y(0)} />
-        <path className="trader-chart-line" d={stepPath(points, x, y)} />
-        {hovered !== null && (
-          <circle className="price-chart-dot" cx={x(hovered.time)} cy={y(hovered.value)} r={3.5} />
+            <text x={PAD.left + plotWidth} y={height - 4} textAnchor="end" className="fill-fg-3 font-mono text-xs tabular-nums">
+              {formatChartTime(last.time, '1d')}
+            </text>
+
+            <path d={stepPath(points, x, y)} fill="none" stroke={LINE} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+
+            {hovered === null ? (
+              <circle cx={x(last.time)} cy={y(last.value)} r={4} fill={LINE} stroke="var(--color-surface)" strokeWidth={2} />
+            ) : (
+              <g aria-hidden="true">
+                <line x1={x(hovered.time)} x2={x(hovered.time)} y1={PAD.top} y2={plotBottom} stroke="var(--color-fg-4)" strokeWidth={1} />
+                <circle cx={x(hovered.time)} cy={y(hovered.value)} r={4} fill={LINE} stroke="var(--color-surface)" strokeWidth={2} />
+              </g>
+            )}
+          </svg>
         )}
-        <text className="price-chart-label" x={PAD.left} y={TIME_LABEL_Y}>
-          {formatChartTime(first.time, '1d')}
-        </text>
-        <text className="price-chart-label" x={WIDTH - PAD.right} y={TIME_LABEL_Y} textAnchor="end">
-          {formatChartTime(last.time, '1d')}
-        </text>
-      </svg>
-    </>
+      </div>
+    </div>
   )
 }
 

@@ -155,3 +155,28 @@ export function portfolioHref(tab: PortfolioTab, pathname: string): string {
   if (tab !== 'positions') params.set('tab', tab)
   return `${pathname}?${params.toString()}`
 }
+
+// --- Trader activity tab in the URL (M7 decision 6) ------------------
+//
+//   ?trader=0x…&window=7d&tab=open|orders|resolved   (All is bare)
+//
+// traderHref (features/trader/url.ts) writes trader and window only, so
+// the tab is added to its result here.
+
+export type TraderTab = 'all' | 'open' | 'orders' | 'resolved'
+
+export const TRADER_TABS: readonly TraderTab[] = ['all', 'open', 'orders', 'resolved']
+
+export function readTraderTab(search: string): TraderTab {
+  return pick<TraderTab>(new URLSearchParams(search).get('tab'), TRADER_TABS, 'all')
+}
+
+// A trader URL with the tab set (or removed, for All).
+export function withTraderTab(href: string, tab: TraderTab): string {
+  const [path, query = ''] = href.split('?')
+  const params = new URLSearchParams(query)
+  if (tab === 'all') params.delete('tab')
+  else params.set('tab', tab)
+  const search = params.toString()
+  return search === '' ? path : `${path}?${search}`
+}

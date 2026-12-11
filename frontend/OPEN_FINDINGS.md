@@ -11,6 +11,7 @@ Sources:
 - **V**: Event critique, 2026-12-10 (after the M5 extension: Venues rows, auto links, venue-only participants, season-winner links), 25/40
 - **VA**: Event audit, 2026-12-10 (after the M5 extension), 14/20
 - **PF**: Portfolio critique, 2026-12-11 (after M6), from the fixture shots at 1440 and 390 and the `focus:check` run
+- **LB**: Leaderboard, Trader, Deployers and Settings critique, 2026-12-11 (after M7), from the fixture shots at 1440 and 390 and the `focus:check` run
 
 Tick a finding when it lands and name the commit or milestone.
 
@@ -225,5 +226,17 @@ Fixed during M6 (found by `focus:check`): Cancel no longer disables its own focu
 - [x] **PF-2 (P2)** Sell results all read in the same grey, so a refusal looks like a fill. Coloring them needs a success flag from `describeOrderResult` (in `features/trading/`, so an owner-approved change) rather than a string match. **Fixed 2026-12-11** without touching `features/`: the order result already carries its kind, so `portfolio/sellResult.ts` reads it (and whether a thrown error is Hyperliquid's refusal) and each line leads with a Sold / Partly sold / Resting / Not sold / Not confirmed / Not sent badge. New shot `portfolio-close-all-result` (made-up answers in the page; nothing is sent).
 - [ ] **PF-3 (P3)** At 390 the tab list scrolls and "Order history" is cut off with nothing hinting there is more.
 - [ ] **PF-4 (P3)** An applied filter shows twice: in its Select ("Side No") and as a chip ("Side: No ×"). The roadmap asked for both; dropping the chips would be quieter.
-- [ ] **PF-5 (P3, shell)** The header overflows a 390 window on every page (the page is 915–992px wide in the phone shots). Not Portfolio's; for M7/M8.
-- [ ] **PF-6 (baselines)** `event-outcome-picked@1440`, `event-venue-links@390` and `shell-skip-link@1440` differ from their baselines by the same pixels on a build of fe2b447 (before M6), so they were never re-accepted after that commit. Not changed here.
+- [x] **PF-5 (P3, shell)** The header overflows a 390 window on every page (the page is 915–992px wide in the phone shots). Not Portfolio's; for M7/M8. **Fixed in M7 (decision 9):** below 640px the header is two rows, the secondary pages are in a "More" menu and search opens from an icon.
+- [ ] **PF-6 (baselines)** (M7 re-accepted every 390 shot for the new header, `event-venue-links@390` with them; the two 1440 shots still differ.) `event-outcome-picked@1440`, `event-venue-links@390` and `shell-skip-link@1440` differ from their baselines by the same pixels on a build of fe2b447 (before M6), so they were never re-accepted after that commit. Not changed here.
+
+## Leaderboard, Trader, Deployers, Settings (LB, after M7, 2026-12-11)
+
+Fixed during M7 (found by `focus:check`): the rank arrows were 100 extra tab stops (now sr-only text and a tooltip); the Deployers legend swatches had no visible focus ring.
+
+- [ ] **LB-1 (P2, data)** Settled markets on a trader's dashboard often read "Market #48109": the backend has no title for them (the history recorder's `markets` table doesn't hold every settled outcome). A backend fix, not a style one.
+- [ ] **LB-2 (P3)** On a phone the Leaderboard and the trader's activity tables scroll sideways (760px), like Positions did before PF-1. Stacked rows would show rank, move, address and Net PnL without scrolling.
+- [ ] **LB-3 (P3)** The rank movement always compares with 24 hours earlier, whatever window is chosen; the column head says "24h" and the rail explains it, but on the 24h window a trader's rank 24 hours earlier covers a different day entirely, so big moves are the norm there.
+- [ ] **LB-4 (P3)** An open Details row starts at the table's left edge rather than under the trader's address.
+- [ ] **LB-6 (P3, 390)** With the header fixed, the remaining phone overflow is Discover's own (415–669px: the featured rail and market cards) and the Event page's (395px). Leaderboard, Trader, Deployers, Settings and Portfolio fit 390. Same as V-F30, narrowed.
+- [ ] **LB-5 (P3)** Settings and Portfolio show the Testnet badge twice (header and page header). Kept on purpose for the pages that sign; worth a second look in M8.
+

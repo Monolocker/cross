@@ -9,7 +9,7 @@ their stored fills are complete for the window; the others are counted
 as excluded instead of being shown with a flag.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
@@ -34,6 +34,10 @@ WINDOW_SPANS_MS: dict[LeaderboardWindow, int | None] = {
 # Assumption (26.1): one hour; the verification measures the real lags.
 LAG_TOLERANCE_MS = 60 * 60 * 1000
 
+# Rank movement (M7): each row's rank is compared with its rank in the
+# same window as it stood this long ago.
+MOVEMENT_SPAN_MS = DAY_MS
+
 
 @dataclass(frozen=True)
 class WindowResult:
@@ -45,6 +49,9 @@ class WindowResult:
     traders_pending: int
     traders_complete: int
     rows: list[LeaderboardRow]
+    # address -> rank MOVEMENT_SPAN_MS earlier, over every ranked trader
+    previous_ranks: dict[str, int] = field(default_factory=dict)
+    movement_since: int | None = None  # unix ms
 
 
 def _utc(ms: int | None) -> datetime | None:
@@ -78,6 +85,10 @@ def compute_window(store: TraderStore, window: LeaderboardWindow) -> WindowResul
     span = WINDOW_SPANS_MS[window]
     start = None if span is None else now_ms - span
     data = store.leaderboard(start, LAG_TOLERANCE_MS)
+    then = now_ms - MOVEMENT_SPAN_MS
+    previous = store.leaderboard_net_until(
+        None if start is None else start - MOVEMENT_SPAN_MS, then, LAG_TOLERANCE_MS
+    )
     return WindowResult(
         generated_at=generated_at,
         window_start=start,
@@ -85,7 +96,16 @@ def compute_window(store: TraderStore, window: LeaderboardWindow) -> WindowResul
         traders_pending=data.traders_pending,
         traders_complete=data.traders_complete,
         rows=[to_row(raw) for raw in data.rows],
+        previous_ranks=ranks_by_address(previous),
+        movement_since=then,
     )
+
+
+def ranks_by_address(nets: list[tuple[str, float]]) -> dict[str, int]:
+    """1-based ranks, best net PnL first, ties by address (as in rank())."""
+    ordered = sorted(nets, key=lambda item: item[0])
+    ordered.sort(key=lambda item: item[1], reverse=True)
+    return {address: index + 1 for index, (address, _) in enumerate(ordered)}
 
 
 def rank(rows: list[LeaderboardRow], limit: int) -> list[LeaderboardRow]:
@@ -109,5 +129,9 @@ def build_leaderboard(result: WindowResult, window: LeaderboardWindow, limit: in
         traders_pending=result.traders_pending,
         traders_ranked=len(result.rows),
         traders_excluded=result.traders_known - result.traders_complete,
-        rows=rank(result.rows, limit),
+        movement_since=_utc(result.movement_since),
+        rows=[
+            row.model_copy(update={"previous_rank": result.previous_ranks.get(row.address)})
+            for row in rank(result.rows, limit)
+        ],
     )

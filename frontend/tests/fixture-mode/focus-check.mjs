@@ -232,6 +232,74 @@ const PAGES = [
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
     after: `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); sessionStorage.clear(); });`,
   },
+  // M7: the window switch, a row's Details and the address chip, by keyboard.
+  {
+    name: 'leaderboard',
+    query: '?view=leaderboard',
+    action: `const keyboardBad = [];
+      const lost = async (step) => {
+        if (await page.evaluate(() => document.activeElement === document.body || document.activeElement === null)) keyboardBad.push('focus fell to <body> after ' + step);
+      };
+      await page.getByRole('radio', { name: '7d' }).focus();
+      await page.waitForTimeout(100);
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(100);
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(400);
+      if ((await page.getByRole('radio', { name: '30d' }).getAttribute('aria-checked')) !== 'true') keyboardBad.push('ArrowRight + Space did not choose 30d');
+      await lost('choosing 30d');
+      await page.getByRole('radio', { name: '30d' }).focus();
+      await page.waitForTimeout(100);
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(100);
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(400);
+      const details = page.getByRole('button', { name: /^Show details/ }).first();
+      await details.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(200);
+      if ((await page.getByRole('button', { name: /^Hide details/ }).first().getAttribute('aria-expanded')) !== 'true') keyboardBad.push('Enter on Details did not expand the row');
+      await lost('Details');
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(200);
+      await page.getByRole('button', { name: /^Copy address/ }).first().focus();
+      // The icons fade in over 100ms.
+      await page.waitForTimeout(250);
+      const copyOpacity = await page.evaluate(() => getComputedStyle(document.activeElement.closest('span.flex') ?? document.activeElement).opacity);
+      if (copyOpacity === '0') keyboardBad.push('the address chip icons stay hidden while focused');
+      await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
+  },
+  {
+    name: 'trader',
+    query: `?trader=${manifest.topTrader}&window=7d`,
+    action: `const keyboardBad = [];
+      await page.getByRole('tab', { name: /^All/ }).focus();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(300);
+      if (!page.url().includes('tab=open')) keyboardBad.push('the URL did not follow the Open tab: ' + page.url());
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(300);
+      if (page.url().includes('tab=')) keyboardBad.push('All kept a tab in the URL: ' + page.url());
+      await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
+  },
+  { name: 'deployers', query: '?view=deployers' },
+  {
+    name: 'settings',
+    query: '?view=settings',
+    before: `if (!page.url().startsWith(${JSON.stringify(base)})) await page.goto(${JSON.stringify(base + '/')});
+      await page.evaluate(() => {
+        localStorage.setItem('cross.fixture.wallet', '1');
+        localStorage.setItem('cross.wallet.rdns', 'test.cross.fixture');
+        sessionStorage.setItem('cross.agent.testnet.0x00000000000000000000000000000000c0ffee01', JSON.stringify({
+          privateKey: '0x00000000000000000000000000000000000000000000000000000000000000c6',
+          address: '0x1745ceba112b0a41638e235ec59b35adf37b70ab',
+          name: 'cross fixture',
+          approvedAt: Date.parse('2026-12-04T09:00:00Z'),
+          validUntil: Date.parse('2027-12-04T09:00:00Z'),
+        }));
+      });`,
+    after: `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); sessionStorage.clear(); });`,
+  },
 ]
 
 function cli(...args) {
