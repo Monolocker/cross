@@ -1,7 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight } from 'lucide-react'
-import { useState } from 'react'
-import { applyFilters, filterOptions, positionRows, sortByValue, type RowKey } from '../features/trading/account'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
+import { EmptyState } from '@/components/ui/empty-state'
+import { ActiveFilter } from '@/components/ui/filter-chip'
+import { PageHeader } from '@/components/ui/page-header'
+import { Panel } from '@/components/ui/panel'
+import { Select, type SelectOption } from '@/components/ui/select'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Stat } from '@/components/ui/stat'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
+import { applyFilters, filterOptions, outcomeName, positionRows, sortByValue, type RowKey } from '../features/trading/account'
 import { readAgent } from '../features/trading/agentStore'
 import type { Network } from '../features/trading/client'
 import { outcomeCoin } from '../features/trading/history'
@@ -17,47 +28,48 @@ import {
 } from '../features/trading/queries'
 import type { BookTop } from '../features/trading/ticket'
 import { walletErrorMessage } from '../features/wallet/eip1193'
-import { formatMoney, formatUsd } from '../utils/format'
-import ClosePanel, { type Closing } from './ClosePanel'
-import { OrderHistoryTable, TradeHistoryTable } from './HistoryTables'
-import OpenOrdersTable, { type OpenOrderRow } from './OpenOrdersTable'
 import OrderTicket from './OrderTicket'
-import PositionsTable from './PositionsTable'
+import { OrderHistoryTable, TradeHistoryTable } from './portfolio/HistoryTables'
+import OpenOrdersTable, { type OpenOrderRow } from './portfolio/OpenOrdersTable'
+import PositionsTable from './portfolio/PositionsTable'
+import SellDialog, { type Closing } from './portfolio/SellDialog'
+import { tone, TONE_TEXT, usd } from './portfolio/format'
+import NetworkBadge from './shell/NetworkBadge'
+import { portfolioHref, readPortfolioTab, type PortfolioTab } from './shell/location'
 
 interface AccountPageProps {
   network: Network
   master: string | null // the connected wallet; null when none
   onOpenSettings: () => void
+  // The header's wallet control, offered again when no wallet is connected.
+  connect: ReactNode
 }
 
-type AccountTab = 'positions' | 'orders' | 'trades' | 'history'
-
-function PageHead({ network }: { network: Network }) {
+function Header({ network }: { network: Network }) {
   return (
-    <div className="page-head">
-      <div>
-        <h1 className="page-title">Portfolio</h1>
-        <p className="page-subtitle">
-          Your HIP-4 outcome positions, orders and fills on {network.name}. Mainnet trading comes later.
-        </p>
-      </div>
-      {!network.isMainnet && <span className="pill pill--warn">{network.name}</span>}
-    </div>
+    <PageHeader
+      title="Portfolio"
+      subtitle={`Your HIP-4 outcome positions, orders and fills on ${network.name}. Mainnet trading comes later.`}
+      actions={<NetworkBadge network={network} />}
+    />
   )
 }
 
-// The Portfolio page (29.1, redesigned): tabs (Positions, Open Orders,
-// Trade History, Order History) with Side and Market filters, then one
-// table. Testnet until mainnet trading (28.x).
-function AccountPage({ network, master, onOpenSettings }: AccountPageProps) {
+// The Portfolio page (29.1; on the design system since M6): stats, then
+// tabs (Positions, Open orders, Trade history, Order history, the tab in
+// the URL) with Side and Market filters over one table. Testnet until
+// mainnet trading.
+function AccountPage({ network, master, onOpenSettings, connect }: AccountPageProps) {
   if (master === null) {
     return (
-      <div className="page">
-        <PageHead network={network} />
-        <div className="card card--padded empty-state">
-          <h2>Connect a wallet</h2>
-          <p className="muted">Connect a wallet to see your positions, open orders, trades and order history.</p>
-        </div>
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pt-6">
+        <Header network={network} />
+        <Panel>
+          <EmptyState title="Connect a wallet" action={connect}>
+            See your {network.name} positions, open orders, trades and order history. Connecting shares your address;
+            nothing is signed.
+          </EmptyState>
+        </Panel>
       </div>
     )
   }
@@ -70,6 +82,44 @@ interface AccountViewProps {
   onOpenSettings: () => void
 }
 
+const TAB_LABELS: Record<PortfolioTab, string> = {
+  positions: 'Positions',
+  orders: 'Open orders',
+  trades: 'Trade history',
+  history: 'Order history',
+}
+
+const EMPTY: Record<PortfolioTab, { title: string; body: string }> = {
+  positions: { title: 'No open positions', body: 'Outcome contracts you hold show here. Place an order below to open one.' },
+  orders: { title: 'No open orders', body: 'Limit orders resting on the book show here until they fill or you cancel them.' },
+  trades: { title: 'No outcome trades yet', body: 'Every fill on an outcome market shows here, newest first.' },
+  history: { title: 'No outcome orders yet', body: 'Every outcome order and how it ended shows here, newest first.' },
+}
+
+const FOOTERS: Record<PortfolioTab, string> = {
+  positions: 'Values use the mark price. PnL is before fees.',
+  orders: 'Value is the limit price times the contracts still open.',
+  trades: "History is Hyperliquid's latest 2,000 entries. Closed PnL is before fees.",
+  history: "History is Hyperliquid's latest 2,000 entries.",
+}
+
+const ALL = 'all' // Radix Select reserves "" for "no value"
+
+function LoadingRows() {
+  return (
+    <div className="flex flex-col gap-3 px-4 py-4" role="status" aria-label="Loading">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="flex items-center gap-4">
+          <Skeleton className="h-9 flex-[3]" />
+          <Skeleton className="h-5 flex-1" />
+          <Skeleton className="h-5 flex-1" />
+          <Skeleton className="h-5 flex-1" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   const queryClient = useQueryClient()
   const outcomes = useTestnetOutcomes()
@@ -78,36 +128,72 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   const openOrders = useOpenOutcomeOrders(network, master)
   const fills = useOutcomeFills(network, master)
   const orderHistory = useOutcomeOrderHistory(network, master)
-  const [tab, setTab] = useState<AccountTab>('positions')
+  const [tab, setTab] = useState<PortfolioTab>(() => readPortfolioTab(window.location.search))
   const [side, setSide] = useState<string | null>(null)
   const [market, setMarket] = useState<number | null>(null)
   const [descending, setDescending] = useState(true)
   const [slippage, setSlippage] = useState('') // chosen per visit; 0.05 is only suggested
   const [closing, setClosing] = useState<Closing | null>(null)
 
+  // Back and Forward between Portfolio URLs bring their tab back.
+  useEffect(() => {
+    function handlePopState() {
+      setTab(readPortfolioTab(window.location.search))
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
   const names = outcomes.data
   const orderRows: OpenOrderRow[] = (openOrders.data ?? []).flatMap((order) => {
     const coin = outcomeCoin(order.coin)
     return coin === null ? [] : [{ ...order, ...coin }]
   })
-  const rowsByTab: Record<AccountTab, RowKey[]> = {
-    positions: positions.data ?? [],
-    orders: orderRows,
-    trades: fills.data ?? [],
-    history: orderHistory.data ?? [],
+  const rowsByTab: Record<PortfolioTab, RowKey[] | undefined> = {
+    positions: positions.data,
+    orders: openOrders.data === undefined ? undefined : orderRows,
+    trades: fills.data,
+    history: orderHistory.data,
   }
-  const options = filterOptions(rowsByTab[tab], names)
-  const pending = { positions: positions.isPending, orders: openOrders.isPending, trades: fills.isPending, history: orderHistory.isPending }[tab]
-  const failed = { positions: positions.isError, orders: openOrders.isError, trades: fills.isError, history: orderHistory.isError }[tab]
+  const queries = { positions, orders: openOrders, trades: fills, history: orderHistory }
+  const query = queries[tab]
+  const options = filterOptions(rowsByTab[tab] ?? [], names)
 
-  function chooseTab(next: AccountTab) {
+  function chooseTab(next: PortfolioTab) {
     setTab(next)
     setSide(null) // each tab offers its own sides and markets
     setMarket(null)
+    // The tab is a place, not a history step: Back leaves Portfolio.
+    window.history.replaceState(null, '', portfolioHref(next, window.location.pathname))
   }
 
-  // Books are fetched in this click handler, then held in state: the
-  // confirmation shows, and Confirm signs, prices that do not move.
+  // Filter controls that vanish when used (Clear filters, a chip's ×)
+  // hand focus to the first filter, so it never falls to the page.
+  const filterRow = useRef<HTMLDivElement>(null)
+  function focusFilters() {
+    requestAnimationFrame(() => filterRow.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus())
+  }
+
+  function clearFilters() {
+    setSide(null)
+    setMarket(null)
+    focusFilters()
+  }
+
+  // Sell and Close all open the dialog from state, so focus goes back to
+  // whichever opened it by hand (or to the Positions tab if that row is
+  // gone after a sale).
+  const opener = useRef<HTMLElement | null>(null)
+  function closeDialog() {
+    setClosing(null)
+    requestAnimationFrame(() => {
+      const target = opener.current?.isConnected ? opener.current : document.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+      target?.focus()
+    })
+  }
+
+  // Books are fetched when Sell is clicked, then held in state: the
+  // dialog shows, and its Sell button signs, prices that do not move.
   async function loadBooks(targets: OutcomePosition[]) {
     try {
       const entries = await Promise.all(
@@ -120,24 +206,21 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   }
 
   function openClose(targets: OutcomePosition[]) {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setClosing({ positions: targets, books: null, fetchedAt: null, error: null })
     void loadBooks(targets)
   }
 
   const hasKey = readAgent(network, master) !== null
   const positionTable = sortByValue(positionRows(applyFilters(positions.data ?? [], side, market, names), marks.data), descending)
-  const tabs: { value: AccountTab; label: string; count: number | null }[] = [
-    { value: 'positions', label: 'Positions', count: positions.data?.length ?? null },
-    { value: 'orders', label: 'Open orders', count: openOrders.data === undefined ? null : orderRows.length },
-    { value: 'trades', label: 'Trade history', count: null },
-    { value: 'history', label: 'Order history', count: null },
-  ]
-  const shown = {
-    positions: positionTable.length,
-    orders: applyFilters(orderRows, side, market, names).length,
-    trades: applyFilters(fills.data ?? [], side, market, names).length,
-    history: applyFilters(orderHistory.data ?? [], side, market, names).length,
-  }[tab]
+  const sellable = positionTable.filter((row) => row.available > 0)
+  const filtered = {
+    positions: positionTable,
+    orders: applyFilters(orderRows, side, market, names),
+    trades: applyFilters(fills.data ?? [], side, market, names),
+    history: applyFilters(orderHistory.data ?? [], side, market, names),
+  }
+  const shown = filtered[tab].length
 
   // Headline numbers cover every position, whatever the filters.
   const allPositions = positionRows(positions.data ?? [], marks.data)
@@ -147,165 +230,196 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   const totalPnl = pnls.reduce((total, value) => total + value, 0)
   const unpriced = allPositions.length - values.length
 
+  const sideOptions: SelectOption[] = [{ value: ALL, label: 'All' }, ...options.sides.map((name) => ({ value: name, label: name }))]
+  const marketOptions: SelectOption[] = [
+    { value: ALL, label: 'All' },
+    ...options.markets.map((item) => ({ value: String(item.id), label: item.name })),
+  ]
+  const filtering = side !== null || market !== null
+
+  let body: ReactNode
+  if (query.isPending) {
+    body = <LoadingRows />
+  } else if (query.isError) {
+    body = (
+      <div className="p-4">
+        <Callout variant="error" role="alert" title={`Could not load your ${TAB_LABELS[tab].toLowerCase()} from ${network.name}.`}>
+          <Button variant="secondary" size="sm" className="mt-2" onClick={() => void query.refetch()}>
+            Retry
+          </Button>
+        </Callout>
+      </div>
+    )
+  } else if (shown === 0) {
+    body = filtering ? (
+      <EmptyState
+        title="Nothing matches these filters"
+        action={
+          <Button variant="secondary" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        }
+      />
+    ) : (
+      <EmptyState title={EMPTY[tab].title}>{EMPTY[tab].body}</EmptyState>
+    )
+  } else if (tab === 'positions') {
+    body = (
+      <PositionsTable
+        rows={positionTable}
+        outcomes={names}
+        descending={descending}
+        onToggleSort={() => setDescending(!descending)}
+        onSell={openClose}
+      />
+    )
+  } else if (tab === 'orders') {
+    body = <OpenOrdersTable network={network} master={master} rows={filtered.orders} outcomes={names} />
+  } else if (tab === 'trades') {
+    body = <TradeHistoryTable rows={filtered.trades} outcomes={names} />
+  } else {
+    body = <OrderHistoryTable rows={filtered.history} outcomes={names} />
+  }
+
   return (
-    <div className="page">
-      <PageHead network={network} />
+    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pt-6">
+      <Header network={network} />
 
       {!hasKey && (
-        <p className="callout callout--warn account-callout">
-          No trading key in this tab: you can see everything, but selling or canceling needs one.{' '}
-          <button type="button" className="link-button" onClick={onOpenSettings}>
+        <Callout variant="warn" title="No trading key in this tab">
+          You can see everything here; selling or canceling needs one.{' '}
+          <Button variant="link" size="sm" className="h-auto" onClick={onOpenSettings}>
             Approve one in Settings
-          </button>
-        </p>
+          </Button>
+        </Callout>
       )}
 
-      <div className="stats stats--flush">
-        <div className="stat">
-          <div className="stat-label">Positions value</div>
-          <div className="stat-value">
-            {positions.isPending ? '—' : formatMoney(totalValue)}
-            {unpriced > 0 && <span className="stat-note">+ {unpriced} unpriced</span>}
-          </div>
+      <Panel className="grid grid-cols-2 gap-px overflow-clip bg-line lg:grid-cols-4">
+        <Stat
+          className="bg-surface px-4 py-3"
+          label="Positions value"
+          value={positions.isPending ? '—' : usd(totalValue)}
+          note={unpriced > 0 ? `+ ${unpriced} unpriced` : 'at mark'}
+        />
+        <Stat
+          className="bg-surface px-4 py-3"
+          label="Unrealized PnL"
+          value={
+            positions.isPending || pnls.length === 0 ? '—' : <span className={TONE_TEXT[tone(totalPnl)]}>{usd(totalPnl, true)}</span>
+          }
+          note="at mark, before fees"
+        />
+        <Stat className="bg-surface px-4 py-3" label="Open positions" value={positions.data?.length ?? '—'} />
+        <Stat className="bg-surface px-4 py-3" label="Open orders" value={openOrders.data === undefined ? '—' : orderRows.length} />
+      </Panel>
+
+      <Tabs value={tab} onValueChange={(value) => chooseTab(readPortfolioTab(`?tab=${value}`))}>
+        <div className="overflow-x-auto">
+          <TabsList aria-label="Portfolio" className="min-w-max">
+            {(Object.keys(TAB_LABELS) as PortfolioTab[]).map((item) => {
+              const rows = item === 'orders' ? (openOrders.data === undefined ? undefined : orderRows) : rowsByTab[item]
+              return (
+                <TabsTrigger key={item} value={item}>
+                  {TAB_LABELS[item]}
+                  {rows !== undefined && (
+                    <span
+                      className={cn(
+                        'rounded-full bg-raised px-1.5 font-mono text-xs tabular-nums',
+                        tab === item ? 'text-primary-text' : 'text-fg-3',
+                      )}
+                    >
+                      {rows.length}
+                    </span>
+                  )}
+                </TabsTrigger>
+              )
+            })}
+          </TabsList>
         </div>
-        <div className="stat">
-          <div className="stat-label">Unrealized PnL</div>
-          <div className="stat-value">
-            {positions.isPending || pnls.length === 0 ? (
-              '—'
-            ) : (
-              <span className={totalPnl > 0 ? 'pnl pnl--up' : totalPnl < 0 ? 'pnl pnl--down' : 'pnl'}>{formatUsd(totalPnl)}</span>
-            )}
-            <span className="stat-note">at mark, before fees</span>
-          </div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">Open positions</div>
-          <div className="stat-value">{positions.data?.length ?? '—'}</div>
-        </div>
-        <div className="stat">
-          <div className="stat-label">Open orders</div>
-          <div className="stat-value">{openOrders.data === undefined ? '—' : orderRows.length}</div>
-        </div>
-      </div>
 
-      <div className="tabs" role="tablist" aria-label="Account">
-        {tabs.map((item) => {
-          const active = tab === item.value
-          return (
-            <button
-              key={item.value}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={active ? 'tab tab--active' : 'tab'}
-              onClick={() => chooseTab(item.value)}
-            >
-              {item.label}
-              {item.count !== null && <span className="tab-count">{item.count}</span>}
-            </button>
-          )
-        })}
-      </div>
+        {(Object.keys(TAB_LABELS) as PortfolioTab[]).map((item) => (
+          <TabsContent key={item} value={item} className="flex flex-col gap-3">
+            <div ref={item === tab ? filterRow : undefined} className="flex flex-wrap items-center gap-2">
+              <Select
+                label="Side"
+                value={side ?? ALL}
+                options={sideOptions}
+                disabled={options.sides.length === 0}
+                onValueChange={(value) => setSide(value === ALL ? null : value)}
+              />
+              <Select
+                label="Market"
+                value={market === null ? ALL : String(market)}
+                options={marketOptions}
+                disabled={options.markets.length === 0}
+                className="max-w-[min(420px,100%)]"
+                onValueChange={(value) => setMarket(value === ALL ? null : Number(value))}
+              />
+              {side !== null && (
+                <ActiveFilter
+                  label={`Side: ${side}`}
+                  onRemove={() => {
+                    setSide(null)
+                    focusFilters()
+                  }}
+                />
+              )}
+              {market !== null && (
+                <ActiveFilter
+                  label={`Market: ${outcomeName(market, names)}`}
+                  onRemove={() => {
+                    setMarket(null)
+                    focusFilters()
+                  }}
+                />
+              )}
+              {filtering && (
+                <Button variant="link" size="sm" className="h-auto" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              )}
+              {item === 'positions' && (positions.data?.length ?? 0) > 0 && (
+                <Button
+                  variant="secondary"
+                  className="ml-auto"
+                  disabled={sellable.length === 0}
+                  title={sellable.length === 0 ? 'Nothing to sell: no contracts are available' : undefined}
+                  onClick={() => openClose(sellable)}
+                >
+                  Close all
+                  <span className="font-mono text-sm text-fg-3 tabular-nums">{sellable.length}</span>
+                </Button>
+              )}
+            </div>
 
-      <div className="filter-bar">
-        <label className="select-field">
-          Side
-          <select value={side ?? ''} onChange={(event) => setSide(event.target.value === '' ? null : event.target.value)}>
-            <option value="">All sides</option>
-            {options.sides.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="select-field">
-          Market
-          <select
-            value={market ?? ''}
-            onChange={(event) => setMarket(event.target.value === '' ? null : Number(event.target.value))}
-          >
-            <option value="">All markets</option>
-            {options.markets.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {(side !== null || market !== null) && (
-          <button
-            type="button"
-            className="link-button"
-            onClick={() => {
-              setSide(null)
-              setMarket(null)
-            }}
-          >
-            Clear filters
-          </button>
-        )}
-      </div>
+            <Panel className="overflow-clip">
+              {body}
+              {shown > 0 && !query.isPending && !query.isError && (
+                <p className="border-t border-line px-4 py-2 text-sm text-fg-3">{FOOTERS[item]}</p>
+              )}
+            </Panel>
+          </TabsContent>
+        ))}
+      </Tabs>
 
-      <section className="card legacy-dark account-card" aria-label="Account activity">
-        {pending ? (
-          <p className="card-message">Loading…</p>
-        ) : failed ? (
-          <p className="card-message card-message--error" role="alert">
-            Could not load this from {network.name}.
-          </p>
-        ) : shown === 0 ? (
-          <div className="empty-state">
-            <p className="muted">
-              {rowsByTab[tab].length === 0
-                ? { positions: 'No open positions.', orders: 'No open orders.', trades: 'No outcome trades yet.', history: 'No outcome orders yet.' }[tab]
-                : 'Nothing matches these filters.'}
-            </p>
-          </div>
-        ) : tab === 'positions' ? (
-          <PositionsTable
-            rows={positionTable}
-            outcomes={names}
-            descending={descending}
-            onToggleSort={() => setDescending(!descending)}
-            onSell={openClose}
-          />
-        ) : tab === 'orders' ? (
-          <OpenOrdersTable network={network} master={master} rows={applyFilters(orderRows, side, market, names)} outcomes={names} />
-        ) : tab === 'trades' ? (
-          <TradeHistoryTable rows={applyFilters(fills.data ?? [], side, market, names)} outcomes={names} />
-        ) : (
-          <OrderHistoryTable rows={applyFilters(orderHistory.data ?? [], side, market, names)} outcomes={names} />
-        )}
+      {closing !== null && (
+        <SellDialog
+          key={closing.positions.map((position) => position.coin).join(',')}
+          network={network}
+          master={master}
+          outcomes={names}
+          closing={closing}
+          slippage={slippage}
+          onSlippage={setSlippage}
+          onRefresh={() => void loadBooks(closing.positions)}
+          onDone={closeDialog}
+        />
+      )}
 
-        {tab === 'positions' && closing !== null && (
-          <div className="account-close">
-            <ClosePanel
-              key={closing.positions.map((position) => position.coin).join(',')}
-              network={network}
-              master={master}
-              outcomes={names}
-              closing={closing}
-              slippage={slippage}
-              onSlippage={setSlippage}
-              onRefresh={() => void loadBooks(closing.positions)}
-              onDone={() => setClosing(null)}
-            />
-          </div>
-        )}
-
-        <div className="card-footer">
-          <span>Values use the mark price; PnL and Closed PnL are before fees. History shows Hyperliquid&apos;s most recent 2000 entries.</span>
-        </div>
-      </section>
-
-      {/* Until the ticket moves to market pages (28.2), new testnet orders are placed here. */}
-      {/* M4: styled like the shared Fold, outside .legacy-dark (whose
-          bare input rules would beat the ticket's utilities). A native
-          details, not the Radix Fold, so a half-built order survives
-          closing the fold. */}
-      <details id="order-ticket" className="group mt-4 rounded-panel border border-line bg-surface">
+      {/* Until the ticket moves to market pages, new testnet orders are
+          placed here. A native details, not the Radix Fold, so a
+          half-built order survives closing the fold. */}
+      <details id="order-ticket" className="group rounded-panel border border-line bg-surface">
         <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 py-2 text-lg font-semibold text-fg outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden list-none hover:bg-row-hover rounded-panel">
           <ChevronRight
             className="size-4 shrink-0 text-fg-3 transition-transform duration-100 group-open:rotate-90 motion-reduce:transition-none"

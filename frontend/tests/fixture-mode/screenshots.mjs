@@ -170,6 +170,39 @@ const WITH_WALLET = seedStorage([
   ['cross.wallet.rdns', 'test.cross.fixture'],
 ])
 const WITHOUT_WALLET = clearStorage(WALLET_KEYS)
+// M6: a made-up trading key for the fixture wallet, in sessionStorage
+// where the app keeps one. Private key 0x…c6 holds nothing anywhere, and
+// fixture mode answers every /exchange call with a refusal, so Sell and
+// Cancel show a result without anything being sent.
+const FIXTURE_AGENT = {
+  privateKey: '0x00000000000000000000000000000000000000000000000000000000000000c6',
+  address: '0x1745ceba112b0a41638e235ec59b35adf37b70ab',
+  name: 'cross fixture',
+  approvedAt: Date.parse('2026-12-04T09:00:00Z'),
+  validUntil: Date.parse('2027-12-04T09:00:00Z'),
+}
+const AGENT_KEY = `cross.agent.testnet.${'0x00000000000000000000000000000000c0ffee01'}`
+const WITH_KEY = `${WITH_WALLET}
+      await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), ${JSON.stringify([AGENT_KEY, JSON.stringify(FIXTURE_AGENT)])});`
+const WITHOUT_KEY = `${WITHOUT_WALLET}
+      await page.evaluate((key) => sessionStorage.removeItem(key), ${JSON.stringify(AGENT_KEY)});`
+// Overrides one testnet /info request type for a shot (page routes run
+// before fixture mode's context routes; everything else falls through).
+// mode: 'empty' answers with no activity, 'hang' never answers (loading),
+// 'fail' is a 500 (the error state, after the app's one retry).
+function overrideInfo(type, mode) {
+  return `await page.route('https://api.hyperliquid-testnet.xyz/info', async (route) => {
+        let body = {};
+        try { body = route.request().postDataJSON() ?? {}; } catch { body = {}; }
+        if (route.request().method() !== 'POST' || body.type !== ${JSON.stringify(type)}) return route.fallback();
+        const headers = { 'access-control-allow-origin': '*' };
+        if (${JSON.stringify(mode)} === 'hang') return new Promise(() => {});
+        if (${JSON.stringify(mode)} === 'fail') return route.fulfill({ status: 500, headers, body: 'fixture: failed on purpose' });
+        return route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify(${JSON.stringify(type)} === 'spotClearinghouseState' ? { balances: [] } : []) });
+      });`
+}
+// Fills the Sell dialog's slippage with the suggested 0.05.
+const SELL_SLIPPAGE = `await page.getByLabel('Slippage (−)').fill('0.05'); await page.waitForTimeout(300);`
 // Opens Portfolio's ticket fold and picks testnet outcome 20115, whose
 // Yes book is the fixture's (bid 0.40, ask 0.42).
 const OPEN_TICKET = `await page.getByText('Place a Testnet order').click();
@@ -513,6 +546,62 @@ const SHOTS = [
     before: WITH_WALLET,
     action: fillOrder('0.48', '2000'),
     after: WITHOUT_WALLET,
+  },
+  // M6: Portfolio with the fixture wallet's made-up testnet activity.
+  { name: 'portfolio-positions', query: '?view=portfolio', before: WITH_WALLET, after: WITHOUT_WALLET },
+  // The other tabs open from their URLs (decision 5a).
+  { name: 'portfolio-orders', query: '?view=portfolio&tab=orders', before: WITH_WALLET, after: WITHOUT_WALLET },
+  { name: 'portfolio-trades', query: '?view=portfolio&tab=trades', before: WITH_WALLET, after: WITHOUT_WALLET },
+  { name: 'portfolio-history', query: '?view=portfolio&tab=history', before: WITH_WALLET, after: WITHOUT_WALLET },
+  {
+    name: 'portfolio-sell',
+    query: '?view=portfolio',
+    before: WITH_KEY,
+    action: `await page.getByRole('button', { name: /^Sell/ }).first().click(); await page.waitForTimeout(800); ${SELL_SLIPPAGE}`,
+    after: WITHOUT_KEY,
+    viewportOnly: true,
+  },
+  {
+    // Sell sent: fixture mode refuses every /exchange call, so the result
+    // is a refusal and nothing leaves the browser.
+    name: 'portfolio-sell-result',
+    query: '?view=portfolio',
+    before: WITH_KEY,
+    action: `await page.getByRole('button', { name: /^Sell/ }).first().click(); await page.waitForTimeout(800); ${SELL_SLIPPAGE}
+      await page.getByRole('button', { name: /^Sell 1 on Testnet/ }).click(); await page.getByRole('button', { name: 'Done' }).waitFor(); await page.waitForTimeout(300);`,
+    after: WITHOUT_KEY,
+    viewportOnly: true,
+  },
+  {
+    name: 'portfolio-cancel',
+    query: '?view=portfolio&tab=orders',
+    before: WITH_KEY,
+    action: `await page.getByRole('button', { name: /^Cancel/ }).first().click(); await page.waitForTimeout(1200);`,
+    after: WITHOUT_KEY,
+  },
+  {
+    name: 'portfolio-filtered',
+    query: '?view=portfolio',
+    before: WITH_WALLET,
+    action: `await page.getByRole('combobox', { name: /Side/ }).click(); await page.getByRole('option', { name: 'No' }).click(); await page.waitForTimeout(400);`,
+    after: WITHOUT_WALLET,
+  },
+  { name: 'portfolio-empty', query: '?view=portfolio', before: `${WITH_WALLET}\n      ${overrideInfo('spotClearinghouseState', 'empty')}`, after: WITHOUT_WALLET },
+  { name: 'portfolio-loading', query: '?view=portfolio&tab=trades', before: `${WITH_WALLET}\n      ${overrideInfo('userFills', 'hang')}`, after: WITHOUT_WALLET },
+  {
+    name: 'portfolio-error',
+    query: '?view=portfolio&tab=history',
+    before: `${WITH_WALLET}\n      ${overrideInfo('historicalOrders', 'fail')}`,
+    action: `await page.getByRole('button', { name: 'Retry' }).waitFor({ timeout: 8000 });`,
+    after: WITHOUT_WALLET,
+  },
+  {
+    name: 'portfolio-close-all',
+    query: '?view=portfolio',
+    before: WITH_KEY,
+    action: `await page.getByRole('button', { name: /close all/i }).first().click(); await page.waitForTimeout(800); ${SELL_SLIPPAGE}`,
+    after: WITHOUT_KEY,
+    viewportOnly: true,
   },
   { name: 'leaderboard', query: '?view=leaderboard' },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },

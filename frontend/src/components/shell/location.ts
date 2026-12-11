@@ -133,3 +133,25 @@ export function discoverHref(filters: DiscoverFilters, pathname: string): string
   const query = params.toString()
   return query === '' ? pathname : `${pathname}?${query}`
 }
+
+// --- Portfolio's tab in the URL (M6, decision 5a) ----------------------
+//
+//   ?view=portfolio                 Positions
+//   ?view=portfolio&tab=orders      Open orders (likewise trades, history)
+//
+// Positions is the bare Portfolio URL. Filters stay page state: they
+// only narrow a list someone is looking at.
+
+export type PortfolioTab = 'positions' | 'orders' | 'trades' | 'history'
+
+export const PORTFOLIO_TABS: readonly PortfolioTab[] = ['positions', 'orders', 'trades', 'history']
+
+export function readPortfolioTab(search: string): PortfolioTab {
+  return pick<PortfolioTab>(new URLSearchParams(search).get('tab'), PORTFOLIO_TABS, 'positions')
+}
+
+export function portfolioHref(tab: PortfolioTab, pathname: string): string {
+  const params = new URLSearchParams({ view: 'portfolio' })
+  if (tab !== 'positions') params.set('tab', tab)
+  return `${pathname}?${params.toString()}`
+}

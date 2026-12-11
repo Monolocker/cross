@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_DISCOVER_FILTERS } from '../../features/markets/discoverView'
-import { discoverHref, isModifiedClick, readDiscoverFilters, readView, viewHref } from './location'
+import {
+  discoverHref,
+  isModifiedClick,
+  PORTFOLIO_TABS,
+  portfolioHref,
+  readDiscoverFilters,
+  readPortfolioTab,
+  readView,
+  viewHref,
+} from './location'
 
 const TRADER = '0x64ff3e95f57fe707fd9970a9b0fb8e84d3bb7f38'
 
@@ -130,5 +139,25 @@ describe('Discover filters in the URL', () => {
 
   it('leaves a filtered Discover URL on Discover', () => {
     expect(readView('?tab=gaps&category=sports')).toBe('discover')
+  })
+})
+
+describe('Portfolio tab', () => {
+  it('is Positions for the bare Portfolio URL and for junk', () => {
+    expect(readPortfolioTab('?view=portfolio')).toBe('positions')
+    expect(readPortfolioTab('?view=portfolio&tab=nope')).toBe('positions')
+  })
+
+  it('leaves Positions out of the URL', () => {
+    expect(portfolioHref('positions', '/')).toBe('/?view=portfolio')
+    expect(portfolioHref('orders', '/')).toBe('/?view=portfolio&tab=orders')
+  })
+
+  it('round-trips every tab and stays on Portfolio', () => {
+    for (const tab of PORTFOLIO_TABS) {
+      const search = portfolioHref(tab, '/').slice(1)
+      expect(readPortfolioTab(search)).toBe(tab)
+      expect(readView(search)).toBe('portfolio')
+    }
   })
 })

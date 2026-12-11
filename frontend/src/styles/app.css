@@ -219,21 +219,7 @@
     color: var(--text-3);
     font-size: 12px;
   }
-  
-  .card-message {
-    margin: 0;
-    padding: 16px 18px;
-    color: var(--text-3);
-  }
-  
-  .card--padded .card-message {
-    padding: 8px 0;
-  }
-  
-  .card-message--error {
-    color: var(--down-text);
-  }
-  
+
   .card-footer {
     display: flex;
     align-items: center;
@@ -416,71 +402,11 @@
     color: var(--text);
     font-weight: 600;
   }
-  
-  .select-field {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text-3);
-    font-size: 12px;
-  }
 
-  .select-field select {
-    height: 34px;
-    padding: 0 10px;
-    border: 1px solid #262b35;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: 13px;
-  }
-  
-  .select-field select:disabled {
-    color: var(--text-3);
-  }
-  
   /* ------------------------------------------------------------------ */
   /* Discover                                                            */
   /* ------------------------------------------------------------------ */
-  
-  .tabs {
-    display: flex;
-    gap: 4px;
-    border-bottom: 1px solid var(--line);
-  }
-  
-  .tab {
-    margin-bottom: -1px;
-    padding: 10px 14px 12px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: none;
-    color: var(--text-3);
-    font-weight: 500;
-    cursor: pointer;
-  }
-  
-  .tab:hover {
-    color: var(--text);
-  }
-  
-  .tab--active {
-    border-bottom-color: var(--accent);
-    color: var(--text);
-    font-weight: 600;
-  }
-  
-  .tab-count {
-    margin-left: 6px;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: var(--raised);
-    color: var(--text-3);
-    font-family: var(--mono);
-    font-size: 11px;
-  }
-  
+
   .filter-bar {
     display: flex;
     flex-wrap: wrap;
@@ -1159,120 +1085,7 @@
   background: #4a5160;
 }
 
-/* ---- Portfolio ---------------------------------------------------- */
-
-.account-callout {
-  margin: 0 0 16px;
-  font-size: 13px;
-}
-
-.account-callout .link-button {
-  padding: 0;
-  font-size: 13px;
-}
-
-.account-card {
-  overflow-x: auto;
-}
-
-.account-close {
-  padding: 0 18px 12px;
-}
-
 /* ---- Reused components on dark cards ------------------------------ */
-
-/* PositionsTable, OpenOrdersTable, HistoryTables */
-.legacy-dark .account-table {
-  font-size: 13px;
-}
-
-.legacy-dark .account-table th {
-  padding: 12px 8px;
-  border-bottom: 1px solid var(--line);
-  color: var(--text-4);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* The sort and Close All controls sit inside header cells. */
-.legacy-dark .account-table th button {
-  font-size: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-}
-
-.legacy-dark .account-table td {
-  padding: 12px 8px;
-  border-top: 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.legacy-dark .account-table th:first-child,
-.legacy-dark .account-table td:first-child {
-  padding-left: 18px;
-}
-
-.legacy-dark .account-table th:last-child,
-.legacy-dark .account-table td:last-child {
-  padding-right: 18px;
-}
-
-.legacy-dark .account-table tbody tr:hover {
-  background: var(--row-hover);
-}
-
-.legacy-dark .account-table .num {
-  font-family: var(--mono);
-}
-
-.legacy-dark .account-icon {
-  background: var(--raised);
-  color: var(--text-2);
-}
-
-.legacy-dark .account-sub,
-.legacy-dark .account-muted {
-  color: var(--text-3);
-}
-
-.legacy-dark .account-badge {
-  background: var(--up-soft);
-  color: var(--up-text);
-}
-
-.legacy-dark .account-link {
-  color: var(--up-text);
-}
-
-.legacy-dark .account-link:disabled {
-  color: var(--text-4);
-}
-
-.legacy-dark .account-sell {
-  background: #b9434f;
-}
-
-.legacy-dark .account-sell:disabled {
-  background: var(--raised);
-  color: var(--text-4);
-}
-
-.legacy-dark .history-buy {
-  color: var(--up);
-}
-
-.legacy-dark .history-sell {
-  color: var(--down);
-}
-
-/* ClosePanel */
-.legacy-dark .close-panel {
-  margin: 12px 0 0;
-  border-color: #5a2a2e;
-  background: var(--down-soft);
-}
 
 .legacy-dark .wallet-error {
   color: var(--down-text);

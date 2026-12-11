@@ -10,6 +10,7 @@ Sources:
 - **LA**: linking-tools audit, 2026-12-08T19-20-33Z (after M5), 15/20
 - **V**: Event critique, 2026-12-10 (after the M5 extension: Venues rows, auto links, venue-only participants, season-winner links), 25/40
 - **VA**: Event audit, 2026-12-10 (after the M5 extension), 14/20
+- **PF**: Portfolio critique, 2026-12-11 (after M6), from the fixture shots at 1440 and 390 and the `focus:check` run
 
 Tick a finding when it lands and name the commit or milestone.
 
@@ -215,3 +216,14 @@ Roadmap decision M6-6a: the P1s were fixed before M6, the rest parked. Two P1s a
 | VA-9 | P3 | ui/dropdown-menu, ui/tooltip, ManualLinkPanel | `motion-reduce:animate-none` loses to the state classes; smooth scroll ignores reduce | `motion-reduce:data-[state=open]:animate-none`; `auto` under reduce |
 | VA-10 | P3 | VenueComparison rows, OutcomesPanel picked status | No row headers; the status region mounts with its text | `th scope="row"`; keep the region mounted |
 | V-F30 | P3 | 390 (= E-F35) | The shell is 915px wide | Not a target yet |
+
+## Portfolio (PF, after M6, 2026-12-11)
+
+Fixed during M6 (found by `focus:check`): Cancel no longer disables its own focused button (focus fell to the page); Clear filters and a chip's × hand focus to the Side filter; the Sell dialog gives focus back to the Sell or Close all that opened it (or the active tab if that row is gone).
+
+- [ ] **PF-1 (P2)** On a phone the Positions table shows only the Outcome column; Value, PnL and Sell are a sideways scroll away. Stacked rows below 640px would show the numbers that matter (390 is not a design target yet).
+- [ ] **PF-2 (P2)** Sell results all read in the same grey, so a refusal looks like a fill. Coloring them needs a success flag from `describeOrderResult` (in `features/trading/`, so an owner-approved change) rather than a string match.
+- [ ] **PF-3 (P3)** At 390 the tab list scrolls and "Order history" is cut off with nothing hinting there is more.
+- [ ] **PF-4 (P3)** An applied filter shows twice: in its Select ("Side No") and as a chip ("Side: No ×"). The roadmap asked for both; dropping the chips would be quieter.
+- [ ] **PF-5 (P3, shell)** The header overflows a 390 window on every page (the page is 915–992px wide in the phone shots). Not Portfolio's; for M7/M8.
+- [ ] **PF-6 (baselines)** `event-outcome-picked@1440`, `event-venue-links@390` and `shell-skip-link@1440` differ from their baselines by the same pixels on a build of fe2b447 (before M6), so they were never re-accepted after that commit. Not changed here.

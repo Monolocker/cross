@@ -80,24 +80,24 @@ Everything here is presentational. Nothing changes in `src/features/`, `src/api/
 
 ## Steps (after your answers)
 
-- [ ] Fixture data (decision 1) and baseline shots of the current page, so every change shows up in `screenshots:diff`.
-- [ ] Page header on `PageHeader` with the network badge. Stats on `Stat`: Positions value, Unrealized PnL "at mark, before fees", Open positions, Open orders; "+ N unpriced" as a note.
-- [ ] Missing trading key as a warn `Callout` with "Approve one in Settings". No wallet: an `EmptyState` with a "Connect wallet" button that opens the header's wallet menu.
-- [ ] Tabs on `ui/tabs` (arrow keys, tab panels, counts), in the URL (decision 5). Filters on `Select` plus removable `FilterChip`s and "Clear filters".
-- [ ] Positions on `Table` (decision 4). Number formats come from pure functions next to the table, with tests.
-- [ ] Open orders on `Table`: Placed time UTC first, then local; per-row Cancel state and result (decision 3).
-- [ ] Trade and order history on `Table`: times UTC first, then local; buy/sell and status as `Badge`s; Closed PnL in up/down colors. The footer says history is Hyperliquid's latest 2,000 entries.
-- [ ] Sell / Close All in a `Dialog` (decision 2). The orders signed, the slippage rule and the safeguards are unchanged; only the presentation moves.
-- [ ] Loading as `Skeleton` rows; errors as an error `Callout` with Retry.
-- [ ] Delete the legacy Portfolio CSS (`account-*`, `history-*`, `close-panel-*`, `stats`, `tab*`, `select-field`) once nothing uses it.
-- [ ] DESIGN.md Portfolio section, REDESIGN_AUDIT.md row.
+- [x] Fixture data (decision 1) and baseline shots of the current page, so every change shows up in `screenshots:diff`.
+- [x] Page header on `PageHeader` with the network badge. Stats on `Stat`: Positions value, Unrealized PnL "at mark, before fees", Open positions, Open orders; "+ N unpriced" as a note.
+- [x] Missing trading key as a warn `Callout` with "Approve one in Settings". No wallet: an `EmptyState` with a "Connect wallet" button that opens the header's wallet menu.
+- [x] Tabs on `ui/tabs` (arrow keys, tab panels, counts), in the URL (decision 5). Filters on `Select` plus removable `FilterChip`s and "Clear filters".
+- [x] Positions on `Table` (decision 4). Number formats come from pure functions next to the table, with tests.
+- [x] Open orders on `Table`: Placed time UTC first, then local; per-row Cancel state and result (decision 3).
+- [x] Trade and order history on `Table`: times UTC first, then local; buy/sell and status as `Badge`s; Closed PnL in up/down colors. The footer says history is Hyperliquid's latest 2,000 entries.
+- [x] Sell / Close All in a `Dialog` (decision 2). The orders signed, the slippage rule and the safeguards are unchanged; only the presentation moves.
+- [x] Loading as `Skeleton` rows; errors as an error `Callout` with Retry.
+- [x] Delete the legacy Portfolio CSS (`account-*`, `history-*`, `close-panel-*`, `stats`, `tab*`, `select-field`) once nothing uses it.
+- [x] DESIGN.md Portfolio section, REDESIGN_AUDIT.md row.
 
 Checks:
 
-- [ ] Fixture shots at 1440 and 390: every tab with data, filtered, empty, loading, error, no key, the Sell dialog, Close all, a cancel result. Signed actions stay refused in fixture mode.
-- [ ] `focus:check` covers the tabs, filters, Sell dialog (open, Esc, focus return) and Cancel.
-- [ ] Build, lint, frontend and backend tests.
-- [ ] Critique of Portfolio (and an audit of the dialog's keyboard and screen-reader behaviour).
+- [x] Fixture shots at 1440 and 390: every tab with data, filtered, empty, loading, error, no key, the Sell dialog, Close all, a cancel result. Signed actions stay refused in fixture mode.
+- [x] `focus:check` covers the tabs, filters, Sell dialog (open, Esc, focus return) and Cancel.
+- [x] Build, lint, frontend and backend tests.
+- [x] Critique of Portfolio (and an audit of the dialog's keyboard and screen-reader behaviour).
 
 ## Safety
 

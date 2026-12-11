@@ -19,6 +19,9 @@
 //   - serves the testnet /info calls the order ticket makes (a fixed
 //     book for one testnet outcome, and a USDC balance for the fixture
 //     wallet),
+//   - serves made-up testnet activity for the fixture wallet (M6):
+//     three outcome positions, three open orders, fills and order
+//     history, so Portfolio's tables have rows. None of it happened,
 //   - can announce a read-only fixture wallet (EIP-6963) on pages where
 //     localStorage 'cross.fixture.wallet' is '1': it answers eth_accounts
 //     and eth_chainId with a fixture address and refuses every other
@@ -104,8 +107,13 @@ async function installFixtureMode(page, CONFIG) {
       const book = CONFIG.testnetBooks[body.coin]
       return json(book ? { ...book, coin: body.coin, time: CONFIG.frozenAtMs } : emptyBook(body.coin))
     }
+    const forFixtureWallet = String(body.user).toLowerCase() === CONFIG.fixtureWallet
     if (body.type === 'spotClearinghouseState') {
-      return json(String(body.user).toLowerCase() === CONFIG.fixtureWallet ? { balances: CONFIG.fixtureBalances } : { balances: [] })
+      return json(forFixtureWallet ? { balances: CONFIG.fixtureBalances } : { balances: [] })
+    }
+    // Made-up testnet activity for the fixture wallet (M6, decision 1a).
+    if (CONFIG.fixtureActivity[body.type] !== undefined) {
+      return json(forFixtureWallet ? CONFIG.fixtureActivity[body.type] : [])
     }
     if (body.type === 'userRole') return json({ role: 'missing' })
     return json([])
@@ -191,9 +199,57 @@ async function installFixtureMode(page, CONFIG) {
 // ticket's checks (minimum, order cap, price band) have something to
 // measure. Testnet outcome 20115 is "BTC-USD above 100000 on Oct 01";
 // its Yes coin is #201150.
+// M6 (decision 1a): made-up testnet activity, so Portfolio has rows to
+// show. None of it happened. Three positions on real testnet outcomes
+// (their marks come from the captured spotMetaAndAssetCtxs):
+//   - #201150 Yes on 20115 "BTC-USD above 100000 on Oct 01": 200 at an
+//     average 41¢, mark 55¢: up $28.00;
+//   - #102491 No on 10249 "France — 2026 World Cup champion": 300 at an
+//     average 80¢, mark 75.212¢: down $14.36, 100 on hold for a sell;
+//   - #110741 No on 11074 "BTC above 100000 at Dec 31": 50 at 52¢, all
+//     on hold for a sell, so its Sell is unavailable.
+// Open orders: those two sells and a resting buy of 100 #201150 at 38¢
+// (38 USDC on hold). History: the buys that built the positions, a
+// closed position on 10225 "June Fed rate change" (bought 60 at 40¢,
+// sold at 45¢: +$3.00), a canceled and a rejected order.
+const at = (iso) => Date.parse(iso)
+const FIXTURE_ACTIVITY = {
+  frontendOpenOrders: [
+    { coin: '#102491', side: 'A', limitPx: '0.78', sz: '100.0', origSz: '100.0', oid: 900103, timestamp: at('2026-12-04T19:05:12Z'), orderType: 'Limit', tif: 'Gtc', reduceOnly: false },
+    { coin: '#110741', side: 'A', limitPx: '0.56', sz: '50.0', origSz: '50.0', oid: 900102, timestamp: at('2026-12-04T15:41:30Z'), orderType: 'Limit', tif: 'Gtc', reduceOnly: false },
+    { coin: '#201150', side: 'B', limitPx: '0.38', sz: '100.0', origSz: '100.0', oid: 900101, timestamp: at('2026-12-03T22:10:04Z'), orderType: 'Limit', tif: 'Gtc', reduceOnly: false },
+  ],
+  userFills: [
+    { coin: '#102251', px: '0.45', sz: '60.0', side: 'A', time: at('2026-12-04T17:22:40Z'), dir: 'Sell', closedPnl: '3.0', fee: '0.0', feeToken: 'USDC', oid: 900095, tid: 700012, crossed: true },
+    { coin: '#102491', px: '0.8', sz: '300.0', side: 'B', time: at('2026-12-04T12:31:08Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900093, tid: 700011, crossed: true },
+    { coin: '#110741', px: '0.52', sz: '50.0', side: 'B', time: at('2026-12-03T20:15:55Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900091, tid: 700010, crossed: false },
+    { coin: '#201150', px: '0.41', sz: '80.0', side: 'B', time: at('2026-12-02T16:48:21Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900088, tid: 700009, crossed: true },
+    { coin: '#201150', px: '0.41', sz: '120.0', side: 'B', time: at('2026-12-02T16:48:21Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900088, tid: 700008, crossed: true },
+    { coin: '#102251', px: '0.4', sz: '60.0', side: 'B', time: at('2026-12-01T14:02:10Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900080, tid: 700005, crossed: false },
+  ],
+  historicalOrders: [
+    { order: { coin: '#102491', side: 'A', limitPx: '0.78', sz: '100.0', origSz: '100.0', oid: 900103, timestamp: at('2026-12-04T19:05:12Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'open', statusTimestamp: at('2026-12-04T19:05:12Z') },
+    { order: { coin: '#102251', side: 'A', limitPx: '0.43', sz: '0.0', origSz: '60.0', oid: 900095, timestamp: at('2026-12-04T17:22:40Z'), orderType: 'Market', tif: 'Ioc' }, status: 'filled', statusTimestamp: at('2026-12-04T17:22:40Z') },
+    { order: { coin: '#201150', side: 'B', limitPx: '0.48', sz: '500.0', origSz: '500.0', oid: 900094, timestamp: at('2026-12-04T13:12:00Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'rejected', statusTimestamp: at('2026-12-04T13:12:00Z') },
+    { order: { coin: '#102491', side: 'B', limitPx: '0.82', sz: '0.0', origSz: '300.0', oid: 900093, timestamp: at('2026-12-04T12:31:08Z'), orderType: 'Market', tif: 'Ioc' }, status: 'filled', statusTimestamp: at('2026-12-04T12:31:08Z') },
+    { order: { coin: '#110741', side: 'A', limitPx: '0.56', sz: '50.0', origSz: '50.0', oid: 900102, timestamp: at('2026-12-04T15:41:30Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'open', statusTimestamp: at('2026-12-04T15:41:30Z') },
+    { order: { coin: '#201150', side: 'B', limitPx: '0.38', sz: '100.0', origSz: '100.0', oid: 900101, timestamp: at('2026-12-03T22:10:04Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'open', statusTimestamp: at('2026-12-03T22:10:04Z') },
+    { order: { coin: '#110741', side: 'B', limitPx: '0.52', sz: '0.0', origSz: '50.0', oid: 900091, timestamp: at('2026-12-03T20:02:00Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'filled', statusTimestamp: at('2026-12-03T20:15:55Z') },
+    { order: { coin: '#201150', side: 'B', limitPx: '0.39', sz: '150.0', origSz: '150.0', oid: 900090, timestamp: at('2026-12-02T09:30:00Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'canceled', statusTimestamp: at('2026-12-02T16:40:12Z') },
+    { order: { coin: '#201150', side: 'B', limitPx: '0.43', sz: '0.0', origSz: '200.0', oid: 900088, timestamp: at('2026-12-02T16:48:21Z'), orderType: 'Market', tif: 'Ioc' }, status: 'filled', statusTimestamp: at('2026-12-02T16:48:21Z') },
+    { order: { coin: '#102251', side: 'B', limitPx: '0.4', sz: '0.0', origSz: '60.0', oid: 900080, timestamp: at('2026-12-01T13:58:44Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'filled', statusTimestamp: at('2026-12-01T14:02:10Z') },
+  ],
+}
+
 export const FIXTURE_TRADING = {
   fixtureWallet: '0x00000000000000000000000000000000c0ffee01',
-  fixtureBalances: [{ coin: 'USDC', token: 0, total: '1500.0', hold: '0.0', entryNtl: '0.0' }],
+  fixtureBalances: [
+    { coin: 'USDC', token: 0, total: '1500.0', hold: '38.0', entryNtl: '0.0' },
+    { coin: '+201150', token: 20115, total: '200.0', hold: '0.0', entryNtl: '82.0' },
+    { coin: '+102491', token: 10249, total: '300.0', hold: '100.0', entryNtl: '240.0' },
+    { coin: '+110741', token: 11074, total: '50.0', hold: '50.0', entryNtl: '26.0' },
+  ],
+  fixtureActivity: FIXTURE_ACTIVITY,
   testnetBooks: {
     '#201150': {
       levels: [
@@ -204,6 +260,19 @@ export const FIXTURE_TRADING = {
         [
           { px: '0.42', sz: '180', n: 1 },
           { px: '0.45', sz: '900', n: 4 },
+        ],
+      ],
+    },
+    // M6: the France No book the Sell dialog prices against.
+    '#102491': {
+      levels: [
+        [
+          { px: '0.74', sz: '120', n: 2 },
+          { px: '0.71', sz: '400', n: 3 },
+        ],
+        [
+          { px: '0.77', sz: '150', n: 1 },
+          { px: '0.8', sz: '600', n: 2 },
         ],
       ],
     },

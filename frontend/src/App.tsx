@@ -7,6 +7,7 @@ import { Panel } from "@/components/ui/panel"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import AccountPage from "./components/AccountPage"
+import WalletButton from "./components/shell/WalletButton"
 import DeployerDirectory from "./components/DeployerDirectory"
 import DiscoverPage from "./components/discover/DiscoverPage"
 import EventPage from "./components/event/EventPage"
@@ -221,7 +222,14 @@ function App() {
   // The Event page has a ticket to skip to (M4, E-F28).
   let hasTicket = false
   if (view === "portfolio") {
-    page = <AccountPage network={TESTNET} master={wallet.address} onOpenSettings={() => handleView("settings")} />
+    page = (
+      <AccountPage
+        network={TESTNET}
+        master={wallet.address}
+        onOpenSettings={() => handleView("settings")}
+        connect={<WalletButton wallet={wallet} onOpenDashboard={handleOpenMyDashboard} />}
+      />
+    )
   } else if (view === "settings") {
     page = <SettingsPage network={TESTNET} wallet={wallet} />
   } else if (view === "deployers") {

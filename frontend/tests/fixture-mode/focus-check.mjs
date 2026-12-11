@@ -164,6 +164,74 @@ const PAGES = [
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
     after: `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); });`,
   },
+  // M6: Portfolio with the fixture wallet's made-up activity and a
+  // made-up trading key (sessionStorage, as the app keeps one; fixture
+  // mode refuses every /exchange call). Keyboard only: arrow keys move
+  // between tabs and the URL follows, a filter is picked and cleared,
+  // a Cancel reports its result without losing focus, and the Sell
+  // dialog opens on Cancel and gives focus back to its Sell on Esc.
+  {
+    name: 'portfolio',
+    query: '?view=portfolio',
+    before: `if (!page.url().startsWith(${JSON.stringify(base)})) await page.goto(${JSON.stringify(base + '/')});
+      await page.evaluate(() => {
+        localStorage.setItem('cross.fixture.wallet', '1');
+        localStorage.setItem('cross.wallet.rdns', 'test.cross.fixture');
+        sessionStorage.setItem('cross.agent.testnet.0x00000000000000000000000000000000c0ffee01', JSON.stringify({
+          privateKey: '0x00000000000000000000000000000000000000000000000000000000000000c6',
+          address: '0x1745ceba112b0a41638e235ec59b35adf37b70ab',
+          name: 'cross fixture',
+          approvedAt: Date.parse('2026-12-04T09:00:00Z'),
+          validUntil: Date.parse('2027-12-04T09:00:00Z'),
+        }));
+      });`,
+    action: `const keyboardBad = [];
+      const lost = async (step) => {
+        if (await page.evaluate(() => document.activeElement === document.body || document.activeElement === null)) keyboardBad.push('focus fell to <body> after ' + step);
+      };
+      const active = () => page.evaluate(() => (document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent || '').trim());
+      await page.getByRole('tab', { name: /^Positions/ }).focus();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(300);
+      if (!/^Open orders/.test(await active())) keyboardBad.push('ArrowRight from Positions focused "' + (await active()) + '"');
+      if (!page.url().includes('tab=orders')) keyboardBad.push('the URL did not follow the Open orders tab: ' + page.url());
+      await page.getByRole('button', { name: /^Cancel: / }).first().focus();
+      await page.keyboard.press('Enter');
+      await page.getByText(/^Not canceled/).first().waitFor();
+      await lost('Cancel');
+      await page.getByRole('tab', { name: /^Open orders/ }).focus();
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(300);
+      if (page.url().includes('tab=')) keyboardBad.push('Positions kept a tab in the URL: ' + page.url());
+      await page.getByRole('combobox', { name: /^Side/ }).waitFor();
+      await page.waitForTimeout(300);
+      await page.getByRole('combobox', { name: /^Side/ }).focus();
+      await page.keyboard.press('Enter');
+      await page.getByRole('listbox').waitFor();
+      // Radix ignores keys in the instant the list opens.
+      await page.waitForTimeout(300);
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(100);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(200);
+      await lost('picking a Side');
+      await page.getByRole('button', { name: 'Clear filters' }).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(200);
+      await lost('Clear filters');
+      const seller = page.getByRole('button', { name: /^Sell / }).first();
+      const sellerName = await seller.getAttribute('aria-label');
+      await seller.focus();
+      await page.keyboard.press('Enter');
+      await page.getByRole('dialog').waitFor();
+      await page.waitForTimeout(300);
+      if ((await active()) !== 'Cancel') keyboardBad.push('the Sell dialog opened with focus on "' + (await active()) + '", not Cancel');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      if ((await active()) !== sellerName) keyboardBad.push('after Esc focus went to "' + (await active()) + '", not back to ' + sellerName);
+      await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
+    after: `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); sessionStorage.clear(); });`,
+  },
 ]
 
 function cli(...args) {
