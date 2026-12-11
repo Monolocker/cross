@@ -25,10 +25,20 @@ const niners: VenueOutcome = {
 }
 
 describe('venue-only outcomes', () => {
-  it('reads a mid from both sides, else the last price', () => {
+  it('reads a mid only from a usable book: both sides, at most 10¢ apart', () => {
     expect(quoteMid(quote('kalshi', 0.24, 0.25))).toBeCloseTo(0.245)
-    expect(quoteMid(quote('kalshi', null, 0.01, { price: 0.005 }))).toBe(0.005)
-    expect(quoteMid(quote('kalshi', null, 0.01))).toBeNull()
+    expect(quoteMid(quote('kalshi', 0.2, 0.3))).toBeCloseTo(0.25)
+    // One-sided: the last price is not an implied probability.
+    expect(quoteMid(quote('polymarket', null, 0.002, { price: 0.001 }))).toBeNull()
+    expect(quoteMid(quote('kalshi', 0.01, null, { price: 0.02 }))).toBeNull()
+    // Wider than 10¢: unreliable, as on Hyperliquid.
+    expect(quoteMid(quote('kalshi', 0.1, 0.31))).toBeNull()
+  })
+
+  it('skips a venue whose book is not usable', () => {
+    const oneSided: VenueOutcome = { label: 'x', quotes: [quote('polymarket', null, 0.002, { price: 0.001 }), quote('kalshi', 0.01, 0.02)] }
+    expect(outcomeMid(oneSided)).toEqual({ mid: expect.closeTo(0.015) as number, venue: 'kalshi' })
+    expect(outcomeMid({ label: 'x', quotes: [quote('polymarket', null, 0.002, { price: 0.001 })] })).toBeNull()
   })
 
   it('leads with the lowest ask', () => {

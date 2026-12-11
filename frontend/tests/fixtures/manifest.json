@@ -1005,6 +1005,7 @@
     }
   },
   "notes": {
-    "venueOutcomes": "M5 extension: /questions/200/venue-outcomes is built by the real VenueOutcomeFinder from the captured question and links (2026-12-04) and the Kalshi KXSB-27 / Polymarket Super Bowl events recorded on 2026-12-09 (backend/tests/fixtures). Other questions have no usable link and answer []."
+    "venueOutcomes": "M5 extension: /questions/200/venue-outcomes is built by the real VenueOutcomeFinder from the captured question and links (2026-12-04) and the Kalshi KXSB-27 / Polymarket Super Bowl events recorded on 2026-12-09 (backend/tests/fixtures). Other questions have no usable link and answer [].",
+    "kalshiCloses": "Event critique 2026-12-10: the Kalshi KXSB-27-BUF quote in elsewhere.json and markets_1488_elsewhere.json closes 2027-02-14T23:30:00Z, Kalshi's expected_expiration_time, which the backend sends since ef872a3. The capture (2026-12-04) predates that and held close_time, Kalshi's 2029-02-13 backstop. Nothing else in the quote changed. questions_200_venue-outcomes.json is re-sorted by the usable-book mid the backend now sorts by (shown_mid); no quote changed."
   }
 }

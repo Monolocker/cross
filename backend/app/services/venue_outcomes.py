@@ -54,10 +54,31 @@ def question_league(title: str | None) -> str | None:
     return None
 
 
-def mid(quote: VenueQuote) -> float:
-    if quote.bid is not None and quote.ask is not None:
-        return (quote.bid + quote.ask) / 2
-    return quote.price if quote.price is not None else 0.0
+# The widest spread whose mid still counts as an implied probability: the
+# line between a wide and an unreliable Hyperliquid book (normalize.py).
+MID_MAX_SPREAD = 0.10
+
+
+def mid(quote: VenueQuote) -> float | None:
+    """A quote's mid on a usable book (both sides, at most 10c apart), else None.
+
+    The frontend shows the same mid (venueOutcomes.ts quoteMid), so a
+    one-sided book's last price is never printed as an implied probability.
+    """
+    if quote.bid is None or quote.ask is None:
+        return None
+    if quote.ask - quote.bid > MID_MAX_SPREAD + 1e-9:
+        return None
+    return (quote.bid + quote.ask) / 2
+
+
+def shown_mid(outcome: VenueOutcome) -> float:
+    """The mid a row shows: the first venue with a usable one; rows without sort last."""
+    for quote in outcome.quotes:
+        value = mid(quote)
+        if value is not None:
+            return value
+    return -1.0
 
 
 def extra_participants(
@@ -144,9 +165,9 @@ class VenueOutcomeFinder:
             VenueOutcome(label=label, quotes=[quotes[v] for v in VENUE_ORDER if v in quotes])
             for label, quotes in merged.values()
         ]
-        # By the mid each row shows: the first venue's (Polymarket before
-        # Kalshi), which is what the Outcomes table prints.
-        return sorted(outcomes, key=lambda o: mid(o.quotes[0]), reverse=True)
+        # By the mid each row shows (the first venue with a usable book,
+        # Polymarket before Kalshi), which is what the Outcomes table prints.
+        return sorted(outcomes, key=shown_mid, reverse=True)
 
     async def _event_markets(self, venue: Venue, external_id: str):
         if venue == "kalshi":

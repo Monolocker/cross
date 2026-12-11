@@ -116,7 +116,7 @@ function VenueName({ cost, note, entry, market, isCheapest, unreliable, now }: V
       {/* Which market on that venue the row prices (it was a fold at the
           bottom of the page before the M5 extension). */}
       {quote !== null && <p className="line-clamp-1 max-w-[44ch] text-sm text-fg-2" title={quote.title}>{quote.title}</p>}
-      {gap !== null && <CloseGapNote gap={gap} variant="line" />}
+      {gap !== null && <CloseGapNote gap={gap} variant="line" closesAt={quote?.closesAt ?? null} />}
       {unreliable && (
         <p className="flex items-center gap-1 text-sm text-warn-text">
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
@@ -512,7 +512,7 @@ function VenueComparison({
     execution.data?.assumptions.join(' ') ?? `Buying the ${sideLabel} side by crossing each book now, at base fee rates.`,
     settlesAt !== null ? `Capital is held until settlement: ${formatTime(settlesAt)?.utc}.` : '',
     'Polymarket and Kalshi orders are placed on their own sites for now.',
-    'Auto-matched links were paired on teams and kickoff by Cross; no one has compared their rules yet.',
+    'Auto-matched links were paired by Cross on team names and dates; no one has compared their rules yet.',
   ]
     .filter((part) => part !== '')
     .join(' ')

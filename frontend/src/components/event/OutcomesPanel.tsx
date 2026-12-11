@@ -459,7 +459,10 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
 
         <div className="flex items-center justify-end text-right">
           {mid === null ? (
-            <span className="font-mono text-lg text-fg-3">—</span>
+            <span className="font-mono text-lg text-fg-3">
+              <span aria-hidden="true">—</span>
+              <span className="sr-only">No usable book {venueSourcesText([outcome])}</span>
+            </span>
           ) : (
             <Tooltip content={`${VENUE_FULL[mid.venue]} mid`}>
               <span

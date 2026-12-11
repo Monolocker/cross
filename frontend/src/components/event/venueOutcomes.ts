@@ -4,9 +4,19 @@ import type { ElsewhereEntry, Venue, VenueOutcome, VenueQuote } from '../../type
 // decision 5a) and the venue marks on every row.
 
 // Where a mid can be read: both sides of the book, else the last price.
+// The widest spread whose mid still reads as an implied probability: the
+// backend's line between a wide and an unreliable Hyperliquid book
+// (WIDE_MAX_SPREAD in backend/app/services/normalize.py).
+export const VENUE_MID_MAX_SPREAD = 0.1
+
+// A venue quote's mid, only on a usable book: both sides, at most 10¢
+// apart. A one-sided book's last price isn't an implied probability
+// (Event critique 2026-12-10: a Polymarket book with no bid and a 0.2¢
+// ask read as a clean 0.1%).
 export function quoteMid(quote: VenueQuote): number | null {
-  if (quote.bid !== null && quote.ask !== null) return (quote.bid + quote.ask) / 2
-  return quote.price
+  if (quote.bid === null || quote.ask === null) return null
+  if (quote.ask - quote.bid > VENUE_MID_MAX_SPREAD + 1e-9) return null
+  return (quote.bid + quote.ask) / 2
 }
 
 // The quote a venue-only row leads with: the lowest ask (what buying

@@ -18,7 +18,7 @@
       "ask": 0.18,
       "price": 0.18,
       "status": "active",
-      "closesAt": "2029-02-13T23:30:00Z",
+      "closesAt": "2027-02-14T23:30:00Z",
       "rules": "If Buffalo wins the 2027 Pro Football Championship, then the market resolves to Yes.\n\nKalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Governing League. All trademarks, logos, and brand names are the property of their respective owners.",
       "fetchedAt": "2026-12-04T21:36:55.174087Z",
       "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27"

@@ -208,14 +208,19 @@ function EventPage({
   const [linkTool, setLinkTool] = useState<LinkTool>(() => defaultTool(market))
   const [linkVenue, setLinkVenue] = useState<Venue>('polymarket')
   const [reviewing, setReviewing] = useState<ElsewhereEntry | null>(null)
+  // The control focus returns to when the sheet closes: Review opens from
+  // a menu item that is gone by then, so its menu's trigger (Event audit).
+  const [sheetOpener, setSheetOpener] = useState<HTMLElement | null>(null)
   function findOn(venue: Venue) {
     setReviewing(null)
+    setSheetOpener(null)
     setLinkVenue(venue)
     setLinkTool(defaultTool(market))
     setLinkingOpen(true)
   }
-  function review(entry: ElsewhereEntry) {
+  function review(entry: ElsewhereEntry, trigger: HTMLElement | null = null) {
     setReviewing(entry)
+    setSheetOpener(trigger)
     setLinkingOpen(true)
   }
   const removal = useRemoveLink(market)
@@ -570,6 +575,7 @@ function EventPage({
           ourRules={ourRules(detail)}
           venue={linkVenue}
           reviewing={reviewing}
+          returnFocus={sheetOpener}
         />
         {removal.dialog}
 

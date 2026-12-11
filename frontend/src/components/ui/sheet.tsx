@@ -13,6 +13,10 @@ interface SheetProps {
   actions?: ReactNode
   children: ReactNode
   className?: string
+  // Where focus goes when the sheet closes, when the control that opened
+  // it is gone by then (a menu item): its menu's trigger, say. Without it,
+  // whatever had focus as the sheet opened.
+  returnFocus?: HTMLElement | null
 }
 
 // A panel that slides over the page from the right (M5, decision 1a):
@@ -21,7 +25,7 @@ interface SheetProps {
 // kept there, Esc or the scrim closes it, and focus returns to the
 // control that opened it. A floating layer, so it may carry the menu
 // shadow (DESIGN.md: no shadows on the page itself).
-function Sheet({ open, onOpenChange, title, description, actions, children, className }: SheetProps) {
+function Sheet({ open, onOpenChange, title, description, actions, children, className, returnFocus = null }: SheetProps) {
   // Radix returns focus only to its own Dialog.Trigger. This sheet opens
   // from state (a button in the verdict, another in the fold), so it
   // keeps whatever had focus as it opened and hands focus back there.
@@ -32,7 +36,7 @@ function Sheet({ open, onOpenChange, title, description, actions, children, clas
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-bg/70" />
         <DialogPrimitive.Content
           onOpenAutoFocus={(event) => {
-            opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+            opener.current = returnFocus ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
             // A field marked data-autofocus takes the first focus (the
             // lookup input); otherwise Radix picks the first stop.
             const start = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>('[data-autofocus]')

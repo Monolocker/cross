@@ -111,3 +111,30 @@ class VenueOutcomesTest(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShownMidTests(unittest.TestCase):
+    """Event critique 2026-12-10: a one-sided book's last price is not a mid."""
+
+    def quote(self, venue: str, bid: float | None, ask: float | None, price: float | None = None):
+        from app.models.venue import VenueQuote
+
+        return VenueQuote(venue=venue, externalId=f"{venue}-1", title="t", sideLabel="Yes", bid=bid, ask=ask, price=price, status="active", closesAt=None, rules="", fetchedAt=datetime(2026, 12, 10, tzinfo=timezone.utc))
+
+    def test_mid_needs_both_sides_within_ten_cents(self) -> None:
+        from app.services.venue_outcomes import mid
+
+        self.assertAlmostEqual(mid(self.quote("kalshi", 0.24, 0.25)), 0.245)
+        self.assertAlmostEqual(mid(self.quote("kalshi", 0.2, 0.3)), 0.25)
+        self.assertIsNone(mid(self.quote("polymarket", None, 0.002, price=0.001)))
+        self.assertIsNone(mid(self.quote("kalshi", 0.1, 0.31)))
+
+    def test_rows_without_a_usable_book_sort_last(self) -> None:
+        from app.models.venue import VenueOutcome
+        from app.services.venue_outcomes import shown_mid
+
+        one_sided = VenueOutcome(label="Raiders", quotes=[self.quote("polymarket", None, 0.002, price=0.5)])
+        fallback_to_kalshi = VenueOutcome(label="Jets", quotes=[self.quote("polymarket", None, 0.3), self.quote("kalshi", 0.01, 0.02)])
+        tight = VenueOutcome(label="49ers", quotes=[self.quote("polymarket", 0.24, 0.25)])
+        rows = sorted([one_sided, fallback_to_kalshi, tight], key=shown_mid, reverse=True)
+        self.assertEqual([row.label for row in rows], ["49ers", "Jets", "Raiders"])

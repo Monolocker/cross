@@ -8,6 +8,8 @@ Sources:
 - **D**: Discover critique, 2026-12-07T16-11-54Z (after M3d)
 - **L**: Event critique, 2026-12-08 (after M5, venue links and linking tools), 28/40
 - **LA**: linking-tools audit, 2026-12-08T19-20-33Z (after M5), 15/20
+- **V**: Event critique, 2026-12-10 (after the M5 extension: Venues rows, auto links, venue-only participants, season-winner links), 25/40
+- **VA**: Event audit, 2026-12-10 (after the M5 extension), 14/20
 
 Tick a finding when it lands and name the commit or milestone.
 
@@ -132,7 +134,7 @@ Fixed in M5 before commit, from the M5 critique (L), the linking audit (LA) and 
 - [x] **L-F23** The Venue links fold says "checking…" while loading.
 - [x] **L-F27** "Link a venue" is outside the verdict's live region.
 - [x] **L-F1 / LA M5-5 / L-F28 (P1)** Every linking tool names the pairing both ways. The backend prices Hyperliquid's first side against the venue market's first outcome (its Yes) and the second side against the other one, so Paste a market says "Hyperliquid's ATL is compared with Yes on '…', and DET with that market's other side". Suggested says each row compares the outcome's Yes with the venue market's Yes. The lookup legend asks for "the market that pays out when Hyperliquid's ATL does" (`hyperliquidSides` in `links/linking.ts`).
-- [x] **L-F2 (P1)** A close-date check (`closeGap` in `links/linking.ts`). A venue market is flagged if it closes more than a day before this market's event, more than 30 days after it, or (with no event time) more than 14 days after the resolve-by. The flag is an amber line on lookup results and existing links, and an amber callout with both times in the confirm step. Identical is unavailable while a flag is up. On 1488, the Kalshi link shows "723 days after" and the Polymarket one "39 days after".
+- [x] **L-F2 (P1)** A close-date check (`closeGap` in `links/linking.ts`). A venue market is flagged if it closes more than a day before this market's event, more than 30 days after it, or (with no event time) more than 14 days after the resolve-by. The flag is an amber line on lookup results and existing links, and an amber callout with both times in the confirm step. Identical is unavailable while a flag is up. On 1488, the Polymarket link shows "39 days after" (the Kalshi "723 days" was a stale fixture, see V-F1).
 - [x] **Detector / LA M5-10** Rule headings no longer skip from h2 to h4, and they no longer repeat the venue name. Each "Remove link" button names its venue.
 
 ### Open (L, LA)
@@ -156,3 +158,59 @@ Fixed in M5 before commit, from the M5 critique (L), the linking audit (LA) and 
 | L-F26 | P3 | EventPage header vs fold | "Linked on 3 venues" vs "2 confirmed" | One count |
 | LA M5-12 | P3 | tailwind.css | No `color-scheme: dark`, so native radios render light | Add it to the root (changes native controls on every page) |
 | LA M5-13 | P3 | screenshots.mjs `asFootballMatch` | The suggestions shot shows Buffalo Bills rules against a La Liga match | Patch the detail fixture too, or capture a real football market's links |
+
+## After the M5 extension (2026-12-10)
+
+Roadmap decision M6-6a: the P1s were fixed before M6, the rest parked. Two P1s are owner calls (below), because they would reverse an approved rule.
+
+### Fixed
+
+- [x] **V-F1 (P1)** The Kalshi link on 1488 said "Closes 723 days after this market's resolve-by date", while the venue-only rows and the link's own note said Kalshi settles Feb 14, 2027. The frontend fixture was captured before the backend switched to Kalshi's expected_expiration_time (ef872a3) and still held close_time, Kalshi's 2029 backstop; it now holds the date the backend sends (manifest note `kalshiCloses`). The close-date line in Venues now prints the date it measured ("…: Apr 1, 2027 03:59 UTC (local)"), so it can be checked without opening Review.
+- [x] **V-F4 (P1)** Auto-link help said "Matched automatically on teams and kickoff", false for season-winner links. It now says "on team names and dates" (badge tooltip, Venues assumptions, DESIGN.md).
+- [x] **V-F5 (P1)** A venue-only row printed an implied probability from a one-sided book's last price (Raiders on Polymarket: no bid, 0.2¢ ask, shown as 0.1%). The mid now needs both sides at most 10¢ apart, the same line as an unreliable Hyperliquid book; otherwise "—" with "No usable book on …" for screen readers (`quoteMid` in `event/venueOutcomes.ts`). The backend sorts the rows by the same mid (`shown_mid` in `venue_outcomes.py`), rows without one last.
+- [x] **VA P1** After Review link… (from a row's "More for the … link" menu) and Esc, focus fell to `<body>`. The Sheet takes a `returnFocus` element; EventPage passes the menu trigger. `focus:check` has an `event-review-sheet` case.
+- [x] **VA P3** The close-date line now starts with sr-only "Warning:".
+
+### Owner calls
+
+| ID | Sev | Where | Finding | Options |
+|---|---|---|---|---|
+| V-F2 | P1 | `closeGap` (L-F2) in the confirm and review steps | A season-winner link whose venue market settles weeks after Hyperliquid's resolve-by (Polymarket NFL +39 days, Kalshi NBA +31) can never be marked Identical, even after a person has checked the rules | Keep L-F2 as is; or for season-winner questions make the gap a warning to acknowledge instead of a block |
+| V-F3 | P1 | `LinkTypeBadge` source="auto" | The unreviewed "Auto-matched" badge is neutral grey (DESIGN.md, decision 1a), calmer than the amber "≈ Comparable" a person gave | Keep neutral (less amber, see V-F9); or a warn-variant dashed "≈ Auto-matched" |
+
+### Open (V, VA)
+
+| ID | Sev | Where | Finding | Fix |
+|---|---|---|---|---|
+| V-F6 | P2 | OutcomesPanel VenueOnlyRow | Venue-only asks carry no read time | "as of HH:MM:SS UTC (local)" in the chip tooltip and opened row |
+| V-F7 | P2 | Outcomes "Implied prob. (mid)" | Hyperliquid and Polymarket mids share a column; the source is tooltip-only | Visible venue mark beside venue-only values |
+| V-F8 | P2 | VenueComparison VenueName | The name cell stacks title, close-date, book time and note (5–7 lines) | Book time to its own column; close-date as a short label in Match; note in the tooltip |
+| V-F9 | P2 | Venues | 5 amber lines and 2 amber badges on one panel | One panel-level line when every book is old; amber for the exception |
+| V-F10 | P2 | Venues row order | Kalshi before Polymarket; elsewhere Polymarket comes first | Fixed HL, PM, KS order, or by break-even |
+| V-F11 | P2 | TradePanel.tsx:294 | "See Compare venues." after the rename to Venues | "See Venues", linked to #compare-heading |
+| V-F12 | P2 | Stat strip "Yes price gap" | An ask gap (vs Kalshi, one decimal) beside the verdict's break-even gap (vs Polymarket) | "Ask gap (before fees)", two decimals |
+| V-F13 | P2 | Settled page strip | Still quotes "Best Yes … on Polymarket" | Show the result, settle time and payout instead |
+| V-F14 | P2 | Ticket, settled (= E-F9) | Primary "Trade on Testnet" under "nothing left to buy" | Demote or hide when settled |
+| V-F15 | P2 | Ticket "Payout if Yes" | Gross payout is the rail's biggest green number, even on a near-worthless trade | Net profit beside it at the same weight (owner call) |
+| V-F16 | P2 | LinkMenu | Review is behind the icon menu unless the venue leads the verdict | Ghost "Review" in the Match cell for auto links |
+| V-F17 | P2 | OutcomeRow venue marks | Marks mean "linked" but read as "listed"; the Chiefs show only HL | Hollow marks for listed-but-unlinked, or a tooltip |
+| V-F18 | P2 | Stat strip on two-sided markets | "Implied probability 25.9%" doesn't say which side | "ATL implied probability" |
+| V-F33 | P2 | VenueOnlyRow chip | Compares raw asks across venues without fees | "Lowest ask (before fees)" |
+| VA-2 | P2 | ui/dropdown-menu.tsx | Highlighted menu item is about 1.1:1 against the menu | `primary-soft` highlight or an inset Signal Blue bar |
+| VA-3 | P2 | VenueComparison verdict `role="status"` | About 25 words re-announced on every 15 s refetch that moves a number | Announce only user-caused changes, in a short sr-only line |
+| VA-4 | P2 | OutcomesPanel / VenueComparison at 390 | Names truncate to about 7 characters; Venues name column about 130px (E-F35 related) | Min widths from the fixed columns; names on two lines |
+| V-F19 | P3 | ElsewhereSection (settled) | "Remove link" is a visible button there, a menu item elsewhere | One pattern |
+| V-F20 | P3 | Ticket vs Venues fee (= E-F8) | "Fee if it wins" in total vs per contract | Label the unit |
+| V-F21 | P3 | Venues Slippage, venue-only 24h | "+0.00¢" on every row, 22 faint dashes | Faint or blank |
+| V-F22 | P3 | VenueOnlyRow meta | "Not on Hyperliquid" repeated under a heading that says so | Blank or "No volume data" |
+| V-F23 | P3 | OutcomeRow marks | Every Hyperliquid row repeats "HL" | Only non-HL marks there |
+| V-F24 / VA-5 | P3 | VenueBadge.tsx | `aria-label` on a plain span; may read "P M" | sr-only full name, code `aria-hidden` |
+| V-F25 / VA-8 | P3 | VenueOnlyRow mid | A tab stop per row only for a tooltip (66 with Show all) | Visible source, no tab stop |
+| V-F26 | P3 | Header badge | "Linked on 3 venues" counts Hyperliquid (= L-F26) | "On 3 venues" |
+| V-F27 | P3 | Venues assumptions HelpTip | The auto-link sentence shows with no auto link | Only when one exists |
+| V-F28 | P3 | Venues "Buy Yes" badge | Looks like a control, isn't | Yes/No segment or plain text |
+| V-F29 | P3 | Settled order book | Yes/No segments above "no order book" | Hide when settled |
+| V-F32 / VA-7 | P3 | VenueComparison linked title | Full title only in `title` | Tooltip on a focusable element, or two lines |
+| VA-9 | P3 | ui/dropdown-menu, ui/tooltip, ManualLinkPanel | `motion-reduce:animate-none` loses to the state classes; smooth scroll ignores reduce | `motion-reduce:data-[state=open]:animate-none`; `auto` under reduce |
+| VA-10 | P3 | VenueComparison rows, OutcomesPanel picked status | No row headers; the status region mounts with its text | `th scope="row"`; keep the region mounted |
+| V-F30 | P3 | 390 (= E-F35) | The shell is 915px wide | Not a target yet |

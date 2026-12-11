@@ -3,7 +3,7 @@ import { Tooltip } from '@/components/ui/tooltip'
 import type { LinkSource, MatchLevel } from '../../types/venue'
 
 // What an automatic link is, in one place (M5 extension, decision 1a).
-export const AUTO_MATCH_TEXT = 'Matched automatically on teams and kickoff. No one has compared the rules yet.'
+export const AUTO_MATCH_TEXT = 'Matched automatically on team names and dates. No one has compared the rules yet.'
 
 interface LinkTypeBadgeProps {
   // null: Hyperliquid itself, the market the others are compared to.

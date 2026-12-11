@@ -14,6 +14,7 @@
 //   --tabs <n>     Tab presses per page (default 160)
 
 import { execFileSync } from 'node:child_process'
+import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig, writeInstallFile } from './install.mjs'
@@ -28,8 +29,15 @@ function arg(name, fallback) {
 const base = arg('base', 'http://localhost:4173').replace(/\/$/, '')
 const tabs = Number(arg('tabs', '160'))
 
-const { manifest } = await loadConfig()
+const { manifest, config } = await loadConfig()
 const m = manifest.markets
+
+// The captured 1488 links with the Kalshi one marked automatic, as in
+// screenshots.mjs (withAutoLink), so its menu offers Review.
+const elsewhereFile = join(config.fixtures, manifest.routes[`/markets/${m.multiOutcome}/elsewhere`].file)
+const autoLinks = JSON.parse(await readFile(elsewhereFile, 'utf8')).map((entry) =>
+  entry.link.venue === 'kalshi' ? { ...entry, link: { ...entry.link, source: 'auto', note: 'Matched automatically. Rules not reviewed.' } } : entry,
+)
 const PAGES = [
   { name: 'discover', query: '' },
   { name: 'discover-category', query: '?category=sports' },
@@ -91,6 +99,31 @@ const PAGES = [
       await page.waitForTimeout(300);
       const back = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
       if (back !== askerName) keyboardBad.push('after Cancel focus went to "' + back + '", not back to ' + askerName);`,
+  },
+  // Event audit 2026-12-10 (P1): Review on an automatic link opens the
+  // linking sheet from a menu item that is gone when the sheet closes, so
+  // focus must come back to the "More for the Kalshi link" trigger, not
+  // fall to <body>. Nothing is saved: the sheet is closed with Esc.
+  {
+    name: 'event-review-sheet',
+    query: `?market=${m.multiOutcome}`,
+    before: `await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(autoLinks))} }));`,
+    action: `const keyboardBad = [];
+      const asker = page.getByRole('button', { name: 'More for the Kalshi link' });
+      await asker.focus();
+      await page.keyboard.press('Enter');
+      await page.getByRole('menu').waitFor();
+      await page.getByRole('menuitem', { name: 'Review link…' }).focus();
+      await page.keyboard.press('Enter');
+      await page.getByRole('dialog').waitFor();
+      await page.waitForTimeout(300);
+      const inside = await page.evaluate(() => document.querySelector('[role="dialog"]')?.contains(document.activeElement) ?? false);
+      if (!inside) keyboardBad.push('the review sheet opened without focus inside it');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      const back = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName);
+      if (back !== 'More for the Kalshi link') keyboardBad.push('after Esc focus went to "' + back + '", not back to More for the Kalshi link');`,
+    after: `await page.unroute(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)});`,
   },
   // M4: Portfolio with the read-only fixture wallet (install.mjs) and
   // the testnet ticket open on an outcome, so its controls are stops.

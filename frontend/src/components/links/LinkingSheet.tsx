@@ -32,6 +32,9 @@ interface LinkingSheetProps {
   // An automatic link being reviewed (M5 extension, decision 1a): the
   // sheet shows both rule texts and the review form instead of the tools.
   reviewing: ElsewhereEntry | null
+  // Focus goes back here on close (the "More for the … link" trigger when
+  // Review opened from its menu; Event audit, 2026-12-10).
+  returnFocus?: HTMLElement | null
 }
 
 function ReviewBody({ market, entry, ourRules }: { market: OutcomeMarket; entry: ElsewhereEntry; ourRules: string | null }) {
@@ -85,6 +88,7 @@ function LinkingSheet({
   ourRules,
   venue,
   reviewing,
+  returnFocus = null,
 }: LinkingSheetProps) {
   const suggest = canSuggest(market)
   const active: LinkTool = suggest ? tool : 'manual'
@@ -94,6 +98,7 @@ function LinkingSheet({
       <Sheet
         open={open}
         onOpenChange={onOpenChange}
+        returnFocus={returnFocus}
         title={`Review the ${VENUE_NAMES[reviewing.link.venue]} link for ${label}`}
         description="Compare the rules, then say whether the markets are identical or comparable."
       >
@@ -105,6 +110,7 @@ function LinkingSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
+      returnFocus={returnFocus}
       title={`Link ${label} to another venue`}
       description="Find the same market on Polymarket or Kalshi, compare the rules, then confirm. Venues compares every linked venue."
       actions={

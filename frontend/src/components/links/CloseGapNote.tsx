@@ -15,15 +15,26 @@ interface CloseGapNoteProps {
 // Critique F2: a linked market that closes far from when this one is
 // decided. Amber, never in a tooltip: it's a warning about the link.
 function CloseGapNote({ gap, variant, venueName, closesAt = null }: CloseGapNoteProps) {
+  const close = formatTime(closesAt)
   if (variant === 'line') {
+    // With closesAt, the line names the date it measured, so the warning
+    // can be checked without opening Review (Event critique, 2026-12-10).
     return (
       <span className="flex items-start gap-1 text-sm text-warn-text">
         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-        {closeGapText(gap)}
+        <span>
+          <span className="sr-only">Warning: </span>
+          {closeGapText(gap)}
+          {close !== null && (
+            <>
+              : <span className="font-mono tabular-nums">{close.utc}</span>
+              {close.local !== null && <span className="font-mono tabular-nums"> ({close.local})</span>}
+            </>
+          )}
+        </span>
       </span>
     )
   }
-  const close = formatTime(closesAt)
   const ours = formatTime(gap.against)
   const ourName = gap.relation === 'after-deadline' ? "this market's resolve-by date" : "this market's event"
   return (

@@ -1,772 +1,772 @@
 [
- {
-  "label": "San Francisco 49ers",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357398",
-    "title": "Will the San Francisco 49ers win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.241,
-    "ask": 0.242,
-    "price": 0.2415,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216897Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-san-francisco-49ers-win-the-2027-nfl-league-championship",
-    "volume24h": 1493.8773590000003
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-SF",
-    "title": "Will San Francisco win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.24,
-    "ask": 0.25,
-    "price": 0.25,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217974Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Chicago Bears",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357376",
-    "title": "Will the Chicago Bears win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.115,
-    "ask": 0.116,
-    "price": 0.1155,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216668Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-chicago-bears-win-the-2027-nfl-league-championship",
-    "volume24h": 12166.66272
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-CHI",
-    "title": "Will Chicago win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.11,
-    "ask": 0.12,
-    "price": 0.11,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217050Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Jacksonville Jaguars",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357385",
-    "title": "Will the Jacksonville Jaguars win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.071,
-    "ask": 0.072,
-    "price": 0.0715,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216768Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-jacksonville-jaguars-win-the-2027-nfl-league-championship",
-    "volume24h": 9346.242403
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-JAC",
-    "title": "Will Jacksonville win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.06,
-    "ask": 0.07,
-    "price": 0.06,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217298Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Minnesota Vikings",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357391",
-    "title": "Will the Minnesota Vikings win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.046,
-    "ask": 0.05,
-    "price": 0.048,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216821Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-minnesota-vikings-win-the-2027-nfl-league-championship",
-    "volume24h": 1852.472182
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-MIN",
-    "title": "Will Minnesota win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.04,
-    "ask": 0.05,
-    "price": 0.05,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217540Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Denver Broncos",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357380",
-    "title": "Will the Denver Broncos win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.046,
-    "ask": 0.049,
-    "price": 0.0475,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216710Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-denver-broncos-win-the-2027-nfl-league-championship",
-    "volume24h": 1641.265958
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-DEN",
-    "title": "Will Denver win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.04,
-    "ask": 0.05,
-    "price": 0.05,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217137Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Cincinnati Bengals",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357377",
-    "title": "Will the Cincinnati Bengals win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.045,
-    "ask": 0.046,
-    "price": 0.0455,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216679Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-cincinnati-bengals-win-the-2027-nfl-league-championship",
-    "volume24h": 7122.596595999999
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-CIN",
-    "title": "Will Cincinnati win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.05,
-    "ask": 0.06,
-    "price": 0.06,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217069Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Detroit Lions",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357381",
-    "title": "Will the Detroit Lions win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.038,
-    "ask": 0.039,
-    "price": 0.0385,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216722Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-detroit-lions-win-the-2027-nfl-league-championship",
-    "volume24h": 5396.04
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-DET",
-    "title": "Will Detroit win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.03,
-    "ask": 0.04,
-    "price": 0.04,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217163Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "New York Giants",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357394",
-    "title": "Will the New York Giants win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.015,
-    "ask": 0.016,
-    "price": 0.0155,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216852Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-new-york-giants-win-the-2027-nfl-league-championship",
-    "volume24h": 300.0
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-NYG",
-    "title": "Will New York G win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.01,
-    "ask": 0.02,
-    "price": 0.02,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217716Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "New England Patriots",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357392",
-    "title": "Will the New England Patriots win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.014,
-    "ask": 0.015,
-    "price": 0.0145,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216831Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-new-england-patriots-win-the-2027-nfl-league-championship",
-    "volume24h": 1001.7266669999999
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-NE",
-    "title": "Will New England win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.01,
-    "ask": 0.02,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217595Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Pittsburgh Steelers",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357397",
-    "title": "Will the Pittsburgh Steelers win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.011,
-    "ask": 0.014,
-    "price": 0.0125,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216886Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-pittsburgh-steelers-win-the-2027-nfl-league-championship",
-    "volume24h": null
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-PIT",
-    "title": "Will Pittsburgh win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.01,
-    "ask": 0.02,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217910Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Green Bay Packers",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357382",
-    "title": "Will the Green Bay Packers win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.011,
-    "ask": 0.013,
-    "price": 0.012,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216732Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-green-bay-packers-win-the-2027-nfl-league-championship",
-    "volume24h": 5598.867143
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-GB",
-    "title": "Will Green Bay win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.01,
-    "ask": 0.02,
-    "price": 0.02,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217194Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Carolina Panthers",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357375",
-    "title": "Will the Carolina Panthers win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.007,
-    "ask": 0.011,
-    "price": 0.009,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216655Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-carolina-panthers-win-the-2027-nfl-league-championship",
-    "volume24h": 5552.009999999999
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-CAR",
-    "title": "Will Carolina win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217031Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Houston Texans",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357383",
-    "title": "Will the Houston Texans win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.006,
-    "ask": 0.007,
-    "price": 0.0065,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216742Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-houston-texans-win-the-2027-nfl-league-championship",
-    "volume24h": 20938.717499999995
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-HOU",
-    "title": "Will Houston win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217229Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Cleveland Browns",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357378",
-    "title": "Will the Cleveland Browns win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.004,
-    "ask": 0.005,
-    "price": 0.0045,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216690Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-cleveland-browns-win-the-2027-nfl-league-championship",
-    "volume24h": 6599.48
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-CLE",
-    "title": "Will Cleveland win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217091Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Washington Commanders",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357402",
-    "title": "Will the Washington Commanders win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.001,
-    "ask": 0.003,
-    "price": 0.002,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216933Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-washington-commanders-win-the-2027-nfl-league-championship",
-    "volume24h": 243.0
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-WAS",
-    "title": "Will Washington win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.218187Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Tampa Bay Buccaneers",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357400",
-    "title": "Will the Tampa Bay Buccaneers win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": 0.001,
-    "ask": 0.002,
-    "price": 0.0015,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216916Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-tampa-bay-buccaneers-win-the-2027-nfl-league-championship",
-    "volume24h": null
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-TB",
-    "title": "Will Tampa Bay win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.218098Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Las Vegas Raiders",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357387",
-    "title": "Will the Las Vegas Raiders win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": null,
-    "ask": 0.002,
-    "price": 0.001,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216789Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-las-vegas-raiders-win-the-2027-nfl-league-championship",
-    "volume24h": null
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-LV",
-    "title": "Will Las Vegas win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217380Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Atlanta Falcons",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357372",
-    "title": "Will the Atlanta Falcons win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": null,
-    "ask": 0.001,
-    "price": 0.0005,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216600Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-atlanta-falcons-win-the-2027-nfl-league-championship",
-    "volume24h": null
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-ATL",
-    "title": "Will Atlanta win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216995Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Indianapolis Colts",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357384",
-    "title": "Will the Indianapolis Colts win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": null,
-    "ask": 0.001,
-    "price": 0.0005,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216757Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-indianapolis-colts-win-the-2027-nfl-league-championship",
-    "volume24h": null
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-IND",
-    "title": "Will Indianapolis win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217261Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "New Orleans Saints",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357393",
-    "title": "Will the New Orleans Saints win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": null,
-    "ask": 0.001,
-    "price": 0.0005,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216842Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-new-orleans-saints-win-the-2027-nfl-league-championship",
-    "volume24h": null
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-NO",
-    "title": "Will New Orleans win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217655Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "New York Jets",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357395",
-    "title": "Will the New York Jets win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": null,
-    "ask": 0.001,
-    "price": 0.0005,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216865Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-new-york-jets-win-the-2027-nfl-league-championship",
-    "volume24h": null
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-NYJ",
-    "title": "Will New York J win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217779Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- },
- {
-  "label": "Philadelphia Eagles",
-  "quotes": [
-   {
-    "venue": "polymarket",
-    "externalId": "1357396",
-    "title": "Will the Philadelphia Eagles win the 2027 NFL league championship?",
-    "sideLabel": "Yes",
-    "bid": null,
-    "ask": 0.001,
-    "price": 0.0005,
-    "status": "active",
-    "closesAt": "2027-04-01T03:59:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.216875Z",
-    "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-philadelphia-eagles-win-the-2027-nfl-league-championship",
-    "volume24h": null
-   },
-   {
-    "venue": "kalshi",
-    "externalId": "KXSB-27-PHI",
-    "title": "Will Philadelphia win the 2027 Pro Football Championship?",
-    "sideLabel": "Yes",
-    "bid": 0.0,
-    "ask": 0.01,
-    "price": 0.01,
-    "status": "active",
-    "closesAt": "2027-02-14T23:30:00Z",
-    "rules": "",
-    "fetchedAt": "2026-12-09T23:05:58.217844Z",
-    "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
-    "volume24h": null
-   }
-  ]
- }
+  {
+    "label": "San Francisco 49ers",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357398",
+        "title": "Will the San Francisco 49ers win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.241,
+        "ask": 0.242,
+        "price": 0.2415,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216897Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-san-francisco-49ers-win-the-2027-nfl-league-championship",
+        "volume24h": 1493.8773590000003
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-SF",
+        "title": "Will San Francisco win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.24,
+        "ask": 0.25,
+        "price": 0.25,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217974Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Chicago Bears",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357376",
+        "title": "Will the Chicago Bears win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.115,
+        "ask": 0.116,
+        "price": 0.1155,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216668Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-chicago-bears-win-the-2027-nfl-league-championship",
+        "volume24h": 12166.66272
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-CHI",
+        "title": "Will Chicago win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.11,
+        "ask": 0.12,
+        "price": 0.11,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217050Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Jacksonville Jaguars",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357385",
+        "title": "Will the Jacksonville Jaguars win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.071,
+        "ask": 0.072,
+        "price": 0.0715,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216768Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-jacksonville-jaguars-win-the-2027-nfl-league-championship",
+        "volume24h": 9346.242403
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-JAC",
+        "title": "Will Jacksonville win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.06,
+        "ask": 0.07,
+        "price": 0.06,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217298Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Minnesota Vikings",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357391",
+        "title": "Will the Minnesota Vikings win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.046,
+        "ask": 0.05,
+        "price": 0.048,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216821Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-minnesota-vikings-win-the-2027-nfl-league-championship",
+        "volume24h": 1852.472182
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-MIN",
+        "title": "Will Minnesota win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.04,
+        "ask": 0.05,
+        "price": 0.05,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217540Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Denver Broncos",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357380",
+        "title": "Will the Denver Broncos win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.046,
+        "ask": 0.049,
+        "price": 0.0475,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216710Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-denver-broncos-win-the-2027-nfl-league-championship",
+        "volume24h": 1641.265958
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-DEN",
+        "title": "Will Denver win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.04,
+        "ask": 0.05,
+        "price": 0.05,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217137Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Cincinnati Bengals",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357377",
+        "title": "Will the Cincinnati Bengals win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.045,
+        "ask": 0.046,
+        "price": 0.0455,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216679Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-cincinnati-bengals-win-the-2027-nfl-league-championship",
+        "volume24h": 7122.596595999999
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-CIN",
+        "title": "Will Cincinnati win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.05,
+        "ask": 0.06,
+        "price": 0.06,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217069Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Detroit Lions",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357381",
+        "title": "Will the Detroit Lions win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.038,
+        "ask": 0.039,
+        "price": 0.0385,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216722Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-detroit-lions-win-the-2027-nfl-league-championship",
+        "volume24h": 5396.04
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-DET",
+        "title": "Will Detroit win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.03,
+        "ask": 0.04,
+        "price": 0.04,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217163Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "New York Giants",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357394",
+        "title": "Will the New York Giants win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.015,
+        "ask": 0.016,
+        "price": 0.0155,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216852Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-new-york-giants-win-the-2027-nfl-league-championship",
+        "volume24h": 300.0
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-NYG",
+        "title": "Will New York G win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.01,
+        "ask": 0.02,
+        "price": 0.02,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217716Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "New England Patriots",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357392",
+        "title": "Will the New England Patriots win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.014,
+        "ask": 0.015,
+        "price": 0.0145,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216831Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-new-england-patriots-win-the-2027-nfl-league-championship",
+        "volume24h": 1001.7266669999999
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-NE",
+        "title": "Will New England win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.01,
+        "ask": 0.02,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217595Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Pittsburgh Steelers",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357397",
+        "title": "Will the Pittsburgh Steelers win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.011,
+        "ask": 0.014,
+        "price": 0.0125,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216886Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-pittsburgh-steelers-win-the-2027-nfl-league-championship",
+        "volume24h": null
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-PIT",
+        "title": "Will Pittsburgh win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.01,
+        "ask": 0.02,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217910Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Green Bay Packers",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357382",
+        "title": "Will the Green Bay Packers win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.011,
+        "ask": 0.013,
+        "price": 0.012,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216732Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-green-bay-packers-win-the-2027-nfl-league-championship",
+        "volume24h": 5598.867143
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-GB",
+        "title": "Will Green Bay win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.01,
+        "ask": 0.02,
+        "price": 0.02,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217194Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Carolina Panthers",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357375",
+        "title": "Will the Carolina Panthers win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.007,
+        "ask": 0.011,
+        "price": 0.009,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216655Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-carolina-panthers-win-the-2027-nfl-league-championship",
+        "volume24h": 5552.009999999999
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-CAR",
+        "title": "Will Carolina win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217031Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Houston Texans",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357383",
+        "title": "Will the Houston Texans win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.006,
+        "ask": 0.007,
+        "price": 0.0065,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216742Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-houston-texans-win-the-2027-nfl-league-championship",
+        "volume24h": 20938.717499999995
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-HOU",
+        "title": "Will Houston win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217229Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Las Vegas Raiders",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357387",
+        "title": "Will the Las Vegas Raiders win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": null,
+        "ask": 0.002,
+        "price": 0.001,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216789Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-las-vegas-raiders-win-the-2027-nfl-league-championship",
+        "volume24h": null
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-LV",
+        "title": "Will Las Vegas win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217380Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Atlanta Falcons",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357372",
+        "title": "Will the Atlanta Falcons win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": null,
+        "ask": 0.001,
+        "price": 0.0005,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216600Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-atlanta-falcons-win-the-2027-nfl-league-championship",
+        "volume24h": null
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-ATL",
+        "title": "Will Atlanta win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216995Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Indianapolis Colts",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357384",
+        "title": "Will the Indianapolis Colts win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": null,
+        "ask": 0.001,
+        "price": 0.0005,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216757Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-indianapolis-colts-win-the-2027-nfl-league-championship",
+        "volume24h": null
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-IND",
+        "title": "Will Indianapolis win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217261Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "New Orleans Saints",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357393",
+        "title": "Will the New Orleans Saints win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": null,
+        "ask": 0.001,
+        "price": 0.0005,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216842Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-new-orleans-saints-win-the-2027-nfl-league-championship",
+        "volume24h": null
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-NO",
+        "title": "Will New Orleans win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217655Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "New York Jets",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357395",
+        "title": "Will the New York Jets win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": null,
+        "ask": 0.001,
+        "price": 0.0005,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216865Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-new-york-jets-win-the-2027-nfl-league-championship",
+        "volume24h": null
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-NYJ",
+        "title": "Will New York J win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217779Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Philadelphia Eagles",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357396",
+        "title": "Will the Philadelphia Eagles win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": null,
+        "ask": 0.001,
+        "price": 0.0005,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216875Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-philadelphia-eagles-win-the-2027-nfl-league-championship",
+        "volume24h": null
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-PHI",
+        "title": "Will Philadelphia win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217844Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Cleveland Browns",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357378",
+        "title": "Will the Cleveland Browns win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.004,
+        "ask": 0.005,
+        "price": 0.0045,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216690Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-cleveland-browns-win-the-2027-nfl-league-championship",
+        "volume24h": 6599.48
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-CLE",
+        "title": "Will Cleveland win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.217091Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Washington Commanders",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357402",
+        "title": "Will the Washington Commanders win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.001,
+        "ask": 0.003,
+        "price": 0.002,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216933Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-washington-commanders-win-the-2027-nfl-league-championship",
+        "volume24h": 243.0
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-WAS",
+        "title": "Will Washington win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.218187Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  },
+  {
+    "label": "Tampa Bay Buccaneers",
+    "quotes": [
+      {
+        "venue": "polymarket",
+        "externalId": "1357400",
+        "title": "Will the Tampa Bay Buccaneers win the 2027 NFL league championship?",
+        "sideLabel": "Yes",
+        "bid": 0.001,
+        "ask": 0.002,
+        "price": 0.0015,
+        "status": "active",
+        "closesAt": "2027-04-01T03:59:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.216916Z",
+        "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-tampa-bay-buccaneers-win-the-2027-nfl-league-championship",
+        "volume24h": null
+      },
+      {
+        "venue": "kalshi",
+        "externalId": "KXSB-27-TB",
+        "title": "Will Tampa Bay win the 2027 Pro Football Championship?",
+        "sideLabel": "Yes",
+        "bid": 0.0,
+        "ask": 0.01,
+        "price": 0.01,
+        "status": "active",
+        "closesAt": "2027-02-14T23:30:00Z",
+        "rules": "",
+        "fetchedAt": "2026-12-09T23:05:58.218098Z",
+        "url": "https://kalshi.com/markets/kxsb/kxsb/kxsb-27",
+        "volume24h": null
+      }
+    ]
+  }
 ]
