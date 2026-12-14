@@ -19,9 +19,10 @@ import type { ExecutionEstimate, ExecutionVenue, VenueCost } from '../../types/e
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry, Venue } from '../../types/venue'
 import { formatMoney, formatTime } from '../../utils/format'
+import { LOWEST_BREAK_EVEN, lowestBreakEvens } from '../market/breakEven'
 import { clockTime } from '../market/clock'
 import LinkTypeBadge from '../market/LinkTypeBadge'
-import VenueBadge from '../market/VenueBadge'
+import VenueLogo from '../market/VenueLogo'
 import { VENUES_HEADING_ID } from './focusVenues'
 import { comparableRows, isHighSlippage, isOldBook, isUnavailableRow, perContract } from './venueRows'
 import { venueVerdict, type Verdict } from './venueVerdict'
@@ -68,6 +69,7 @@ interface VenueRowProps extends LinkActions {
   // The linked market's page on its venue, when the backend sent one.
   url: string | undefined
   isCheapest: boolean
+  lowestDisplayed: boolean
   // Hyperliquid's book has no reliable price (isPriceUnreliable).
   unreliable: boolean
   now: number
@@ -95,8 +97,10 @@ function VenueName({ cost, entry, isCheapest, unreliable, now }: VenueNameProps)
       {/* Wraps (the Cheapest badge under the name) only when the window
           is too narrow for every column. */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <VenueBadge venue={cost.venue} />
-        <span className="font-medium text-fg">{VENUE_FULL[cost.venue]}</span>
+        <span className="inline-flex items-center gap-1.5 font-medium text-fg">
+          <VenueLogo venue={cost.venue} />
+          {VENUE_FULL[cost.venue]}
+        </span>
         {isCheapest && <Badge variant="selected">Cheapest</Badge>}
         {cost.warnings.length > 0 && (
           <Tooltip content={cost.warnings.join(' ')}>
@@ -165,7 +169,7 @@ function LinkMenu({ entry, onReview, onRemove }: LinkActions & { entry: Elsewher
   )
 }
 
-function VenueRow({ cost, size, note, entry, market, url, isCheapest, unreliable, now, onReview, onRemove }: VenueRowProps) {
+function VenueRow({ cost, size, note, entry, market, url, isCheapest, lowestDisplayed, unreliable, now, onReview, onRemove }: VenueRowProps) {
   const menu = entry !== undefined ? <LinkMenu entry={entry} onReview={onReview} onRemove={onRemove} /> : null
   if (cost.error !== null) {
     return (
@@ -235,7 +239,11 @@ function VenueRow({ cost, size, note, entry, market, url, isCheapest, unreliable
       </TableCell>
       <TableCell
         numeric
-        className={cn(unreliable ? 'text-fg-3' : 'font-semibold', isCheapest ? 'text-primary-text' : !unreliable && 'text-fg')}
+        className={cn(
+          lowestDisplayed ? LOWEST_BREAK_EVEN : 'text-base font-medium',
+          unreliable && 'text-fg-3',
+        )}
+        aria-description={lowestDisplayed ? 'Lowest displayed break-even' : undefined}
         title="The price per $1 contract at which this fill pays back, every fee counted"
       >
         {cents(breakEven)}
@@ -280,7 +288,7 @@ function UnlinkedRow({ venue, onFind }: { venue: Venue; onFind: (venue: Venue) =
     <TableRow>
       <TableCell className="py-2">
         <div className="flex items-center gap-2">
-          <VenueBadge venue={venue} />
+          <VenueLogo venue={venue} />
           <span className="font-medium text-fg-2">{name}</span>
         </div>
         <p className="max-w-[44ch] text-sm text-fg-3">Not linked: no {name} market is compared for this outcome.</p>
@@ -298,9 +306,8 @@ function UnlinkedRow({ venue, onFind }: { venue: Venue; onFind: (venue: Venue) =
 }
 
 // The comparison's answer as the page's headline (critique E-F5): the
-// venue and its break-even in Title-size mono (Signal Blue when it is the
-// table's cheapest row), then one sentence on why. Unboxed, on a hairline
-// above the table, so it reads as the panel's lead rather than a note.
+// venue and its break-even in Title-size mono, then one sentence on why.
+// A hairline separates the headline from the table.
 interface VerdictHeroProps {
   verdict: Verdict
   // The lead venue's link was matched automatically (M5 extension, 1a):
@@ -320,10 +327,10 @@ function VerdictHero({ verdict, autoLead, onReview }: VerdictHeroProps) {
             <span className="text-xs font-medium tracking-[0.04em] text-fg-3">{lead.label}</span>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="flex items-center gap-2 self-center">
-                <VenueBadge venue={lead.venue} />
+                <VenueLogo venue={lead.venue} />
                 <span className="text-lg font-semibold text-fg">{VENUE_FULL[lead.venue]}</span>
               </span>
-              <span className={cn('font-mono text-xl font-semibold tabular-nums', lead.cheapest ? 'text-primary-text' : 'text-fg')}>
+              <span className="font-mono text-xl font-semibold tabular-nums text-primary-text">
                 {cents(lead.breakEven)}
               </span>
               <span className="inline-flex items-center gap-1 text-sm text-fg-3">
@@ -447,7 +454,9 @@ function VenueComparison({
       </div>
     )
   } else {
-    const cheapest = cheapestCost(comparableRows(estimate.venues, hlUnreliable))
+    const comparable = comparableRows(estimate.venues, hlUnreliable)
+    const cheapest = cheapestCost(comparable)
+    const lowest = lowestBreakEvens(comparable, estimate.size)
     verdict = venueVerdict(estimate.venues, estimate.size, sideLabel, hlUnreliable)
     const hasLead = verdict.lead !== null
     const leadVenue = verdict.lead?.venue
@@ -516,6 +525,7 @@ function VenueComparison({
                 onRemove={onRemove}
                 url={urls.get(cost.venue)}
                 isCheapest={cheapest !== null && cost.venue === cheapest.venue}
+                lowestDisplayed={lowest.has(cost.venue)}
                 unreliable={hlUnreliable && cost.venue === 'hyperliquid'}
                 now={now}
               />

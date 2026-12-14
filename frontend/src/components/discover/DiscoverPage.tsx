@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ActiveFilter, FilterChip } from '@/components/ui/filter-chip'
-import { PageHeader } from '@/components/ui/page-header'
+import { SegmentedControl } from '@/components/ui/segmented-control'
+import { chooseLead, coverage } from './comparison'
+import FeaturedComparison from './FeaturedComparison'
 import { Panel, PanelHeader, PanelTitle } from '@/components/ui/panel'
 import { Select, type SelectOption } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -54,8 +56,9 @@ import { featuredCandidates, withoutFeatured } from './featured'
 import FeaturedPanel, { FeaturedSkeleton } from './FeaturedPanel'
 import { activeSub, assetLabel, matchesSub, sportLabel, subFilterItems, subFilterKind } from './subfilters'
 import SubFilterRow from './SubFilterRow'
+import { searchIdentity } from '../shell/searchIdentity'
 import { discoverHref } from '../shell/location'
-import { isStale, STALE_AFTER_MS, utcClock } from './staleness'
+import { isStale, utcClock } from './staleness'
 
 const RAIL_ITEMS = 5
 const SKELETON_ROWS = 10
@@ -105,7 +108,8 @@ function gapRows(markets: OutcomeMarket[], elsewhereByMarket: Map<string, Elsewh
 }
 
 function railTitle(market: OutcomeMarket): string {
-  return market.parent !== null ? `${market.parent.title ?? market.question} — ${market.parent.outcomeLabel}` : market.question
+  const { title, context } = searchIdentity(market)
+  return context ? `${title} — ${context}` : title
 }
 
 // --- Loading ------------------------------------------------------------
@@ -183,6 +187,11 @@ interface DiscoverPageProps {
   now: number
   elsewhereByMarket: Map<string, ElsewhereEntry[]>
   elsewhereError: string | null
+  linksPending: boolean
+  linksUpdatedAt: number
+  linksRefreshFailed: boolean
+  listRefreshFailed: boolean
+  onRetryLinks: () => void
   watchedIds: string[]
   filters: DiscoverFilters
   onFiltersChange: (patch: Partial<DiscoverFilters>) => void
@@ -207,6 +216,11 @@ function DiscoverPage({
   now,
   elsewhereByMarket,
   elsewhereError,
+  linksPending,
+  linksUpdatedAt,
+  linksRefreshFailed,
+  listRefreshFailed,
+  onRetryLinks,
   watchedIds,
   filters,
   onFiltersChange,
@@ -217,7 +231,7 @@ function DiscoverPage({
 }: DiscoverPageProps) {
   const clock = useNow(STALE_TICK_MS)
   const sparklines = useSparklines()
-  const stale = !loading && error === null && isStale(updatedAt, clock)
+  const stale = !loading && error === null && (listRefreshFailed || isStale(updatedAt, clock))
   // No list to count: still loading, or the fetch failed. Counts and
   // rail notes would read as "nothing there", which is not what we know.
   const noList = loading || error !== null
@@ -252,7 +266,14 @@ function DiscoverPage({
       body: 'No outcome is quoted on two venues yet. Link a market to Polymarket or Kalshi from its Event page.',
     }
   } else if (filters.tab === 'watchlist') {
-    entries = sortEntries(groupEntries(visible.filter((market) => watched.has(market.id)), markets), filters.sort, now)
+    entries = sortEntries(
+      groupEntries(
+        visible.filter((market) => watched.has(market.id)),
+        markets,
+      ),
+      filters.sort,
+      now,
+    )
     empty =
       watchedIds.length === 0
         ? { title: 'Your watchlist is empty', body: 'Open a market and press Watch to follow it here.' }
@@ -262,14 +283,34 @@ function DiscoverPage({
     empty = { title: 'No markets match', body: 'No markets match these filters.' }
   }
 
-  // The featured panel shows the busiest of the view; the list below
-  // leaves them out, so nothing is listed twice (M2c). Price gaps has no
-  // featured panel: the gap table is the whole point of that tab.
+  const scope = JSON.stringify([filters.tab, filters.category, sub?.value, filters.deployer, filters.close])
+  const [selection, setSelection] = useState<{ scope: string; id: string | null; charts: boolean }>({
+    scope,
+    id: null,
+    charts: false,
+  })
+  const sameView = scope === selection.scope
+  const lead = !noList && !linksPending && filters.tab === 'all'
+    ? chooseLead(visible, elsewhereByMarket, sameView ? selection.id : null, filters.category)
+    : null
+  const leadId = lead?.id ?? null
+  // Reconcile before rendering children so a filter change cannot start a
+  // request for the previous view. Sorting alone doesn't reset the choice.
+  if (!sameView || leadId !== selection.id) {
+    setSelection({ scope, id: leadId, charts: sameView && selection.charts })
+  }
+  const charts = sameView && selection.charts
+  const comparing = lead !== null && !charts
+  const pendingLead = filters.tab === 'all' && linksPending && entries.length > 0
   const featuredView = filters.tab !== 'gaps'
-  const candidates = noList || !featuredView ? [] : featuredCandidates(entries, now)
+  const candidates = noList || !featuredView || comparing || pendingLead ? [] : featuredCandidates(entries, now)
   const listed = withoutFeatured(entries, candidates)
-  // All markets with no category picked: the list is category buckets
-  // of cards (M2c). Every other view keeps the table.
+  const linkStats = coverage(visible, elsewhereByMarket)
+  const linksUnknown = linksPending || elsewhereError !== null
+  const linksStale = linksRefreshFailed || isStale(linksUpdatedAt, clock)
+  const globalMissing = coverage(markets, elsewhereByMarket).missing
+  const gapsUnknown = linksUnknown || ((linksStale || linkStats.missing > 0) && visibleGaps.length === 0)
+  // The unfiltered category view keeps its sections. Each other view uses the full table.
   const bucketView = filters.tab === 'all' && filters.category === 'all'
   const bucketsShown = bucketView && !noList && listed.length > 0
 
@@ -334,6 +375,14 @@ function DiscoverPage({
     )
   } else if (loading) {
     body = <TableSkeleton />
+  } else if (filters.tab === 'gaps' && gapsUnknown) {
+    body = linksPending ? (
+      <TableSkeleton />
+    ) : (
+      <EmptyState title="Price gaps unavailable" action={<Button onClick={onRetryLinks}>Retry linked quotes</Button>}>
+        Some linked quotes could not be read. You can still browse Hyperliquid markets.
+      </EmptyState>
+    )
   } else if (entries.length === 0) {
     body = (
       <EmptyState
@@ -368,11 +417,20 @@ function DiscoverPage({
     )
   }
 
-  // The featured panel follows the view: the busiest of what the table
-  // shows. It hides on error and when there is nothing to feature, so the
-  // table's own empty or error state does the talking.
+  // Reserve the shared space while links load. Only the chart view deduplicates entries.
   let featured: ReactNode = null
-  if (loading && featuredView) {
+  if (comparing) {
+    featured = (
+      <FeaturedComparison
+        key={lead.id}
+        market={lead}
+        links={elsewhereByMarket.get(lead.id) ?? []}
+        linksUnavailable={elsewhereError !== null}
+        stale={stale || linksStale}
+        onOpenMarket={onOpenMarket}
+      />
+    )
+  } else if ((loading && featuredView) || pendingLead) {
     featured = <FeaturedSkeleton />
   } else if (error === null) {
     if (candidates.length > 0) {
@@ -383,7 +441,7 @@ function DiscoverPage({
           candidates={candidates}
           elsewhereByMarket={elsewhereByMarket}
           now={now}
-          stale={stale}
+          stale={stale || linksStale}
           onOpenMarket={onOpenMarket}
         />
       )
@@ -391,9 +449,9 @@ function DiscoverPage({
   }
 
   const staleNote = stale ? (
-    <Callout variant="warn" role="status" className={bucketView ? undefined : 'rounded-none border-x-0 border-t-0'}>
+    <Callout variant="warn" role="status">
       Prices from <span className="font-mono tabular-nums">{utcClock(updatedAt)}</span>, retrying. The market list has not
-      refreshed for over <span className="font-mono tabular-nums">{STALE_AFTER_MS / 1000}</span> seconds.
+      refreshed successfully.
     </Callout>
   ) : null
   // How old the asks are, not just when the list arrived (D-F1, D-F5):
@@ -403,11 +461,11 @@ function DiscoverPage({
   const oldAsks = isOldQuote(oldestAsk, clock)
   const updated =
     updatedAt > 0 ? (
-      <span className="flex shrink-0 items-center gap-1.5 text-sm text-fg-3" title={`List updated ${utcClock(updatedAt)}`}>
+      <span className="flex flex-wrap items-center gap-1.5 text-sm text-fg-3" title={`List updated ${utcClock(updatedAt)}`}>
         {askClock !== null && (
           <span className={cn(oldAsks && 'text-warn-text')}>
-            Asks as of <span className={cn('font-mono tabular-nums', !oldAsks && 'text-fg-2')}>{askClock.utc}</span>{' '}
-            <span className="font-mono tabular-nums">({askClock.local})</span> at the oldest
+            Oldest ask <span className={cn('font-mono tabular-nums', !oldAsks && 'text-fg-2')}>{askClock.utc}</span>{' '}
+            <span className="font-mono tabular-nums">({askClock.local})</span>
             {oldAsks && ', over 10 min old'}
           </span>
         )}
@@ -421,24 +479,8 @@ function DiscoverPage({
     ) : null
 
   return (
-    <div className="mx-auto max-w-page px-6 pt-6">
-      <PageHeader
-        title="Discover"
-        subtitle={
-          loading ? (
-            'Loading markets…'
-          ) : error !== null ? (
-            'Market list unavailable'
-          ) : (
-            <>
-              <span className="font-mono tabular-nums">{markets.length}</span> open outcomes ·{' '}
-              <span className="font-mono tabular-nums">{elsewhereByMarket.size}</span> linked to Polymarket or Kalshi · prices
-              are market-implied, in cents
-            </>
-          )
-        }
-      />
-
+    <div className="mx-auto max-w-page px-4 pt-3 sm:px-6">
+      <h1 className="sr-only">Discover</h1>
       <Tabs
         value={filters.tab}
         onValueChange={(value) => {
@@ -447,19 +489,54 @@ function DiscoverPage({
             onFiltersChange({ tab: tab.value })
           }
         }}
-        className="mt-6 gap-0"
+        className="gap-0"
       >
-        <TabsList aria-label="Market views">
-          {DISCOVER_TABS.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-              {!noList && <span className="font-mono text-sm text-fg-3 tabular-nums">{tabCounts[tab.value]}</span>}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line">
+          <TabsList aria-label="Market views" className="h-10 border-0">
+            {DISCOVER_TABS.map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {tab.label}
+                {!noList && (
+                  <span className="font-mono text-sm text-fg-3 tabular-nums">
+                    {tab.value === 'gaps' && gapsUnknown ? '—' : tabCounts[tab.value]}
+                  </span>
+                )}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <div className="flex flex-wrap items-center gap-x-3 pb-2 text-sm text-fg-3 lg:pb-0" role="status">
+            {noList ? (
+              loading ? (
+                'Loading markets…'
+              ) : (
+                'Market list unavailable'
+              )
+            ) : (
+              <>
+                <span>
+                  <span className="font-mono tabular-nums text-fg-2">{visible.length}</span> open outcomes
+                </span>
+                <span>
+                  {linksUnknown ? (
+                    linksPending ? (
+                      'Checking linked venues…'
+                    ) : (
+                      'Links unavailable'
+                    )
+                  ) : (
+                    <>
+                      <span className="font-mono tabular-nums text-fg-2">{linkStats.linked}</span> linked to Polymarket or Kalshi
+                    </>
+                  )}
+                </span>
+                {updated}
+              </>
+            )}
+          </div>
+        </div>
 
         {/* The panel opens with focusable filter chips, so it needs no tab stop of its own. */}
-        <TabsContent value={filters.tab} tabIndex={-1} className="flex flex-col gap-4 pt-4">
+        <TabsContent value={filters.tab} tabIndex={-1} className="flex min-w-0 flex-col gap-3 pt-3">
           <div className="flex flex-wrap items-center gap-2">
             <div role="group" aria-label="Category" className="flex flex-wrap gap-2">
               {CATEGORY_FILTERS.map((option) => {
@@ -495,10 +572,18 @@ function DiscoverPage({
                 }
               }}
             />
-            {/* Freshness sits beside the list it qualifies (critique D-F5),
-                not at the foot of a long page. */}
-            <div className="ml-auto flex items-center gap-4">
-              {updated}
+            <div className="ml-auto flex flex-wrap items-center gap-3">
+              {lead && (
+                <SegmentedControl<'compare' | 'charts'>
+                  aria-label="Featured view"
+                  value={charts ? 'charts' : 'compare'}
+                  options={[
+                    { value: 'compare', label: 'Compare venues' },
+                    { value: 'charts', label: 'Featured charts' },
+                  ]}
+                  onValueChange={(value) => setSelection({ scope, id: lead.id, charts: value === 'charts' })}
+                />
+              )}
               {filters.tab === 'gaps' ? (
                 <Select
                   label="Sort"
@@ -580,67 +665,85 @@ function DiscoverPage({
             </Callout>
           )}
 
-          <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-6">
-            <div className="flex min-w-0 flex-col gap-4">
-            {bucketsShown && staleNote}
-            {featured}
-            {bucketView && loading ? (
-              <BucketsSkeleton />
-            ) : bucketsShown ? (
-              <>
-                <DiscoverBuckets
-                  buckets={bucketEntries(listed)}
-                  counts={categoryCounts}
-                  categoryHref={(category) => discoverHref({ ...filters, category }, window.location.pathname)}
-                  onOpenCategory={(category) => {
-                    onFiltersChange({ category, sport: null, asset: null })
-                    window.scrollTo({ top: 0 })
-                  }}
-                  stale={stale}
-                  elsewhereByMarket={elsewhereByMarket}
-                  sparklines={sparklines.data}
-                  now={now}
-                  watchedIds={watched}
-                  onToggleWatch={onToggleWatch}
-                  onUnwatch={onRemoveUnlisted}
-                  onOpenMarket={onOpenMarket}
-                />
-                <div className="flex items-center justify-between gap-4 border-t border-line pt-3 text-sm text-fg-3">
-                  <span>
-                    Each category shows its first <span className="font-mono tabular-nums">{BUCKET_SIZE}</span> by the current
-                    sort; open a category for all of them
-                  </span>
-                </div>
-              </>
-            ) : (
-            <Panel aria-label="Markets" className="overflow-clip">
-              {stale && staleNote}
-              {body}
-              {!noList && (
-                <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2 text-sm text-fg-3">
-                  <span>
-                    {shownOutcomes > 0 && (
-                      <>
-                        Showing <span className="font-mono tabular-nums">{shownOutcomes}</span>{' '}
-                        {shownOutcomes === 1 ? 'outcome' : 'outcomes'}
-                        {candidates.length > 0 && (
-                          <>
-                            {' '}
-                            (<span className="font-mono tabular-nums">{candidates.length}</span> featured above)
-                          </>
-                        )}{' '}
-                        · greyed prices have no
-                        usable order book
-                      </>
-                    )}
-                  </span>
-                </footer>
+          {!noList && (linksUnknown || linksStale || linkStats.missing > 0) && (
+            <div
+              role="status"
+              className={cn('flex flex-wrap items-center gap-2 text-sm', linksPending ? 'text-fg-3' : 'text-warn-text')}
+            >
+              {linksPending
+                ? 'Showing Hyperliquid asks while linked quotes load.'
+                : elsewhereError
+                  ? 'Linked venues unavailable. Showing Hyperliquid asks only.'
+                  : linksStale
+                    ? 'Linked quotes are stale. Showing the last snapshot.'
+                    : 'Some linked asks are unavailable. Prices and gaps reflect available quotes only.'}
+              {!linksPending && (
+                <Button variant="link" onClick={onRetryLinks}>
+                  Retry links
+                </Button>
               )}
-            </Panel>
-            )}
+            </div>
+          )}
+          {staleNote}
+          {featured}
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 pt-1 xl:grid-cols-[minmax(0,1fr)_260px] min-[1400px]:grid-cols-[minmax(0,1fr)_300px] min-[1400px]:gap-6">
+            <div className="flex min-w-0 flex-col gap-4">
+              {bucketView && loading ? (
+                <BucketsSkeleton />
+              ) : bucketsShown ? (
+                <>
+                  <DiscoverBuckets
+                    buckets={bucketEntries(listed)}
+                    counts={categoryCounts}
+                    categoryHref={(category) => discoverHref({ ...filters, category }, window.location.pathname)}
+                    onOpenCategory={(category) => {
+                      onFiltersChange({ category, sport: null, asset: null })
+                      window.scrollTo({ top: 0 })
+                    }}
+                    stale={stale}
+                    elsewhereByMarket={elsewhereByMarket}
+                    sparklines={sparklines.data}
+                    now={now}
+                    watchedIds={watched}
+                    onToggleWatch={onToggleWatch}
+                    onUnwatch={onRemoveUnlisted}
+                    onOpenMarket={onOpenMarket}
+                  />
+                  <div className="flex items-center justify-between gap-4 border-t border-line pt-3 text-sm text-fg-3">
+                    <span>
+                      Each category shows its first <span className="font-mono tabular-nums">{BUCKET_SIZE}</span> by the current
+                      sort; open a category for all of them
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <Panel aria-label="Markets" className="overflow-clip max-lg:overflow-x-auto">
+                  {body}
+                  {!noList && (
+                    <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2 text-sm text-fg-3">
+                      <span>
+                        {shownOutcomes > 0 && (
+                          <>
+                            Showing <span className="font-mono tabular-nums">{shownOutcomes}</span>{' '}
+                            {shownOutcomes === 1 ? 'outcome' : 'outcomes'}
+                            {candidates.length > 0 && (
+                              <>
+                                {' '}
+                                (<span className="font-mono tabular-nums">{candidates.length}</span> featured above)
+                              </>
+                            )}{' '}
+                            · greyed prices have no usable order book
+                          </>
+                        )}
+                      </span>
+                    </footer>
+                  )}
+                </Panel>
+              )}
             </div>
 
-            <aside aria-label="Market highlights" className="sticky top-4 flex flex-col gap-4">
+            <aside aria-label="Market highlights" className="sticky top-4 flex flex-col gap-3">
+              <h2 className="text-sm font-medium text-fg-3">Across all markets</h2>
               <Panel>
                 <PanelHeader>
                   <PanelTitle>Largest price gaps</PanelTitle>
@@ -650,7 +753,7 @@ function DiscoverPage({
                     </Button>
                   )}
                 </PanelHeader>
-                {loading ? (
+                {loading || linksPending ? (
                   <RailSkeleton />
                 ) : (
                   <div className="flex flex-col gap-3 p-2 pb-4">
@@ -660,10 +763,15 @@ function DiscoverPage({
                       </Callout>
                     ) : error !== null ? (
                       <p className="px-2 pt-2 text-sm text-fg-3">Waiting for the market list.</p>
+                    ) : topGaps.length === 0 && (globalMissing > 0 || linksStale) ? (
+                      <p className="px-2 pt-2 text-sm text-warn-text">Gap coverage unavailable.</p>
                     ) : topGaps.length === 0 ? (
                       <p className="px-2 pt-2 text-sm text-fg-3">No outcome is quoted on two venues yet.</p>
                     ) : (
                       <ol>
+                        {(linksStale || globalMissing > 0) && (
+                          <li className="px-2 text-sm text-warn-text">{linksStale ? 'Stale snapshot' : 'Partial coverage'}</li>
+                        )}
                         {topGaps.map((row) => (
                           <RailRow
                             key={row.market.id}

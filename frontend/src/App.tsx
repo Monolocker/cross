@@ -322,6 +322,11 @@ function App() {
         now={now}
         elsewhereByMarket={elsewhereByMarket}
         elsewhereError={elsewhereError}
+        linksPending={elsewhereQuery.isPending}
+        linksUpdatedAt={elsewhereQuery.dataUpdatedAt}
+        linksRefreshFailed={elsewhereQuery.isRefetchError}
+        listRefreshFailed={marketsQuery.isRefetchError}
+        onRetryLinks={() => void elsewhereQuery.refetch()}
         watchedIds={watchlist.ids}
         filters={filters}
         onFiltersChange={updateFilters}

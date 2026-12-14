@@ -1,10 +1,9 @@
 import type { MouseEvent } from 'react'
 import { ChevronRight } from 'lucide-react'
-import { Panel } from '@/components/ui/panel'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { BUCKET_SIZE, type Bucket, type BucketCategory } from './buckets'
-import MarketCard, { type MarketCardProps } from './MarketCard'
+import MarketCard, { quoteGrid, type MarketCardProps } from './MarketCard'
 import { isModifiedClick } from '../shell/location'
 
 interface DiscoverBucketsProps extends Omit<MarketCardProps, 'entry'> {
@@ -33,8 +32,36 @@ export default function DiscoverBuckets({
     <div className={cn('flex flex-col gap-6 transition-opacity duration-200', stale && 'opacity-stale')}>
       {buckets.map((bucket) => (
         <section key={bucket.category} aria-labelledby={`bucket-${bucket.category}`}>
-          <BucketHeading bucket={bucket} count={counts[bucket.category]} href={categoryHref(bucket.category)} onOpen={onOpenCategory} />
-          <div className="mt-3 grid grid-cols-3 gap-4">
+          <BucketHeading
+            bucket={bucket}
+            count={counts[bucket.category]}
+            href={categoryHref(bucket.category)}
+            onOpen={onOpenCategory}
+          />
+          <div
+            className="mt-2 hidden grid-cols-[minmax(0,1fr)_480px_178px_24px] items-center gap-2 border-b border-line-strong px-2 py-1.5 text-right text-xs font-medium tracking-[0.06em] text-fg-3 uppercase lg:grid"
+            aria-hidden="true"
+          >
+            <span className="text-left">Market</span>
+            <div className={quoteGrid}>
+              <span className="text-left">Outcome</span>
+              <span>7d trend</span>
+              <span>24h</span>
+              <span>Pays</span>
+              <span>Best ask</span>
+            </div>
+            <span>Vol 24h / Closes</span>
+          </div>
+          <div
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+              const links = [...event.currentTarget.querySelectorAll<HTMLAnchorElement>('[data-market-link]')]
+              const index = links.findIndex((link) => link === event.target)
+              if (index === -1) return
+              event.preventDefault()
+              links[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
+            }}
+          >
             {bucket.entries.slice(0, BUCKET_SIZE).map((entry) => (
               <MarketCard key={entry.key} entry={entry} {...cardProps} />
             ))}
@@ -82,25 +109,13 @@ function BucketHeading({
   )
 }
 
-// Two buckets of cards, so the page doesn't jump when the list lands.
 export function BucketsSkeleton() {
   return (
-    <div role="status" className="flex flex-col gap-6">
+    <div role="status" className="flex flex-col gap-3">
       <span className="sr-only">Loading markets…</span>
-      {Array.from({ length: 2 }, (_, bucket) => (
-        <div key={bucket} className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-32" />
-          <div className="grid grid-cols-3 gap-4">
-            {Array.from({ length: 3 }, (_, card) => (
-              <Panel key={card} className="flex flex-col gap-3 p-4" aria-hidden="true">
-                <Skeleton className="h-4 w-4/5" />
-                <Skeleton className="h-4 w-3/5" />
-                <Skeleton className="h-8" />
-                <Skeleton className="h-8" />
-              </Panel>
-            ))}
-          </div>
-        </div>
+      <Skeleton className="h-6 w-32" />
+      {Array.from({ length: BUCKET_SIZE }, (_, i) => (
+        <Skeleton key={i} className="h-14 w-full" />
       ))}
     </div>
   )

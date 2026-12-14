@@ -89,7 +89,7 @@ The owner deferred these after M3d. P1 and P2 are listed here; the P3s are in th
 
 | ID | Sev | Finding |
 |---|---|---|
-| D-F1 | P1 | Linked quotes loading shown as "0 linked / 0 gaps"; asks change when they arrive |
+| D-F1 | P1 | ✓ M11. Unknown coverage stays uncounted. Identify Hyperliquid during loading, label partial or stale data and offer retry on failure. Count linked outcomes in the same filtered set as open outcomes. |
 | D-F2 | P2 | "bitcoin" finds nothing; dead-end empty search |
 | D-F3 | P2 | Search results show no price, show #id |
 | D-F5 | P2 | 24h change in "pts" beside cents |
@@ -101,7 +101,7 @@ The owner deferred these after M3d. P1 and P2 are listed here; the P3s are in th
 | D-F11 | P2 | Rail after ~80 card stops |
 | D-F12 | P2 | Focused ticker ring clipped |
 | D-F13 | P2 | Ticker has no pause and ignores reduced motion (owner kept motion) |
-| D-F15 | P2 | Rail ignores filters silently |
+| D-F15 | P2 | ✓ M11, scope label only. “Across all markets” identifies the global rail. Its filtering behavior stays unchanged. |
 | D-F16 | P2 | Gap is the faintest number on the gaps tab |
 | D-F18 | P2 | Wide-spread flag gives no width or outcome |
 | D-F19 | P2 | Best ask vs HL-mid legend |
@@ -257,7 +257,7 @@ Fixed during M7 (found by `focus:check`): the rank arrows were 100 extra tab sto
 
 ## M9 desktop exploration (2026-12-14)
 
-[Review and evidence](explorations/m9/REVIEW.md). Checks below apply to the standalone prototype only. D-F1, E-F1, E-F2, E-F4 and E-F10 remain open in production.
+[Review and evidence](explorations/m9/REVIEW.md). Checks below apply to the standalone prototype only. At M9 close D-F1, E-F1, E-F2, E-F4 and E-F10 remained open in production. M11 addressed D-F1.
 
 - [x] **M9-1 (P1, prototype)** Quote and depth asks looked simultaneous. M9 now labels each venue timestamp and explains the separate depth capture before the ladder.
 - [x] **M9-2 (P1, prototype)** A failed read reset the side, venue, search and return point. M9 restores them when the recorded response returns.
@@ -277,6 +277,21 @@ Desktop critique 32/40 and technical audit 16/20. No new P0 or P1 findings. The 
 - [ ] **M10-3 (P2, search accessibility)** After Escape, the list closes but the focused cmdk input still exposes `aria-expanded=true` and points to an absent list. Inspect the library’s rendered attributes on open, dismissal and empty results. Keyboard navigation and reopening work.
 - [ ] **M10-4 (P2, feed accessibility)** Source count is visible, but source names and fetch details are available only in the label’s hover title. Make them available to keyboard users while keeping one tab stop in the feed.
 - [ ] **M10-5 (P3, sort affordance)** Until a sort is active, interactive headings such as Markets on Deployers look like static labels. Consider a cue on hover and keyboard focus using the reserved slot. Leaderboard’s fixed Net PnL order should remain distinct.
-- [ ] **M10-6 (P2, Discover)** At 1280px, multiple NFL matchups begin with the same truncated competition name in both M8 and M10. Carry the search treatment into M11 so the teams are visible before the league. Retain the full question and check 16 visible rows with the table at the top.
+- [x] **M10-6 (P2, Discover)** At 1280px, multiple NFL matchups begin with the same truncated competition name in both M8 and M10. Fixed in M11. Teams precede the league in the list and detailed table. Full questions remain available. Verified 16 rows at 1280 and 1440 with the table at the top.
 
 Existing D-F2 covers recovery from empty search. Discover line wrapping remains M8-9. Event’s resolution badge uses the existing 11px label style. Check legibility with traders in M12. PF-6, M8-7, M8-8 and the other parked items remain open.
+
+## M11 Discover (2026-12-14)
+
+[Roadmap and evidence](ROADMAP_M11.md). First desktop critique 31/40. Technical audit after fixes 16/20. No unresolved P0 or P1 within M11.
+
+- [x] **M11-1 (P1, comparison)** A usable list quote could mask an unreliable execution book. M11 checks both levels on each venue using its execution midpoint and ask. One-sided, crossed and over-10¢ books cannot win. Covered by unit tests.
+- [x] **M11-2 (P2, status)** M11 keeps “Estimate for 500” and the first side visible even with old books.
+- [x] **M11-3 (P2, ranking)** M11 explains the 60-second threshold when all books are old. It withholds the result for stale snapshots.
+- [x] **M11-4 (P2, recognition)** M11 links the full outcome count and labels the deployer beside the question.
+- [x] **M11-5 (P2, accessibility)** M11 gives linked alternatives question context, ask and venue, plus a description with Pays, movement and comparable notes where available.
+- [x] **M11-6 (P3, wrapping)** M11 keeps the compact row close time together and shows Oklahoma City Thunder in full at both desktop targets. The featured context wraps with “winner” beside the league. M8-9 elsewhere stays open.
+- [ ] **M11-7 (P3, deferred mobile)** At 390px the default page fits. The comparison scrolls horizontally to reveal average fill, cost and break-even. Keep timing and venue identity together when revisiting this with LB-6. The existing chart still overflows on some category views.
+- [ ] **M11-8 (P3, fixture stability)** The 390px Event link validation sheet can render its text with two different pixel patterns. The post-logo capture matches a saved pre-M10 image byte for byte. The checked-in reference matches the other pattern. Keep the existing reference pending a fixture rendering fix. A single keyboard run also flagged the Polymarket radio as out of view. A full rerun passed.
+
+PF-6, M8-7, M8-8, PF-3 and the remaining M10 findings stay parked. Event verdicts, pricing, settlement review and tickets remain outside this milestone.

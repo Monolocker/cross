@@ -73,8 +73,60 @@ const PAGES = [
       await page.keyboard.press('Tab');
       if (await items.evaluateAll(els => els.includes(document.activeElement))) keyboardBad.push('Tab stayed in the feed');`,
   },
+  {
+    name: 'discover-comparison',
+    query: '',
+    action: `const keyboardBad = [];
+      const lead = page.getByRole('region', { name: 'Featured comparison' });
+      const open = lead.getByRole('link', { name: /Open market: Buffalo Bills/ });
+      await open.waitFor({ timeout: 4000 });
+      await lead.getByRole('table').waitFor({ timeout: 4000 });
+      if (!(await lead.innerText()).includes('No ranking')) keyboardBad.push('the old books received a ranking');
+      const chart = page.getByText('Featured charts', { exact: true });
+      await chart.focus();
+      await page.keyboard.press('Space');
+      const next = page.getByRole('button', { name: 'Next featured market' });
+      await next.waitFor({ timeout: 4000 });
+      await next.focus();
+      await page.keyboard.press('ArrowRight');
+      if (!await next.evaluate(el => el === document.activeElement)) keyboardBad.push('paging lost focus');
+      const compare = page.getByText('Compare venues', { exact: true });
+      await compare.focus();
+      await page.keyboard.press('Space');
+      await open.waitFor({ timeout: 4000 });
+      const titles = page.locator('[data-market-link]');
+      await titles.first().focus();
+      await page.keyboard.press('ArrowDown');
+      if (!await titles.nth(1).evaluate(el => el === document.activeElement)) keyboardBad.push('ArrowDown missed the second question');
+      await page.keyboard.press('ArrowUp');
+      if (!await titles.first().evaluate(el => el === document.activeElement)) keyboardBad.push('ArrowUp missed the first question');
+      await open.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(/market=1488/, { timeout: 4000 });
+      await page.goBack();
+      await open.waitFor({ timeout: 4000 });`,
+  },
   { name: 'discover', query: '' },
   { name: 'discover-category', query: '?category=sports' },
+  ...[['crypto', '58044'], ['econ', '19988'], ['tradfi', '58075']].map(([category, id]) => ({
+    name: 'discover-' + category,
+    query: '?category=' + category,
+    action: `const keyboardBad = [];
+      const lead = page.getByRole('region', { name: 'Featured comparison' });
+      const open = lead.getByRole('link', { name: /^Open market:/ });
+      await open.waitFor({ timeout: 4000 });
+      const href = await open.getAttribute('href');
+      if (new URL(href, page.url()).searchParams.get('market') !== '${id}') keyboardBad.push('wrong category lead');
+      await page.getByText('Featured charts', { exact: true }).focus();
+      await page.keyboard.press('Space');
+      await page.getByRole('region', { name: 'Featured market', exact: true }).waitFor({ timeout: 4000 });
+      await page.getByText('Compare venues', { exact: true }).focus();
+      await page.keyboard.press('Space');
+      await open.waitFor({ timeout: 4000 });
+      if (await open.getAttribute('href') !== href) keyboardBad.push('comparison lost the selected outcome');
+      await lead.getByRole('table').waitFor({ timeout: 5500 });
+      if (await lead.getByText('Not linked').count() !== 2) keyboardBad.push('missing unlinked venue labels');`,
+  })),
   { name: 'event-multi-outcome', query: `?market=${m.multiOutcome}` },
   { name: 'event-tight-price', query: `?market=${m.tightPrice}` },
   // M5: the linking sheet, by keyboard. "Find on Polymarket" (a Venues

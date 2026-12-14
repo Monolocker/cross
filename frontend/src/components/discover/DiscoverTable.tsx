@@ -23,6 +23,7 @@ import ChangeValue from '../market/ChangeValue'
 import { formatAsk } from '../market/askFormat'
 import { askTime } from '../market/askTime'
 import { clockLabel } from '../market/clock'
+import { searchIdentity } from '../shell/searchIdentity'
 import MarketLink from '../market/MarketLink'
 import GapBadge from '../market/GapBadge'
 import VenueBadge from '../market/VenueBadge'
@@ -156,6 +157,7 @@ function TrendCell({ market, sparklines }: { market: OutcomeMarket; sparklines: 
       {points !== undefined && points.length >= 2 ? (
         <Sparkline
           points={points}
+          width={64}
           label="7-day trend"
           tone="trend"
         />
@@ -189,13 +191,14 @@ function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocu
   const autoMatched = (venue: QuoteVenue) => entries?.find((entry) => entry.link.venue === venue)?.link.source === 'auto'
   const unreliable = isPriceUnreliable(market)
   const change = visibleChange(market)
-  const title = nested ? (market.parent?.outcomeLabel ?? market.question) : market.question
+  const identity = searchIdentity(market)
+  const title = nested ? (market.parent?.outcomeLabel ?? market.question) : identity.title
   // Outside its question (the Price gaps tab lists outcomes flat), an
   // outcome names its question in the meta line.
-  const question = !nested && market.parent !== null ? ` · ${market.parent.title ?? `Question ${market.parent.id}`}` : ''
+  const context = identity.context ?? categoryLabel(market.category ?? 'uncategorized')
   const meta = nested
     ? `#${market.id}`
-    : `${categoryLabel(market.category ?? 'uncategorized')} · Deployer: ${venueLabel(market.venue)}${question}`
+    : `${context} · Deployer: ${venueLabel(market.venue)}`
 
   function handleKeyDown(event: KeyboardEvent<HTMLTableRowElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -210,7 +213,7 @@ function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocu
     <TableRow
       data-nav-row={market.id}
       tabIndex={activeKey === market.id ? 0 : -1}
-      aria-label={`${title}, open market`}
+      aria-label={`${market.question}, open market`}
       onFocus={() => onFocusRow(market.id)}
       onClick={(event) => {
         // The title link handles its own clicks (plain or new-tab).
@@ -220,20 +223,20 @@ function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocu
       onKeyDown={handleKeyDown}
       className="cursor-pointer transition-colors duration-100 outline-none hover:bg-row-hover focus-visible:bg-row-hover focus-visible:shadow-[inset_2px_0_0_var(--color-primary)]"
     >
-      <TableCell className={cn('w-[34%] max-w-0', nested && 'pl-8 first:pl-8')}>
+      <TableCell className={cn('w-[34%] max-w-0 max-lg:min-w-64', nested && 'pl-8 first:pl-8')}>
         {/* A real link for Cmd-click and "Copy link"; the row keeps the
             keyboard stop, so the link is out of the tab order. */}
         <MarketLink
           marketId={market.id}
           onOpenMarket={onOpenMarket}
           tabIndex={-1}
-          className={cn('block truncate hover:underline', nested ? 'text-fg-2' : 'font-medium text-fg')}
-          title={title}
+          className={cn('block hover:underline', nested ? 'truncate text-fg-2' : 'font-medium text-fg wrap-anywhere')}
+          title={market.question}
         >
           {title}
         </MarketLink>
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-fg-3">
-          <span className={cn('truncate', nested && 'font-mono tabular-nums')}>{meta}</span>
+          <span title={meta} className={cn('truncate', nested && 'font-mono tabular-nums')}>{meta}</span>
           {market.lookalikes.length > 0 && (
             <Badge variant="warn" title="Another market has this title with different rules">
               Lookalike
@@ -410,12 +413,12 @@ function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sparklines, s
   }
 
   return (
-    <Table>
+    <Table className="xl:max-[1400px]:[&_th]:px-1.5 xl:max-[1400px]:[&_td]:px-1.5">
       <TableHeader>
         <TableRow>
           <TableHead>Market</TableHead>
-          <TableHead>Yes ask by venue</TableHead>
-          <TableHead numeric>Best Yes ask</TableHead>
+          <TableHead>Venue asks</TableHead>
+          <TableHead numeric>Best ask</TableHead>
           <SortableHead numeric sorted={gapsTab ? 'descending' : null}>
             Gap
           </SortableHead>

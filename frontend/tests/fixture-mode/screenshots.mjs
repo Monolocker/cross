@@ -229,7 +229,60 @@ function searchFor(query) {
       await page.getByRole('option').first().waitFor({ timeout: 4000 });`
 }
 
+// The recorded books predate the fixture clock by over a minute. Only
+// these synthetic cases move them forward to exercise ranking and ties.
+const leadPath = `/markets/${m.multiOutcome}/execution?size=500`
+const leadUrl = JSON.stringify(config.apiBase + leadPath)
+const linksUrl = JSON.stringify(config.apiBase + '/elsewhere')
+const estimate = JSON.parse(await readFile(join(FIXTURES, manifest.routes[leadPath].file), 'utf8'))
+function comparisonCase(mode) {
+  const body = structuredClone(estimate)
+  const hl = body.venues.find((row) => row.venue === 'hyperliquid')
+  const pm = body.venues.find((row) => row.venue === 'polymarket')
+  for (const row of body.venues) row.bookTime = new Date(config.frozenAtMs - 20000).toISOString()
+  if (mode === 'tie') pm.breakEven = hl.breakEven
+  if (mode === 'partial') {
+    hl.filled = 265
+    hl.unfilled = 235
+    pm.mid = null
+  }
+  return `await page.route(${leadUrl}, route => route.fulfill({ json: ${JSON.stringify(body)}, headers: {'access-control-allow-origin':'*'} }));`
+}
+const showChart = `await page.getByText('Featured charts',{ exact: true }).click({ timeout: 5000 });`
+// The recording has list asks but no execution capture for these three leads.
+const waitForListAsk = `await page.getByRole('button', { name: 'Retry estimate' }).waitFor({ timeout: 5500 });`
+// Limit the list to a recorded oil market with a complete execution response.
+const oil = JSON.parse(await readFile(join(FIXTURES, manifest.routes['/markets'].file), 'utf8'))
+  .filter((market) => market.id === m.tightPrice)
 const SHOTS = [
+  ...['fresh', 'tie', 'partial'].map((mode) => ({
+    name: 'discover-compare-' + mode,
+    query: '',
+    before: comparisonCase(mode),
+    viewportOnly: true,
+  })),
+  {
+    name: 'discover-compare-error',
+    query: '',
+    viewportOnly: true,
+    before: `await page.route(${leadUrl},route => route.fulfill({status:503,body:'Unavailable'}));`,
+    action: `await page.getByRole('button',{ name: 'Retry estimate' }).waitFor({ timeout: 5500 });`,
+  },
+  { name: 'discover-links-pending', query: '', viewportOnly: true, before: `await page.route(${linksUrl},()=>{});` },
+  {
+    name: 'discover-links-error',
+    query: '',
+    viewportOnly: true,
+    before: `await page.route(${linksUrl},route => route.fulfill({status:503,body:'Unavailable'}));`,
+    action: `await page.getByRole('button',{ name: 'Retry links' }).waitFor({ timeout: 5500 });`,
+  },
+  {
+    name: 'discover-no-links',
+    query: '',
+    viewportOnly: true,
+    before: `await page.route(${linksUrl},route => route.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));`,
+  },
+  { name: 'discover-charts', query: '', action: showChart, viewportOnly: true },
   { name: 'discover', query: '' },
   // M2 Discover states.
   { name: 'discover-gaps', query: '?tab=gaps' },
@@ -253,12 +306,12 @@ const SHOTS = [
       await page.waitForTimeout(16000);`,
     after: `await page.clock.setFixedTime(${config.frozenAtMs});`,
   },
-  // M2b featured panel. Default and Sports-filtered are the two shots
-  // above; these page it and break its chart.
+  // The comparison leads by default. Switch to charts before exercising the pager and chart states.
   {
     name: 'discover-featured-page3',
     query: '',
-    action: `await page.getByRole('button', { name: 'Next featured market' }).click();
+    action: `${showChart}
+      await page.getByRole('button', { name: 'Next featured market' }).click();
       await page.getByRole('button', { name: 'Next featured market' }).click();
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});`,
   },
@@ -267,22 +320,25 @@ const SHOTS = [
     query: '',
     before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Hyperliquid rate limit' }) }));`,
     // Candles retry 3 times (1 s, 2 s, 4 s) before showing the error.
-    action: `await page.waitForTimeout(8500);`,
+    action: `${showChart} await page.waitForTimeout(8500);`,
   },
   {
     name: 'discover-featured-thin',
+    action: showChart,
     query: '',
     before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ marketId: '0', coin: '', range: '1w', interval: '1h', candles: [] }) }));`,
   },
   // M3d: the featured panel carries the cards' flags (a wide book here).
   {
     name: 'discover-featured-wide',
+    action: showChart,
     query: '',
     before: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await withWideFeatured()))} }));`,
   },
   // M3d: a card whose watched outcome isn't its lead keeps a filled star.
   {
     name: 'discover-watched-non-lead',
+    action: showChart,
     query: '',
     before: seedStorage([['cross.watchlist', JSON.stringify([WATCHED_NON_LEAD])]]),
     after: clearStorage(['cross.watchlist']),
@@ -290,20 +346,34 @@ const SHOTS = [
   // M2c buckets with a filter applied (All markets, closes in 1–7 days).
   { name: 'discover-buckets-filtered', query: '?closes=1-7d' },
   // A category page, as the "Crypto ›" bucket title opens it.
-  { name: 'discover-category', query: '?category=crypto' },
+  { name: 'discover-category', query: '?category=crypto', action: waitForListAsk },
+  { name: 'discover-econ', query: '?category=econ', action: waitForListAsk },
+  ...['crypto', 'econ', 'tradfi'].map((category) => ({
+    name: 'discover-' + category + '-charts',
+    query: '?category=' + category,
+    action: showChart,
+    viewportOnly: true,
+  })),
   // M2d filters inside a category: a sport, an asset, the asset row
   // opened past its first 8, and a coin icon that fails (monogram).
   { name: 'discover-sports-soccer', query: '?category=sports&sport=soccer' },
-  { name: 'discover-crypto-btc', query: '?category=crypto&asset=BTC' },
+  { name: 'discover-crypto-btc', query: '?category=crypto&asset=BTC', action: showChart },
+  {
+    name: 'discover-tradfi-oil',
+    query: '?category=tradfi&asset=xyz%3ACL',
+    before: `await page.route(${MARKETS_URL}, route => route.fulfill({ json: ${JSON.stringify(oil)}, headers: {'access-control-allow-origin':'*'} }));`,
+    viewportOnly: true,
+  },
   {
     name: 'discover-tradfi-more',
     query: '?category=tradfi',
-    action: `await page.getByRole('button', { name: /more$/ }).click(); await page.waitForTimeout(300);`,
+    action: `${waitForListAsk} await page.getByRole('button', { name: /more$/ }).click(); await page.waitForTimeout(300);`,
   },
   {
     name: 'discover-icon-fallback',
     query: '?category=crypto',
-    before: `await page.route('https://app.hyperliquid.xyz/coins/ETH.svg', (route) => route.fulfill({ status: 404, body: 'gone' }));`,
+    action: waitForListAsk,
+    before: `await page.route('https://app.hyperliquid.xyz/coins/BTC.svg', (route) => route.fulfill({ status: 404, body: 'gone' }));`,
   },
   // The header search, focused with "/" (trending list open).
   { name: 'search-open', query: '', action: `await page.keyboard.press('/'); await page.waitForTimeout(200);` },

@@ -2,7 +2,7 @@
 
 Snapshot of the frontend at commit `aebb183` ("clean up dead components…"), written before any visual change. It lists every component, the CSS it depends on, the UI primitives it builds by hand, and how it migrates to Tailwind v4 + shadcn/ui. The rules the migration follows are in [../DESIGN.md](../DESIGN.md); product truth is in [../PRODUCT.md](../PRODUCT.md).
 
-**M10 complete (2026-12-14).** Sections 1–4 describe the migration starting point, with later component updates marked by milestone. The current theme is in [section 5](#5-tailwind--shadcn-setup-done-in-m0). [Section 8](#8-migration-plan-proposed-order) records the completed milestones.
+**M11 complete (2026-12-14).** Sections 1–4 describe the migration starting point, with later component updates marked by milestone. The current theme is in [section 5](#5-tailwind--shadcn-setup-done-in-m0). [Section 8](#8-migration-plan-proposed-order) records the completed milestones.
 
 ## 1. Where things stood at M0
 
@@ -123,7 +123,7 @@ Legend for CSS columns: **old** = classes defined only in index.css; **both** = 
 - `components.json`: style new-york, CSS `src/styles/tailwind.css`, components in `src/components/ui`, utils `@/lib/utils` (`cn()`), shadcn hooks in `src/lib/hooks` (kept out of `src/hooks`, which this redesign must not change). Verified with `npx shadcn@4.24.0 add button --dry-run`.
 - `tsconfig.app.json` now states `"strict": true` (the code already compiled under `--strict`).
 
-### Current tokens (M8, unchanged through M10)
+### Current tokens (M8, unchanged through M11)
 
 `src/main.tsx` imports only `src/styles/tailwind.css`. Its `@theme static` block emits the tokens, including those read from SVG attributes and CSS rather than utility classes. Preflight sets border-box sizing and zero margins. Tailwind scans `src/` and `index.html`, where the body classes set the defaults for both the app and Radix portals. The root font size stays at the browser default.
 
@@ -216,6 +216,7 @@ Each step: build the shared primitives it needs in `src/components/ui/`, move th
 | M8 Cleanup (done) | One stylesheet with direct Tailwind tokens (1a), body utilities (2a) and `max-w-page` (3a). Both legacy stylesheets deleted. Closed five presentation findings covering stale side and window labels, unavailable Portfolio balances, network visibility and contrast. See [M8](ROADMAP_M8.md). | critique, audit, polish, focus check |
 | M9 Desktop exploration (done) | [Standalone prototypes](explorations/m9/README.md). A and B stop at Discover per 1b. C covers Discover through a locked ticket and five supporting sketches. The owner selected C’s composition with A’s numerical alignment and B’s recognizable markets. No production changes in M9. | [Critique and audit](explorations/m9/REVIEW.md), fixture comparison, keyboard and recovery checks |
 | M10 Shell and visual identity (done) | [Production shell](ROADMAP_M10.md) with the crossed mark, five destinations, compact feed, network and wallet. Global search pairs the outcome with its event, ID and 24h volume. Shared controls and table headings follow the selected direction. Discover ordering and the Event ticket remain intact. | M8 control, critique, audit, polish, keyboard and fixture comparisons |
+| M11 Discover (done) | [Production Discover](ROADMAP_M11.md) leads with a 500-contract comparison on an eligible outcome, with featured charts one click away. Crypto, Econ and Tradfi keep both views when only Hyperliquid is available. The lead identifies the HIP-4 deployer and uses blue market artwork. Discover and Event comparisons use venue logos alongside names. The compact list keeps alternatives, watch controls and numeric alignment. Filtered coverage and the global rail now have explicit scope. | M10 control, request counts, delayed responses, keyboard, critique, audit, polish and fixture comparisons |
 
 ## 9. Fixtures and visual checks (done in M0)
 
@@ -230,11 +231,12 @@ Each step: build the shared primitives it needs in `src/components/ui/`, move th
 - **M3d:** no re-capture. New shots: `discover-featured-wide` (the first featured market's book made wide with a `MARKETS_URL` override, since no featured market had one) and `discover-watched-non-lead` (Nottingham Forest, 55681, seeded in the watchlist while Brighton leads the card). The high-slippage comparison is already in `event-wide` (53902: 7.69¢ best ask, 9.66¢ average at 500).
 - **M2d re-capture:** fixtures re-captured after the backend gained `sport`/`competition`, plus Hyperliquid coin icons for every asset in the list (`tests/fixtures/hyperliquid/coins/`, served by `install.mjs`; anything uncaptured is a 404 and shows a monogram). M2d adds Soccer, BTC, Tradfi expanded and icon-fallback shots. Drift at this capture: the tight and wide price picks swapped books (53915 is now tight, 53902 wide); 58790 settled and no market has lookalikes, so `event-lookalikes` shows a settled market without them until one appears. Baseline re-shot from M2d code (60 shots).
 - `tests/fixture-mode/install.mjs` generates a playwright-cli `run-code` installer that serves the fixtures via `page.route`, refuses writes (503), stubs `wss://api.hyperliquid.xyz/ws` via `routeWebSocket` (fixed book per coin, empty book otherwise, `pong`), serves testnet `/info`, blocks `/exchange`, and freezes `Date` at capture time.
-- `tests/fixture-mode/screenshots.mjs` shoots 98 views as of M10 × {1440×900, 390×844} (full page up to 8,000px tall; Chromium repeats tiles above ~16k). It opens Chrome with `tests/fixture-mode/cli.config.json`, which pins grayscale text antialiasing, no sub-pixel glyph positioning, no GPU, sRGB, timezone America/Chicago and locale en-US. Without those, whole pages occasionally re-rasterized their text between runs.
+- `tests/fixture-mode/screenshots.mjs` shoots 111 views as of M11 × {1440×900, 390×844} (full page up to 8,000px tall; Chromium repeats tiles above ~16k). It opens Chrome with `tests/fixture-mode/cli.config.json`, which pins grayscale text antialiasing, no sub-pixel glyph positioning, no GPU, sRGB, timezone America/Chicago and locale en-US. Without those, whole pages occasionally re-rasterized their text between runs.
 - `tests/fixture-mode/png-diff.mjs` compares two folders (`--threshold` per-channel tolerance, `--diff-dir` writes magenta diff images).
 - **M8** added `event-side-loading`, `portfolio-positions-error` and `trader-window-loading` using delayed or failed responses. No recapture. A fresh M7 build served as a separate control for the 91 existing views at both widths.
 - **M10** added `search-buffalo`, `search-asset-fallback`, `shell-feed-error` and `shell-wallet-menu`. The latter two use a failed fixture response and the read-only wallet. Run both widths by default or use `--width 1440` and `--width 390` in separate sessions. The keyboard suite now follows a filtered search into Event and back, moves through the feed and checks wallet menu focus return. No fixture recapture.
-- Baselines: `tests/screenshots/baseline/`. M10 reviewed 196 captures, updated 184 existing images and added eight. Two unchanged narrow views matched. Both PF-6 desktop references remain untouched.
+- **M11** added 13 views at both widths. Category checks cover the three chart switches, the Econ comparison and the recorded oil estimate with a reduced market list. Fresh, tied, partial and failed execution estimates and pending, unavailable and empty links use local fixture overrides. Featured charts exercises the existing data. The Dec 4 recording has one linked outcome in the 287 displayed. All three of its execution books are old. Keyboard checks include switching, paging, row navigation and returning from Event.
+- Baselines: `tests/screenshots/baseline/`. M11 reviewed 222 captures, updated 100 existing images including the Event logo follow-up and added 26. Both PF-6 references and the M11-8 narrow dialog reference remain unchanged. M10 reviewed 196 captures, updated 184 existing images and added eight. Two unchanged narrow views matched. Both PF-6 desktop references remain untouched.
 
 Run these checks from `frontend/` with the backend off. Wait for the preview server to start before taking screenshots.
 
@@ -245,4 +247,4 @@ npm run screenshots:diff     # vs baseline, diff images in tests/screenshots/dif
 npm run focus:check          # keyboard paths in fixture mode
 ```
 
-Refreshing the recorded responses is a separate step. `npm run fixtures:capture` requires a running backend. M8 and M10 used the existing fixtures.
+Refreshing the recorded responses is a separate step. `npm run fixtures:capture` requires a running backend. M8, M10 and M11 used the existing fixtures.
