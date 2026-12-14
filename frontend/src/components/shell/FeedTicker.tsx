@@ -1,3 +1,4 @@
+import { Newspaper, Trophy, ChartNoAxesColumn, TriangleAlert } from 'lucide-react'
 import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
@@ -33,7 +34,7 @@ function sourceSummary(sources: FeedSourceStatus[]): string {
 // Words in Inter, numbers in the mono face; the text underlines on hover
 // and focus so it reads as a link.
 const ITEM =
-  'group/item inline-flex max-w-[44ch] cursor-pointer items-baseline gap-1.5 whitespace-nowrap text-sm text-fg-2 transition-colors duration-100 hover:text-fg focus-visible:text-fg'
+  'group/item inline-flex max-w-[44ch] cursor-pointer items-center gap-1.5 whitespace-nowrap text-sm text-fg-3 transition-colors duration-100 hover:text-fg focus-visible:text-fg'
 const TEXT = 'truncate group-hover/item:underline group-focus-visible/item:underline'
 const NUMBER = 'font-mono tabular-nums'
 
@@ -58,6 +59,7 @@ function FeedEntry({ item, tabIndex, onSelectMarket }: FeedEntryProps) {
   if (item.kind === 'trending' && marketId !== null) {
     return (
       <button type="button" className={ITEM} tabIndex={tabIndex} title={item.text} onClick={() => onSelectMarket(marketId)}>
+        <ChartNoAxesColumn aria-hidden="true" className="size-3.5 shrink-0 text-primary-text" />
         {item.probability !== null && <span className={cn(NUMBER, 'text-fg')}>{formatPrice(item.probability)}</span>}
         <span className={TEXT}>{item.text}</span>
       </button>
@@ -73,11 +75,13 @@ function FeedEntry({ item, tabIndex, onSelectMarket }: FeedEntryProps) {
 
   // Headline only; the tooltip names the outlet, so the click's
   // destination is never a surprise.
-  const published = formatTime(item.publishedAt)?.utc
-  const title = [item.text, item.source, published].filter(Boolean).join(' · ')
+  const published = formatTime(item.publishedAt)
+  const title = [item.text, item.source, published?.utc, published?.local].filter(Boolean).join(' · ')
   const change = item.change24h
   return (
     <a className={ITEM} href={href} target="_blank" rel="noopener noreferrer" tabIndex={tabIndex} title={title}>
+      {item.kind === 'news' && <Newspaper className="size-3.5 shrink-0" aria-hidden="true" />}
+      {item.kind === 'sports' && <Trophy className="size-3.5 shrink-0" aria-hidden="true" />}
       <span className={cn(TEXT, item.kind === 'ticker' && 'font-medium text-fg')}>{item.text}</span>
       {item.kind === 'ticker' && (
         <span
@@ -128,13 +132,13 @@ function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
 
   return (
     <ul
-      className="flex gap-8 pr-8"
+      className="flex items-center"
       aria-hidden={duplicate || undefined}
       aria-label={duplicate ? undefined : 'Headlines and prices, use left and right arrows to move'}
       onKeyDown={duplicate ? undefined : handleKeyDown}
     >
       {shown.map((item, index) => (
-        <li key={`${item.kind}-${item.url ?? item.marketId ?? ''}-${index}`} className="flex">
+        <li key={`${item.kind}-${item.url ?? item.marketId ?? ''}-${index}`} className="flex items-center after:mx-4 after:h-3 after:w-px after:bg-line-strong">
           <FeedEntry item={item} tabIndex={!duplicate && index === current ? 0 : -1} onSelectMarket={onSelectMarket} />
         </li>
       ))}
@@ -145,7 +149,7 @@ function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
 function FeedFrame({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <section aria-label="News and market feed" className="group border-b border-line-soft bg-bg-sunk">
-      <div className="mx-auto flex h-8 max-w-page items-center gap-4 px-6">
+      <div className="mx-auto flex h-8 max-w-page items-center gap-3 px-4 sm:px-6 lg:h-7">
         {label}
         {children}
       </div>
@@ -153,7 +157,7 @@ function FeedFrame({ label, children }: { label: ReactNode; children: ReactNode 
   )
 }
 
-const LABEL = 'shrink-0 text-xs font-medium tracking-[0.06em] text-fg-4 uppercase'
+const LABEL = 'inline-flex shrink-0 items-center gap-1.5 border-r border-line-strong pr-3 text-xs font-medium tracking-[0.06em] text-fg-3 uppercase'
 
 interface FeedTickerProps {
   onSelectMarket: (marketId: string) => void
@@ -183,7 +187,7 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
     }
     return (
       <FeedFrame label={<span className={LABEL}>Feed</span>}>
-        <div className="flex gap-8" role="status" aria-label="Loading feed">
+        <div className="flex min-w-0 flex-1 gap-8 overflow-hidden" role="status" aria-label="Loading feed">
           <Skeleton className="h-3 w-56" />
           <Skeleton className="h-3 w-40" />
           <Skeleton className="h-3 w-64" />
@@ -198,8 +202,8 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
     <span className={cn(LABEL, 'cursor-help')} title={sourceSummary(data.sources)}>
       Feed
       {failing > 0 && (
-        <span className="ml-1 text-warn">
-          ⚠ <span className={NUMBER}>{failing}</span>
+        <span className="inline-flex items-center gap-1 text-warn">
+          <TriangleAlert className="size-3" aria-hidden="true" /> <span className={NUMBER}>{failing}</span>
           <span className="sr-only"> {failing === 1 ? 'source' : 'sources'} failed to refresh</span>
         </span>
       )}
@@ -228,7 +232,7 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
     <FeedFrame label={label}>
       <div
         onBlur={handleBlur}
-        className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)]"
+        className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,currentColor_calc(100%-20px),transparent)] focus-within:[mask-image:none] has-[:focus-visible]:px-1"
       >
         <div
           className="flex w-max animate-feed group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] group-has-[:focus-visible]:animate-none"

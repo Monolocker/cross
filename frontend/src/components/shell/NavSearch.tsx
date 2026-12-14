@@ -1,10 +1,13 @@
-import { Search } from 'lucide-react'
+import { ChartNoAxesColumn, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Kbd } from '@/components/ui/kbd'
 import { searchMarkets } from '../../features/markets/discovery'
 import type { OutcomeMarket } from '../../types/market'
 import { formatVolume } from '../../utils/format'
+import { AssetLogo, SportIcon } from '../discover/SubFilterIcons'
+import { sportKey } from '../discover/subfilters'
+import { searchIdentity, searchName } from './searchIdentity'
 import { isEditableTarget, isSearchShortcut } from './keyboard'
 
 interface NavSearchProps {
@@ -13,6 +16,37 @@ interface NavSearchProps {
 }
 
 const MAX_RESULTS = 8
+
+function SearchResult({ market, choose }: { market: OutcomeMarket; choose: (id: string) => void }) {
+  const { title, context } = searchIdentity(market)
+  const volume = formatVolume(market.volume24h)
+  return (
+    <CommandItem
+      value={market.id}
+      onSelect={() => choose(market.id)}
+      aria-label={`${searchName(market)}, #${market.id}, 24h volume ${volume}`}
+      className="gap-3 px-3 py-2"
+    >
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-bg-sunk text-primary-text" aria-hidden="true">
+        {market.underlying ? (
+          <AssetLogo coin={market.underlying} className="size-5" />
+        ) : market.category === 'sports' ? (
+          <SportIcon sport={sportKey(market.sport)} className="size-5" />
+        ) : (
+          <ChartNoAxesColumn className="size-4 text-fg-3" />
+        )}
+      </span>
+      <span className="min-w-0 flex-1 wrap-anywhere">
+        <span className="block font-medium text-fg">{title}</span>
+        <span className="block text-sm text-fg-3">
+          {context && <>{context} · </>}
+          <span className="font-mono tabular-nums">#{market.id}</span>
+        </span>
+      </span>
+      <span className="shrink-0 text-right font-mono tabular-nums">{volume}</span>
+    </CommandItem>
+  )
+}
 
 // The header's market search. Typing lists the best matches (busiest
 // first); choosing one opens its Event page. It does not filter the
@@ -26,12 +60,12 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const trending = query.trim() === ''
-  const results = useMemo(() => {
+  const { results, total } = useMemo(() => {
     // Trending: only markets that traded in the last 24h.
     const pool = trending ? markets.filter((market) => (market.volume24h ?? 0) > 0) : searchMarkets(markets, query)
-    return [...pool].sort((a, b) => (b.volume24h ?? -1) - (a.volume24h ?? -1)).slice(0, MAX_RESULTS)
+    const results = [...pool].sort((a, b) => (b.volume24h ?? -1) - (a.volume24h ?? -1)).slice(0, MAX_RESULTS)
+    return { results, total: trending ? 0 : pool.length }
   }, [markets, query, trending])
-  const total = trending ? 0 : searchMarkets(markets, query).length
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -56,8 +90,8 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
 
   return (
     <Command shouldFilter={false} loop label="Search markets" className="relative w-full">
-      <div className="flex h-8 items-center gap-2 rounded-control border border-line-strong bg-bg-sunk px-2 transition-colors duration-100 focus-within:border-primary focus-within:outline-1 focus-within:outline-solid focus-within:outline-offset-0 focus-within:outline-primary">
-        <Search className="size-4 shrink-0 text-fg-4" aria-hidden="true" />
+      <div className="flex h-8 items-center gap-2 rounded-control border border-line-strong bg-surface px-3 transition-colors duration-100 focus-within:border-primary focus-within:outline-1 focus-within:outline-solid focus-within:outline-offset-0 focus-within:outline-primary">
+        <Search className="size-4 shrink-0 text-fg-3" aria-hidden="true" />
         <CommandInput
           ref={inputRef}
           value={query}
@@ -92,27 +126,22 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
         // preventDefault keeps focus in the box, so a click on a result
         // lands before the box's blur closes the list.
         <div
-          className="absolute top-full left-0 z-50 mt-1 w-[min(520px,calc(100vw-2rem))] overflow-hidden rounded-panel border border-line-strong bg-raised shadow-lg"
+          className="absolute top-full left-0 z-50 mt-1 flex max-h-[min(32rem,60dvh)] w-full flex-col overflow-hidden rounded-panel border border-line-strong bg-raised shadow-lg sm:w-[min(34rem,calc(100vw-12rem))] lg:right-0 lg:left-auto"
           onMouseDown={(event) => event.preventDefault()}
         >
-          <CommandList>
-            <CommandEmpty>No market matches “{query.trim()}”.</CommandEmpty>
+          <CommandList className="min-h-0 max-h-none">
+            <CommandEmpty className="wrap-anywhere">No market matches “{query.trim()}”.</CommandEmpty>
             {results.length > 0 && (
-              <CommandGroup heading={trending ? 'Trending · 24h volume' : undefined}>
+              <CommandGroup
+                heading={
+                  <span className="flex justify-between px-1 pb-1">
+                    <span>{trending ? 'Trending' : 'Markets'}</span>
+                    <span>24h volume</span>
+                  </span>
+                }
+              >
                 {results.map((market) => (
-                  <CommandItem
-                    key={market.id}
-                    value={market.id}
-                    onSelect={() => choose(market.id)}
-                    className="flex-col items-start gap-0.5"
-                  >
-                    <span className="w-full truncate">{market.question}</span>
-                    <span className="text-sm text-fg-3">
-                      {market.parent !== null && `${market.parent.outcomeLabel} · `}
-                      <span className="font-mono tabular-nums">#{market.id}</span> · 24h{' '}
-                      <span className="font-mono tabular-nums">{formatVolume(market.volume24h)}</span>
-                    </span>
-                  </CommandItem>
+                  <SearchResult key={market.id} market={market} choose={choose} />
                 ))}
               </CommandGroup>
             )}

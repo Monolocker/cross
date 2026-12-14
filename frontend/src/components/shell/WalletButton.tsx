@@ -66,7 +66,7 @@ function WalletButton({ wallet, onOpenDashboard }: WalletButtonProps) {
     const only = wallets[0]
     control = (
       <Button variant="primary" onClick={() => wallet.connect(only.uuid)}>
-        Connect {only.name}
+        <span className="max-w-36 truncate" title={only.name}>Connect {only.name}</span>
       </Button>
     )
   } else {
@@ -95,7 +95,7 @@ function WalletButton({ wallet, onOpenDashboard }: WalletButtonProps) {
     <div className="relative flex items-center">
       {control}
       {error !== null && (
-        <p role="alert" className="absolute top-full right-0 mt-1 w-max max-w-80 text-right text-sm text-down-text">
+        <p role="alert" className="absolute top-full right-0 z-40 mt-1 w-max max-w-[min(20rem,calc(100vw-3rem))] rounded-control border border-down/40 bg-down-soft px-3 py-2 text-sm wrap-anywhere text-down-text">
           {error}
         </p>
       )}

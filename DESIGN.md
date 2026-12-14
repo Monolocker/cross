@@ -87,8 +87,8 @@ components:
     height: "32px"
     padding: "0 12px"
   button-secondary:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.fg}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.fg-2}"
     rounded: "{rounded.control}"
     height: "32px"
     padding: "0 12px"
@@ -106,7 +106,7 @@ components:
     height: "32px"
     padding: "0 8px"
   table-header:
-    backgroundColor: "{colors.bg}"
+    backgroundColor: "{colors.bg-sunk}"
     textColor: "{colors.fg-3}"
     typography: "{typography.label}"
     height: "32px"
@@ -190,7 +190,7 @@ Near-black neutrals with three meaning colors and one interactive accent. No gra
 - **Heading** (600, 16px / 24px, `text-lg`): section and panel headings.
 - **Body** (400, 13px / 20px, `text-base`): default UI text, table cells on comfortable tables.
 - **Dense** (400, 12px / 16px, `text-sm`): dense table cells, meta lines, hints.
-- **Label** (500, 11px / 16px, 0.04em tracking, `text-xs`): table headers, field labels, badges. Uppercase only for table headers.
+- **Label** (500, 11px / 16px, 0.04em tracking, `text-xs`): table headers, field labels, badges. Table headers and the feed label use uppercase with 0.06em tracking.
 
 ### Named Rules
 **The Mono Number Rule.** Every number (prices, sizes, PnL, volume, percentages, times, addresses) is JetBrains Mono with tabular figures, right-aligned in tables.
@@ -213,7 +213,7 @@ Near-black neutrals with three meaning colors and one interactive accent. No gra
 - **Deployers** (M7 decision 8): `PageHeader`, a `StatStrip` (Deployers, Open markets, Questions, Volume · 24h), then one `Panel` with the table: Deployer (the name is the keyboard target; the whole row filters Discover; the active one is `primary-soft` with a `selected` "Filtering Discover" badge), Markets, Questions, Vol 24h (the default sort, largest first), Book quality (a 6px bar in `up` / `warn` / `down` / `fg-4` segments with 2px gaps, the counts in words under it), Top categories (neutral `Badge`s with counts), Next event (UTC then local; soonest first when chosen, none always last) and Busiest market. Markets, Vol 24h and Next event sort (`deployers/sortDeployers.ts`). The footer is the bar's legend, each class a focusable swatch with its spread rule in a tooltip.
 - **Settings** (M7 decision 7): `PageHeader` with the `NetworkBadge`; a main column of two `Panel`s and a 320px rail ("How the trading key works", "Testnet only, for now"). Wallet: title, one `fg-3` line, a `Badge` (Connected `up`, Not connected / Connecting… neutral), label and value rows (`settings/Facts.tsx`), secondary Disconnect, or one secondary button per detected wallet. Trading key: `Badge` Approved `up` / Not approved neutral; Approve is the primary button; once approved, Key, Name, Approved and **Expires** (UTC then local, never hidden) with the time left under it (`settings/expiry.ts`: "in 23h 12m" in `fg-3`, "Expires in 40m" in `warn-text` under an hour, "Expired: approve a new key to trade" in `down-text`), then Check and Test (secondary) and Forget key (`danger`). What the wallet will show while approving is an info `Callout`; results are info `Callout`s, errors error `Callout`s.
 - **Portfolio** (M6): page header with the `NetworkBadge`; with no trading key in the tab, a warn `Callout` ("No trading key in this tab", "Approve one in Settings"); a stat strip in one `Panel` split by hairlines (Positions value at mark with “+ N unpriced” for a partial total, “—” when every mark is missing or positions are unavailable, and $0.00 for a confirmed empty account (`portfolio/positionTotals.ts`, M8), Unrealized PnL signed in up/down "at mark, before fees", Open positions, Open orders; four across, two by two on a phone); then `Tabs` (Positions, Open orders, Trade history, Order history, each with its count) whose tab is in the URL (`?view=portfolio&tab=orders|trades|history`, Positions bare; `readPortfolioTab` / `portfolioHref` in `shell/location.ts`; switching tabs replaces the URL rather than adding a Back step). Over each table: Side and Market `Select`s, a removable `ActiveFilter` chip per filter and "Clear filters" (filters are page state and reset per tab), and on Positions a secondary "Close all N" at the right (N = positions with contracts available). One `Panel` holds the table and a footer line on what the numbers are (mark price, before fees; history is Hyperliquid's latest 2,000 entries). With no wallet the page is an `EmptyState` whose action is the header's own wallet control. Loading is skeleton rows; a failed request is an error `Callout` with Retry; an empty tab says what will show there; a filter that hides everything offers "Clear filters".
-- **Shell**. The header contains the brand, primary navigation (Discover and Portfolio), secondary navigation (Leaderboard, Deployers and Settings), search, network badge and wallet. At 640–1023px, navigation moves to its own row to keep the network and wallet visible (M8). Below 640px (PF-5, M7 decision 9), the brand, badge and wallet stay on top. The second row holds Discover, Portfolio, a "More" `DropdownMenu` for secondary pages (showing the current page name) and a search button that opens a third row. The feed ticker below the header pauses on hover and returns to the start on keyboard focus so the focused item stays in view. A "Skip to content" link is the first tab stop (shown only on focus) and moves focus to `<main>`. The ticker is one tab stop (a roving tabindex: ←/→/Home/End move between items, which stop the strip); its duplicate marquee copy is `aria-hidden` and untabbable.
+- **Shell (M10)**. At 1024px and up a 52px row contains the crossed mark and CROSS, primary navigation (Discover and Portfolio), secondary navigation (Leaderboard, Deployers and Settings), search, network badge and wallet. The active page uses `fg` with a 2px primary underline. Event stays under Discover and Trader under Leaderboard. The standalone favicon repeats the mark in the current `primary` and `fg` colors on `bg`. At 640–1023px, navigation moves to its own row to keep the network and wallet visible (M8). Below 640px (PF-5, M7 decision 9), the brand, badge and wallet stay on top. The second row holds Discover, Portfolio, a "More" `DropdownMenu` for secondary pages (showing the current page name) and a search button that opens a third row. The feed below it is 28px tall on desktop and 32px below 1024px. Keep the two desktop rows at 82px including their rules. Hairlines separate items. Icons identify news, sports and trending markets. Tickers pair the symbol with a signed move. A source failure count stays beside Feed. The strip pauses on hover and returns to the start on keyboard focus so the focused item stays in view. A "Skip to content" link is the first tab stop (shown only on focus) and moves focus to `<main>`. The ticker is one tab stop (a roving tabindex: ←/→/Home/End move between items, which stop the strip); its duplicate marquee copy is `aria-hidden` and untabbable.
 - **No cards inside cards.** A panel holds content directly; grouping inside a panel uses hairlines and spacing.
 
 ## Elevation & Depth
@@ -228,9 +228,11 @@ Two radii: **control** 4px (buttons, inputs, badges, segments) and **panel** 6px
 
 Built on shadcn/ui primitives restyled with these tokens (shipping shadcn's default look is a failure), living in `frontend/src/components/ui/`.
 
-- **Buttons**: primary (Signal Blue fill), secondary (raised fill, hairline border), ghost (text only), buy (green), sell (red), danger. 32px tall, 36px for trade actions. Disabled buttons say why (title or adjacent text).
-- **Tabs and segmented controls**: one shared component. Selected = Signal Blue text with a 2px underline (tabs) or `primary-soft` fill (segments).
-- **Tables**: one shared table with sticky header, sortable columns (`aria-sort`), right-aligned numeric columns, keyboard row navigation with arrow keys where rows open something.
+- **Buttons**: primary (Signal Blue fill), secondary (`surface` fill, `fg-2` text, `line-strong` border), ghost (text only), buy (green), sell (red), danger. 32px tall, 36px for trade actions. Disabled buttons say why (title or adjacent text).
+- **Tabs and segmented controls**. Active tabs use `fg` with a 2px Signal Blue underline, like the page navigation. Desktop tabs have a 24px gap. Segments retain the `primary-soft` selection fill.
+- **Page headers and filters**. Use Title with tight tracking, Dense metadata and right-aligned actions. Use `surface` with a hairline for selects. Category and sub-filter chips are transparent at rest, with `primary-soft` and `primary-text` on selection. Removable filters keep their border and ×.
+- **Market search**. A 32px field opens up to eight results in a right-aligned 34rem list on desktop. Show the outcome or matchup first where the source clearly separates it. Retain the full question, date, threshold or competition and market ID. The accessible name includes the outcome even if supplied separately. Use the existing asset logo, monogram or sport icon at 20px beside the text. Align 24h volumes to the right in tabular mono. Keep the busiest traded markets as the empty-query suggestions.
+- **Tables**: one shared table with sticky header, sortable columns (`aria-sort`), right-aligned numeric columns, keyboard row navigation with arrow keys where rows open something. Use `bg-sunk` behind headings. On desktop reserve 12px plus a 4px gap for the sort arrow on sortable columns. Place it before a numeric heading so the last character lines up with the values and the column stays still when the sort changes.
 - **Inputs**: `bg-sunk` well, hairline border, Signal Blue focus ring, always a visible `<label>`. Numeric inputs use the number font.
 - **Panels**: `surface` fill, hairline border, 6px radius, 16px padding, heading in the Heading size.
 - **Badges**: label size, control radius. Variants: neutral, venue (HL/PM/KS), link type ("identical", "comparable" + note), book quality, live/stale, warning.
@@ -298,6 +300,6 @@ Built on shadcn/ui primitives restyled with these tokens (shipping shadcn's defa
 - Don't weaken trading safeguards, move the agent key out of sessionStorage, or send a private key to the backend.
 - Don't add Next.js, Redux or another state library; ask before adding any dependency not already approved.
 
-## M9 exploration · proposed only
+## M9 direction and production scope
 
-The production design remains M8. The [desktop exploration](frontend/explorations/m9/README.md) compares a market table, grouped event cards and a hybrid. The hybrid would place a size-specific comparison next to one question on Discover. Event would keep venue order, quote times and column order stable. Inspecting fees would leave the Hyperliquid ticket clearly identified. The proposed workspace sketches prioritize exposure on Portfolio, ranking on Leaderboard, the PnL curve on Trader, liquidity on Deployers and key expiry on Settings. None of these proposals supersede the component rules above.
+The owner selected C’s composition, A’s numerical alignment and B’s recognizable markets from the [desktop exploration](frontend/explorations/m9/README.md). [M10](frontend/ROADMAP_M10.md) applies that choice to the production shell, shared controls, tables and search. Discover still opens with the existing featured market. Its size-specific comparison needs a decision on eligibility, coverage and ordering in M11. Event, execution and the supporting page sketches remain proposals. The fixed size, locked ticket and review controls belong to the exploration.

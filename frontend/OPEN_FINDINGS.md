@@ -13,6 +13,7 @@ Sources:
 - **PF**: Portfolio critique, 2026-12-11 (after M6), from the fixture shots at 1440 and 390 and the `focus:check` run
 - **LB**: Leaderboard, Trader, Deployers and Settings critique, 2026-12-11 (after M7), from the fixture shots at 1440 and 390 and the `focus:check` run
 - **M8** covers the whole app on 2026-12-14, including delayed requests, missing data, intermediate window widths and the production CSS.
+- **M10** covers the production shell and shared components on 2026-12-14, with a separate M8 control.
 
 Tick a finding when it lands and name the commit or milestone.
 
@@ -266,3 +267,16 @@ Fixed during M7 (found by `focus:check`): the rank arrows were 100 extra tab sto
 - [ ] **M9-6 (P2, direction decision)** One linked example cannot test a dense set of comparable outcomes, ties or competing partial fills. Define ranking eligibility and the lead selection rule before production, then check against more recorded cases.
 - [ ] **M9-7 (P2, usability)** Verify the comparison with HIP-4 traders and a screen reader. In particular, check whether users distinguish the venue being inspected from the ticket and can explain why two asks differ.
 - [ ] **M9-8 (P3, deferred)** Revisit narrow-screen reading order, table scrolling and ticket access when the owner resumes mobile work.
+
+## M10 shell and shared components (2026-12-14)
+
+Desktop critique 32/40 and technical audit 16/20. No new P0 or P1 findings. The checks used recorded fixtures, keyboard paths and Chrome’s accessibility tree. Screen reader and physical device checks remain outstanding.
+
+- [x] **M10-1 (P2, search)** The initial option label omitted an outcome when the source provided it separately from the question. Fixed in M10 with `searchName`. A synthetic “2027 playoffs” result announced Buffalo Bills, the question, #1488 and 24h volume in its computed name.
+- [x] **M10-2 (P2, tables)** Reserving empty arrow slots at 390px wrapped deployer addresses and cut off the first volume column. Fixed in M10 by reserving the inactive slots only at desktop widths. The narrow table still scrolls as before.
+- [ ] **M10-3 (P2, search accessibility)** After Escape, the list closes but the focused cmdk input still exposes `aria-expanded=true` and points to an absent list. Inspect the library’s rendered attributes on open, dismissal and empty results. Keyboard navigation and reopening work.
+- [ ] **M10-4 (P2, feed accessibility)** Source count is visible, but source names and fetch details are available only in the label’s hover title. Make them available to keyboard users while keeping one tab stop in the feed.
+- [ ] **M10-5 (P3, sort affordance)** Until a sort is active, interactive headings such as Markets on Deployers look like static labels. Consider a cue on hover and keyboard focus using the reserved slot. Leaderboard’s fixed Net PnL order should remain distinct.
+- [ ] **M10-6 (P2, Discover)** At 1280px, multiple NFL matchups begin with the same truncated competition name in both M8 and M10. Carry the search treatment into M11 so the teams are visible before the league. Retain the full question and check 16 visible rows with the table at the top.
+
+Existing D-F2 covers recovery from empty search. Discover line wrapping remains M8-9. Event’s resolution badge uses the existing 11px label style. Check legibility with traders in M12. PF-6, M8-7, M8-8 and the other parked items remain open.

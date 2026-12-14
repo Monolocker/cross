@@ -6,6 +6,7 @@
 // Options:
 //   --out <dir>     where PNGs go (default tests/screenshots/latest)
 //   --base <url>    the app (default http://localhost:4173)
+//   --width <px>    run just one configured viewport in its own session
 //   --only <name>   one shot by name (repeatable)
 //
 // Every shot is a full-page PNG named <name>@<width>.png (up to
@@ -18,7 +19,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig, writeInstallFile } from './install.mjs'
 
-const SESSION = 'cross-fixtures'
+const width = arg('width')
+const SESSION = width ? `cross-fixtures-${width}` : 'cross-fixtures'
 const CLI_CONFIG = join(dirname(fileURLToPath(import.meta.url)), 'cli.config.json')
 // Chromium tiles (and repeats) captures taller than ~16k px, and the
 // full Discover table is ~22k px. Shots stop at this height; the
@@ -27,7 +29,8 @@ const MAX_HEIGHT = 8000
 const VIEWPORTS = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
-]
+].filter((viewport) => width === undefined || String(viewport.width) === width)
+if (VIEWPORTS.length === 0) throw new Error(`Unknown viewport width: ${width}`)
 
 function arg(name, fallback) {
   const index = process.argv.indexOf(`--${name}`)
@@ -217,6 +220,15 @@ function fillOrder(price, size) {
       await page.waitForTimeout(300);`
 }
 
+// Use the header button where the search input is initially hidden.
+function searchFor(query) {
+  return `const input = page.locator('[data-slot=command-input]');
+      if (await input.isVisible()) await page.keyboard.press('/');
+      else await page.getByRole('button', { name: 'Search markets', exact: true }).click();
+      await input.fill(${JSON.stringify(query)});
+      await page.getByRole('option').first().waitFor({ timeout: 4000 });`
+}
+
 const SHOTS = [
   { name: 'discover', query: '' },
   // M2 Discover states.
@@ -295,6 +307,30 @@ const SHOTS = [
   },
   // The header search, focused with "/" (trending list open).
   { name: 'search-open', query: '', action: `await page.keyboard.press('/'); await page.waitForTimeout(200);` },
+  { name: 'search-buffalo', query: '', action: searchFor('Buffalo'), viewportOnly: true },
+  {
+    name: 'search-asset-fallback',
+    query: '',
+    before: `await page.route('https://app.hyperliquid.xyz/coins/BTC.svg', (route) => route.fulfill({ status: 404, body: 'gone' }));`,
+    action: searchFor('BTC'),
+    viewportOnly: true,
+  },
+  {
+    name: 'shell-wallet-menu',
+    query: '?view=portfolio',
+    before: WITH_WALLET,
+    action: `await page.locator('header button[title$="via Fixture wallet"]').click({ timeout: 4000 });
+      await page.getByRole('menuitem', { name: 'My dashboard' }).waitFor({ timeout: 4000 });`,
+    after: WITHOUT_WALLET,
+    viewportOnly: true,
+  },
+  {
+    name: 'shell-feed-error',
+    query: '',
+    before: `await page.route(${JSON.stringify(config.apiBase + '/feed')}, (route) => route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: 'Unavailable' }));`,
+    action: `await page.getByText('Feed unavailable.').waitFor({ timeout: 10000 });`,
+    viewportOnly: true,
+  },
   { name: 'event-tight-sports', query: `?market=${m.tightSports}` },
   { name: 'event-tight-price', query: `?market=${m.tightPrice}` },
   { name: 'event-wide', query: `?market=${m.wide}` },
@@ -707,7 +743,8 @@ function cli(...args) {
 }
 
 function runCode(source) {
-  return cli('run-code', source)
+  const output = cli('run-code', source)
+  if (output.includes('### Error')) throw new Error(output)
 }
 
 await mkdir(outDir, { recursive: true })

@@ -35,7 +35,7 @@ function Select({ label, value, options, onValueChange, disabled, title, classNa
         aria-label={`${label}: ${current?.label ?? value}`}
         title={title}
         className={cn(
-          'inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line-strong bg-bg-sunk px-2 text-base whitespace-nowrap text-fg outline-none',
+          'inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-surface px-2 text-base whitespace-nowrap text-fg outline-none',
           'transition-colors duration-100 hover:border-fg-4 data-[state=open]:border-primary',
           'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
           'disabled:cursor-not-allowed disabled:opacity-50',

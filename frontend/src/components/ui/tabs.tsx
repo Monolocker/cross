@@ -12,7 +12,7 @@ function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.L
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn('flex h-8 items-stretch gap-4 border-b border-line', className)}
+      className={cn('flex h-8 items-stretch gap-4 border-b border-line lg:gap-6', className)}
       {...props}
     />
   )
@@ -27,7 +27,7 @@ function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitiv
         'transition-colors duration-100 hover:text-fg',
         'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
         'after:absolute after:inset-x-0 after:-bottom-px after:h-0.5',
-        'data-[state=active]:text-primary-text data-[state=active]:after:bg-primary',
+        'data-[state=active]:text-fg data-[state=active]:after:bg-primary',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}

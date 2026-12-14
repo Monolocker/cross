@@ -17,7 +17,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-primary text-primary-foreground hover:not-disabled:bg-primary-text',
-        secondary: 'border border-line-strong bg-raised text-fg hover:not-disabled:bg-raised-2',
+        secondary: 'border border-line-strong bg-surface text-fg-2 hover:not-disabled:bg-raised-2 hover:not-disabled:text-fg',
         ghost: 'text-fg-2 hover:not-disabled:bg-raised hover:not-disabled:text-fg',
         buy: 'bg-up text-primary-foreground hover:not-disabled:bg-up-text',
         sell: 'bg-down text-primary-foreground hover:not-disabled:bg-down-text',

@@ -39,6 +39,40 @@ const autoLinks = JSON.parse(await readFile(elsewhereFile, 'utf8')).map((entry) 
   entry.link.venue === 'kalshi' ? { ...entry, link: { ...entry.link, source: 'auto', note: 'Matched automatically. Rules not reviewed.' } } : entry,
 )
 const PAGES = [
+  {
+    name: 'shell-search-feed',
+    query: '?category=sports',
+    action: `const keyboardBad = [];
+      const start = page.url();
+      const input = page.getByRole('combobox', { name: 'Search markets' });
+      await page.keyboard.press('/');
+      if (!await input.evaluate(el => el === document.activeElement)) keyboardBad.push('/ missed the search field');
+      await page.keyboard.type('Buffalo');
+      const team = page.getByRole('option', { name: /Buffalo Bills.*#1488.*24h volume/i });
+      await team.waitFor({ timeout: 3000 });
+      await page.keyboard.press('Escape');
+      if (await team.isVisible() || !await input.evaluate(el => el === document.activeElement)) keyboardBad.push('Esc did not return to the search field');
+      await page.keyboard.press('ArrowDown');
+      await team.waitFor({ timeout: 3000 });
+      await page.keyboard.press('ArrowDown');
+      if (await team.getAttribute('aria-selected') !== 'true') keyboardBad.push('ArrowDown missed the season winner');
+      await page.keyboard.press('Enter');
+      await page.waitForURL(/market=1488/, { timeout: 3000 });
+      const event = page.url();
+      await page.goBack();
+      if (page.url() !== start) keyboardBad.push('Back lost the sports filter');
+      await page.goForward();
+      if (page.url() !== event) keyboardBad.push('Forward lost the market');
+      await page.goBack();
+      const items = page.getByRole('list', { name: /Headlines and prices/ }).locator('a,button');
+      await items.first().focus();
+      for (const [key, index] of [['ArrowRight', 1], ['End', -1], ['Home', 0]]) {
+        await page.keyboard.press(key);
+        if (!await items.nth(index).evaluate(el => el === document.activeElement)) keyboardBad.push(key + ' missed the feed item');
+      }
+      await page.keyboard.press('Tab');
+      if (await items.evaluateAll(els => els.includes(document.activeElement))) keyboardBad.push('Tab stayed in the feed');`,
+  },
   { name: 'discover', query: '' },
   { name: 'discover-category', query: '?category=sports' },
   { name: 'event-multi-outcome', query: `?market=${m.multiOutcome}` },
@@ -186,6 +220,15 @@ const PAGES = [
         }));
       });`,
     action: `const keyboardBad = [];
+      const wallet = page.locator('header button[title$="via Fixture wallet"]');
+      await wallet.focus();
+      await page.keyboard.press('Enter');
+      const dashboard = page.getByRole('menuitem', { name: 'My dashboard' });
+      await dashboard.waitFor({ timeout: 3000 });
+      await page.keyboard.press('Escape');
+      await dashboard.waitFor({ state: 'hidden', timeout: 3000 });
+      await page.waitForTimeout(100);
+      if (!await wallet.evaluate(el => el === document.activeElement)) keyboardBad.push('Esc missed the wallet trigger');
       const lost = async (step) => {
         if (await page.evaluate(() => document.activeElement === document.body || document.activeElement === null)) keyboardBad.push('focus fell to <body> after ' + step);
       };

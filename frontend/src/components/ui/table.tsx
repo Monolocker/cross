@@ -32,7 +32,7 @@ function TableHead({ className, numeric = false, ...props }: ComponentProps<'th'
     <th
       data-slot="table-head"
       className={cn(
-        'sticky top-0 z-10 h-8 bg-surface px-2 text-left align-middle text-xs font-medium tracking-[0.04em] whitespace-nowrap text-fg-3 uppercase first:pl-4 last:pr-4',
+        'sticky top-0 z-10 h-8 bg-bg-sunk px-2 text-left align-middle text-xs font-medium tracking-[0.06em] whitespace-nowrap text-fg-3 uppercase first:pl-4 last:pr-4',
         numeric && 'text-right',
         className,
       )}
@@ -65,26 +65,33 @@ interface SortableHeadProps extends CellAlign {
 // aria-sort on the <th> so screen readers announce the order.
 function SortableHead({ children, sorted, onSort, numeric = false, title, className }: SortableHeadProps) {
   const Arrow = sorted === 'ascending' ? ArrowUp : ArrowDown
+  // Reserve the arrow slot on desktop. In narrow scrolling tables the
+  // extra space would push the first volume column out of view.
+  const layout = cn(
+    'inline-flex min-h-6 items-center gap-1 align-middle',
+    numeric && 'flex-row-reverse',
+    sorted !== null && 'text-fg',
+  )
   const content = (
     <>
       {children}
-      {sorted !== null && <Arrow className="size-3 shrink-0" aria-hidden="true" />}
+      {sorted !== null ? (
+        <Arrow className="size-3 shrink-0 text-primary-text" aria-hidden="true" />
+      ) : onSort !== undefined ? (
+        <span aria-hidden="true" className="hidden size-3 shrink-0 lg:block" />
+      ) : null}
     </>
   )
   return (
     <TableHead numeric={numeric} aria-sort={sorted ?? 'none'} className={className}>
       {onSort === undefined ? (
-        <span className={cn('inline-flex items-center gap-1', sorted !== null && 'text-fg')}>{content}</span>
+        <span className={layout}>{content}</span>
       ) : (
         <button
           type="button"
           onClick={onSort}
           title={title}
-          className={cn(
-            'inline-flex cursor-pointer items-center gap-1 uppercase transition-colors duration-100 hover:text-fg',
-            numeric && 'flex-row-reverse',
-            sorted !== null && 'text-fg',
-          )}
+          className={cn(layout, 'cursor-pointer uppercase transition-colors duration-100 hover:text-fg')}
         >
           {content}
         </button>

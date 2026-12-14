@@ -12,7 +12,7 @@ import NetworkBadge from './NetworkBadge'
 import WalletButton from './WalletButton'
 
 // Primary pages carry the product; the secondary ones sit beside them,
-// smaller and fainter (brief: Discover and Portfolio first; Leaderboard,
+// quieter (brief: Discover and Portfolio first; Leaderboard,
 // Deployers and Settings secondary).
 const PRIMARY: { view: AppView; label: string }[] = [
   { view: 'discover', label: 'Discover' },
@@ -50,9 +50,9 @@ function NavLink({ view, label, current, secondary = false, onView }: NavLinkPro
       aria-current={current ? 'page' : undefined}
       onClick={handleClick}
       className={cn(
-        'relative inline-flex items-center px-2 font-medium transition-colors duration-100 hover:text-fg',
-        'after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 aria-[current=page]:text-fg aria-[current=page]:after:bg-primary',
-        secondary ? 'text-sm text-fg-3' : 'text-base text-fg-2',
+        'relative inline-flex items-center px-2 font-medium sm:px-0 transition-colors duration-100 hover:text-fg',
+        'after:absolute after:inset-x-2 after:-bottom-px sm:after:inset-x-0 after:h-0.5 aria-[current=page]:text-fg aria-[current=page]:after:bg-primary',
+        secondary ? 'text-fg-3' : 'text-fg-2',
       )}
     >
       {label}
@@ -71,7 +71,7 @@ interface AppHeaderProps {
   onOpenDashboard: (address: string) => void
 }
 
-// One 48px row: brand, primary pages, secondary pages, search, network,
+// One 52px desktop row: brand, primary pages, secondary pages, search, network,
 // wallet. Below 1024px the nav has its own row so the network and wallet
 // stay in view. Below 640px (PF-5, M7 decision 9) it is two rows: brand,
 // network and wallet on top; the primary pages, a "More" menu holding
@@ -96,24 +96,27 @@ function AppHeader({ view, markets, network, wallet, onView, onHome, onSearchSel
 
   return (
     <header className="border-b border-line bg-bg">
-      <div className="mx-auto flex max-w-page flex-wrap items-stretch gap-x-3 px-4 sm:px-6 lg:h-12 lg:flex-nowrap lg:gap-x-6">
+      <div className="mx-auto flex max-w-page flex-wrap items-stretch gap-x-3 px-4 sm:px-6 lg:h-13 lg:flex-nowrap lg:gap-x-5 xl:gap-x-8">
         <a
           href={window.location.pathname}
           onClick={handleHome}
           title="Back to Discover"
-          className="order-1 inline-flex h-12 items-center text-base font-semibold tracking-[0.16em] text-fg"
+          className="order-1 inline-flex h-12 shrink-0 items-center gap-1.5 text-base font-bold tracking-[0.12em] text-fg sm:gap-2 sm:text-lg lg:h-full"
         >
+          <svg viewBox="0 0 32 28" className="w-5 sm:w-7" aria-hidden="true">
+            <path className="fill-primary" d="M0 3h7l8 9-4 4zM16 17l4-4 11 12h-8z" />
+            <path fill="currentColor" d="M0 25 19 3h10L10 25z" />
+          </svg>
           CROSS
         </a>
 
-        <div className="order-3 flex h-10 w-full items-stretch gap-4 border-t border-line-soft sm:order-5 lg:order-2 lg:h-auto lg:w-auto lg:border-0">
-          <nav aria-label="Primary" className="flex items-stretch max-sm:-ml-2">
+        <div className="order-3 flex h-10 w-full shrink-0 items-stretch gap-4 xl:gap-6 border-t border-line-soft sm:order-5 lg:order-2 lg:h-auto lg:w-auto lg:border-0">
+          <nav aria-label="Primary" className="flex items-stretch gap-4 max-sm:-ml-2 max-sm:gap-0 xl:gap-6">
             {PRIMARY.map((page) => (
               <NavLink key={page.view} {...page} current={view === page.view} onView={onView} />
             ))}
           </nav>
-          <span className="my-4 w-px bg-line-strong max-sm:hidden" aria-hidden="true" />
-          <nav aria-label="Secondary" className="flex items-stretch max-sm:hidden">
+          <nav aria-label="Secondary" className="flex items-stretch gap-4 max-sm:hidden xl:gap-6">
             {SECONDARY.map((page) => (
               <NavLink key={page.view} {...page} current={view === page.view} secondary onView={onView} />
             ))}
@@ -156,14 +159,14 @@ function AppHeader({ view, markets, network, wallet, onView, onHome, onSearchSel
         <div
           ref={searchRow}
           className={cn(
-            'order-4 w-full items-center pb-2 sm:order-3 sm:flex sm:max-w-[400px] sm:min-w-[240px] sm:flex-1 sm:pb-0',
+            'order-4 w-full items-center pb-2 sm:order-3 sm:ml-auto sm:flex sm:max-w-96 sm:min-w-0 sm:flex-1 sm:pb-0',
             searchOpen ? 'flex' : 'hidden',
           )}
         >
           <NavSearch markets={markets} onSelect={onSearchSelect} />
         </div>
 
-        <div className="order-2 ml-auto flex h-12 items-center gap-2 sm:order-4">
+        <div className="order-2 ml-auto flex h-12 shrink-0 items-center gap-2 sm:order-4 sm:ml-0 lg:h-full xl:gap-4">
           <NetworkBadge network={network} />
           <WalletButton wallet={wallet} onOpenDashboard={onOpenDashboard} />
         </div>

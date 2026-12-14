@@ -23,8 +23,8 @@ function FilterChip({ label, count, active, icon, className, ...props }: FilterC
         'transition-colors duration-100 disabled:cursor-not-allowed disabled:opacity-40',
         'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
         active
-          ? 'border-primary-line bg-primary-soft text-primary-text'
-          : 'border-line-strong bg-transparent text-fg-2 hover:not-disabled:bg-raised hover:not-disabled:text-fg',
+          ? 'border-transparent bg-primary-soft text-primary-text'
+          : 'border-transparent bg-transparent text-fg-2 hover:not-disabled:bg-raised hover:not-disabled:text-fg',
         className,
       )}
       {...props}
