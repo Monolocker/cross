@@ -12,11 +12,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
-import type { useExecution } from '../../api/queries'
 import { allInCost, cheapestCost, VENUE_FULL } from '../../features/markets/crossVenue'
 import { isPriceUnreliable } from '../../features/markets/pricing'
 import { useNow } from '../../hooks/useNow'
-import type { ExecutionVenue, VenueCost } from '../../types/execution'
+import type { ExecutionEstimate, ExecutionVenue, VenueCost } from '../../types/execution'
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry, Venue } from '../../types/venue'
 import { formatMoney, formatTime } from '../../utils/format'
@@ -360,7 +359,8 @@ interface VenueComparisonProps {
   sizeText: string
   onSizeText: (text: string) => void
   size: number | null
-  execution: ReturnType<typeof useExecution>
+  estimate: ExecutionEstimate | undefined
+  estimateError: string | null
   // Each confirmed link's note, by venue ("" for identical links).
   notes: Map<ExecutionVenue, string>
   // The side being priced, as the ticket has it (M3b): 0 Yes, 1 No.
@@ -402,7 +402,8 @@ function VenueComparison({
   sizeText,
   onSizeText,
   size,
-  execution,
+  estimate,
+  estimateError,
   notes,
   side,
   urls,
@@ -427,7 +428,15 @@ function VenueComparison({
         <Callout variant="info">Enter a number of contracts between 1 and 1,000,000.</Callout>
       </div>
     )
-  } else if (execution.isPending) {
+  } else if (estimateError !== null) {
+    body = (
+      <div className="p-4">
+        <Callout variant="error" role="alert">
+          Could not estimate costs: {estimateError}
+        </Callout>
+      </div>
+    )
+  } else if (estimate === undefined) {
     body = (
       <div role="status" className="flex flex-col gap-2 p-4">
         <span className="sr-only">Walking the order books…</span>
@@ -437,16 +446,7 @@ function VenueComparison({
         ))}
       </div>
     )
-  } else if (execution.isError) {
-    body = (
-      <div className="p-4">
-        <Callout variant="error" role="alert">
-          Could not estimate costs: {execution.error.message}
-        </Callout>
-      </div>
-    )
   } else {
-    const estimate = execution.data
     const cheapest = cheapestCost(comparableRows(estimate.venues, hlUnreliable))
     verdict = venueVerdict(estimate.venues, estimate.size, sideLabel, hlUnreliable)
     const hasLead = verdict.lead !== null
@@ -458,7 +458,12 @@ function VenueComparison({
     // rows can't say "not linked", so none are added.
     const unlinked = linksLoading || linksError !== null ? [] : LINKABLE.filter((venue) => !entries.has(venue) && !priced.has(venue))
     body = (
-      <div className={cn('transition-opacity duration-100', execution.isPlaceholderData && 'opacity-80')}>
+      <div className={cn('transition-opacity duration-100', estimate.size !== size && 'opacity-stale')}>
+        {estimate.size !== size && (
+          <p className="px-4 pt-3 text-sm text-fg-2">
+            Updating… Showing costs for <span className="font-mono tabular-nums">{estimate.size.toLocaleString('en-US')}</span> contracts.
+          </p>
+        )}
         <VerdictHero verdict={verdict} autoLead={autoLead} onReview={onReview} />
         {/* Too narrow for every column (a narrow window, a phone), the
             table scrolls sideways instead of the panel clipping its
@@ -525,9 +530,9 @@ function VenueComparison({
     )
   }
 
-  const settlesAt = execution.data?.settlesAt ?? null
+  const settlesAt = estimate?.settlesAt ?? null
   const assumptions = [
-    execution.data?.assumptions.join(' ') ?? `Buying the ${sideLabel} side by crossing each book now, at base fee rates.`,
+    estimate?.assumptions.join(' ') ?? `Buying the ${sideLabel} side by crossing each book now, at base fee rates.`,
     settlesAt !== null ? `Capital is held until settlement: ${formatTime(settlesAt)?.utc}.` : '',
     'Polymarket and Kalshi orders are placed on their own sites for now.',
     'Auto-matched links were paired by Cross on team names and dates; no one has compared their rules yet.',

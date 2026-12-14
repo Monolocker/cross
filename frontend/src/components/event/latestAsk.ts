@@ -7,6 +7,12 @@ export interface SideTimes {
   no: string | null
 }
 
+// A query can keep the previous response during a change. Only a change
+// of size can safely keep its labelled estimate under the current side.
+export function estimateForSide(estimate: ExecutionEstimate | undefined, marketId: string, side: 0 | 1) {
+  return estimate?.marketId === marketId && (estimate.side ?? 0) === side ? estimate : undefined
+}
+
 // One Hyperliquid ask per side on the Event page (critique E-F3, owner's
 // priority after M4). The strip, the outcome rows and the ticket's side
 // buttons used the background book check, Compare venues and the
@@ -30,10 +36,9 @@ export function withLatestWalk(
   const book = market.book
   const checkedAt = book?.checkedAt ?? null
   const unchanged = { market, times: { yes: checkedAt, no: checkedAt } }
-  if (book === null || estimate === undefined) return unchanged
-  if (estimate.marketId !== market.id || (estimate.side ?? 0) !== side) return unchanged
+  if (book === null) return unchanged
 
-  const row = estimate.venues.find((cost) => cost.venue === 'hyperliquid')
+  const row = estimateForSide(estimate, market.id, side)?.venues.find((cost) => cost.venue === 'hyperliquid')
   if (row === undefined || row.error !== null || row.bookTime === null) return unchanged
   const walkedAt = Date.parse(row.bookTime)
   if (!Number.isFinite(walkedAt)) return unchanged

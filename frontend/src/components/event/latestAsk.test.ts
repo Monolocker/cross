@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ExecutionEstimate, VenueCost } from '../../types/execution'
 import type { OutcomeMarket } from '../../types/market'
-import { withLatestWalk } from './latestAsk'
+import { estimateForSide, withLatestWalk } from './latestAsk'
 import { sideAsks } from './outcomes'
 
 const CHECKED = '2026-12-04T21:35:00Z'
@@ -29,6 +29,19 @@ function estimate(row: Partial<VenueCost>, extra: Partial<ExecutionEstimate> = {
     ...extra,
   }
 }
+
+describe('estimateForSide', () => {
+  it('keeps a previous size only on the priced market and side', () => {
+    const yes = estimate({}, { side: undefined })
+    const no = estimate({}, { side: 1 })
+    expect(estimateForSide(yes, '53892', 0)).toBe(yes)
+    expect(estimateForSide(no, '53892', 1)).toBe(no)
+    expect(estimateForSide(yes, '53892', 1)).toBeUndefined()
+    expect(estimateForSide(no, '53892', 0)).toBeUndefined()
+    expect(estimateForSide(no, '1488', 1)).toBeUndefined()
+    expect(estimateForSide(undefined, '53892', 0)).toBeUndefined()
+  })
+})
 
 describe('withLatestWalk', () => {
   it('takes the priced Yes side from a newer walk and keeps No from the book check', () => {

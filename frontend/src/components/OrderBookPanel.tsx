@@ -310,7 +310,7 @@ function OrderBookBody({
       {header}
       {/* While the socket reconnects the last book stays, dimmed (M2's
           stale rule), and the badge says how old it is. */}
-      <div className={cn('transition-opacity duration-100', isReconnecting && 'opacity-80')}>
+      <div className={cn('transition-opacity duration-100', isReconnecting && 'opacity-stale')}>
         <div className="grid grid-cols-3 divide-x divide-line border-b border-line">
           <Stat size="md" className="px-4 py-3" label="Best bid" value={formatGroupedPrice(book.bestBid, FINEST_UNIT)} />
           <Stat size="md" className="px-4 py-3" label="Best ask" value={formatGroupedPrice(book.bestAsk, FINEST_UNIT)} />

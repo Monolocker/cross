@@ -389,6 +389,15 @@ const SHOTS = [
     action: `await page.getByRole('button', { name: /^Buy Yes on Kansas City Chiefs/ }).click(); await page.waitForTimeout(800);`,
   },
   {
+    // Keep No pending. Neither the verdict nor the ticket may relabel the Yes walk.
+    name: 'event-side-loading',
+    query: `?market=${m.multiOutcome}`,
+    before: `await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === '1', () => {});`,
+    action: `await page.locator('#trade-panel').getByRole('button', { name: /^Buy No on/ }).click();
+      await page.getByText('Walking the Hyperliquid book…').waitFor();
+      await page.getByText('Walking the order books…').waitFor({ state: 'attached' });`,
+  },
+  {
     // No on the page's own outcome: the ticket and Compare venues price No.
     name: 'event-outcome-no',
     query: `?market=${m.multiOutcome}`,
@@ -589,6 +598,14 @@ const SHOTS = [
   { name: 'portfolio-empty', query: '?view=portfolio', before: `${WITH_WALLET}\n      ${overrideInfo('spotClearinghouseState', 'empty')}`, after: WITHOUT_WALLET },
   { name: 'portfolio-loading', query: '?view=portfolio&tab=trades', before: `${WITH_WALLET}\n      ${overrideInfo('userFills', 'hang')}`, after: WITHOUT_WALLET },
   {
+    // A failed positions read must not look like a zero balance on another tab.
+    name: 'portfolio-positions-error',
+    query: '?view=portfolio&tab=orders',
+    before: `${WITH_WALLET}\n      ${overrideInfo('spotClearinghouseState', 'fail')}`,
+    action: `await page.getByText('Positions unavailable', { exact: true }).waitFor({ timeout: 8000 });`,
+    after: WITHOUT_WALLET,
+  },
+  {
     name: 'portfolio-error',
     query: '?view=portfolio&tab=history',
     before: `${WITH_WALLET}\n      ${overrideInfo('historicalOrders', 'fail')}`,
@@ -652,6 +669,15 @@ const SHOTS = [
     action: `await page.getByRole('button', { name: 'Retry' }).waitFor({ timeout: 8000 });`,
   },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },
+  {
+    name: 'trader-window-loading',
+    query: `?trader=${manifest.topTrader}&window=7d`,
+    before: `await page.route('**/traders/*?window=30d', () => {});`,
+    action: `await page.getByText('Net PnL · 7d', { exact: true }).waitFor();
+      await page.getByRole('radio', { name: '30d' }).click();
+      await page.getByText('Loading 30d · Showing 7d').waitFor();
+      await page.mouse.move(0, 0);`,
+  },
   // The activity tabs open from their URLs (M7 decision 6).
   { name: 'trader-open', query: `?trader=${manifest.topTrader}&window=7d&tab=open` },
   { name: 'trader-orders', query: `?trader=${manifest.topTrader}&window=7d&tab=orders` },

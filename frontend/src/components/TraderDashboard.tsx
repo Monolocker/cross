@@ -39,7 +39,6 @@ function Signed({ value }: { value: number }) {
 // fills; positions and orders are live.
 function TraderDashboard({ address, timeWindow, onWindowChange, onClose, onOpenMarket }: TraderDashboardProps) {
   const dashboard = useTraderDashboard(address, timeWindow)
-  const windowLabel = WINDOW_LABELS[timeWindow]
   const [tab, setTab] = useState<TraderTab>(() => readTraderTab(window.location.search))
 
   // Back and Forward restore the tab the URL names.
@@ -87,13 +86,18 @@ function TraderDashboard({ address, timeWindow, onWindowChange, onClose, onOpenM
           </h1>
           <AddressChip address={address} />
         </div>
-        <WindowSwitch value={timeWindow} onChange={onWindowChange} windowStart={dashboard.data?.windowStart} />
+        <WindowSwitch
+          value={timeWindow}
+          onChange={onWindowChange}
+          windowStart={dashboard.data?.windowStart}
+          shownWindow={dashboard.data?.window}
+        />
       </header>
     </div>
   )
 
   const shell = (children: ReactNode) => (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pt-6 pb-10">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6 pb-10">
       {header}
       {children}
     </div>
@@ -144,6 +148,7 @@ function TraderDashboard({ address, timeWindow, onWindowChange, onClose, onOpenM
   }
 
   const data = dashboard.data
+  const windowLabel = WINDOW_LABELS[data.window]
   const { stats, positions, biggestWin } = data
   const historyFrom = formatTime(data.historyFrom)
   const decided = stats.wins + stats.losses
@@ -162,7 +167,7 @@ function TraderDashboard({ address, timeWindow, onWindowChange, onClose, onOpenM
         </Callout>
       )}
 
-      <div className={cn('flex flex-col gap-6', dashboard.isPlaceholderData && 'opacity-60 transition-opacity')}>
+      <div className={cn('flex flex-col gap-6', dashboard.isPlaceholderData && 'opacity-stale transition-opacity')}>
         <StatStrip label={`Headline numbers, ${windowLabel}`} className="max-sm:grid-cols-1">
           <Stat
             label={`Net PnL · ${windowLabel}`}
@@ -206,7 +211,7 @@ function TraderDashboard({ address, timeWindow, onWindowChange, onClose, onOpenM
               <span className="text-sm text-fg-3">realized, after fees</span>
             </PanelHeader>
             <PanelBody>
-              <TraderPnlChart series={data.pnlSeries} timeWindow={timeWindow} />
+              <TraderPnlChart series={data.pnlSeries} timeWindow={data.window} />
             </PanelBody>
           </Panel>
 

@@ -119,7 +119,7 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
                 'flex cursor-pointer items-start gap-3 rounded-control border px-3 py-2 transition-colors duration-100',
                 'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
                 selected ? 'border-primary-line bg-primary-soft' : 'border-line hover:bg-raised',
-                closed && !selected && 'opacity-70',
+                closed && !selected && 'opacity-stale',
               )}
             >
               <input

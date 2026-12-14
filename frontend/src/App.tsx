@@ -282,7 +282,7 @@ function App() {
   } else if (selectedMarketId !== null) {
     // An Event page link whose market is still loading, or unknown.
     page = (
-      <div className="mx-auto max-w-[1440px] px-6 pt-6">
+      <div className="mx-auto max-w-page px-6 pt-6">
         {detailError !== null ? (
           <Panel>
             <EmptyState

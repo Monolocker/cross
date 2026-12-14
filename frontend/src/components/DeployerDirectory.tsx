@@ -213,7 +213,7 @@ function DeployerDirectory({ activeVenue, onSelectVenue }: DeployerDirectoryProp
   }
 
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pt-6 pb-10">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6 pb-10">
       <PageHeader title="Deployers" subtitle="Who lists HIP-4 markets. Choose one to see its markets in Discover." />
 
       <StatStrip label="Deployer totals">

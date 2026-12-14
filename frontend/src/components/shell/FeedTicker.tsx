@@ -145,7 +145,7 @@ function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
 function FeedFrame({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <section aria-label="News and market feed" className="group border-b border-line-soft bg-bg-sunk">
-      <div className="mx-auto flex h-8 max-w-[1440px] items-center gap-4 px-6">
+      <div className="mx-auto flex h-8 max-w-page items-center gap-4 px-6">
         {label}
         {children}
       </div>

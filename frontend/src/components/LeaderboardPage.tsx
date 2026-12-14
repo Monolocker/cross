@@ -140,7 +140,7 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
     body = (
       // While a new window loads, the previous table stays on screen,
       // dimmed (keepPreviousData), instead of a blank page.
-      <div className={cn('max-lg:overflow-x-auto', leaderboard.isPlaceholderData && 'opacity-60 transition-opacity')}>
+      <div className={cn('max-lg:overflow-x-auto', leaderboard.isPlaceholderData && 'opacity-stale transition-opacity')}>
         <Table className="min-w-[760px]">
           <TableHeader>
             <TableRow>
@@ -230,12 +230,12 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
   }
 
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pt-6 pb-10">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6 pb-10">
       <PageHeader
         title="Leaderboard"
         subtitle="Realized PnL after fees on HIP-4 outcome markets."
         className="max-sm:flex-col max-sm:items-start"
-        actions={<WindowSwitch value={timeWindow} onChange={onWindowChange} windowStart={data?.windowStart} />}
+        actions={<WindowSwitch value={timeWindow} onChange={onWindowChange} windowStart={data?.windowStart} shownWindow={data?.window} />}
       />
 
       <StatStrip label="Leaderboard counts">

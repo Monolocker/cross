@@ -15,11 +15,13 @@ interface WindowSwitchProps {
   onChange: (value: LeaderboardWindow) => void
   // The window's start from the response; undefined while loading.
   windowStart: string | null | undefined
+  // The selected window may still be loading while the old figures remain.
+  shownWindow: LeaderboardWindow | undefined
 }
 
 // 24h / 7d / 30d / All-time (M7 decision 1), with what the window covers
 // under it: "since Nov 27, 2026 21:39 UTC (3:39 PM)", UTC first.
-function WindowSwitch({ value, onChange, windowStart }: WindowSwitchProps) {
+function WindowSwitch({ value, onChange, windowStart, shownWindow }: WindowSwitchProps) {
   const start = formatTime(windowStart ?? null)
   return (
     <div className="flex flex-col items-end gap-1 max-sm:items-start">
@@ -30,7 +32,12 @@ function WindowSwitch({ value, onChange, windowStart }: WindowSwitchProps) {
         options={WINDOWS.map((option) => ({ value: option, label: WINDOW_LABELS[option], title: TITLES[option] }))}
       />
       <span className="text-sm text-fg-3" aria-live="polite">
-        {value === 'all' ? (
+        {shownWindow !== undefined && shownWindow !== value ? (
+          <>
+            Loading <span className="font-mono tabular-nums">{WINDOW_LABELS[value]}</span> · Showing{' '}
+            <span className="font-mono tabular-nums">{WINDOW_LABELS[shownWindow]}</span>
+          </>
+        ) : value === 'all' ? (
           "Each trader's full history"
         ) : start === null ? (
           ' '

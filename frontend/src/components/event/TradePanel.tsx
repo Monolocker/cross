@@ -104,22 +104,23 @@ function SideChoice({
 function EstimateBody({
   updating,
   size,
-  hasEstimate,
+  shownSize,
   children,
 }: {
   updating: boolean
   size: number
-  hasEstimate: boolean
+  shownSize: number | null
   children: ReactNode
 }) {
   return (
     <div className="flex flex-col gap-4">
-      {updating && hasEstimate && (
+      {updating && shownSize !== null && (
         <p className="text-sm text-fg-3" role="status">
-          Updating for <span className="font-mono tabular-nums">{size.toLocaleString('en-US')}</span> contracts…
+          Updating for <span className="font-mono tabular-nums">{size.toLocaleString('en-US')}</span> contracts… Showing{' '}
+          <span className="font-mono tabular-nums">{shownSize.toLocaleString('en-US')}</span>.
         </p>
       )}
-      <div className={cn('flex flex-col gap-4 transition-opacity duration-100', updating && hasEstimate && 'opacity-50')} aria-busy={updating}>
+      <div className={cn('flex flex-col gap-4 transition-opacity duration-100', updating && shownSize !== null && 'opacity-stale')} aria-busy={updating}>
         {children}
       </div>
     </div>
@@ -246,7 +247,7 @@ function TradePanel({
                 Enter a number of contracts between 1 and {MAX_CONTRACTS.toLocaleString('en-US')}.
               </p>
             ) : (
-              <EstimateBody updating={updating} size={state.size} hasEstimate={hl !== null}>
+              <EstimateBody updating={updating} size={state.size} shownSize={hl !== null ? estimateSize : null}>
                 {estimate.warnings.length > 0 && (
                   <Callout variant="warn" role="status">
                     {estimate.warnings.map((warning) => (

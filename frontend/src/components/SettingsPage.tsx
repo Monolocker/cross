@@ -95,7 +95,7 @@ interface SettingsPageProps {
 // key (approve, check, test, forget), with how the key works in the rail.
 function SettingsPage({ network, wallet }: SettingsPageProps) {
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pt-6 pb-10">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6 pb-10">
       <PageHeader
         title="Settings"
         subtitle="Your wallet connection and the trading key Cross signs orders with."

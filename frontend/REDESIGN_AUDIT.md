@@ -2,7 +2,9 @@
 
 Snapshot of the frontend at commit `aebb183` ("clean up dead components…"), written before any visual change. It lists every component, the CSS it depends on, the UI primitives it builds by hand, and how it migrates to Tailwind v4 + shadcn/ui. The rules the migration follows are in [../DESIGN.md](../DESIGN.md); product truth is in [../PRODUCT.md](../PRODUCT.md).
 
-## 1. Where things stand
+**M8 complete (2026-12-14).** Sections 1–4 describe the migration starting point, with later component updates marked by milestone. The current theme is in [section 5](#5-tailwind--shadcn-setup-done-in-m0). [Section 8](#8-migration-plan-proposed-order) records the completed milestones.
+
+## 1. Where things stood at M0
 
 A first dark redesign already landed (commits `581bced` … `aebb183`): every page uses the dark tokens in `src/styles/app.css`, and the old light components are re-tinted with `.legacy-dark` overrides. So the app is not light-themed any more, but the jank the brief describes is real:
 
@@ -120,27 +122,27 @@ Legend for CSS columns: **old** = classes defined only in index.css; **both** = 
 - `@/…` → `src/…` in `vite.config.ts`, `tsconfig.app.json` and `tsconfig.json` (the shadcn CLI reads the latter).
 - `components.json`: style new-york, CSS `src/styles/tailwind.css`, components in `src/components/ui`, utils `@/lib/utils` (`cn()`), shadcn hooks in `src/lib/hooks` (kept out of `src/hooks`, which this redesign must not change). Verified with `npx shadcn@4.24.0 add button --dry-run`.
 - `tsconfig.app.json` now states `"strict": true` (the code already compiled under `--strict`).
-- **Token mapping** (`@theme inline` in tailwind.css, every value a `var()` of an app.css token):
 
-| Tailwind name | app.css token | Example utility |
+### Current tokens (M8)
+
+`src/main.tsx` imports only `src/styles/tailwind.css`. Its `@theme static` block emits the tokens, including those read from SVG attributes and CSS rather than utility classes. Preflight sets border-box sizing and zero margins. Tailwind scans `src/` and `index.html`, where the body classes set the defaults for both the app and Radix portals. The root font size stays at the browser default.
+
+| Purpose | Current theme tokens | Examples |
 |---|---|---|
-| `bg`, `bg-sunk`, `surface`, `raised`, `raised-2`, `row-hover` | same names | `bg-surface` |
-| `line`, `line-soft`, `line-strong` | same | `border-line` |
-| `fg`, `fg-2`, `fg-3`, `fg-4` | `--text`, `--text-2…4` | `text-fg-3` |
-| `primary`, `primary-text`, `primary-soft`, `primary-tint`, `primary-line`, `primary-foreground` | `--accent`, `--accent-*`, `--on-accent` | `bg-primary` |
-| `up*`, `down*`, `warn*` | same | `text-up-text` |
-| `venue-hl*`, `venue-pm*`, `venue-ks*` | `--hl*`, `--pm*`, `--ks*` | `bg-venue-pm-soft` |
-| shadcn names: `background`, `foreground`, `card`, `popover`, `secondary`, `muted`, `accent` (= hover surface), `destructive`, `border`, `input`, `ring` | mapped onto the same tokens | `bg-popover` |
-| `font-sans`, `font-mono` | `--font`, `--mono` | `font-mono` |
-| `text-xs/sm/base/lg/xl` | 11 / 12 / 13 / 16 / 24px (new scale, DESIGN.md) | `text-sm` |
-| `rounded-control`, `rounded-panel` | `--radius-sm`, `--radius` (4px / 6px since M1; were 8px / 12px) | `rounded-control` |
+| Surfaces and borders | `--color-bg`, `--color-surface`, `--color-raised`, `--color-line` and variants | `bg-surface`, `border-line` |
+| Text | `--color-fg` through `--color-fg-4` | `text-fg-3` |
+| Interactive and selected | `--color-primary` and its text, foreground, soft, tint and line variants | `bg-primary`, `outline-primary` |
+| Direction and warnings | `--color-up-*`, `--color-down-*`, `--color-warn-*` | `text-up-text`, `bg-warn-soft` |
+| Venues and chart marks | `--color-venue-{hl,pm,ks}` and soft variants, `--color-series-{1,2,3}` | `bg-venue-pm-soft`, `var(--color-series-1)` |
+| shadcn aliases | `--color-background`, `--color-foreground`, `--color-popover`, `--color-ring` and peers reference the same palette | `bg-popover` |
+| Type | `--font-sans`, `--font-mono`, `--text-{xs,sm,base,lg,xl}` with line heights | `font-mono tabular-nums`, `text-base` (13px / 20px) |
+| Corners and page width | `--radius-control` (4px), `--radius-panel` (6px), `--container-page` (1440px) | `rounded-control`, `max-w-page` |
+| Previous data | `--opacity-stale` (95%) with visible status text | `opacity-stale` |
 
-  Our accent is exposed as `primary` because shadcn reserves `accent` for hover surfaces. Radius keys avoid the names `--radius-sm`/`--radius`, which app.css already defines.
-
-### Cascade order during the migration
+### Cascade order during the migration (M0–M7)
 All Tailwind CSS sits in cascade layers (`theme`, `base`, `components`, `utilities`); index.css and app.css are unlayered, and **unlayered rules beat layered ones regardless of specificity**. So a legacy class always wins over a utility on the same element. A component migrates in one step: it swaps its legacy classes for utilities/primitives, and the legacy rules it used are deleted in the same commit.
 
-### Verification that nothing changed
+### Verification that nothing changed at M0
 - Built CSS with the Tailwind import commented out has the identical hash to the pre-M0 build (`index-DieMih9v.css`).
 - **Computed styles**: every element on 11 pages (Discover, five Event pages, Trader, Portfolio, Leaderboard, Deployers, Settings), compared between a no-Tailwind build and the M0 build, ignoring custom properties: **0 differences across 11,106 elements at 1440×900**. At 390×844 the only difference is a 0.016px width on the feed label on one page (font-load timing).
 - Screenshots: the baseline was shot from a build byte-identical to the pre-M0 build (same `index-BRuJzeQT.js` and `index-DieMih9v.css`). The M0 build's 28 shots match it at `--threshold 8`. The only sub-threshold differences are 1–2-level channel deltas on rounded corners, which also appear between two runs of the same build.
@@ -211,7 +213,7 @@ Each step: build the shared primitives it needs in `src/components/ui/`, move th
 | M5 extension: Venues, auto links, venue-only outcomes (done) | Compare venues renamed "Venues" with a row per venue (linked, auto-matched, not linked with "Find on …"), a row menu (Review, Remove) and the bottom fold removed (decision 4a); Auto-matched badge and review flow through PATCH (1a, 3a); NFL/NBA game and football auto-matching in the backend, off unless `CROSS_AUTO_LINK=1` (2b); venue marks under every outcome and a "Not on Hyperliquid" group of venue-only participants (5a); Discover chip tooltips say auto-matched; fixture shots for each state from recorded venue events, writes (now PATCH too) refused; `focus:check` covers the row menu and Find | critique, audit |
 | M6 Portfolio (done) | Made-up testnet activity for the fixture wallet (1a); Sell / Close all in a centered `Dialog` with the orders in words, the book time UTC first and Refresh, the signed orders unchanged (2a); one-click Cancel with a per-row state and result (3a); Positions with each number in its own column at ¢ and $ to two decimals, exact values in tooltips (4a); the tab in the URL (5a); stats on `Stat`, filters on `Select` + `ActiveFilter`, loading skeletons, error `Callout` with Retry, empty states; legacy `account-*`, `history-*`, `close-panel-*`, `tab*`, `select-field`, `card-message*` CSS deleted (`stats`/`stat*`/`pnl*` stay for the Leaderboard); fixture shots of every state; Portfolio in `focus:check` by keyboard | critique portfolio |
 | M7 Leaderboard, Trader, Deployers, Settings (done) | `WindowSwitch` (`SegmentedControl` + "since <date>", 1a); all 100 ranked rows under the sticky header (2a); plain ranks (3a); Details as one sum line (4a); **24h rank movement** (owner's request: backend `previousRank` / `movementSince`, green up and red down arrows with the places); `AddressChip` replacing TraderAddress (5a); Trader dashboard on `StatStrip`, a step `TraderPnlChart` with round ticks and keyboard readout, activity `Tabs` in the URL, prices in ¢ (6a); Settings panels with badges and the expiry UTC first plus time left, amber under an hour (7a); Deployers sortable with the quality bar on status tokens (8a); the shell header in two rows below 640px (9a, PF-5); no re-capture, made-up rank movement and the M6 fixture key for the shots (10a). Every legacy class rule is gone: `index.css` is one reset and `app.css` the tokens and `body`, for M8 to fold into `tailwind.css` | polish |
-| M8 Cleanup | Delete index.css and whatever is left of app.css outside `:root` tokens; final audit/polish | audit, polish |
+| M8 Cleanup (done) | One stylesheet with direct Tailwind tokens (1a), body utilities (2a) and `max-w-page` (3a). Both legacy stylesheets deleted. Closed five presentation findings covering stale side and window labels, unavailable Portfolio balances, network visibility and contrast. See [M8](ROADMAP_M8.md). | critique, audit, polish, focus check |
 
 ## 9. Fixtures and visual checks (done in M0)
 
@@ -226,15 +228,18 @@ Each step: build the shared primitives it needs in `src/components/ui/`, move th
 - **M3d:** no re-capture. New shots: `discover-featured-wide` (the first featured market's book made wide with a `MARKETS_URL` override, since no featured market had one) and `discover-watched-non-lead` (Nottingham Forest, 55681, seeded in the watchlist while Brighton leads the card). The high-slippage comparison is already in `event-wide` (53902: 7.69¢ best ask, 9.66¢ average at 500).
 - **M2d re-capture:** fixtures re-captured after the backend gained `sport`/`competition`, plus Hyperliquid coin icons for every asset in the list (`tests/fixtures/hyperliquid/coins/`, served by `install.mjs`; anything uncaptured is a 404 and shows a monogram). M2d adds Soccer, BTC, Tradfi expanded and icon-fallback shots. Drift at this capture: the tight and wide price picks swapped books (53915 is now tight, 53902 wide); 58790 settled and no market has lookalikes, so `event-lookalikes` shows a settled market without them until one appears. Baseline re-shot from M2d code (60 shots).
 - `tests/fixture-mode/install.mjs` generates a playwright-cli `run-code` installer that serves the fixtures via `page.route`, refuses writes (503), stubs `wss://api.hyperliquid.xyz/ws` via `routeWebSocket` (fixed book per coin, empty book otherwise, `pong`), serves testnet `/info`, blocks `/exchange`, and freezes `Date` at capture time.
-- `tests/fixture-mode/screenshots.mjs` shoots 14 views × {1440×900, 390×844} (full page up to 8,000px tall; Chromium repeats tiles above ~16k). It opens Chrome with `tests/fixture-mode/cli.config.json`, which pins grayscale text antialiasing, no sub-pixel glyph positioning, no GPU, sRGB, timezone America/Chicago and locale en-US. Without those, whole pages occasionally re-rasterized their text between runs.
+- `tests/fixture-mode/screenshots.mjs` shoots 94 views as of M8 × {1440×900, 390×844} (full page up to 8,000px tall; Chromium repeats tiles above ~16k). It opens Chrome with `tests/fixture-mode/cli.config.json`, which pins grayscale text antialiasing, no sub-pixel glyph positioning, no GPU, sRGB, timezone America/Chicago and locale en-US. Without those, whole pages occasionally re-rasterized their text between runs.
 - `tests/fixture-mode/png-diff.mjs` compares two folders (`--threshold` per-channel tolerance, `--diff-dir` writes magenta diff images).
+- **M8** added `event-side-loading`, `portfolio-positions-error` and `trader-window-loading` using delayed or failed responses. No recapture. A fresh M7 build served as a separate control for the 91 existing views at both widths.
 - Baselines: `tests/screenshots/baseline/`.
 
-Workflow, from `frontend/` with the backend not needed:
+Run these checks from `frontend/` with the backend off. Wait for the preview server to start before taking screenshots.
 
 ```bash
 npm run build && npx vite preview --port 4173 --strictPort &
 npm run screenshots          # -> tests/screenshots/latest/
 npm run screenshots:diff     # vs baseline, diff images in tests/screenshots/diff/
-npm run fixtures:capture     # refresh fixtures (backend running)
+npm run focus:check          # keyboard paths in fixture mode
 ```
+
+Refreshing the recorded responses is a separate step. `npm run fixtures:capture` requires a running backend. M8 used the existing fixtures.

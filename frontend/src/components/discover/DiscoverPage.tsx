@@ -353,7 +353,7 @@ function DiscoverPage({
     body = <p className="px-4 py-6 text-sm text-fg-3">Every matching market is featured above.</p>
   } else {
     body = (
-      <div className={cn('transition-opacity duration-200', stale && 'opacity-80')}>
+      <div className={cn('transition-opacity duration-200', stale && 'opacity-stale')}>
         <DiscoverTable
           entries={listed}
           elsewhereByMarket={elsewhereByMarket}
@@ -421,7 +421,7 @@ function DiscoverPage({
     ) : null
 
   return (
-    <div className="mx-auto max-w-[1440px] px-6 pt-6">
+    <div className="mx-auto max-w-page px-6 pt-6">
       <PageHeader
         title="Discover"
         subtitle={

@@ -85,7 +85,7 @@ export default function FeaturedPanel({ candidates, elsewhereByMarket, now, stal
       onClick={handleSurfaceClick}
       className={cn(
         'cursor-pointer transition-[opacity,border-color] duration-200 hover:border-line-strong',
-        stale && 'opacity-80',
+        stale && 'opacity-stale',
       )}
     >
       <header className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">

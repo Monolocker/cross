@@ -1,13 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-// Tailwind + shadcn theme. Layered, so the unlayered stylesheets below
-// keep winning until each component migrates (see tailwind.css).
 import './styles/tailwind.css'
-import './index.css'
-// The redesign's styles load after index.css, so their rules win at
-// equal specificity.
-import './styles/app.css'
 import App from './App.tsx'
 
 // One cache for the whole app. Created once, outside any component,

@@ -35,6 +35,7 @@ import OpenOrdersTable, { type OpenOrderRow } from './portfolio/OpenOrdersTable'
 import PositionsTable from './portfolio/PositionsTable'
 import SellDialog, { type Closing } from './portfolio/SellDialog'
 import { tone, TONE_TEXT, usd } from './portfolio/format'
+import { positionTotals } from './portfolio/positionTotals'
 import NetworkBadge from './shell/NetworkBadge'
 import { portfolioHref, readPortfolioTab, type PortfolioTab } from './shell/location'
 
@@ -63,7 +64,7 @@ function Header({ network }: { network: Network }) {
 function AccountPage({ network, master, onOpenSettings, connect }: AccountPageProps) {
   if (master === null) {
     return (
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pt-6">
+      <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6">
         <Header network={network} />
         <Panel>
           <EmptyState title="Connect a wallet" action={connect}>
@@ -224,12 +225,7 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   const shown = filtered[tab].length
 
   // Headline numbers cover every position, whatever the filters.
-  const allPositions = positionRows(positions.data ?? [], marks.data)
-  const values = allPositions.map((row) => row.value).filter((value): value is number => value !== null)
-  const pnls = allPositions.map((row) => row.pnl).filter((value): value is number => value !== null)
-  const totalValue = values.reduce((total, value) => total + value, 0)
-  const totalPnl = pnls.reduce((total, value) => total + value, 0)
-  const unpriced = allPositions.length - values.length
+  const totals = positionTotals(positions.isSuccess ? positionRows(positions.data, marks.data) : undefined)
 
   const sideOptions: SelectOption[] = [{ value: ALL, label: 'All' }, ...options.sides.map((name) => ({ value: name, label: name }))]
   const marketOptions: SelectOption[] = [
@@ -283,7 +279,7 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-6 pt-6">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6">
       <Header network={network} />
 
       {!hasKey && (
@@ -298,17 +294,25 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
       <StatStrip label="Portfolio totals">
         <Stat
           label="Positions value"
-          value={positions.isPending ? '—' : usd(totalValue)}
-          note={unpriced > 0 ? `+ ${unpriced} unpriced` : 'at mark'}
+          value={usd(totals.value)}
+          muted={totals.value === null}
+          note={
+            positions.isError ? 'Positions unavailable' : totals.unpriced > 0 ? (
+              <>
+                {totals.value !== null && '+ '}
+                <span className="font-mono tabular-nums">{totals.unpriced}</span> unpriced
+              </>
+            ) : 'at mark'
+          }
         />
         <Stat
           label="Unrealized PnL"
           value={
-            positions.isPending || pnls.length === 0 ? '—' : <span className={TONE_TEXT[tone(totalPnl)]}>{usd(totalPnl, true)}</span>
+            totals.pnl === null ? '—' : <span className={TONE_TEXT[tone(totals.pnl)]}>{usd(totals.pnl, true)}</span>
           }
           note="at mark, before fees"
         />
-        <Stat label="Open positions" value={positions.data?.length ?? '—'} />
+        <Stat label="Open positions" value={positions.isSuccess ? positions.data.length : '—'} />
         <Stat label="Open orders" value={openOrders.data === undefined ? '—' : orderRows.length} />
       </StatStrip>
 

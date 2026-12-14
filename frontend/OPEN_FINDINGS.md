@@ -12,6 +12,7 @@ Sources:
 - **VA**: Event audit, 2026-12-10 (after the M5 extension), 14/20
 - **PF**: Portfolio critique, 2026-12-11 (after M6), from the fixture shots at 1440 and 390 and the `focus:check` run
 - **LB**: Leaderboard, Trader, Deployers and Settings critique, 2026-12-11 (after M7), from the fixture shots at 1440 and 390 and the `focus:check` run
+- **M8** covers the whole app on 2026-12-14, including delayed requests, missing data, intermediate window widths and the production CSS.
 
 Tick a finding when it lands and name the commit or milestone.
 
@@ -239,4 +240,17 @@ Fixed during M7 (found by `focus:check`): the rank arrows were 100 extra tab sto
 - [ ] **LB-4 (P3)** An open Details row starts at the table's left edge rather than under the trader's address.
 - [ ] **LB-6 (P3, 390)** With the header fixed, the remaining phone overflow is Discover's own (415–669px: the featured rail and market cards) and the Event page's (395px). Leaderboard, Trader, Deployers, Settings and Portfolio fit 390. Same as V-F30, narrowed.
 - [ ] **LB-5 (P3)** Settings and Portfolio show the Testnet badge twice (header and page header). Kept on purpose for the pages that sign; worth a second look in M8.
+
+## Cleanup (M8, 2026-12-14)
+
+- [x] **M8-1 (P1, Event)** Switching from Yes to No on 1488 could show the Yes break-even of 17.95¢ under “Cheapest for 500 No” until No loaded. **Fixed in M8.** Venues and the ticket only use estimates for the selected market and side. During a size change the previous estimate stays labelled with its size. Covered by `estimateForSide` tests and `event-side-loading`.
+- [x] **M8-2 (P1, Portfolio)** A failed positions read showed “$0.00 at mark” even on other tabs. **Fixed in M8.** An unavailable total is “—”, with a reason. No marks means an unpriced count. A successful empty response still gives $0.00. Covered by `positionTotals` tests and `portfolio-positions-error`.
+- [x] **M8-3 (P1, Trader and Leaderboard)** The 30d switch could relabel 7d PnL as 30d before its response arrived. **Fixed in M8.** The switch names both windows while waiting, and Trader labels and chart use the response window. Covered by `trader-window-loading` and a delayed Leaderboard check. The 24h movement comparison is unchanged.
+- [x] **M8-4 (P1, network visibility)** At 768px the Testnet badge began at x790. **Fixed in M8.** At 640–1023px the nav gets its own row. The network, wallet and search stay on the first row. The 390px header is unchanged.
+- [x] **M8-5 (P1, contrast)** Dimming the previous ticket estimate to 50% left `fg-3` on `surface` at about 2.7:1. Even 80% put `fg-4` at about 4.1:1. **Fixed in M8.** The shared `opacity-stale` treatment keeps text at 95% opacity (about 6.3:1 and 5.3:1 respectively), alongside explicit state labels. Also applied to closed lookup results, which remain selectable.
+- [ ] **M8-6 (P2, charts)** Keyboard steps change the visible chart readout. The SVG accessible name stays static. Check with a screen reader and announce the value and time on keyboard steps without announcing every pointer move.
+- [ ] **M8-7 (P3, shell)** At 390px the “/” shortcut tries to focus a hidden search input. Open the search row first. The search button works.
+- [ ] **M8-8 (P3, Portfolio)** The tab strip clips the top and bottom of the keyboard outline. Try an inset ring inside the scrolling area. Separate from PF-3.
+- [ ] **M8-9 (P3, wrapping)** Some Discover titles leave “UTC” on a line alone. The Discover rail and Settings key explanation can end with a single word. Check balanced titles and `text-pretty` on those notes.
+- [ ] **M8-10 (P3, bundle)** Vite still warns about the single JS chunk (806 kB minified, 241 kB gzip). Measure startup and route costs before deciding whether to split it.
 

@@ -45,7 +45,7 @@ import { useRemoveLink } from '../links/useRemoveLink'
 import LinkingSheet from '../links/LinkingSheet'
 import { eventCrumbs } from './crumbs'
 import { isOldQuote, quoteTimes, type StripAsk } from './eventText'
-import { withLatestWalk } from './latestAsk'
+import { estimateForSide, withLatestWalk } from './latestAsk'
 import RulesPanel from './RulesPanel'
 import { settledPayouts } from './settledPayouts'
 import OutcomesPanel from './OutcomesPanel'
@@ -179,6 +179,7 @@ function EventPage({
   const isSettled = status === 'settled'
 
   const execution = useExecution(market.id, isSettled ? null : size, side)
+  const estimate = estimateForSide(execution.data, market.id, side)
   const elsewhere = useElsewhere(market.id)
   // One Hyperliquid ask per side everywhere on the page (critique E-F3):
   // the execution walk for the side it priced, the book check for the
@@ -225,7 +226,7 @@ function EventPage({
     setLinkingOpen(true)
   }
   const removal = useRemoveLink(market)
-  const venues = execution.data?.venues ?? []
+  const venues = estimate?.venues ?? []
   const hlCost = venues.find((cost) => cost.venue === 'hyperliquid') ?? null
   const cheapest = cheapestCost(venues)
 
@@ -295,7 +296,7 @@ function EventPage({
   const deployerAddress = detail?.deployer ?? null
 
   return (
-    <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-6 pt-6 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-4 px-6 pt-6 pb-12">
       <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-fg-3">
           <li>
@@ -486,7 +487,8 @@ function EventPage({
               sizeText={sizeText}
               onSizeText={setSizeText}
               size={size}
-              execution={execution}
+              estimate={estimate}
+              estimateError={execution.error?.message ?? null}
               notes={notes}
               entries={entries}
               linksLoading={elsewhere.isPending}
@@ -616,7 +618,7 @@ function EventPage({
             onSizeText={setSizeText}
             hyperliquid={hlCost}
             cheapest={cheapest}
-            estimateSize={execution.data?.size ?? null}
+            estimateSize={estimate?.size ?? null}
             loading={execution.isPending || execution.isPlaceholderData}
             onOpenPortfolio={onOpenPortfolio}
             side={side}

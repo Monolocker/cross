@@ -30,7 +30,7 @@ export default function DiscoverBuckets({
   ...cardProps
 }: DiscoverBucketsProps) {
   return (
-    <div className={cn('flex flex-col gap-6 transition-opacity duration-200', stale && 'opacity-80')}>
+    <div className={cn('flex flex-col gap-6 transition-opacity duration-200', stale && 'opacity-stale')}>
       {buckets.map((bucket) => (
         <section key={bucket.category} aria-labelledby={`bucket-${bucket.category}`}>
           <BucketHeading bucket={bucket} count={counts[bucket.category]} href={categoryHref(bucket.category)} onOpen={onOpenCategory} />

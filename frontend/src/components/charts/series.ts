@@ -3,8 +3,8 @@ import type { SparklinePoint } from '../../types/sparkline'
 
 // Chart series helpers (M2b). Pure functions, tested in series.test.ts.
 
-// The three validated series colors, in fixed order (see --series-* in
-// app.css). Color follows the outcome's position, never its rank among
+// The three validated series colors, in fixed order (see --color-series-*
+// in tailwind.css). Color follows the outcome's position, never its rank among
 // what happens to be visible.
 export const SERIES_COLORS = ['var(--color-series-1)', 'var(--color-series-2)', 'var(--color-series-3)'] as const
 export const MAX_SERIES = SERIES_COLORS.length

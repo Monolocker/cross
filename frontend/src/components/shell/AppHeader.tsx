@@ -72,7 +72,8 @@ interface AppHeaderProps {
 }
 
 // One 48px row: brand, primary pages, secondary pages, search, network,
-// wallet. Below 640px (PF-5, M7 decision 9) it is two rows: brand,
+// wallet. Below 1024px the nav has its own row so the network and wallet
+// stay in view. Below 640px (PF-5, M7 decision 9) it is two rows: brand,
 // network and wallet on top; the primary pages, a "More" menu holding
 // the secondary ones, and a search button below. The search opens as a
 // third row. The network badge never hides.
@@ -95,7 +96,7 @@ function AppHeader({ view, markets, network, wallet, onView, onHome, onSearchSel
 
   return (
     <header className="border-b border-line bg-bg">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-stretch gap-x-3 px-4 sm:h-12 sm:flex-nowrap sm:gap-x-6 sm:px-6">
+      <div className="mx-auto flex max-w-page flex-wrap items-stretch gap-x-3 px-4 sm:px-6 lg:h-12 lg:flex-nowrap lg:gap-x-6">
         <a
           href={window.location.pathname}
           onClick={handleHome}
@@ -105,7 +106,7 @@ function AppHeader({ view, markets, network, wallet, onView, onHome, onSearchSel
           CROSS
         </a>
 
-        <div className="order-3 flex h-10 w-full items-stretch gap-4 border-t border-line-soft sm:order-2 sm:h-auto sm:w-auto sm:border-0">
+        <div className="order-3 flex h-10 w-full items-stretch gap-4 border-t border-line-soft sm:order-5 lg:order-2 lg:h-auto lg:w-auto lg:border-0">
           <nav aria-label="Primary" className="flex items-stretch max-sm:-ml-2">
             {PRIMARY.map((page) => (
               <NavLink key={page.view} {...page} current={view === page.view} onView={onView} />

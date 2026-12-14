@@ -1,31 +1,18 @@
-/* Tailwind CSS v4 + shadcn/ui theme (Milestone 0 of the redesign).
-
-   Loaded BEFORE index.css and app.css (see main.tsx). Everything here
-   lives in cascade layers, and the legacy stylesheets are unlayered, so
-   legacy rules always win while both exist. A component that moves to
-   Tailwind must drop its legacy classes at the same time.
-
-   Tailwind's base reset (preflight) is on since Milestone 1. The legacy
-   components that relied on browser defaults it removes get them back
-   from the "Preflight compatibility" block in app.css, so they look the
-   same until they migrate. See REDESIGN_AUDIT.md, "Tailwind base reset".
-
-   Every color, font and radius below points at the tokens defined in
-   styles/app.css (:root), so there is one source of truth. Tailwind's
-   default palette, radii and type sizes are removed: only these exist. */
+/* Cross design tokens and shadcn/ui aliases. See DESIGN.md. */
 
 @layer theme, base, components, utilities;
 
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/preflight.css' layer(base);
-/* Scan only src/ for class names: not the docs, the fixture JSON or the
-   test scripts, whose words would otherwise become (unused) utilities. */
+/* Scan src/ and the document, keeping fixture data and docs out. */
 @import 'tailwindcss/utilities.css' layer(utilities) source('../');
 @import 'tw-animate-css';
+@source '../../index.html';
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
+/* Emit tokens used directly by SVG, depth fills and focus styles too. */
+@theme static {
   /* Only our tokens: no stray red-500 or rounded-2xl. */
   --color-*: initial;
   --radius-*: initial;
@@ -33,84 +20,82 @@
   --font-*: initial;
 
   /* Surfaces, darkest to lightest. */
-  --color-bg: var(--bg);
-  --color-bg-sunk: var(--bg-sunk);
-  --color-surface: var(--surface);
-  --color-raised: var(--raised);
-  --color-raised-2: var(--raised-2);
-  --color-row-hover: var(--row-hover);
+  --color-bg: #0e1014;
+  --color-bg-sunk: #0b0d11;
+  --color-surface: #15181e;
+  --color-raised: #1b1f27;
+  --color-raised-2: #1f2430;
+  --color-row-hover: #181c24;
 
   /* Hairlines. */
-  --color-line: var(--line);
-  --color-line-soft: var(--line-soft);
-  --color-line-strong: var(--line-strong);
+  --color-line: #222731;
+  --color-line-soft: #1d2129;
+  --color-line-strong: #2e3440;
 
   /* Text, strongest to faintest: text-fg, text-fg-2 ... text-fg-4. */
-  --color-fg: var(--text);
-  --color-fg-2: var(--text-2);
-  --color-fg-3: var(--text-3);
-  --color-fg-4: var(--text-4);
+  --color-fg: #e7e9ee;
+  --color-fg-2: #c9cdd4;
+  --color-fg-3: #9aa1ad;
+  --color-fg-4: #8a92a0;
 
-  /* Interactive / selected (app.css --accent). Named "primary" because
+  /* Interactive / selected. Named "primary" because
      shadcn/ui reserves "accent" for hover surfaces (below). */
-  --color-primary: var(--accent);
-  --color-primary-foreground: var(--on-accent);
-  --color-primary-text: var(--accent-text);
-  --color-primary-soft: var(--accent-soft);
-  --color-primary-tint: var(--accent-tint);
-  --color-primary-line: var(--accent-line);
+  --color-primary: #6e8bff;
+  --color-primary-foreground: #0b0d12;
+  --color-primary-text: #9db5ff;
+  --color-primary-soft: #1e2a4a;
+  --color-primary-tint: #142036;
+  --color-primary-line: #27407a;
 
   /* Up / buy, down / sell, warning. */
-  --color-up: var(--up);
-  --color-up-text: var(--up-text);
-  --color-up-soft: var(--up-soft);
-  --color-down: var(--down);
-  --color-down-text: var(--down-text);
-  --color-down-soft: var(--down-soft);
-  --color-warn: var(--warn);
-  --color-warn-text: var(--warn-text);
-  --color-warn-soft: var(--warn-soft);
-  --color-warn-line: var(--warn-line);
+  --color-up: #3fcf8e;
+  --color-up-text: #5fdca2;
+  --color-up-soft: #13291f;
+  --color-down: #f07167;
+  --color-down-text: #f59a92;
+  --color-down-soft: #311816;
+  --color-warn: #f5b54a;
+  --color-warn-text: #e4d3b0;
+  --color-warn-soft: #2e2410;
+  --color-warn-line: #4a3a17;
 
   /* Venue identity. */
-  --color-venue-hl: var(--hl);
-  --color-venue-hl-soft: var(--hl-soft);
-  --color-venue-pm: var(--pm);
-  --color-venue-pm-soft: var(--pm-soft);
-  --color-venue-ks: var(--ks);
-  --color-venue-ks-soft: var(--ks-soft);
+  --color-venue-hl: #9db5ff;
+  --color-venue-hl-soft: #1e2a4a;
+  --color-venue-pm: #5ec8e0;
+  --color-venue-pm-soft: #0f2a30;
+  --color-venue-ks: #d3d7de;
+  --color-venue-ks-soft: #262a31;
 
-  /* Chart series: an outcome's line color (M2b). */
-  --color-series-1: var(--series-1);
-  --color-series-2: var(--series-2);
-  --color-series-3: var(--series-3);
+  /* Three series distinguishable under color vision deficiencies. Marks only. */
+  --color-series-1: #00a888;
+  --color-series-2: #9887ef;
+  --color-series-3: #e76624;
 
   /* shadcn/ui semantic names, mapped onto the same tokens so its
      components pick up our look instead of shipping its defaults. */
-  --color-background: var(--bg);
-  --color-foreground: var(--text);
-  --color-card: var(--surface);
-  --color-card-foreground: var(--text);
-  --color-popover: var(--raised);
-  --color-popover-foreground: var(--text);
-  --color-secondary: var(--raised);
-  --color-secondary-foreground: var(--text-2);
-  --color-muted: var(--raised);
-  --color-muted-foreground: var(--text-3);
-  --color-accent: var(--raised-2);
-  --color-accent-foreground: var(--text);
-  --color-destructive: var(--down);
-  --color-border: var(--line);
-  --color-input: var(--line-strong);
-  --color-ring: var(--accent);
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-fg);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-fg);
+  --color-popover: var(--color-raised);
+  --color-popover-foreground: var(--color-fg);
+  --color-secondary: var(--color-raised);
+  --color-secondary-foreground: var(--color-fg-2);
+  --color-muted: var(--color-raised);
+  --color-muted-foreground: var(--color-fg-3);
+  --color-accent: var(--color-raised-2);
+  --color-accent-foreground: var(--color-fg);
+  --color-destructive: var(--color-down);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line-strong);
+  --color-ring: var(--color-primary);
 
   /* Type. Both families are loaded in index.html. */
-  --font-sans: var(--font);
-  --font-mono: var(--mono);
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* The fixed five-step type scale (DESIGN.md). The shell and every
-     ui/ primitive use it; legacy components keep their own sizes until
-     they migrate. */
+  /* The five-step type scale from DESIGN.md. */
   --text-xs: 11px;
   --text-xs--line-height: 16px;
   --text-sm: 12px;
@@ -122,10 +107,14 @@
   --text-xl: 24px;
   --text-xl--line-height: 32px;
 
-  /* Radii (app.css --radius-sm / --radius, 4px / 6px). Named to avoid
-     clashing with those variables. */
-  --radius-control: var(--radius-sm);
-  --radius-panel: var(--radius);
+  /* Shape and page layout. */
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --container-page: 1440px;
+
+  /* Keep muted figures readable when showing the previous response.
+     The status text tells the trader which data is on screen. */
+  --opacity-stale: 0.95;
 }
 
 @theme {
