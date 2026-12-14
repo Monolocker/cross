@@ -297,3 +297,7 @@ Built on shadcn/ui primitives restyled with these tokens (shipping shadcn's defa
 - Don't change behavior in `src/features/`, `src/api/`, `src/hooks/`, `src/types/` or `src/utils/`. A new derived value goes in a small pure function next to the component (or ask first).
 - Don't weaken trading safeguards, move the agent key out of sessionStorage, or send a private key to the backend.
 - Don't add Next.js, Redux or another state library; ask before adding any dependency not already approved.
+
+## M9 exploration · proposed only
+
+The production design remains M8. The [desktop exploration](frontend/explorations/m9/README.md) compares a market table, grouped event cards and a hybrid. The hybrid would place a size-specific comparison next to one question on Discover. Event would keep venue order, quote times and column order stable. Inspecting fees would leave the Hyperliquid ticket clearly identified. The proposed workspace sketches prioritize exposure on Portfolio, ranking on Leaderboard, the PnL curve on Trader, liquidity on Deployers and key expiry on Settings. None of these proposals supersede the component rules above.

@@ -254,3 +254,15 @@ Fixed during M7 (found by `focus:check`): the rank arrows were 100 extra tab sto
 - [ ] **M8-9 (P3, wrapping)** Some Discover titles leave “UTC” on a line alone. The Discover rail and Settings key explanation can end with a single word. Check balanced titles and `text-pretty` on those notes.
 - [ ] **M8-10 (P3, bundle)** Vite still warns about the single JS chunk (806 kB minified, 241 kB gzip). Measure startup and route costs before deciding whether to split it.
 
+## M9 desktop exploration (2026-12-14)
+
+[Review and evidence](explorations/m9/REVIEW.md). Checks below apply to the standalone prototype only. D-F1, E-F1, E-F2, E-F4 and E-F10 remain open in production.
+
+- [x] **M9-1 (P1, prototype)** Quote and depth asks looked simultaneous. M9 now labels each venue timestamp and explains the separate depth capture before the ladder.
+- [x] **M9-2 (P1, prototype)** A failed read reset the side, venue, search and return point. M9 restores them when the recorded response returns.
+- [x] **M9-3 (P1, prototype)** Venue buttons exposed a string of unlabeled numbers. M9 names the ask, average fill, cost, break-even and time in each accessible name.
+- [x] **M9-4 (P2, prototype)** Inspection could look like a ticket venue change. M9 says which venue is being inspected and keeps the preview explicitly Hyperliquid-only.
+- [x] **M9-5 (P2, prototype)** A seven-day sparkline inherited its color from the daily move. M9 uses the first and last closes with the existing neutral band.
+- [ ] **M9-6 (P2, direction decision)** One linked example cannot test a dense set of comparable outcomes, ties or competing partial fills. Define ranking eligibility and the lead selection rule before production, then check against more recorded cases.
+- [ ] **M9-7 (P2, usability)** Verify the comparison with HIP-4 traders and a screen reader. In particular, check whether users distinguish the venue being inspected from the ticket and can explain why two asks differ.
+- [ ] **M9-8 (P3, deferred)** Revisit narrow-screen reading order, table scrolling and ticket access when the owner resumes mobile work.
