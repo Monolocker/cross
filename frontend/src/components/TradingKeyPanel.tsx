@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
@@ -8,7 +9,7 @@ import { useTradingKey } from '../features/trading/useTradingKey'
 import type { Eip1193Provider } from '../features/wallet/eip1193'
 import { useNow } from '../hooks/useNow'
 import { formatTime, shortAddress } from '../utils/format'
-import { timeLeft } from './settings/expiry'
+import { keyStatus, timeLeft } from './settings/expiry'
 import Facts from './settings/Facts'
 
 interface TradingKeyPanelProps {
@@ -49,28 +50,34 @@ function TradingKeyPanel({ network, provider, master, chainId }: TradingKeyPanel
   const now = useNow(30_000)
   const left = agent === null ? null : timeLeft(agent.validUntil, now)
 
+  const badge = keyStatus(left)
+  const approveButton = useRef<HTMLButtonElement>(null)
+
+  function forgetKey() {
+    tradingKey.forget()
+    requestAnimationFrame(() => approveButton.current?.focus())
+  }
+
   return (
     <Panel aria-labelledby="trading-key-heading">
-      <PanelHeader className="items-start py-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <PanelTitle id="trading-key-heading">Trading key</PanelTitle>
-          <p className="text-sm text-fg-3">Signs orders and cancels for your account on {network.name}. It can never withdraw.</p>
-        </div>
-        <Badge variant={agent !== null ? 'up' : 'neutral'}>{agent !== null ? 'Approved' : 'Not approved'}</Badge>
+      <PanelHeader className="flex-wrap gap-2 py-3">
+        <PanelTitle id="trading-key-heading">Trading key</PanelTitle>
+        <Badge variant={badge.variant}>{badge.label}</Badge>
       </PanelHeader>
       <PanelBody className="flex flex-col gap-4">
+        <div className="space-y-1 text-pretty">
+          <p className="text-fg-2">This key can place and cancel {network.name} orders. It cannot transfer or withdraw funds.</p>
+          <p className="text-sm text-fg-3">
+            Your wallet approves the key for <span className="font-mono tabular-nums">24</span> hours. Closing this tab clears the
+            local key.
+          </p>
+        </div>
         {agent === null ? (
-          <>
-            <p className="max-w-[68ch] text-base text-fg-2">
-              Trading uses a key created in this tab and approved once by your wallet. It can place and cancel orders for your
-              account, never withdraw. It is forgotten when this tab closes.
-            </p>
-            <div>
-              <Button variant="primary" disabled={busy} onClick={tradingKey.approve}>
-                Approve trading key
-              </Button>
-            </div>
-          </>
+          <div>
+            <Button ref={approveButton} variant="primary" disabled={busy} onClick={tradingKey.approve}>
+              Approve trading key
+            </Button>
+          </div>
         ) : (
           <>
             <Facts
@@ -81,15 +88,22 @@ function TradingKeyPanel({ network, provider, master, chainId }: TradingKeyPanel
                     {shortAddress(agent.address)}
                   </span>,
                 ],
-                ['Name', <span key="n" className="font-mono">{agent.name}</span>],
+                [
+                  'Name',
+                  <span key="n" className="font-mono">
+                    {agent.name}
+                  </span>,
+                ],
                 ['Approved', <When key="a" ms={agent.approvedAt} />],
                 [
                   'Expires',
                   <span key="e" className="flex flex-col gap-0.5">
                     <When ms={agent.validUntil} />
                     {left !== null && (
-                      <span className={cn('text-sm', left.expired ? 'text-down-text' : left.soon ? 'text-warn-text' : 'text-fg-3')}>
-                        {left.expired ? 'Expired: approve a new key to trade' : left.soon ? `Expires ${left.text}` : left.text}
+                      <span
+                        className={cn('text-sm', left.expired ? 'text-down-text' : 'text-fg-3')}
+                      >
+                        {left.expired ? 'Forget the expired key, then approve a new one' : `Expires ${left.text}`}
                       </span>
                     )}
                   </span>,
@@ -103,7 +117,7 @@ function TradingKeyPanel({ network, provider, master, chainId }: TradingKeyPanel
               <Button variant="secondary" disabled={busy} onClick={tradingKey.test}>
                 Test with a harmless cancel
               </Button>
-              <Button variant="danger" disabled={busy} onClick={tradingKey.forget}>
+              <Button variant="danger" className="sm:ml-auto" disabled={busy} onClick={forgetKey}>
                 Forget key
               </Button>
             </div>
@@ -112,8 +126,8 @@ function TradingKeyPanel({ network, provider, master, chainId }: TradingKeyPanel
         {status === 'approving' && pendingAddress !== null && (
           <Callout role="status" title="Check what your wallet shows">
             It will ask you to sign <code className="font-mono">HyperliquidTransaction:ApproveAgent</code> with hyperliquidChain{' '}
-            <code className="font-mono">{network.name}</code>, agentName <code className="font-mono">cross valid_until …</code> (expiry
-            in 24 hours) and agentAddress <code className="font-mono break-all">{pendingAddress}</code>.
+            <code className="font-mono">{network.name}</code>, agentName <code className="font-mono">cross valid_until …</code>{' '}
+            (expiry in 24 hours) and agentAddress <code className="font-mono break-all">{pendingAddress}</code>.
           </Callout>
         )}
         {(status === 'checking' || status === 'testing') && <Callout role="status">Asking {network.name}…</Callout>}

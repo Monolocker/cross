@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
-import { PageHeader } from '@/components/ui/page-header'
+import { compactOrderLimits } from './ticket/safeguardLines'
 import { Panel, PanelBody, PanelHeader, PanelTitle } from '@/components/ui/panel'
 import type { Network } from '../features/trading/client'
 import { safeIcon, type WalletInfo } from '../features/wallet/eip1193'
@@ -21,11 +21,8 @@ function WalletPanel({ network, wallet }: { network: Network; wallet: WalletStat
   const connected = wallet.status === 'connected' && wallet.address !== null && wallet.wallet !== null
   return (
     <Panel aria-labelledby="wallet-heading">
-      <PanelHeader className="items-start py-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <PanelTitle id="wallet-heading">Wallet</PanelTitle>
-          <p className="text-sm text-fg-3">Connecting shares your public address only. Nothing is signed until you approve a trading key.</p>
-        </div>
+      <PanelHeader className="flex-wrap gap-2 py-3">
+        <PanelTitle id="wallet-heading">Wallet</PanelTitle>
         <Badge variant={connected ? 'up' : 'neutral'}>
           {connected ? 'Connected' : wallet.status === 'connecting' ? 'Connecting…' : 'Not connected'}
         </Badge>
@@ -48,8 +45,13 @@ function WalletPanel({ network, wallet }: { network: Network; wallet: WalletStat
                     {shortAddress(wallet.address)}
                   </span>,
                 ],
-                ['Chain ID', <span key="c" className="font-mono tabular-nums">{wallet.chainId ?? 'Unknown'}</span>],
-                ['Orders go to', network.name],
+                [
+                  'Chain ID',
+                  <span key="c" className="font-mono tabular-nums">
+                    {wallet.chainId ?? 'Unknown'}
+                  </span>,
+                ],
+                ['Order network', network.name],
               ]}
             />
             <div>
@@ -59,7 +61,9 @@ function WalletPanel({ network, wallet }: { network: Network; wallet: WalletStat
             </div>
           </>
         ) : wallet.wallets.length === 0 ? (
-          <p className="text-base text-fg-2">No browser wallet detected. Install or unlock a wallet extension, then reload this page.</p>
+          <p className="text-base text-fg-2">
+            No browser wallet detected. Install or unlock a wallet extension, then reload this page.
+          </p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {wallet.wallets.map((info) => (
@@ -76,6 +80,9 @@ function WalletPanel({ network, wallet }: { network: Network; wallet: WalletStat
             ))}
           </div>
         )}
+        <p className="text-sm text-fg-3 text-pretty">
+          Connecting shares your public address. Your private key stays in your wallet.
+        </p>
         {wallet.error !== null && (
           <Callout variant="error" role="alert">
             {wallet.error}
@@ -91,20 +98,17 @@ interface SettingsPageProps {
   wallet: WalletState
 }
 
-// Settings (29.0; M7 decision 7): the wallet connection and the trading
-// key (approve, check, test, forget), with how the key works in the rail.
+// Keep network limits and approval scope next to the trading key.
 function SettingsPage({ network, wallet }: SettingsPageProps) {
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6 pb-10">
-      <PageHeader
-        title="Settings"
-        subtitle="Your wallet connection and the trading key Cross signs orders with."
-        actions={<NetworkBadge network={network} />}
-      />
-
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <WalletPanel network={network} wallet={wallet} />
+    <div className="mx-auto flex max-w-[1080px] flex-col gap-4 px-6 pt-4 pb-10">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+        <NetworkBadge network={network} />
+      </header>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <WalletPanel network={network} wallet={wallet} />
+        <div className="flex min-w-0 flex-col gap-4">
           {wallet.address !== null && wallet.provider !== null ? (
             <TradingKeyPanel
               key={`trading-key:${wallet.address}`}
@@ -115,40 +119,33 @@ function SettingsPage({ network, wallet }: SettingsPageProps) {
             />
           ) : (
             <Panel aria-labelledby="trading-key-heading">
-              <PanelHeader className="items-start py-3">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <PanelTitle id="trading-key-heading">Trading key</PanelTitle>
-                  <p className="text-sm text-fg-3">Connect a wallet to manage your trading key.</p>
-                </div>
+              <PanelHeader className="flex-wrap gap-2 py-3">
+                <PanelTitle id="trading-key-heading">Trading key</PanelTitle>
                 <Badge>Not approved</Badge>
               </PanelHeader>
+              <PanelBody>
+                <p className="text-fg-2">Connect a wallet to approve a trading key for this tab.</p>
+                <p className="mt-2 text-sm text-fg-3">
+                  A trading key can place and cancel orders. It cannot transfer or withdraw funds.
+                </p>
+              </PanelBody>
             </Panel>
           )}
+          {!network.isMainnet && (
+            <section aria-label="Testnet order limits" className="px-1">
+              <h2 className="font-medium">Testnet order limits</h2>
+              <dl className="mt-2 grid grid-cols-3 gap-3">
+                {compactOrderLimits().map(({ label, value }) => (
+                  <div key={label}>
+                    <dt className="text-sm text-fg-3">{label}</dt>
+                    <dd className="font-mono tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-sm text-fg-3">Orders use test funds. Mainnet trading is unavailable.</p>
+            </section>
+          )}
         </div>
-
-        <aside aria-label="About the trading key" className="flex flex-col gap-4 lg:sticky lg:top-4">
-          <Panel>
-            <PanelHeader>
-              <PanelTitle className="text-base">How the trading key works</PanelTitle>
-            </PanelHeader>
-            <PanelBody>
-              <ul className="flex list-disc flex-col gap-2 pl-4 text-sm text-fg-2 marker:text-fg-4">
-                <li>Cross creates a key in this browser tab. Your wallet signs one approval for it.</li>
-                <li>The key places and cancels orders for your account. It can never withdraw or transfer funds.</li>
-                <li>It is forgotten when this tab closes, and Hyperliquid drops the approval after 24 hours.</li>
-                <li>Your wallet's own key never leaves the wallet.</li>
-              </ul>
-            </PanelBody>
-          </Panel>
-          <Panel>
-            <PanelHeader>
-              <PanelTitle className="text-base">{network.name} only, for now</PanelTitle>
-            </PanelHeader>
-            <PanelBody className="text-sm text-fg-2">
-              Orders run on {network.name} with test funds. Mainnet trading comes after testnet, with the same key flow.
-            </PanelBody>
-          </Panel>
-        </aside>
       </div>
     </div>
   )

@@ -403,6 +403,13 @@ const PAGES = [
       const lost = async (step) => {
         if (await page.evaluate(() => document.activeElement === document.body || document.activeElement === null)) keyboardBad.push('focus fell to <body> after ' + step);
       };
+      for (const name of ['How traders are ranked', 'How 24h movement works']) {
+        await page.getByRole('button', { name }).focus();
+        await page.getByRole('tooltip').waitFor();
+        await page.keyboard.press('Escape');
+        await page.getByRole('tooltip').waitFor({ state: 'hidden' });
+        await lost(name);
+      }
       await page.getByRole('radio', { name: '7d' }).focus();
       await page.waitForTimeout(100);
       await page.keyboard.press('ArrowRight');
@@ -436,6 +443,15 @@ const PAGES = [
     name: 'trader',
     query: `?trader=${manifest.topTrader}&window=7d`,
     action: `const keyboardBad = [];
+      const chart = page.getByRole('img', { name: /^Cumulative realized PnL/ });
+      const latest = page.getByText(/^Latest ·/);
+      await chart.press('Home');
+      await latest.waitFor({ state: 'hidden' });
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('End');
+      if (await latest.isVisible()) keyboardBad.push('chart lost the selected point');
+      await page.keyboard.press('Escape');
+      await latest.waitFor();
       await page.getByRole('tab', { name: /^All/ }).focus();
       await page.keyboard.press('ArrowRight');
       await page.waitForTimeout(300);
@@ -445,7 +461,18 @@ const PAGES = [
       if (page.url().includes('tab=')) keyboardBad.push('All kept a tab in the URL: ' + page.url());
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
   },
-  { name: 'deployers', query: '?view=deployers' },
+  {
+    name: 'deployers',
+    query: '?view=deployers',
+    action: `const keyboardBad = [];
+      const next = page.getByRole('button', { name: /Next event/ });
+      for (const direction of ['ascending', 'descending']) {
+        await next.press('Enter');
+        const sort = await next.evaluate(button => button.closest('th').getAttribute('aria-sort'));
+        if (sort !== direction) keyboardBad.push('Next event should sort ' + direction + ', got ' + sort);
+      }
+      await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
+  },
   {
     name: 'settings',
     query: '?view=settings',

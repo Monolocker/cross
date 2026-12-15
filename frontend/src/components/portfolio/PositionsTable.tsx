@@ -90,7 +90,7 @@ function PositionsTable({ rows, outcomes, descending, onToggleSort, onSell }: Po
               <li key={row.coin} className="flex flex-col gap-2 px-3 py-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col gap-1">
-                    <span className="line-clamp-2 font-medium text-fg">{name}</span>
+                    <span className="font-medium text-fg wrap-anywhere">{name}</span>
                     <Holding row={row} outcomes={outcomes} />
                   </div>
                   <SellButton row={row} name={name} outcomes={outcomes} onSell={onSell} />
@@ -120,10 +120,12 @@ function PositionsTable({ rows, outcomes, descending, onToggleSort, onSell }: Po
       </div>
 
       <div className="hidden overflow-x-auto sm:block">
-        <Table className="min-w-[860px]">
+        <Table className="min-w-[960px]">
           <TableHeader>
             <TableRow>
               <TableHead>Outcome</TableHead>
+              <TableHead numeric>Available</TableHead>
+              <TableHead numeric title="Contracts reserved for open sell orders">On hold</TableHead>
               <TableHead numeric>Avg entry</TableHead>
               <TableHead numeric>Mark</TableHead>
               <TableHead numeric>Cost</TableHead>
@@ -149,9 +151,17 @@ function PositionsTable({ rows, outcomes, descending, onToggleSort, onSell }: Po
                 <TableRow key={row.coin} className="hover:bg-row-hover">
                   <TableCell className="py-2">
                     <div className="flex min-w-0 flex-col gap-1">
-                      <span className="line-clamp-2 font-medium text-fg">{name}</span>
-                      <Holding row={row} outcomes={outcomes} />
+                      <span className="font-medium text-fg wrap-anywhere">{name}</span>
+                      <span className="flex items-center gap-2 text-sm text-fg-3">
+                        <span className="font-medium text-fg-2">{sideLabel(row, outcomes)}</span>
+                        <span><span className="font-mono tabular-nums">{contracts(row.total)}</span> contracts</span>
+                      </span>
                     </div>
+                  </TableCell>
+                  <TableCell numeric>{contracts(row.available)}</TableCell>
+                  <TableCell numeric className={row.hold > 0 ? 'text-fg-2' : 'text-fg-4'}>
+                    {contracts(row.hold)}
+                    <span className="sr-only"> reserved for open sells</span>
                   </TableCell>
                   <TableCell numeric className="text-fg-2">
                     <Exact shown={priceCents(row.averageEntry)} exact={row.averageEntry === null ? null : cents(row.averageEntry)} />

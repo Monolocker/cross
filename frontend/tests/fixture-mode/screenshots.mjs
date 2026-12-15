@@ -798,6 +798,14 @@ const SHOTS = [
   // M7: the Leaderboard's arrows use made-up movement (install.mjs).
   { name: 'leaderboard', query: '?view=leaderboard' },
   {
+    name: 'leaderboard-methodology',
+    query: '?view=leaderboard',
+    action: `await page.getByRole('button', { name: 'How traders are ranked' }).focus();
+      await page.getByRole('tooltip').waitFor();
+      await page.waitForTimeout(300);`,
+    viewportOnly: true,
+  },
+  {
     name: 'leaderboard-details',
     query: '?view=leaderboard',
     action: `await page.getByRole('button', { name: /^Show details/ }).first().click(); await page.waitForTimeout(300);`,
@@ -820,6 +828,13 @@ const SHOTS = [
   },
   { name: 'trader', query: `?trader=${manifest.topTrader}&window=7d` },
   {
+    name: 'trader-crosshair',
+    query: `?trader=${manifest.topTrader}&window=7d`,
+    action: `await page.getByRole('img', { name: /^Cumulative realized PnL/ }).press('Home');
+      await page.getByText(/^Latest ·/).waitFor({ state: 'hidden' });`,
+    viewportOnly: true,
+  },
+  {
     name: 'trader-window-loading',
     query: `?trader=${manifest.topTrader}&window=7d`,
     before: `await page.route('**/traders/*?window=30d', () => {});`,
@@ -841,7 +856,13 @@ const SHOTS = [
   { name: 'deployers-active', query: '?view=deployers&deployer=out' },
   { name: 'settings', query: '?view=settings' },
   { name: 'settings-connected', query: '?view=settings', before: WITH_WALLET, after: WITHOUT_WALLET },
-  { name: 'settings-key-approved', query: '?view=settings', before: WITH_KEY, after: WITHOUT_KEY },
+  {
+    name: 'settings-key-approved',
+    query: '?view=settings',
+    before: `${WITH_WALLET}
+      await page.evaluate(([key, value]) => sessionStorage.setItem(key, value), ${JSON.stringify([AGENT_KEY, JSON.stringify({ ...FIXTURE_AGENT, validUntil: FIXTURE_AGENT.approvedAt + 24 * 60 * 60_000 })])});`,
+    after: WITHOUT_KEY,
+  },
   {
     // 40 minutes left on the frozen clock: the expiry line turns amber.
     name: 'settings-key-expiring',

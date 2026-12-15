@@ -227,7 +227,7 @@ Fixed during M6 (found by `focus:check`): Cancel no longer disables its own focu
 - [x] **PF-1 (P2)** On a phone the Positions table shows only the Outcome column; Value, PnL and Sell are a sideways scroll away. Stacked rows below 640px would show the numbers that matter (390 is not a design target yet). **Fixed 2026-12-11:** below 640px Positions is a stacked list (name and Sell, Value and PnL, then entry · mark · cost) with a "Value ↓" sort button.
 - [x] **PF-2 (P2)** Sell results all read in the same grey, so a refusal looks like a fill. Coloring them needs a success flag from `describeOrderResult` (in `features/trading/`, so an owner-approved change) rather than a string match. **Fixed 2026-12-11** without touching `features/`: the order result already carries its kind, so `portfolio/sellResult.ts` reads it (and whether a thrown error is Hyperliquid's refusal) and each line leads with a Sold / Partly sold / Resting / Not sold / Not confirmed / Not sent badge. New shot `portfolio-close-all-result` (made-up answers in the page; nothing is sent).
 - [ ] **PF-3 (P3)** At 390 the tab list scrolls and "Order history" is cut off with nothing hinting there is more.
-- [ ] **PF-4 (P3)** An applied filter shows twice: in its Select ("Side No") and as a chip ("Side: No ×"). The roadmap asked for both; dropping the chips would be quieter.
+- [x] **PF-4 (P3)** M13 · Each applied filter appears once in its highlighted Select. Choose All to remove one or Clear filters to reset both. Focus returns to Side.
 - [x] **PF-5 (P3, shell)** The header overflows a 390 window on every page (the page is 915–992px wide in the phone shots). Not Portfolio's; for M7/M8. **Fixed in M7 (decision 9):** below 640px the header is two rows, the secondary pages are in a "More" menu and search opens from an icon.
 - [ ] **PF-6 (baselines)** (M7 re-accepted every 390 shot for the new header, `event-venue-links@390` with them; the two 1440 shots still differ.) `event-outcome-picked@1440`, `event-venue-links@390` and `shell-skip-link@1440` differ from their baselines by the same pixels on a build of fe2b447 (before M6), so they were never re-accepted after that commit. Not changed here.
 
@@ -237,10 +237,10 @@ Fixed during M7 (found by `focus:check`): the rank arrows were 100 extra tab sto
 
 - [ ] **LB-1 (P2, data)** Settled markets on a trader's dashboard often read "Market #48109": the backend has no title for them (the history recorder's `markets` table doesn't hold every settled outcome). A backend fix, not a style one.
 - [ ] **LB-2 (P3)** On a phone the Leaderboard and the trader's activity tables scroll sideways (760px), like Positions did before PF-1. Stacked rows would show rank, move, address and Net PnL without scrolling.
-- [ ] **LB-3 (P3)** The rank movement always compares with 24 hours earlier, whatever window is chosen; the column head says "24h" and the rail explains it, but on the 24h window a trader's rank 24 hours earlier covers a different day entirely, so big moves are the norm there.
-- [ ] **LB-4 (P3)** An open Details row starts at the table's left edge rather than under the trader's address.
+- [x] **LB-3 (P3)** M13 · The 24h move column now has a visible comparison timestamp and a keyboard explanation of the same window 24 hours earlier. The backend still determines movement.
+- [x] **LB-4 (P3)** M13 · A two-column spacer places expanded details under the address.
 - [ ] **LB-6 (P3, 390)** With the header fixed, the remaining phone overflow is Discover's own (415–669px: the featured rail and market cards) and the Event page's (395px). Leaderboard, Trader, Deployers, Settings and Portfolio fit 390. Same as V-F30, narrowed.
-- [ ] **LB-5 (P3)** Settings and Portfolio show the Testnet badge twice (header and page header). Kept on purpose for the pages that sign; worth a second look in M8.
+- [x] **LB-5 (P3)** M13 · Reviewed and retained both network cues on purpose. The local badge stays by the title on Portfolio and Settings because each page can initiate signing.
 
 ## Cleanup (M8, 2026-12-14)
 
@@ -251,8 +251,8 @@ Fixed during M7 (found by `focus:check`): the rank arrows were 100 extra tab sto
 - [x] **M8-5 (P1, contrast)** Dimming the previous ticket estimate to 50% left `fg-3` on `surface` at about 2.7:1. Even 80% put `fg-4` at about 4.1:1. **Fixed in M8.** The shared `opacity-stale` treatment keeps text at 95% opacity (about 6.3:1 and 5.3:1 respectively), alongside explicit state labels. Also applied to closed lookup results, which remain selectable.
 - [ ] **M8-6 (P2, charts)** Keyboard steps change the visible chart readout. The SVG accessible name stays static. Check with a screen reader and announce the value and time on keyboard steps without announcing every pointer move.
 - [ ] **M8-7 (P3, shell)** At 390px the “/” shortcut tries to focus a hidden search input. Open the search row first. The search button works.
-- [ ] **M8-8 (P3, Portfolio)** The tab strip clips the top and bottom of the keyboard outline. Try an inset ring inside the scrolling area. Separate from PF-3.
-- [ ] **M8-9 (P3, wrapping)** Some Discover titles leave “UTC” on a line alone. The Discover rail and Settings key explanation can end with a single word. Check balanced titles and `text-pretty` on those notes.
+- [x] **M8-8 (P3, Portfolio)** M13 · The Portfolio tab focus outline is inset 2px inside the scrolling strip.
+- [ ] **M8-9 (P3, wrapping)** M13 addressed the Settings explanation with shorter copy and `text-pretty`. Reassess remaining Discover title and rail wrapping after M11 in M14.
 - [ ] **M8-10 (P3, bundle)** Vite still warns about the single JS chunk (806 kB minified, 241 kB gzip). Measure startup and route costs before deciding whether to split it.
 
 ## M9 desktop exploration (2026-12-14)
@@ -276,7 +276,7 @@ Desktop critique 32/40 and technical audit 16/20. No new P0 or P1 findings. The 
 - [x] **M10-2 (P2, tables)** Reserving empty arrow slots at 390px wrapped deployer addresses and cut off the first volume column. Fixed in M10 by reserving the inactive slots only at desktop widths. The narrow table still scrolls as before.
 - [ ] **M10-3 (P2, search accessibility)** After Escape, the list closes but the focused cmdk input still exposes `aria-expanded=true` and points to an absent list. Inspect the library’s rendered attributes on open, dismissal and empty results. Keyboard navigation and reopening work.
 - [ ] **M10-4 (P2, feed accessibility)** Source count is visible, but source names and fetch details are available only in the label’s hover title. Make them available to keyboard users while keeping one tab stop in the feed.
-- [ ] **M10-5 (P3, sort affordance)** Until a sort is active, interactive headings such as Markets on Deployers look like static labels. Consider a cue on hover and keyboard focus using the reserved slot. Leaderboard’s fixed Net PnL order should remain distinct.
+- [x] **M10-5 (P3, sort affordance)** M13 · Deployers reveals all three sorts with visible arrows and hover and keyboard emphasis. Fixed Leaderboard ordering stays distinct.
 - [x] **M10-6 (P2, Discover)** At 1280px, multiple NFL matchups begin with the same truncated competition name in both M8 and M10. Fixed in M11. Teams precede the league in the list and detailed table. Full questions remain available. Verified 16 rows at 1280 and 1440 with the table at the top.
 
 Existing D-F2 covers recovery from empty search. Discover line wrapping remains M8-9. Event’s resolution badge uses the existing 11px label style. Check legibility with traders in M12. PF-6, M8-7, M8-8 and the other parked items remain open.
@@ -309,3 +309,12 @@ PF-6, M8-7, M8-8, PF-3 and the remaining M10 findings stay parked. Event verdict
 - [x] **M12-7 · Venue link feedback**. Existing links remain reviewable from the venue menu. Review requires no typed note. A refreshed links list could interrupt the creation confirmation. Keep the submitted form mounted and direct the trader to Review link. Return focus to the venue heading after removal.
 
 No remaining in-scope P1 surfaced in the fixture review. The previous closed-fold polling finding, M9-7 trader and screen-reader evidence, PF-6, M11-8 and unrelated page findings remain open.
+
+## M13 · Supporting workspaces · 2026-12-15
+
+The M12 control showed duplicated filter labels, clipped Portfolio focus, Leaderboard details starting under rank, movement timing below the full table and inactive Deployers sorts without a cue. M13 addresses these above. Local network identity remains deliberate. The major trade-off is that methodology now takes a hover or keyboard focus. Coverage, period, movement time, expiry and trading restrictions remain visible. No new in-scope P1 surfaced in the desktop fixture review.
+
+- [ ] **M13-1 (P3, compact desktops)** At 1024px the 1080px Deployers table scrolls within 974px. The page itself fits. Check access to Next event and the legend alongside the other wide tables in M14. Both primary desktop widths fit.
+- [ ] **M13-2 (P3, shared components)** The last consumers of `ui/stat-strip.tsx` now have page-specific layouts. Confirm it remains unused during M14 consolidation and retire it then.
+
+LB-1 still needs market titles from data. PF-3, LB-2 (920px ranking and 760px activity tables at 390px), LB-6/V-F30 and other responsive work remain deferred. PF-6 and M11-8 retain their original reference images. Screen-reader behavior and real trader comprehension still need direct testing.

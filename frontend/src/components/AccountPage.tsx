@@ -5,16 +5,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { EmptyState } from '@/components/ui/empty-state'
-import { ActiveFilter } from '@/components/ui/filter-chip'
-import { PageHeader } from '@/components/ui/page-header'
 import { Panel } from '@/components/ui/panel'
 import { Select, type SelectOption } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Stat } from '@/components/ui/stat'
-import { StatStrip } from '@/components/ui/stat-strip'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
-import { applyFilters, filterOptions, outcomeName, positionRows, sortByValue, type RowKey } from '../features/trading/account'
+import { applyFilters, filterOptions, positionRows, sortByValue, type RowKey } from '../features/trading/account'
 import { readAgent } from '../features/trading/agentStore'
 import type { Network } from '../features/trading/client'
 import { outcomeCoin } from '../features/trading/history'
@@ -92,11 +89,10 @@ interface AccountPageProps extends ReferenceProps {
 
 function Header({ network }: { network: Network }) {
   return (
-    <PageHeader
-      title="Portfolio"
-      subtitle={`Your HIP-4 outcome positions, orders and fills on ${network.name}. Mainnet trading comes later.`}
-      actions={<NetworkBadge network={network} />}
-    />
+    <header className="flex items-center gap-3">
+      <h1 className="text-xl font-semibold tracking-tight">Portfolio</h1>
+      <NetworkBadge network={network} />
+    </header>
   )
 }
 
@@ -118,7 +114,7 @@ function AccountPage({ network, master, onOpenSettings, connect, ...handoff }: A
   }, [handoff.reference, master])
   if (master === null) {
     return (
-      <div ref={page} className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6">
+      <div ref={page} className="mx-auto flex max-w-page flex-col gap-4 px-6 pt-4 pb-10">
         <Header network={network} />
         <Panel>
           <ReferenceLine {...handoff} />
@@ -240,8 +236,8 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
     window.history.replaceState(null, '', portfolioHref(next, window.location.pathname))
   }
 
-  // Filter controls that vanish when used (Clear filters, a chip's ×)
-  // hand focus to the first filter, so it never falls to the page.
+  // Clear filters disappears after use.
+  // Hand focus to the first filter so it never falls to the page.
   const filterRow = useRef<HTMLDivElement>(null)
   function focusFilters() {
     requestAnimationFrame(() => filterRow.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus())
@@ -385,61 +381,62 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
   )
 
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6">
+    <div className="mx-auto flex max-w-page flex-col gap-4 px-6 pt-4 pb-10">
       <Header network={network} />
       {handoff.reference && orderTicket}
 
-      {!hasKey && (
-        <Callout variant="warn" title="No trading key in this tab">
-          You can see everything here; selling or canceling needs one.{' '}
-          <Button variant="link" size="sm" className="h-auto" onClick={onOpenSettings}>
-            Approve one in Settings
-          </Button>
-        </Callout>
-      )}
+      <section aria-label="Portfolio totals" className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <div className="flex flex-wrap gap-y-3 divide-x divide-line-strong">
+          <Stat
+            label="Positions value"
+            className="pr-5 sm:pr-8"
+            value={usd(totals.value)}
+            muted={totals.value === null}
+            note={
+              positions.isError ? (
+                'Positions unavailable'
+              ) : totals.unpriced > 0 ? (
+                <>
+                  {totals.value !== null && '+ '}
+                  <span className="font-mono tabular-nums">{totals.unpriced}</span> unpriced
+                </>
+              ) : positions.isPending ? (
+                'Loading positions…'
+              ) : (
+                'At mark'
+              )
+            }
+          />
+          <Stat
+            label="Unrealized PnL"
+            className="pl-5 sm:pl-8"
+            value={totals.pnl === null ? '—' : <span className={TONE_TEXT[tone(totals.pnl)]}>{usd(totals.pnl, true)}</span>}
+            note="At mark, before fees"
+          />
+        </div>
+        {!hasKey && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:ml-auto">
+            <div>
+              <p className="font-medium text-warn-text">No trading key in this tab</p>
+              <p className="text-fg-3">Approve a key to trade or cancel orders.</p>
+            </div>
+            <Button variant="secondary" size="sm" onClick={onOpenSettings}>
+              Approve in Settings
+            </Button>
+          </div>
+        )}
+      </section>
 
-      <StatStrip label="Portfolio totals">
-        <Stat
-          label="Positions value"
-          value={usd(totals.value)}
-          muted={totals.value === null}
-          note={
-            positions.isError ? (
-              'Positions unavailable'
-            ) : totals.unpriced > 0 ? (
-              <>
-                {totals.value !== null && '+ '}
-                <span className="font-mono tabular-nums">{totals.unpriced}</span> unpriced
-              </>
-            ) : (
-              'at mark'
-            )
-          }
-        />
-        <Stat
-          label="Unrealized PnL"
-          value={totals.pnl === null ? '—' : <span className={TONE_TEXT[tone(totals.pnl)]}>{usd(totals.pnl, true)}</span>}
-          note="at mark, before fees"
-        />
-        <Stat label="Open positions" value={positions.isSuccess ? positions.data.length : '—'} />
-        <Stat label="Open orders" value={openOrders.data === undefined ? '—' : orderRows.length} />
-      </StatStrip>
-
-      <Tabs value={tab} onValueChange={(value) => chooseTab(readPortfolioTab(`?tab=${value}`))}>
+      <Tabs value={tab} onValueChange={(value) => chooseTab(readPortfolioTab(`?tab=${value}`))} className="gap-3">
         <div className="overflow-x-auto">
-          <TabsList aria-label="Portfolio" className="min-w-max">
+          <TabsList aria-label="Portfolio" className="h-9 min-w-max">
             {(Object.keys(TAB_LABELS) as PortfolioTab[]).map((item) => {
               const rows = item === 'orders' ? (openOrders.data === undefined ? undefined : orderRows) : rowsByTab[item]
               return (
-                <TabsTrigger key={item} value={item}>
+                <TabsTrigger key={item} value={item} className="h-9 px-1 focus-visible:-outline-offset-2">
                   {TAB_LABELS[item]}
                   {rows !== undefined && (
-                    <span
-                      className={cn(
-                        'rounded-full bg-raised px-1.5 font-mono text-xs tabular-nums',
-                        tab === item ? 'text-primary-text' : 'text-fg-3',
-                      )}
-                    >
+                    <span className={cn('font-mono text-sm tabular-nums', tab === item ? 'text-primary-text' : 'text-fg-3')}>
                       {rows.length}
                     </span>
                   )}
@@ -457,6 +454,7 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
                 value={side ?? ALL}
                 options={sideOptions}
                 disabled={options.sides.length === 0}
+                className={side ? 'border-primary-line bg-primary-tint' : undefined}
                 onValueChange={(value) => setSide(value === ALL ? null : value)}
               />
               <Select
@@ -464,27 +462,12 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
                 value={market === null ? ALL : String(market)}
                 options={marketOptions}
                 disabled={options.markets.length === 0}
-                className="max-w-[min(420px,100%)]"
+                className={cn(
+                  'max-w-[min(420px,100%)] [&>span:nth-child(2)]:truncate',
+                  market !== null && 'border-primary-line bg-primary-tint',
+                )}
                 onValueChange={(value) => setMarket(value === ALL ? null : Number(value))}
               />
-              {side !== null && (
-                <ActiveFilter
-                  label={`Side: ${side}`}
-                  onRemove={() => {
-                    setSide(null)
-                    focusFilters()
-                  }}
-                />
-              )}
-              {market !== null && (
-                <ActiveFilter
-                  label={`Market: ${outcomeName(market, names)}`}
-                  onRemove={() => {
-                    setMarket(null)
-                    focusFilters()
-                  }}
-                />
-              )}
               {filtering && (
                 <Button variant="link" size="sm" className="h-auto" onClick={clearFilters}>
                   Clear filters

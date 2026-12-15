@@ -32,7 +32,7 @@ function MarketLink({ marketId, title, onOpenMarket }: { marketId: string; title
     <a
       href={marketHref(marketId)}
       title={name}
-      className="line-clamp-2 max-w-[56ch] rounded-control font-medium text-fg underline-offset-4 hover:text-primary-text hover:underline"
+      className="block max-w-[72ch] wrap-anywhere rounded-control font-medium text-fg underline-offset-4 hover:text-primary-text hover:underline"
       onClick={(event: MouseEvent<HTMLAnchorElement>) => {
         if (isModifiedClick(event)) return
         event.preventDefault()
@@ -261,14 +261,14 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
   const bodies: Record<TraderTab, () => ReactNode> = { all: allTable, open: openTable, orders: ordersTable, resolved: resolvedTable }
 
   return (
-    <Tabs value={tab} onValueChange={(value) => onTabChange(TRADER_TABS.find((item) => item === value) ?? 'all')}>
+    <Tabs className="gap-0" value={tab} onValueChange={(value) => onTabChange(TRADER_TABS.find((item) => item === value) ?? 'all')}>
       <div className="overflow-x-auto px-4 pt-2">
-        <TabsList aria-label="Trader activity" className="min-w-max">
+        <TabsList aria-label="Trader activity" className="h-9 min-w-max">
           {TRADER_TABS.map((item) => (
-            <TabsTrigger key={item} value={item}>
+            <TabsTrigger key={item} value={item} className="px-1 focus-visible:-outline-offset-2">
               {TAB_LABELS[item]}
               {counts[item] !== null && (
-                <span className={cn('rounded-full bg-raised px-1.5 font-mono text-xs tabular-nums', tab === item ? 'text-primary-text' : 'text-fg-3')}>
+                <span className={cn('font-mono text-sm tabular-nums', tab === item ? 'text-primary-text' : 'text-fg-3')}>
                   {counts[item]}
                 </span>
               )}

@@ -3,13 +3,14 @@ import { formatChartTime, linearScale } from '../features/markets/chart'
 import { pnlDomain, stepPath, valueIndexAt, type PnlChartPoint } from '../features/trader/chart'
 import type { LeaderboardWindow } from '../types/leaderboard'
 import type { PnlPoint } from '../types/trader'
+import { formatTime } from '../utils/format'
 import { useElementWidth } from './charts/useElementWidth'
 import { tone, TONE_TEXT, usd } from './portfolio/format'
 import { compactUsd, niceTicks } from './trader/pnlAxis'
 
 const PAD = { top: 8, right: 64, bottom: 22, left: 4 }
 const Y_TICKS = 5
-const LINE = 'var(--color-series-1)'
+const LINE = 'var(--color-primary)'
 
 interface TraderPnlChartProps {
   series: PnlPoint[]
@@ -44,6 +45,7 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
 
   const hovered = hoverIndex !== null ? (points[hoverIndex] ?? null) : null
   const shown = hovered ?? last
+  const time = formatTime(new Date(shown.time).toISOString())
 
   function handlePointerMove(event: PointerEvent<SVGSVGElement>) {
     const box = event.currentTarget.getBoundingClientRect()
@@ -69,10 +71,12 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-h-5 flex-wrap items-baseline gap-x-3 gap-y-1 text-sm" aria-live="off">
-        <span className={`font-mono text-lg font-semibold tabular-nums ${TONE_TEXT[tone(shown.value)]}`}>{usd(shown.value, true)}</span>
+      <div className="mt-1 flex min-h-5 flex-wrap items-baseline justify-end gap-x-3 gap-y-1 text-sm" aria-live="off">
+        {hovered && <span className={`font-mono font-medium tabular-nums ${TONE_TEXT[tone(shown.value)]}`}>{usd(shown.value, true)}</span>}
         <span className="font-mono text-xs text-fg-3 tabular-nums">
-          {hovered !== null ? formatChartTime(hovered.time, interval) : `Latest · ${formatChartTime(last.time, interval)}`}
+          {!hovered && 'Latest · '}
+          {time?.utc ?? formatChartTime(shown.time, interval)}
+          {time?.local && <span className="whitespace-nowrap"> ({time.local})</span>}
         </span>
       </div>
       <div ref={ref} className="relative w-full" style={{ height }}>

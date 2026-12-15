@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -57,13 +57,14 @@ interface SortableHeadProps extends CellAlign {
   sorted: 'ascending' | 'descending' | null
   // Omit to show the header as not sortable right now (e.g. a fixed sort).
   onSort?: () => void
+  showSortHint?: boolean
   title?: string
   className?: string
 }
 
 // A header that sorts its column: a button inside the <th>, with
 // aria-sort on the <th> so screen readers announce the order.
-function SortableHead({ children, sorted, onSort, numeric = false, title, className }: SortableHeadProps) {
+function SortableHead({ children, sorted, onSort, showSortHint, numeric = false, title, className }: SortableHeadProps) {
   const Arrow = sorted === 'ascending' ? ArrowUp : ArrowDown
   // Reserve the arrow slot on desktop. In narrow scrolling tables the
   // extra space would push the first volume column out of view.
@@ -77,6 +78,8 @@ function SortableHead({ children, sorted, onSort, numeric = false, title, classN
       {children}
       {sorted !== null ? (
         <Arrow className="size-3 shrink-0 text-primary-text" aria-hidden="true" />
+      ) : onSort && showSortHint ? (
+        <ArrowUpDown className="size-3 shrink-0 text-fg-4 group-hover/sort:text-primary-text group-focus-visible/sort:text-primary-text" aria-hidden="true" />
       ) : onSort !== undefined ? (
         <span aria-hidden="true" className="hidden size-3 shrink-0 lg:block" />
       ) : null}
@@ -91,7 +94,7 @@ function SortableHead({ children, sorted, onSort, numeric = false, title, classN
           type="button"
           onClick={onSort}
           title={title}
-          className={cn(layout, 'cursor-pointer uppercase transition-colors duration-100 hover:text-fg')}
+          className={cn(layout, 'group/sort cursor-pointer uppercase transition-colors duration-100 hover:text-fg')}
         >
           {content}
         </button>

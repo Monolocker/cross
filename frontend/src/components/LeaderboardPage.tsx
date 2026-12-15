@@ -4,9 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { EmptyState } from '@/components/ui/empty-state'
 import { PageHeader } from '@/components/ui/page-header'
-import { Panel, PanelBody, PanelHeader, PanelTitle } from '@/components/ui/panel'
-import { Stat } from '@/components/ui/stat'
-import { StatStrip } from '@/components/ui/stat-strip'
+import { Panel } from '@/components/ui/panel'
+import { HelpTip } from '@/components/ui/help-tip'
 import { SortableHead, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
@@ -21,7 +20,7 @@ import WindowSwitch from './leaderboard/WindowSwitch'
 import { rankMove, rankMoveText, type RankMove } from './leaderboard/rankMove'
 import { tone, TONE_TEXT, usd } from './portfolio/format'
 
-const COLUMNS = 9
+const COLUMNS = 10
 
 // Markets with a result that ended up; "—" before any result.
 function winRate(row: LeaderboardRow): string {
@@ -45,7 +44,12 @@ function Move({ move }: { move: RankMove }) {
   if (move.kind === 'up' || move.kind === 'down') {
     const Arrow = move.kind === 'up' ? ArrowUp : ArrowDown
     mark = (
-      <span className={cn('inline-flex items-center gap-0.5 font-mono text-sm tabular-nums', move.kind === 'up' ? 'text-up-text' : 'text-down-text')}>
+      <span
+        className={cn(
+          'inline-flex items-center gap-0.5 font-mono text-sm tabular-nums',
+          move.kind === 'up' ? 'text-up-text' : 'text-down-text',
+        )}
+      >
         <Arrow className="size-3.5" aria-hidden="true" strokeWidth={2.5} />
         {move.places}
       </span>
@@ -83,8 +87,8 @@ function RowDetails({ row }: { row: LeaderboardRow }) {
       </p>
       <p>
         Markets: <span className="font-mono tabular-nums">{row.wins}</span> won ·{' '}
-        <span className="font-mono tabular-nums">{row.losses}</span> lost ·{' '}
-        <span className="font-mono tabular-nums">{open}</span> with nothing realized yet
+        <span className="font-mono tabular-nums">{row.losses}</span> lost · <span className="font-mono tabular-nums">{open}</span>{' '}
+        with nothing realized yet
       </p>
     </div>
   )
@@ -118,11 +122,7 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
   } else if (failed) {
     body = (
       <div className="p-4">
-        <Callout
-          variant="error"
-          role="alert"
-          title="Leaderboard unavailable"
-        >
+        <Callout variant="error" role="alert" title="Leaderboard unavailable">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{leaderboard.error.message}</span>
             <Button size="sm" variant="secondary" onClick={() => void leaderboard.refetch()}>
@@ -133,29 +133,28 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
       </div>
     )
   } else if (data === undefined || data.rows.length === 0) {
-    body = (
-      <EmptyState title="No ranked traders yet">No trader has complete outcome fills in this window yet.</EmptyState>
-    )
+    body = <EmptyState title="No ranked traders yet">No trader has complete outcome fills in this window yet.</EmptyState>
   } else {
     body = (
       // While a new window loads, the previous table stays on screen,
       // dimmed (keepPreviousData), instead of a blank page.
       <div className={cn('max-lg:overflow-x-auto', leaderboard.isPlaceholderData && 'opacity-stale transition-opacity')}>
-        <Table className="min-w-[760px]">
+        <Table className="min-w-[920px]">
           <TableHeader>
             <TableRow>
               <TableHead numeric className="w-12">
                 #
               </TableHead>
-              <TableHead className="w-14">
+              <TableHead className="w-24">
                 <span className="sr-only">Move since 24 hours earlier</span>
-                <span aria-hidden="true">24h</span>
+                <span aria-hidden="true">24h move</span>
               </TableHead>
               <TableHead>Trader</TableHead>
               <SortableHead numeric sorted="descending">
                 Net PnL
               </SortableHead>
               <TableHead numeric>Volume</TableHead>
+              <TableHead numeric>Fees</TableHead>
               <TableHead numeric>Markets</TableHead>
               <TableHead numeric>W–L</TableHead>
               <TableHead numeric>Win rate</TableHead>
@@ -187,10 +186,13 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
                       />
                     </TableCell>
                     <TableCell numeric>
-                      <Pnl value={row.netPnl} />
+                      <Pnl value={row.netPnl} className="font-semibold" />
                     </TableCell>
                     <TableCell numeric className="text-fg-2">
                       {formatUsdVolume(row.volume)}
+                    </TableCell>
+                    <TableCell numeric className="text-fg-2">
+                      {usd(row.fees)}
                     </TableCell>
                     <TableCell numeric className="text-fg-2">
                       {row.markets}
@@ -203,7 +205,7 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="font-sans"
+                        className="font-sans text-fg-2"
                         aria-expanded={isOpen}
                         aria-controls={isOpen ? detailsId : undefined}
                         aria-label={`${isOpen ? 'Hide' : 'Show'} details for ${row.address}`}
@@ -215,7 +217,8 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
                   </TableRow>
                   {isOpen && (
                     <TableRow id={detailsId} className="bg-row-hover">
-                      <TableCell colSpan={COLUMNS} className="pt-0 pl-[7.5rem]">
+                      <TableCell colSpan={2} aria-hidden="true" />
+                      <TableCell colSpan={COLUMNS - 2} className="pt-0">
                         <RowDetails row={row} />
                       </TableCell>
                     </TableRow>
@@ -230,79 +233,69 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
   }
 
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6 pb-10">
+    <div className="mx-auto flex max-w-page flex-col gap-4 px-6 pt-4 pb-10">
       <PageHeader
         title="Leaderboard"
-        subtitle="Realized PnL after fees on HIP-4 outcome markets."
-        className="max-sm:flex-col max-sm:items-start"
-        actions={<WindowSwitch value={timeWindow} onChange={onWindowChange} windowStart={data?.windowStart} shownWindow={data?.window} />}
+        subtitle="Realized PnL after fees on HIP-4 markets"
+        className="max-sm:flex-col max-sm:items-start max-sm:gap-3"
+        actions={
+          <WindowSwitch value={timeWindow} onChange={onWindowChange} windowStart={data?.windowStart} shownWindow={data?.window} />
+        }
       />
-
-      <StatStrip label="Leaderboard counts">
-        <Stat label="Ranked traders" value={data?.tradersRanked ?? '—'} note="with fills in this window" />
-        <Stat label="Left out" value={data?.tradersExcluded ?? '—'} note="history doesn't cover the window yet" />
-        <Stat label="Discovered" value={data?.tradersKnown ?? '—'} note="seen on the trade stream" />
-        <Stat label="Pending" value={data?.tradersPending ?? '—'} note="found, history not fetched yet" />
-      </StatStrip>
-
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <Panel aria-label="Ranked traders" className="overflow-clip">
-          {body}
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-sm text-fg-3">
-            <span>
-              {data !== undefined && data.rows.length > 0 ? (
-                <>
-                  Top <span className="font-mono tabular-nums">{data.rows.length}</span> of{' '}
-                  <span className="font-mono tabular-nums">{data.tradersRanked}</span> ranked traders
-                  {since !== null && (
-                    <>
-                      {' · '}arrows compare with{' '}
-                      <span className="font-mono tabular-nums">{since.utc}</span>
-                    </>
-                  )}
-                </>
-              ) : (
-                ''
-              )}
+      <Panel aria-label="Ranked traders" className="overflow-clip">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-4 py-3 text-sm text-fg-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="font-medium text-fg">
+              <span className="font-mono tabular-nums">{data?.tradersRanked.toLocaleString('en-US') ?? '—'}</span> ranked
             </span>
-            {updated !== null && (
+            <span>
+              <span className="font-mono text-fg-2 tabular-nums">{data?.tradersExcluded.toLocaleString('en-US') ?? '—'}</span>{' '}
+              excluded
+            </span>
+            <span>
+              <span className="font-mono text-fg-2 tabular-nums">{data?.tradersKnown.toLocaleString('en-US') ?? '—'}</span>{' '}
+              discovered
+            </span>
+            <span>
+              <span className="font-mono text-fg-2 tabular-nums">{data?.tradersPending.toLocaleString('en-US') ?? '—'}</span>{' '}
+              pending
+            </span>
+            <HelpTip label="How traders are ranked" side="bottom">
+              Cross discovers traders from HIP-4 fills. Pending histories have yet to load. Incomplete histories are excluded.
+              Rank uses realized PnL after fees for the selected period. Open positions, spot and perpetuals are excluded. A
+              positive net result for a market counts as a win. Open an address for the full trader dashboard.
+            </HelpTip>
+          </div>
+          {since && (
+            <div className="flex flex-wrap items-center gap-x-1">
+              <span>Rank change since</span>
+              <span className="font-mono text-fg-2 tabular-nums">{since.utc}</span>
+              {since.local && <span className="font-mono tabular-nums">({since.local})</span>}
+              <HelpTip label="How 24h movement works" side="bottom">
+                Each arrow shows places gained or lost against the same ranking window 24 hours earlier. A dash means no change.
+                New means the trader was outside the rankings then.
+              </HelpTip>
+            </div>
+          )}
+        </div>
+        {body}
+        {data && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-sm text-fg-3">
+            {data.rows.length > 0 && (
+              <span>
+                Top <span className="font-mono tabular-nums">{data.rows.length}</span> of{' '}
+                <span className="font-mono tabular-nums">{data.tradersRanked.toLocaleString('en-US')}</span> ranked traders
+              </span>
+            )}
+            {updated && (
               <span>
                 Updated <span className="font-mono text-fg-2 tabular-nums">{updated.utc}</span>
-                {updated.local !== null && <span className="font-mono tabular-nums"> ({updated.local})</span>}
+                {updated.local && <span className="font-mono tabular-nums"> ({updated.local})</span>}
               </span>
             )}
           </div>
-        </Panel>
-
-        <aside aria-label="About the leaderboard" className="flex flex-col gap-4 lg:sticky lg:top-4">
-          <Panel>
-            <PanelHeader>
-              <PanelTitle className="text-base">How traders are ranked</PanelTitle>
-            </PanelHeader>
-            <PanelBody>
-              <ul className="flex list-disc flex-col gap-2 pl-4 text-sm text-fg-2 marker:text-fg-4">
-                <li>HIP-4 outcome markets only: perp and spot fills are never stored.</li>
-                <li>Ranked by realized PnL after fees. Open positions are not included.</li>
-                <li>A market is a win when its net PnL in the window is above 0.</li>
-                <li>Only traders this app has seen trading, and whose history is complete, are ranked.</li>
-                <li>
-                  The arrows compare each rank with the same window 24 hours earlier:{' '}
-                  <span className="text-up-text">up</span> or <span className="text-down-text">down</span> by that many
-                  places, or "New" if the trader wasn't ranked then.
-                </li>
-              </ul>
-            </PanelBody>
-          </Panel>
-          <Panel>
-            <PanelHeader>
-              <PanelTitle className="text-base">Trader dashboards</PanelTitle>
-            </PanelHeader>
-            <PanelBody className="text-sm text-fg-2">
-              Open an address for that trader's PnL chart, biggest win, accuracy and live positions.
-            </PanelBody>
-          </Panel>
-        </aside>
-      </div>
+        )}
+      </Panel>
     </div>
   )
 }

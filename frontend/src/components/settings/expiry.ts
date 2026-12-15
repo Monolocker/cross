@@ -24,3 +24,11 @@ export function timeLeft(validUntil: number, now: number): TimeLeft {
   else text = minutes > 0 ? `in ${minutes}m` : 'in under a minute'
   return { text, soon: left < SOON_MS, expired: false }
 }
+
+// A key can expire while the Settings page stays open.
+export function keyStatus(left: TimeLeft | null) {
+  if (!left) return { label: 'Not approved', variant: 'neutral' } as const
+  if (left.expired) return { label: 'Expired', variant: 'down' } as const
+  if (left.soon) return { label: 'Expiring soon', variant: 'warn' } as const
+  return { label: 'Approved', variant: 'up' } as const
+}
