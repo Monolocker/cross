@@ -125,9 +125,10 @@ function BestCell({ market, view, times }: { market: OutcomeMarket; view: CrossV
   }
 
   return (
-    <TableCell numeric>
+    <TableCell numeric className="relative">
       <div className={cn('text-base', muted ? 'text-fg-4' : 'text-fg')} title={title}>
         {value}
+        {title && <span className="sr-only"> {title}</span>}
       </div>
       {note !== null && (
         <div className="mt-0.5 flex items-center justify-end gap-1 font-sans text-sm text-fg-3">{note}</div>

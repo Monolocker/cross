@@ -56,7 +56,7 @@ function Select({ label, value, options, onValueChange, disabled, title, classNa
           className={cn(
             'z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden',
             'rounded-panel border border-line-strong bg-raised font-sans text-base text-fg shadow-lg',
-            'data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none',
+            'data-[state=open]:animate-in data-[state=open]:fade-in-0 motion-reduce:animate-none!',
           )}
         >
           <SelectPrimitive.Viewport className="p-1">

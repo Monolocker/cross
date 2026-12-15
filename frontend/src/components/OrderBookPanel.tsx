@@ -31,7 +31,7 @@ const sizeFormat = new Intl.NumberFormat(undefined, {
 })
 
 interface BookSideTableProps {
-  // "Bids (buy Yes)": names the table for screen readers.
+  // "Bids · sell Yes": names the table for screen readers.
   label: string
   levels: BookLevel[]
   side: 'bid' | 'ask'
@@ -63,6 +63,7 @@ function BookSideTable({ label, levels, side, maxTotal, unit }: BookSideTablePro
 
   return (
     <Table className="text-sm [&_td]:px-1.5 [&_th]:px-1.5" aria-label={label}>
+      <caption className="px-2 pt-2 text-left font-sans font-medium text-fg-2 sm:hidden">{label}</caption>
       <TableHeader>
         <TableRow>
           {columns.map((column) => (
@@ -256,7 +257,7 @@ function OrderBookBody({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {!isSettled && <GroupingSwitch unit={unit} onUnitChange={onUnitChange} />}
-        {sideSwitch}
+        {!isSettled && sideSwitch}
       </div>
     </PanelHeader>
   )
@@ -312,19 +313,19 @@ function OrderBookBody({
           stale rule), and the badge says how old it is. */}
       <div className={cn('transition-opacity duration-100', isReconnecting && 'opacity-stale')}>
         <div className="grid grid-cols-3 divide-x divide-line border-b border-line">
-          <Stat size="md" className="px-4 py-3" label="Best bid" value={formatGroupedPrice(book.bestBid, FINEST_UNIT)} />
-          <Stat size="md" className="px-4 py-3" label="Best ask" value={formatGroupedPrice(book.bestAsk, FINEST_UNIT)} />
-          <Stat size="md" className="px-4 py-3" label="Spread" value={formatGroupedPrice(book.spread, FINEST_UNIT)} />
+          <Stat size="md" className="px-1.5 py-3 sm:px-4" label="Best bid" value={formatGroupedPrice(book.bestBid, FINEST_UNIT)} />
+          <Stat size="md" className="px-1.5 py-3 sm:px-4" label="Best ask" value={formatGroupedPrice(book.bestAsk, FINEST_UNIT)} />
+          <Stat size="md" className="px-1.5 py-3 sm:px-4" label="Spread" value={formatGroupedPrice(book.spread, FINEST_UNIT)} />
         </div>
         {/* Each table sits in a cell that stretches (so the divider runs the
             full height) while the table keeps its own height: a side with
             fewer levels keeps normal rows instead of stretched ones. */}
-        <div className="grid grid-cols-2 divide-x divide-line">
+        <div className="grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div>
-            <BookSideTable label={`Bids (buy ${sideLabel})`} levels={bids} side="bid" maxTotal={maxTotal} unit={unit} />
+            <BookSideTable label={`Bids · sell ${sideLabel}`} levels={bids} side="bid" maxTotal={maxTotal} unit={unit} />
           </div>
           <div>
-            <BookSideTable label={`Asks (sell ${sideLabel})`} levels={asks} side="ask" maxTotal={maxTotal} unit={unit} />
+            <BookSideTable label={`Asks · buy ${sideLabel}`} levels={asks} side="ask" maxTotal={maxTotal} unit={unit} />
           </div>
         </div>
         {capped && (
@@ -389,7 +390,7 @@ function OrderBookPanel({ marketId, sides, isSettled, initialSide = 0 }: OrderBo
         sideIndex={sideIndex}
         side={activeSide}
         isSettled={isSettled}
-        sideSwitch={sideSwitch}
+        sideSwitch={!isSettled && sideSwitch}
         unit={unit}
         onUnitChange={setUnit}
       />

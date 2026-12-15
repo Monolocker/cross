@@ -34,7 +34,7 @@ function Tooltip({ content, children, side = 'top', align, className }: TooltipP
           collisionPadding={8}
           className={cn(
             'z-50 max-w-80 rounded-control border border-line-strong bg-raised px-2 py-1.5 font-sans text-sm text-fg-2 shadow-lg',
-            'data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 motion-reduce:animate-none',
+            'data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 motion-reduce:animate-none!',
             className,
           )}
         >

@@ -28,7 +28,7 @@ function DropdownMenuContent({
           'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-48 overflow-x-hidden overflow-y-auto',
           'rounded-panel border border-line-strong bg-raised p-1 font-sans text-base text-fg shadow-lg',
           'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0',
-          'motion-reduce:animate-none',
+          'motion-reduce:animate-none!',
           className,
         )}
         {...props}

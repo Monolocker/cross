@@ -429,7 +429,10 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
 
       <Tabs value={tab} onValueChange={(value) => chooseTab(readPortfolioTab(`?tab=${value}`))} className="gap-3">
         <div className="overflow-x-auto">
-          <TabsList aria-label="Portfolio" className="h-9 min-w-max">
+          <TabsList
+            aria-label="Portfolio"
+            className="h-auto flex-wrap gap-x-4 gap-y-0 max-[480px]:grid max-[480px]:grid-cols-2 max-[480px]:gap-x-1 sm:h-9 sm:min-w-max sm:flex-nowrap"
+          >
             {(Object.keys(TAB_LABELS) as PortfolioTab[]).map((item) => {
               const rows = item === 'orders' ? (openOrders.data === undefined ? undefined : orderRows) : rowsByTab[item]
               return (

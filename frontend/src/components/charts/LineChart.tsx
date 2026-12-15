@@ -10,7 +10,7 @@ import {
   ticks,
   type ChartPoint,
 } from '../../features/markets/chart'
-import { formatPrice } from '../../utils/format'
+import { formatPrice, formatTime } from '../../utils/format'
 import { sharedDomain, timeDomain } from './series'
 import { useElementWidth } from './useElementWidth'
 
@@ -44,6 +44,7 @@ const Y_TICKS = 4
 // the arrow keys step through time.
 export default function LineChart({ series, interval, height = 200, label, className }: LineChartProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
+  const [announcement, setAnnouncement] = useState('')
   const [hoverTime, setHoverTime] = useState<number | null>(null)
 
   const all = series.map((one) => one.points)
@@ -82,11 +83,19 @@ export default function LineChart({ series, interval, height = 200, label, class
     else if (event.key === 'End') next = steps.length - 1
     else if (event.key === 'Escape') {
       setHoverTime(null)
+      setAnnouncement('Latest prices')
       return
     }
     if (next !== null) {
       event.preventDefault()
-      setHoverTime(steps[next].time)
+      const time = steps[next].time
+      setHoverTime(time)
+      const values = series.map((one) => {
+        const point = valueAt(one.points, time)
+        return `${one.label} ${point ? formatPrice(point.value) : 'unavailable'}`
+      })
+      const stamp = formatTime(new Date(time).toISOString())
+      setAnnouncement([stamp?.utc, stamp?.local, ...values].filter(Boolean).join(', '))
     }
   }
 
@@ -102,6 +111,9 @@ export default function LineChart({ series, interval, height = 200, label, class
 
   return (
     <div className={cn('flex min-w-0 flex-col gap-2', className)}>
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </span>
       {/* Legend and readout. Identity is never color alone: each swatch
           sits beside the outcome's name and price. */}
       <div className="flex min-h-5 flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-live="off">
@@ -132,7 +144,10 @@ export default function LineChart({ series, interval, height = 200, label, class
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setHoverTime(null)}
             onKeyDown={handleKeyDown}
-            onBlur={() => setHoverTime(null)}
+            onBlur={() => {
+              setHoverTime(null)
+              setAnnouncement('')
+            }}
           >
             {/* Recessive grid and y labels, in cents. */}
             {ticks(yDomain, Y_TICKS).map((value) => (
@@ -161,12 +176,7 @@ export default function LineChart({ series, interval, height = 200, label, class
             <text x={PAD.left} y={height - 4} className="fill-fg-3 font-mono text-xs tabular-nums">
               {formatChartTime(xDomain[0], interval)}
             </text>
-            <text
-              x={PAD.left + plotWidth}
-              y={height - 4}
-              textAnchor="end"
-              className="fill-fg-3 font-mono text-xs tabular-nums"
-            >
+            <text x={PAD.left + plotWidth} y={height - 4} textAnchor="end" className="fill-fg-3 font-mono text-xs tabular-nums">
               {formatChartTime(xDomain[1], interval)}
             </text>
 

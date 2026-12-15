@@ -58,7 +58,7 @@ function Sheet({ open, onOpenChange, title, description, actions, children, clas
             className,
           )}
         >
-          <div className="flex items-start gap-4 border-b border-line px-6 py-4">
+          <div className="flex max-h-[45dvh] shrink-0 items-start gap-4 overflow-y-auto border-b border-line px-6 py-4">
             {/* Narrow screens put the actions under the title, so the title
                 keeps the width it needs. */}
             <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">

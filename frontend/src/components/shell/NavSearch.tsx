@@ -11,6 +11,7 @@ import { searchIdentity, searchName } from './searchIdentity'
 import { isEditableTarget, isSearchShortcut } from './keyboard'
 
 interface NavSearchProps {
+  revealSearch: () => void
   markets: OutcomeMarket[]
   onSelect: (marketId: string) => void
 }
@@ -27,7 +28,10 @@ function SearchResult({ market, choose }: { market: OutcomeMarket; choose: (id: 
       aria-label={`${searchName(market)}, #${market.id}, 24h volume ${volume}`}
       className="gap-3 px-3 py-2"
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-bg-sunk text-primary-text" aria-hidden="true">
+      <span
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-bg-sunk text-primary-text"
+        aria-hidden="true"
+      >
         {market.underlying ? (
           <AssetLogo coin={market.underlying} className="size-5" />
         ) : market.category === 'sports' ? (
@@ -54,7 +58,7 @@ function SearchResult({ market, choose }: { market: OutcomeMarket; choose: (id: 
 // volume). Keyboard: "/" focuses it from anywhere, arrow keys move
 // through the results, Enter opens the highlighted one, Esc closes the
 // list (a second Esc leaves the box).
-function NavSearch({ markets, onSelect }: NavSearchProps) {
+function NavSearch({ markets, onSelect, revealSearch }: NavSearchProps) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -73,11 +77,13 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
         return
       }
       event.preventDefault()
-      inputRef.current?.focus()
+      if (inputRef.current?.closest('[inert], [aria-hidden="true"]')) return
+      if (inputRef.current?.getClientRects().length) inputRef.current.focus()
+      else revealSearch()
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [revealSearch])
 
   function choose(marketId: string) {
     onSelect(marketId)
@@ -93,6 +99,7 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
       <div className="flex h-8 items-center gap-2 rounded-control border border-line-strong bg-surface px-3 transition-colors duration-100 focus-within:border-primary focus-within:outline-1 focus-within:outline-solid focus-within:outline-offset-0 focus-within:outline-primary">
         <Search className="size-4 shrink-0 text-fg-3" aria-hidden="true" />
         <CommandInput
+          asChild
           ref={inputRef}
           value={query}
           placeholder="Search markets"
@@ -119,7 +126,15 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
           }}
           // The search box's own outline is its border (focus-within above).
           className="focus-visible:outline-none"
-        />
+        >
+          {/* cmdk supplies these attributes for a permanently open list.
+              Override them on the slotted input while the popup is absent. */}
+          <input
+            aria-expanded={showList}
+            {...(!showList && { 'aria-controls': undefined })}
+            {...(!showList || results.length === 0 ? { 'aria-activedescendant': undefined } : {})}
+          />
+        </CommandInput>
         {query === '' && <Kbd aria-hidden="true">/</Kbd>}
       </div>
       {showList && (
@@ -130,7 +145,9 @@ function NavSearch({ markets, onSelect }: NavSearchProps) {
           onMouseDown={(event) => event.preventDefault()}
         >
           <CommandList className="min-h-0 max-h-none">
-            <CommandEmpty className="wrap-anywhere">No market matches “{query.trim()}”.</CommandEmpty>
+            <CommandEmpty className="wrap-anywhere">
+              No market matches “{query.trim()}”. Try a ticker or team name, or clear the search to see trending markets.
+            </CommandEmpty>
             {results.length > 0 && (
               <CommandGroup
                 heading={

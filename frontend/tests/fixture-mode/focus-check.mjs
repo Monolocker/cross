@@ -61,17 +61,24 @@ const PAGES = [
       const input = page.getByRole('combobox', { name: 'Search markets' });
       await page.keyboard.press('/');
       if (!await input.evaluate(el => el === document.activeElement)) keyboardBad.push('/ missed the search field');
-      await page.keyboard.type('Buffalo');
+      await input.fill('zzz-no-such-outcome');
+      await page.getByText(/No market matches/).waitFor();
+      if (await input.getAttribute('aria-activedescendant')) keyboardBad.push('empty search references an option');
+      await input.fill('Buffalo');
       const team = page.getByRole('option', { name: /Buffalo Bills.*#1488.*24h volume/i });
       await team.waitFor({ timeout: 3000 });
       await page.keyboard.press('Escape');
+      if (await input.getAttribute('aria-expanded') !== 'false' || await input.getAttribute('aria-controls') || await input.getAttribute('aria-activedescendant')) keyboardBad.push('closed search references the missing list');
       if (await team.isVisible() || !await input.evaluate(el => el === document.activeElement)) keyboardBad.push('Esc did not return to the search field');
       await page.keyboard.press('ArrowDown');
       await team.waitFor({ timeout: 3000 });
       await page.keyboard.press('ArrowDown');
+      if (!await input.evaluate(el => el.getAttribute('aria-expanded') === 'true' &&
+          document.getElementById(el.getAttribute('aria-controls'))?.contains(document.getElementById(el.getAttribute('aria-activedescendant'))))) keyboardBad.push('search did not name an active result in the open list');
       if (await team.getAttribute('aria-selected') !== 'true') keyboardBad.push('ArrowDown missed the season winner');
       await page.keyboard.press('Enter');
       await page.waitForURL(/market=1488/, { timeout: 3000 });
+      await page.waitForFunction(() => document.title.includes('Buffalo Bills'));
       const event = page.url();
       await page.goBack();
       if (page.url() !== start) keyboardBad.push('Back lost the sports filter');
@@ -79,7 +86,12 @@ const PAGES = [
       if (page.url() !== event) keyboardBad.push('Forward lost the market');
       await page.goBack();
       const items = page.getByRole('list', { name: /Headlines and prices/ }).locator('a,button');
-      await items.first().focus();
+      const sources = page.locator('[data-feed-sources]');
+      await sources.focus();
+      await page.getByRole('tooltip').filter({ hasText: /fetched/ }).waitFor();
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('ArrowRight');
+      if (!await items.first().evaluate(el => el === document.activeElement)) keyboardBad.push('feed source did not reach first headline');
       for (const [key, index] of [['ArrowRight', 1], ['End', -1], ['Home', 0]]) {
         await page.keyboard.press(key);
         if (!await items.nth(index).evaluate(el => el === document.activeElement)) keyboardBad.push(key + ' missed the feed item');
@@ -141,7 +153,15 @@ const PAGES = [
       await lead.getByRole('table').waitFor({ timeout: 5500 });
       if (await lead.getByText('Not linked').count() !== 2) keyboardBad.push('missing unlinked venue labels');`,
   })),
-  { name: 'event-multi-outcome', query: `?market=${m.multiOutcome}` },
+  {
+    name: 'event-multi-outcome',
+    query: `?market=${m.multiOutcome}`,
+    action: `const keyboardBad = [];
+      const chart = page.getByRole('img', { name: /^Price history,/ }).first();
+      await chart.press('Home');
+      await page.locator('main [aria-live="polite"]').filter({ hasText: /UTC.*¢/ }).first().waitFor();
+      await chart.press('Escape');`,
+  },
   {
     name: 'event-handoff',
     query: `?market=${m.multiOutcome}`,
@@ -212,6 +232,7 @@ const PAGES = [
       await page.keyboard.press('Enter');
       const pick = page.getByRole('radio', { name: /Atlanta Falcons win/ });
       await pick.waitFor();
+      await page.locator('[role="dialog"] [aria-live="polite"]').filter({ hasText: /results? on Polymarket/ }).waitFor();
       await pick.focus();
       await page.keyboard.press('Space');
       await page.waitForTimeout(200);
@@ -251,7 +272,7 @@ const PAGES = [
   // Event audit 2026-12-10 (P1): Review on an automatic link opens the
   // linking sheet from a menu item that is gone when the sheet closes, so
   // focus must come back to the "More for the Kalshi link" trigger, not
-  // fall to <body>. Nothing is saved: the sheet is closed with Esc.
+  // fall to <body>. A simulated refusal tests Retry. Escape closes the sheet.
   {
     name: 'event-review-sheet',
     query: `?market=${m.multiOutcome}`,
@@ -271,6 +292,18 @@ const PAGES = [
         if (!await dialog.evaluate(el => el.contains(document.activeElement))) keyboardBad.push(venue + ' review opened without focus');
         if (await dialog.locator('textarea').count()) keyboardBad.push(venue + ' review requested a note');
         if (!await dialog.getByRole('button', { name: action, exact: true }).isEnabled()) keyboardBad.push(action + ' is disabled');
+        if (venue === 'Polymarket') {
+          // Simulate a refusal locally. The focused action should still work after an error.
+          const url = ${JSON.stringify(config.apiBase + '/links/*')};
+          await page.route(url, route => route.fulfill({
+            status: 503, headers: { 'access-control-allow-origin': '*' }, body: 'Simulated refusal',
+          }));
+          const save = dialog.getByRole('button', { name: action, exact: true });
+          await save.press('Enter');
+          await dialog.getByText('Nothing saved').waitFor();
+          if (!await save.evaluate(el => el === document.activeElement && !el.disabled && el.getAttribute('aria-disabled') !== 'true')) keyboardBad.push('refused review lost its retry action');
+          await page.unroute(url);
+        }
         await page.keyboard.press('Escape');
         await page.waitForTimeout(400);
         const back = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName);
@@ -447,6 +480,7 @@ const PAGES = [
       const latest = page.getByText(/^Latest ·/);
       await chart.press('Home');
       await latest.waitFor({ state: 'hidden' });
+      await page.locator('main [aria-live="polite"]').filter({ hasText: /Net PnL.*UTC/ }).waitFor();
       await page.keyboard.press('ArrowRight');
       await page.keyboard.press('End');
       if (await latest.isVisible()) keyboardBad.push('chart lost the selected point');

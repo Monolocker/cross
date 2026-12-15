@@ -100,7 +100,7 @@ function DeployerRow({
       <TableCell numeric className="text-fg-2">
         {stats.questionCount}
       </TableCell>
-      <TableCell className="w-[27%] min-w-56 px-4">
+      <TableCell className="w-[22%] min-w-44 px-2 xl:w-[27%] xl:min-w-56 xl:px-4">
         <div className="flex flex-col gap-2">
           <QualityBar quality={stats.bookQuality} total={stats.marketCount} />
           <span className="flex flex-wrap gap-x-2 gap-y-1 text-sm text-fg-3">
@@ -212,15 +212,16 @@ function DeployerDirectory({ activeVenue, onSelectVenue }: DeployerDirectoryProp
     body = <EmptyState title="No deployers right now">No deployer has an open market at the moment.</EmptyState>
   } else {
     body = (
-      <div className="max-xl:overflow-x-auto">
-        <Table className="min-w-[1080px]">
+      <div className="relative max-xl:overflow-x-auto">
+        <p className="sticky left-0 px-4 py-2 text-sm text-fg-3 lg:hidden">Scroll for book quality and next event →</p>
+        <Table className="min-w-[960px] xl:min-w-[1080px]">
           <TableHeader>
             <TableRow>
               <TableHead>Deployer</TableHead>
               {head('volume', 'Vol 24h')}
               {head('markets', 'Markets')}
               <TableHead numeric>Questions</TableHead>
-              <TableHead className="px-4">Book quality</TableHead>
+              <TableHead className="px-2 xl:px-4">Book quality</TableHead>
               <TableHead>Busiest market</TableHead>
               <TableHead>Top categories</TableHead>
               {head('next', 'Next event')}

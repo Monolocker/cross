@@ -25,6 +25,7 @@ interface TraderPnlChartProps {
 // value or the value at the crosshair (pointer, or ←/→/Home/End).
 function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>()
+  const [announcement, setAnnouncement] = useState('')
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
 
   const points: PnlChartPoint[] = series.map((point) => ({ time: Date.parse(point.time), value: point.pnl }))
@@ -61,18 +62,27 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
     else if (event.key === 'End') next = points.length - 1
     else if (event.key === 'Escape') {
       setHoverIndex(null)
+      setAnnouncement(`Latest net PnL ${usd(last.value, true)}`)
       return
     }
     if (next !== null) {
       event.preventDefault()
       setHoverIndex(next)
+      const point = points[next]
+      const stamp = formatTime(series[next].time)
+      setAnnouncement([`Net PnL ${usd(point.value, true)}`, stamp?.utc, stamp?.local].filter(Boolean).join(', '))
     }
   }
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </span>
       <div className="mt-1 flex min-h-5 flex-wrap items-baseline justify-end gap-x-3 gap-y-1 text-sm" aria-live="off">
-        {hovered && <span className={`font-mono font-medium tabular-nums ${TONE_TEXT[tone(shown.value)]}`}>{usd(shown.value, true)}</span>}
+        {hovered && (
+          <span className={`font-mono font-medium tabular-nums ${TONE_TEXT[tone(shown.value)]}`}>{usd(shown.value, true)}</span>
+        )}
         <span className="font-mono text-xs text-fg-3 tabular-nums">
           {!hovered && 'Latest · '}
           {time?.utc ?? formatChartTime(shown.time, interval)}
@@ -91,7 +101,10 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setHoverIndex(null)}
             onKeyDown={handleKeyDown}
-            onBlur={() => setHoverIndex(null)}
+            onBlur={() => {
+              setHoverIndex(null)
+              setAnnouncement('')
+            }}
           >
             {niceTicks(yDomain, Y_TICKS).map((value) => (
               <g key={value}>
@@ -103,7 +116,13 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
                   stroke={value === 0 ? 'var(--color-fg-4)' : 'var(--color-line)'}
                   strokeDasharray={value === 0 ? '4 4' : '2 4'}
                 />
-                <text x={width - 4} y={y(value)} dy="0.32em" textAnchor="end" className="fill-fg-3 font-mono text-xs tabular-nums">
+                <text
+                  x={width - 4}
+                  y={y(value)}
+                  dy="0.32em"
+                  textAnchor="end"
+                  className="fill-fg-3 font-mono text-xs tabular-nums"
+                >
                   {compactUsd(value)}
                 </text>
               </g>
@@ -116,14 +135,35 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
               {formatChartTime(last.time, '1d')}
             </text>
 
-            <path d={stepPath(points, x, y)} fill="none" stroke={LINE} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <path
+              d={stepPath(points, x, y)}
+              fill="none"
+              stroke={LINE}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
 
             {hovered === null ? (
               <circle cx={x(last.time)} cy={y(last.value)} r={4} fill={LINE} stroke="var(--color-surface)" strokeWidth={2} />
             ) : (
               <g aria-hidden="true">
-                <line x1={x(hovered.time)} x2={x(hovered.time)} y1={PAD.top} y2={plotBottom} stroke="var(--color-fg-4)" strokeWidth={1} />
-                <circle cx={x(hovered.time)} cy={y(hovered.value)} r={4} fill={LINE} stroke="var(--color-surface)" strokeWidth={2} />
+                <line
+                  x1={x(hovered.time)}
+                  x2={x(hovered.time)}
+                  y1={PAD.top}
+                  y2={plotBottom}
+                  stroke="var(--color-fg-4)"
+                  strokeWidth={1}
+                />
+                <circle
+                  cx={x(hovered.time)}
+                  cy={y(hovered.value)}
+                  r={4}
+                  fill={LINE}
+                  stroke="var(--color-surface)"
+                  strokeWidth={2}
+                />
               </g>
             )}
           </svg>

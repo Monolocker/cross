@@ -431,7 +431,7 @@ function DiscoverPage({
       />
     )
   } else if ((loading && featuredView) || pendingLead) {
-    featured = <FeaturedSkeleton />
+    featured = <FeaturedSkeleton comparison={filters.tab === 'all' && !charts} />
   } else if (error === null) {
     if (candidates.length > 0) {
       featured = (
@@ -717,7 +717,7 @@ function DiscoverPage({
                   </div>
                 </>
               ) : (
-                <Panel aria-label="Markets" className="overflow-clip max-lg:overflow-x-auto">
+                <Panel aria-label="Markets" className="relative overflow-clip max-lg:overflow-x-auto">
                   {body}
                   {!noList && (
                     <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2 text-sm text-fg-3">

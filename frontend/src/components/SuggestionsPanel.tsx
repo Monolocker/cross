@@ -13,6 +13,7 @@ import CloseGapNote from './links/CloseGapNote'
 import { closeGap } from './links/linking'
 import VenueSiteLink from './links/VenueSiteLink'
 import { formatAsk } from './market/askFormat'
+import { clockLabel } from './market/clock'
 import VenueBadge from './market/VenueBadge'
 
 interface SuggestionCardProps {
@@ -37,7 +38,6 @@ function SuggestionCard({ suggestion, market, alreadyLinked, ourRules }: Suggest
   const gaps = suggestion.pairs.map((pair) => closeGap(market, pair.quote.closesAt))
   const firstGap = gaps.findIndex((gap) => gap !== null)
   const gap = firstGap === -1 ? null : gaps[firstGap]
-  const sideLabel = suggestion.pairs[0]?.quote.sideLabel ?? 'Yes'
 
   return (
     <section aria-label={`${venue} match`} className="flex flex-col gap-4 border-b border-line pb-6 last:border-0">
@@ -51,31 +51,35 @@ function SuggestionCard({ suggestion, market, alreadyLinked, ourRules }: Suggest
 
       {/* Critique F1: what each row compares, side for side. */}
       <p className="text-sm text-fg-3">
-        Each row compares Hyperliquid's Yes on that outcome with {sideLabel} on the {venue} market beside it.
+        Confirming links all <span className="font-mono tabular-nums">{suggestion.pairs.length}</span> listed
+        {suggestion.pairs.length === 1 ? ' pair' : ' pairs'}. Match Hyperliquid’s Yes to the side shown on {venue}.
       </p>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>This question</TableHead>
-            <TableHead>{venue} market</TableHead>
-            <TableHead numeric>Ask</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {suggestion.pairs.map((pair) => (
-            <TableRow key={pair.marketId}>
-              <TableCell className="font-medium text-fg">{pair.outcomeLabel}</TableCell>
-              <TableCell className="text-fg-2">
-                {pair.quote.title}
-                {gaps[suggestion.pairs.indexOf(pair)] != null && (
-                  <span className="sr-only"> (closes far from this question's event)</span>
-                )}
-              </TableCell>
-              <TableCell numeric>{formatAsk(pair.quote.ask)}</TableCell>
+      <div className="relative overflow-x-auto">
+        <Table className="min-w-[30rem]">
+          <TableHeader>
+            <TableRow>
+              <TableHead>This question</TableHead>
+              <TableHead>{venue} market</TableHead>
+              <TableHead numeric>Side · ask before fees</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {suggestion.pairs.map((pair, index) => (
+              <TableRow key={pair.marketId}>
+                <TableCell className="font-medium text-fg">{pair.outcomeLabel}</TableCell>
+                <TableCell className="text-fg-2">
+                  {pair.quote.title}
+                  {gaps[index] != null && <span className="sr-only"> (closes far from this question's event)</span>}
+                </TableCell>
+                <TableCell numeric>
+                  <span className="font-sans text-fg-2">{pair.quote.sideLabel}</span> {formatAsk(pair.quote.ask)}
+                  <span className="block text-xs text-fg-3">{clockLabel(pair.quote.fetchedAt) ?? 'Time unavailable'}</span>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
 
       {alreadyLinked && !submitted ? (
         // 22.5: no confirm form for a venue this outcome is already linked
@@ -91,7 +95,12 @@ function SuggestionCard({ suggestion, market, alreadyLinked, ourRules }: Suggest
             </p>
           )}
           {gap != null && (
-            <CloseGapNote gap={gap} variant="callout" venueName={`The ${venue} market`} closesAt={suggestion.pairs[firstGap]?.quote.closesAt ?? null} />
+            <CloseGapNote
+              gap={gap}
+              variant="callout"
+              venueName={`The ${venue} market`}
+              closesAt={suggestion.pairs[firstGap]?.quote.closesAt ?? null}
+            />
           )}
           <p className="text-sm text-fg-2">
             Read both rules before confirming, especially what happens if the match is postponed or cancelled.
@@ -101,7 +110,9 @@ function SuggestionCard({ suggestion, market, alreadyLinked, ourRules }: Suggest
             venue={suggestion.venue}
             links={suggestion.pairs.map((pair) => ({ marketId: pair.marketId, externalId: pair.quote.externalId }))}
             onSubmitted={setSubmitted}
-            identicalUnavailable={gap != null ? 'Unavailable: the close dates differ, so the payout cannot match in every case' : null}
+            identicalUnavailable={
+              gap != null ? 'Unavailable: the close dates differ, so the payout cannot match in every case' : null
+            }
           />
         </>
       )}

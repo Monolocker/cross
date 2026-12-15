@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { Sheet } from '@/components/ui/sheet'
+import { formatTime } from '../../utils/format'
 import { VENUE_NAMES } from '../../features/markets/venues'
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry, Venue } from '../../types/venue'
@@ -97,6 +98,10 @@ function LinkingSheet({
   const suggest = canSuggest(market)
   const active: LinkTool = suggest ? tool : 'manual'
   const label = outcomeLabel(market)
+  const grouped = active === 'suggestions' && market.parent !== null
+  const sides = hyperliquidSides(market)
+  const event = formatTime(market.eventAt)
+  const deadline = market.resolvesBy !== market.eventAt ? formatTime(market.resolvesBy) : null
   if (reviewing !== null) {
     return (
       <Sheet
@@ -115,8 +120,12 @@ function LinkingSheet({
       open={open}
       onOpenChange={onOpenChange}
       returnFocus={returnFocus}
-      title={`Link ${label} to another venue`}
-      description="Find the same market on Polymarket or Kalshi, compare the rules, then confirm. Venues compares every linked venue."
+      title={grouped ? `Link outcomes for ${market.parent?.title}` : `Link ${label} to another venue`}
+      description={
+        grouped
+          ? 'Confirming a venue links all the outcome pairs shown for that venue.'
+          : `Match the same payout and check the rules before confirming. Hyperliquid sides are ${sides.first} and ${sides.second}.`
+      }
       actions={
         suggest ? (
           <SegmentedControl
@@ -131,6 +140,27 @@ function LinkingSheet({
         ) : undefined
       }
     >
+      {(event || deadline) && (
+        <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-fg-3">
+          {(
+            [
+              ['Event', event],
+              ['Resolves by', deadline],
+            ] as const
+          ).map(
+            ([name, time]) =>
+              time && (
+                <div key={name} className="flex flex-wrap gap-x-2">
+                  <dt>{name}</dt>
+                  <dd className="font-mono tabular-nums text-fg-2">
+                    {time.utc}
+                    {time.local && <span className="text-fg-3"> ({time.local})</span>}
+                  </dd>
+                </div>
+              ),
+          )}
+        </dl>
+      )}
       {linksError !== null ? (
         <Callout variant="error" role="alert">
           <p>Could not load this market's venue links, so the tools can't tell what's already linked: {linksError}</p>

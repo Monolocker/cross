@@ -318,8 +318,9 @@ export default function VenueComparison(props: Props) {
               )}
             </div>
           )}
+          <p className="px-4 pt-2 text-sm text-fg-3 min-[690px]:hidden">Scroll for break-even and Inspect →</p>
           <div className={cn('relative overflow-x-auto pt-3', (!current || position.stale) && 'opacity-stale')}>
-            <table className="w-full min-w-[690px] text-right [&_td]:pl-3 [&_td]:align-middle">
+            <table className="w-full min-w-[634px] text-right xl:min-w-[690px] [&_td]:pl-3 [&_td]:align-middle">
               <caption className="sr-only">
                 Execution estimates for {data.size} {sideLabel} contracts
               </caption>
@@ -345,7 +346,7 @@ export default function VenueComparison(props: Props) {
                       )}
                     </th>
                   ))}
-                  <th scope="col" className="w-28">
+                  <th scope="col" className="w-24 xl:w-28">
                     <span className="sr-only">Details</span>
                   </th>
                 </tr>

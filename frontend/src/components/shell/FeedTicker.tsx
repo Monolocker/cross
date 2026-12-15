@@ -1,5 +1,6 @@
 import { Newspaper, Trophy, ChartNoAxesColumn, TriangleAlert } from 'lucide-react'
-import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { Tooltip } from '@/components/ui/tooltip'
+import { type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useFeed } from '../../api/queries'
@@ -23,10 +24,15 @@ const signedPercent = new Intl.NumberFormat('en-US', {
 function sourceSummary(sources: FeedSourceStatus[]): string {
   return sources
     .map((source) => {
-      const fetched = formatTime(source.fetchedAt)?.utc ?? 'never'
-      return source.ok
-        ? `${source.kind}: ${source.items} items, fetched ${fetched}`
-        : `${source.kind}: refresh failed (${source.error ?? 'unknown error'}), showing items from ${fetched}`
+      const time = formatTime(source.fetchedAt)
+      const fetched = time ? [time.utc, time.local].filter(Boolean).join(' · ') : null
+      const name = source.kind[0].toUpperCase() + source.kind.slice(1)
+      const count = `${source.items} ${source.items === 1 ? 'item' : 'items'}`
+      if (source.ok) return `${name} · ${count} · ${fetched ? 'fetched ' + fetched : 'fetch time unavailable'}`
+      // Provider errors can contain entire URLs. Keep the status and the age of retained headlines.
+      const status = source.error?.match(/HTTP [0-9]{3}/)?.[0]
+      const last = fetched ? `${count} from ${fetched}` : 'No successful fetch'
+      return `${name} · Refresh failed${status ? ' (' + status + ')' : ''} · ${last}`
     })
     .join('\n')
 }
@@ -40,9 +46,6 @@ const NUMBER = 'font-mono tabular-nums'
 
 interface FeedEntryProps {
   item: FeedItem
-  // -1 for every item but the strip's one tab stop, and for the whole
-  // duplicate copy (it exists only to make the loop seamless).
-  tabIndex: number
   onSelectMarket: (marketId: string) => void
 }
 
@@ -51,14 +54,14 @@ function renders(item: FeedItem): boolean {
   return (item.kind === 'trending' && item.marketId !== null) || safeHref(item.url) !== null
 }
 
-function FeedEntry({ item, tabIndex, onSelectMarket }: FeedEntryProps) {
+function FeedEntry({ item, onSelectMarket }: FeedEntryProps) {
   const marketId = item.marketId
 
   // Trending: one of our markets, opened inside the app. Its price is in
   // cents, like every price.
   if (item.kind === 'trending' && marketId !== null) {
     return (
-      <button type="button" className={ITEM} tabIndex={tabIndex} title={item.text} onClick={() => onSelectMarket(marketId)}>
+      <button type="button" className={ITEM} tabIndex={-1} title={item.text} onClick={() => onSelectMarket(marketId)}>
         <ChartNoAxesColumn aria-hidden="true" className="size-3.5 shrink-0 text-primary-text" />
         {item.probability !== null && <span className={cn(NUMBER, 'text-fg')}>{formatPrice(item.probability)}</span>}
         <span className={TEXT}>{item.text}</span>
@@ -79,16 +82,13 @@ function FeedEntry({ item, tabIndex, onSelectMarket }: FeedEntryProps) {
   const title = [item.text, item.source, published?.utc, published?.local].filter(Boolean).join(' · ')
   const change = item.change24h
   return (
-    <a className={ITEM} href={href} target="_blank" rel="noopener noreferrer" tabIndex={tabIndex} title={title}>
+    <a className={ITEM} href={href} target="_blank" rel="noopener noreferrer" tabIndex={-1} title={title}>
       {item.kind === 'news' && <Newspaper className="size-3.5 shrink-0" aria-hidden="true" />}
       {item.kind === 'sports' && <Trophy className="size-3.5 shrink-0" aria-hidden="true" />}
       <span className={cn(TEXT, item.kind === 'ticker' && 'font-medium text-fg')}>{item.text}</span>
       {item.kind === 'ticker' && (
         <span
-          className={cn(
-            NUMBER,
-            change === null || change === 0 ? 'text-fg-3' : change > 0 ? 'text-up-text' : 'text-down-text',
-          )}
+          className={cn(NUMBER, change === null || change === 0 ? 'text-fg-3' : change > 0 ? 'text-up-text' : 'text-down-text')}
         >
           {change === null ? '—' : signedPercent.format(change)}
         </span>
@@ -108,14 +108,10 @@ const ROVING_KEYS = new Set(['ArrowRight', 'ArrowLeft', 'Home', 'End'])
 // Each row ends with the same gap that separates its items, so the two
 // copies join seamlessly and -50% is exactly one copy.
 //
-// The strip is one tab stop (a roving tabindex): Tab lands on one item,
-// ←/→ and Home/End move between items, and the next Tab leaves the
-// strip, so the keyboard reaches the page without crossing every
-// headline. Screen readers still read the first copy as a list.
+// The source summary is the single tab stop. Arrow keys move through
+// the first copy. Tab leaves the strip from any headline.
 function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
-  const [active, setActive] = useState(0)
   const shown = items.filter(renders)
-  const current = Math.min(active, shown.length - 1)
 
   function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {
     if (!ROVING_KEYS.has(event.key)) return
@@ -125,8 +121,17 @@ function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
     event.preventDefault()
     const last = links.length - 1
     const next =
-      event.key === 'Home' ? 0 : event.key === 'End' ? last : event.key === 'ArrowRight' ? Math.min(from + 1, last) : Math.max(from - 1, 0)
-    setActive(next)
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? last
+          : event.key === 'ArrowRight'
+            ? Math.min(from + 1, last)
+            : Math.max(from - 1, 0)
+    if ((from === 0 && event.key === 'ArrowLeft') || (from === last && event.key === 'ArrowRight')) {
+      event.currentTarget.closest('section')?.querySelector<HTMLElement>('[data-feed-sources]')?.focus()
+      return
+    }
     links[next].focus()
   }
 
@@ -138,8 +143,11 @@ function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
       onKeyDown={duplicate ? undefined : handleKeyDown}
     >
       {shown.map((item, index) => (
-        <li key={`${item.kind}-${item.url ?? item.marketId ?? ''}-${index}`} className="flex items-center after:mx-4 after:h-3 after:w-px after:bg-line-strong">
-          <FeedEntry item={item} tabIndex={!duplicate && index === current ? 0 : -1} onSelectMarket={onSelectMarket} />
+        <li
+          key={`${item.kind}-${item.url ?? item.marketId ?? ''}-${index}`}
+          className="flex items-center after:mx-4 after:h-3 after:w-px after:bg-line-strong"
+        >
+          <FeedEntry item={item} onSelectMarket={onSelectMarket} />
         </li>
       ))}
     </ul>
@@ -157,7 +165,8 @@ function FeedFrame({ label, children }: { label: ReactNode; children: ReactNode 
   )
 }
 
-const LABEL = 'inline-flex shrink-0 items-center gap-1.5 border-r border-line-strong pr-3 text-xs font-medium tracking-[0.06em] text-fg-3 uppercase'
+const LABEL =
+  'inline-flex shrink-0 items-center gap-1.5 border-r border-line-strong pr-3 text-xs font-medium tracking-[0.06em] text-fg-3 uppercase'
 
 interface FeedTickerProps {
   onSelectMarket: (marketId: string) => void
@@ -199,15 +208,42 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
 
   const failing = data.sources.filter((source) => !source.ok).length
   const label = (
-    <span className={cn(LABEL, 'cursor-help')} title={sourceSummary(data.sources)}>
-      Feed
-      {failing > 0 && (
-        <span className="inline-flex items-center gap-1 text-warn">
-          <TriangleAlert className="size-3" aria-hidden="true" /> <span className={NUMBER}>{failing}</span>
-          <span className="sr-only"> {failing === 1 ? 'source' : 'sources'} failed to refresh</span>
-        </span>
-      )}
-    </span>
+    <Tooltip
+      side="bottom"
+      align="start"
+      className="max-w-[min(30rem,calc(100vw-2rem))] wrap-anywhere whitespace-pre-line"
+      content={[
+        sourceSummary(data.sources) || 'No sources reported',
+        data.items.some(renders) && 'Use ← and → to browse the feed.',
+      ]
+        .filter(Boolean)
+        .join('\n')}
+    >
+      <span
+        data-feed-sources=""
+        role="group"
+        aria-label="Feed sources. Use the left and right arrows to browse headlines."
+        tabIndex={0}
+        className={cn(LABEL, 'cursor-help focus-visible:rounded-control focus-visible:text-fg')}
+        onKeyDown={(event) => {
+          if (!ROVING_KEYS.has(event.key)) return
+          const items = event.currentTarget
+            .closest('section')
+            ?.querySelectorAll<HTMLElement>('ul[aria-label] a, ul[aria-label] button')
+          if (!items?.length) return
+          event.preventDefault()
+          items[event.key === 'End' || event.key === 'ArrowLeft' ? items.length - 1 : 0].focus()
+        }}
+      >
+        Feed
+        {failing > 0 && (
+          <span className="inline-flex items-center gap-1 text-warn">
+            <TriangleAlert className="size-3" aria-hidden="true" /> <span className={NUMBER}>{failing}</span>
+            <span className="sr-only"> {failing === 1 ? 'source' : 'sources'} failed to refresh</span>
+          </span>
+        )}
+      </span>
+    </Tooltip>
   )
 
   if (data.items.length === 0) {

@@ -24,6 +24,8 @@ import { formatProbability, isPriceUnreliable, pricesAreProbabilities, visibleCh
 import type { CandleRange } from '../../types/candle'
 import type { OutcomeMarket } from '../../types/market'
 import type { Venue, VenueOutcome } from '../../types/venue'
+import { focusVenues } from './focusVenues'
+import { clockTime } from '../market/clock'
 import { formatPrice, formatTime } from '../../utils/format'
 import LineChart, { type LineSeries } from '../charts/LineChart'
 import { MAX_SERIES, SERIES_COLORS } from '../charts/series'
@@ -153,12 +155,15 @@ function CompareMenu({ outcomes, charted, colors, currentId, onToggle }: Compare
           <span className="font-mono text-fg-3 tabular-nums">{charted.length}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80">
+      <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-1rem)]">
         <DropdownMenuLabel>
           <span className="font-mono tabular-nums">
             {charted.length} of {outcomes.length}
           </span>{' '}
-          selected · up to {MAX_SERIES} · keep at least one
+          selected · up to {MAX_SERIES}
+          <span className="mt-1 block font-normal normal-case tracking-normal text-fg-2">
+            The current outcome stays on the chart.{full && ' Deselect another outcome to add one.'}
+          </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {outcomes.map((outcome) => {
@@ -277,7 +282,7 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
         <button
           type="button"
           aria-expanded={open}
-          aria-controls={bodyId}
+          aria-controls={open ? bodyId : undefined}
           onClick={onToggle}
           className="flex min-w-0 items-center gap-2 rounded-control text-left outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
@@ -293,6 +298,14 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
             <span className="line-clamp-2 font-medium break-words text-fg">{outcomeLabel(outcome)}</span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-fg-3">
               <VenueMarks venues={['hyperliquid', ...linked]} />
+              {outcome.book?.quality === 'wide' && (
+                <span className="text-warn-text">
+                  Wide spread{' '}
+                  {outcome.book.spread !== null && (
+                    <span className="font-mono tabular-nums">{formatAsk(outcome.book.spread)}</span>
+                  )}
+                </span>
+              )}
               <span className="whitespace-nowrap">
                 <span className="font-mono tabular-nums">{formatUsdVolume(outcome.volume24h)}</span> vol 24h
               </span>
@@ -337,17 +350,12 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
       </div>
 
       {picked && ticketSide !== null && (
-        <p role="status" className="flex flex-wrap items-center gap-x-2 px-4 pb-2 pl-14 text-sm text-fg-2">
+        <p className="flex flex-wrap items-center gap-x-2 px-4 pb-2 pl-14 text-sm text-fg-2">
           <span>
             Estimate and venues now show {outcomeLabel(outcome)} · Price{' '}
             {outcome.sides[ticketSide]?.label ?? (ticketSide === 0 ? 'Yes' : 'No')}
           </span>
-          <Button
-            variant="link"
-            size="sm"
-            className="h-auto px-0"
-            onClick={() => document.getElementById('compare-heading')?.scrollIntoView({ block: 'start' })}
-          >
+          <Button variant="link" size="sm" className="h-auto px-0" onClick={() => focusVenues()}>
             Go to Venues <ArrowUp className="size-3.5" aria-hidden="true" />
           </Button>
         </p>
@@ -418,6 +426,7 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
   const bodyId = useId()
   const lead = cheapestQuote(outcome)
   const mid = outcomeMid(outcome)
+  const read = clockTime(lead?.fetchedAt ?? null)
   const volume = outcomeVolume(outcome)
   const venues = outcome.quotes.map((quote) => quote.venue)
   const value = mid === null ? '—' : probabilities ? formatProbability(mid.mid) : formatPrice(mid.mid)
@@ -428,16 +437,22 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
 
   return (
     <li className={cn('border-b border-line-soft last:border-0', open && 'bg-bg-sunk/40')}>
-      <div className={cn(TABLE_GRID, 'cursor-pointer py-2 transition-colors duration-100 hover:bg-row-hover')} onClick={handleSurface}>
+      <div
+        className={cn(TABLE_GRID, 'cursor-pointer py-2 transition-colors duration-100 hover:bg-row-hover')}
+        onClick={handleSurface}
+      >
         <button
           type="button"
           aria-expanded={open}
-          aria-controls={bodyId}
+          aria-controls={open ? bodyId : undefined}
           onClick={onToggle}
           className="flex min-w-0 items-center gap-2 rounded-control text-left outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <ChevronRight
-            className={cn('size-4 shrink-0 text-fg-3 transition-transform duration-100 motion-reduce:transition-none', open && 'rotate-90')}
+            className={cn(
+              'size-4 shrink-0 text-fg-3 transition-transform duration-100 motion-reduce:transition-none',
+              open && 'rotate-90',
+            )}
             aria-hidden="true"
           />
           {/* Keeps the name in line with the swatched rows above. */}
@@ -451,7 +466,7 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
                   <span className="font-mono tabular-nums">{formatUsdVolume(volume)}</span> vol 24h
                 </span>
               ) : (
-                <span className="whitespace-nowrap">Not on Hyperliquid</span>
+                <span>No volume data</span>
               )}
             </span>
           </span>
@@ -464,15 +479,10 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
               <span className="sr-only">No usable book {venueSourcesText([outcome])}</span>
             </span>
           ) : (
-            <Tooltip content={`${VENUE_FULL[mid.venue]} mid`}>
-              <span
-                tabIndex={0}
-                className="rounded-control font-mono text-lg text-fg tabular-nums outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-primary"
-              >
-                {value}
-                <span className="sr-only"> ({VENUE_FULL[mid.venue]} mid)</span>
-              </span>
-            </Tooltip>
+            <span className="flex flex-col">
+              <span className="font-mono text-lg text-fg tabular-nums">{value}</span>
+              <span className="text-sm text-fg-3">{VENUE_FULL[mid.venue]} mid</span>
+            </span>
           )}
         </div>
         <div className="text-sm text-fg-4">
@@ -483,7 +493,12 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
         <div className="flex items-center justify-end gap-2">
           {lead !== null && (
             <>
-              <VenueBadge venue={lead.venue} value={`Yes ${formatAsk(lead.ask)}`} title={`Best Yes ask, on ${VENUE_FULL[lead.venue]}`} />
+              <span className="flex min-w-0 flex-col items-end gap-1">
+                <VenueBadge venue={lead.venue} value={`Yes ${formatAsk(lead.ask)}`} />
+                <span className="text-right font-mono text-xs text-fg-3 tabular-nums">
+                  {read ? `${read.utc} (${read.local})` : 'Time unavailable'}
+                </span>
+              </span>
               {lead.url != null && <VenueSiteLink venue={lead.venue} url={lead.url} compact />}
             </>
           )}
@@ -495,6 +510,7 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
           <p className="text-sm text-fg-3">Not listed on Hyperliquid, so it can't be traded in Cross. Each venue's market:</p>
           {outcome.quotes.map((quote) => {
             const closes = formatTime(quote.closesAt)
+            const fetched = formatTime(quote.fetchedAt)
             return (
               <div key={quote.venue} className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -504,6 +520,16 @@ function VenueOnlyRow({ outcome, open, onToggle, probabilities }: VenueOnlyRowPr
                 <p className="text-sm text-fg-3">
                   Yes ask <span className="font-mono text-fg-2 tabular-nums">{formatAsk(quote.ask)}</span> · bid{' '}
                   <span className="font-mono text-fg-2 tabular-nums">{formatAsk(quote.bid)}</span>
+                  {fetched && (
+                    <>
+                      {' '}
+                      · checked{' '}
+                      <span className="font-mono tabular-nums">
+                        {fetched.utc}
+                        {fetched.local && ` (${fetched.local})`}
+                      </span>
+                    </>
+                  )}
                   {closes !== null && (
                     <>
                       {' '}
@@ -550,11 +576,15 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
   // One row open at a time, so at most one extra book streams.
   const [openId, setOpenId] = useState<string | null>(current.id)
   // The row last picked with Yes or No (critique E-F7).
+  const [pickAnnouncement, setPickAnnouncement] = useState('')
   const [pickedId, setPickedId] = useState<string | null>(null)
 
   function pick(id: string, side: SideIndex) {
     setOpenId(id)
     setPickedId(id)
+    // App announces a new destination. Only announce in-place side changes here.
+    const label = current.sides[side]?.label ?? (side === 0 ? 'Yes' : 'No')
+    setPickAnnouncement(id === current.id ? `Pricing ${label} on ${outcomeLabel(current)}` : '')
     onPick(id, side)
   }
 
@@ -578,10 +608,13 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
 
   return (
     <Panel aria-labelledby="outcomes-heading" className="overflow-clip">
+      <span className="sr-only" role="status">
+        {pickAnnouncement}
+      </span>
       <PanelHeader className="flex-wrap">
         <div className="min-w-0">
           <PanelTitle id="outcomes-heading">Outcomes</PanelTitle>
-          <p className="truncate text-sm text-fg-3">
+          <p className="text-sm text-pretty text-fg-3 wrap-anywhere sm:truncate">
             {question} · <span className="font-mono tabular-nums">{outcomes.length}</span> outcomes
             {venueOnly.length > 0 && (
               <>
@@ -591,7 +624,7 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
             )}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <SegmentedControl aria-label="Chart range" value={range} options={CHART_RANGES} onValueChange={setRange} />
           <CompareMenu outcomes={outcomes} charted={charted} colors={colors} currentId={current.id} onToggle={toggle} />
         </div>
@@ -606,8 +639,8 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
           plus 132px for the name, which wraps to two lines: on a phone a
           name reads whole (it was cut to seven characters, VA-4) and the
           mid is still in view before scrolling. */}
-      <div className="overflow-x-auto">
-        <div className="min-w-[660px]">
+      <div className="relative overflow-x-auto">
+        <div className="min-w-[660px] lg:max-xl:min-w-[640px]">
           <div className={cn(TABLE_GRID, 'border-b border-line py-2 text-xs font-medium tracking-[0.04em] text-fg-3 uppercase')}>
             <span className="pl-10">Outcome</span>
             {/* A mid, beside the Yes/No asks (M3d, E-F3). */}
@@ -641,11 +674,10 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
                   a phone scrolls the table sideways. */}
               <div className="sticky left-0 max-w-[calc(100vw-3rem)] px-4 pt-3 pb-2">
                 <h3 id="venue-only-heading" className="text-sm font-medium text-fg-2">
-                  Not on Hyperliquid · <span className="font-mono tabular-nums">{venueOnly.length}</span> {venueSourcesText(venueOnly)}
+                  Not on Hyperliquid · <span className="font-mono tabular-nums">{venueOnly.length}</span>{' '}
+                  {venueSourcesText(venueOnly)}
                 </h3>
-                <p className="text-sm text-fg-3">
-                  From the linked venue markets. They can't be traded in Cross: open one on its venue.
-                </p>
+                <p className="text-sm text-fg-3">Lowest available Yes ask before fees. Open the venue to trade.</p>
               </div>
               <ul aria-label={`${question}: only on other venues`}>
                 {shownVenueOnly.map((outcome) => {
@@ -663,7 +695,12 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
               </ul>
               {venueOnly.length > VENUE_ONLY_SHOWN && (
                 <div className="px-4 py-2">
-                  <Button variant="ghost" size="sm" aria-expanded={showAllVenueOnly} onClick={() => setShowAllVenueOnly((all) => !all)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-expanded={showAllVenueOnly}
+                    onClick={() => setShowAllVenueOnly((all) => !all)}
+                  >
                     {showAllVenueOnly ? 'Show fewer' : `Show all ${venueOnly.length}`}
                   </Button>
                 </div>

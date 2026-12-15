@@ -168,7 +168,7 @@ export default function FeaturedComparison({ market, links, linksUnavailable, st
           </MarketLink>
         </Button>
       </div>
-      <div className="flex min-w-0 flex-col justify-center px-4 py-3 xl:px-6">
+      <div className="flex min-w-0 flex-col justify-center px-4 py-3 lg:min-h-[264px] xl:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-x-1.5 font-medium">
             <span>Estimate for</span>
@@ -195,7 +195,8 @@ export default function FeaturedComparison({ market, links, linksUnavailable, st
         </div>
         {data || (singleVenue && !loading) ? (
           <>
-            <div className="overflow-x-auto">
+            <p className="mt-1 text-xs text-fg-3 sm:hidden">Scroll for cost and break-even →</p>
+            <div className="relative overflow-x-auto">
               <table className="mt-1 w-full min-w-[35rem]">
                 <caption className="sr-only">
                   Estimated cost for {COMPARISON_SIZE} {side} contracts on {market.question}

@@ -193,7 +193,14 @@ function LinkConfirmForm({ venue, links, onSubmitted, identicalUnavailable = nul
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="primary" disabled={create.isPending} onClick={confirm} aria-describedby={needsNote ? hintId : undefined}>
+        {/* Keep focus on the action while saving so a refusal leaves Retry one Enter away. */}
+        <Button
+          variant="primary"
+          aria-disabled={create.isPending}
+          className="aria-disabled:cursor-wait aria-disabled:opacity-50"
+          onClick={create.isPending ? undefined : confirm}
+          aria-describedby={needsNote ? hintId : undefined}
+        >
           {create.isPending
             ? 'Saving…'
             : reviewing

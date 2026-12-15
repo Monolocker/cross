@@ -263,7 +263,7 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
   return (
     <Tabs className="gap-0" value={tab} onValueChange={(value) => onTabChange(TRADER_TABS.find((item) => item === value) ?? 'all')}>
       <div className="overflow-x-auto px-4 pt-2">
-        <TabsList aria-label="Trader activity" className="h-9 min-w-max">
+        <TabsList aria-label="Trader activity" className="h-auto flex-wrap gap-y-0 sm:h-9 sm:min-w-max sm:flex-nowrap">
           {TRADER_TABS.map((item) => (
             <TabsTrigger key={item} value={item} className="px-1 focus-visible:-outline-offset-2">
               {TAB_LABELS[item]}

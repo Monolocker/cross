@@ -20,8 +20,9 @@ interface VenueBadgeProps {
 function VenueBadge({ venue, value, comparableNote, title, className }: VenueBadgeProps) {
   const comparable = comparableNote !== undefined
   const badge = (
-    <Badge variant={venue} className={cn('font-mono tabular-nums', className)} title={comparable ? undefined : title}>
-      <span className="font-semibold" aria-label={VENUE_FULL[venue]}>
+    <Badge variant={venue} className={cn('relative font-mono tabular-nums', className)} title={comparable ? undefined : title}>
+      <span className="sr-only">{VENUE_FULL[venue]}</span>
+      <span className="font-semibold" aria-hidden="true">
         {VENUE_SHORT[venue]}
       </span>
       {comparable && <span aria-hidden="true">≈</span>}

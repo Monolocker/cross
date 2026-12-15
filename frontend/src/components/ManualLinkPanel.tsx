@@ -57,7 +57,11 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
   // Picking a result puts the confirm step below a long list: bring it
   // into view, so the pick visibly did something.
   useEffect(() => {
-    if (chosen !== null) confirmRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    // Keep a keyboard user's selected radio in view while they compare results.
+    if (chosen !== null && !document.activeElement?.matches('input[type=radio]:focus-visible')) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      confirmRef.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'instant' : 'smooth' })
+    }
   }, [chosen])
 
   function chooseVenue(next: Venue) {
@@ -183,6 +187,10 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
         </p>
       </div>
 
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {!linked && reference && lookup.isSuccess && !lookup.isFetching &&
+          `${lookup.data.length} ${lookup.data.length === 1 ? 'result' : 'results'} on ${name}`}
+      </span>
       {!(linked && submitted) && results}
 
       {chosen !== null && (!linked || submitted) && (

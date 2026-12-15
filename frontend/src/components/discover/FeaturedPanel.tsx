@@ -88,9 +88,9 @@ export default function FeaturedPanel({ candidates, elsewhereByMarket, now, stal
         stale && 'opacity-stale',
       )}
     >
-      <header className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
+      <header className="flex flex-col items-start justify-between gap-2 border-b border-line px-4 py-3 sm:flex-row sm:gap-4">
         <div className="min-w-0">
-          <h2 className="truncate text-lg font-semibold text-fg" title={entryTitle(entry)}>
+          <h2 className="text-lg font-semibold text-pretty text-fg wrap-anywhere lg:truncate" title={entryTitle(entry)}>
             <MarketLink
               marketId={primaryId}
               onOpenMarket={onOpenMarket}
@@ -130,12 +130,12 @@ export default function FeaturedPanel({ candidates, elsewhereByMarket, now, stal
         )}
       </header>
 
-      <div className="grid grid-cols-[380px_minmax(0,1fr)] gap-6 p-4">
+      <div className="grid grid-cols-1 gap-6 p-4 lg:grid-cols-[380px_minmax(0,1fr)]">
         <OutcomeTable outcomes={outcomes} hidden={hidden} onOpenMarket={onOpenMarket} />
         <div className="flex min-w-0 flex-col gap-2">
           {/* The chart is Hyperliquid's own price history, which can differ
               from the best ask beside it when another venue is cheaper. */}
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm text-fg-3">Hyperliquid price</span>
             <SegmentedControl value={range} options={RANGES} onValueChange={setRange} aria-label="Chart range" />
           </div>
@@ -148,14 +148,29 @@ export default function FeaturedPanel({ candidates, elsewhereByMarket, now, stal
 }
 
 // Shaped like the panel, so the table below doesn't jump when it lands.
-export function FeaturedSkeleton() {
+export function FeaturedSkeleton({ comparison }: { comparison: boolean }) {
+  // Reserve the lead comparison's space while venue coverage loads.
+  if (comparison) {
+    return (
+      <Panel aria-hidden="true" className="grid gap-6 p-6 lg:h-[266px] lg:grid-cols-[39%_minmax(0,1fr)]">
+        <div className="flex flex-col justify-center gap-4">
+          <Skeleton className="h-6 w-1/2" />
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-9 w-32" />
+        </div>
+        <div className="flex flex-col justify-evenly gap-4">
+          {[0, 1, 2].map(n => <Skeleton key={n} className="h-8" />)}
+        </div>
+      </Panel>
+    )
+  }
   return (
     <Panel aria-hidden="true">
       <div className="flex flex-col gap-2 border-b border-line px-4 py-3">
         <Skeleton className="h-5 w-2/5" />
         <Skeleton className="h-3.5 w-1/3" />
       </div>
-      <div className="grid grid-cols-[380px_minmax(0,1fr)] gap-6 p-4">
+      <div className="grid grid-cols-1 gap-6 p-4 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           {Array.from({ length: 3 }, (_, index) => (
             <Skeleton key={index} className="h-4" />
@@ -178,8 +193,8 @@ function OutcomeTable({
 }) {
   let colorIndex = 0
   return (
-    <div className="min-w-0">
-      <table className="w-full text-sm">
+    <div className="min-w-0 overflow-x-auto">
+      <table className="w-full min-w-80 text-sm">
         <thead>
           <tr className="text-left text-xs font-medium tracking-wide text-fg-3 uppercase">
             <th className="pb-2 font-medium">Outcome</th>

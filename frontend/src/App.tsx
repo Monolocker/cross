@@ -18,6 +18,7 @@ import { withoutFallbacks } from "./components/market/fallback"
 import LeaderboardPage from "./components/LeaderboardPage"
 import SettingsPage from "./components/SettingsPage"
 import AppHeader from "./components/shell/AppHeader"
+import { shortAddress } from "./utils/format"
 import FeedTicker from "./components/shell/FeedTicker"
 import {
   discoverHref,
@@ -126,6 +127,17 @@ function App() {
   // open. The detail response is an OutcomeMarket too, so it keeps the
   // page populated.
   const selectedMarket = markets.find((market) => market.id === selectedMarketId) ?? detail
+
+  // Wait for a deep link to resolve. Polls, filters and chart changes
+  // should not repeatedly announce the same destination.
+  const destination = selectedTrader && view === "leaderboard"
+    ? `Trader ${shortAddress(selectedTrader)}`
+    : selectedMarketId && view === "discover"
+      ? selectedMarket?.question ?? (detailError ? "Market unavailable" : "")
+      : view[0].toUpperCase() + view.slice(1)
+  useEffect(() => {
+    document.title = destination ? `${destination} · Cross` : "Cross"
+  }, [destination])
 
   // Leaving the leaderboard closes an open trader dashboard. Its history
   // entry becomes the Leaderboard table, so Back returns there.
@@ -322,12 +334,17 @@ function App() {
             <EmptyState
               title="Market unavailable"
               action={
-                <Button variant="secondary" onClick={closeMarket}>
-                  Back to Discover
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button onClick={() => void detailQuery.refetch()} disabled={detailQuery.isFetching}>
+                    {detailQuery.isFetching ? "Retrying…" : "Retry"}
+                  </Button>
+                  <Button variant="secondary" onClick={closeMarket}>
+                    Back to Discover
+                  </Button>
+                </div>
               }
             >
-              <p>{detailError}</p>
+              <p>We couldn’t load this market. Check the link or try again.</p>
             </EmptyState>
           </Panel>
         ) : (
@@ -338,7 +355,7 @@ function App() {
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-8 w-2/3" />
             <Skeleton className="h-4 w-1/3" />
-            <div className="mt-4 grid grid-cols-[minmax(0,1fr)_360px] gap-6">
+            <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_314px] xl:grid-cols-[minmax(0,1fr)_360px]">
               <Skeleton className="h-80" />
               <Skeleton className="h-80" />
             </div>
@@ -407,6 +424,7 @@ function App() {
           onOpenDashboard={handleOpenMyDashboard}
         />
         <FeedTicker onSelectMarket={openMarket} />
+        <span className="sr-only" aria-live="polite" aria-atomic="true">{destination}</span>
         <main id="main" tabIndex={-1} className="pb-14 outline-none">
           {page}
         </main>

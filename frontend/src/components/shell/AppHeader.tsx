@@ -1,5 +1,5 @@
 import { ChevronDown, Search } from 'lucide-react'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
@@ -88,6 +88,7 @@ function AppHeader({ view, markets, network, wallet, onView, onHome, onSearchSel
 
   // Phone only: the search row, opened by the search button.
   const [searchOpen, setSearchOpen] = useState(false)
+  const revealSearch = useCallback(() => setSearchOpen(true), [])
   const searchRow = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (searchOpen) searchRow.current?.querySelector('input')?.focus()
@@ -163,7 +164,7 @@ function AppHeader({ view, markets, network, wallet, onView, onHome, onSearchSel
             searchOpen ? 'flex' : 'hidden',
           )}
         >
-          <NavSearch markets={markets} onSelect={onSearchSelect} />
+          <NavSearch markets={markets} revealSearch={revealSearch} onSelect={(id) => { setSearchOpen(false); onSearchSelect(id) }} />
         </div>
 
         <div className="order-2 ml-auto flex h-12 shrink-0 items-center gap-2 sm:order-4 sm:ml-0 lg:h-full xl:gap-4">

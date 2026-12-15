@@ -114,11 +114,26 @@ async function hyperliquidOnlyEstimate() {
   return body
 }
 
+// The match suggestion uses a synthetic parent. Keep the detail's rules
+// consistent with that question rather than showing the NFL championship.
+async function matchDetail() {
+  const file = manifest.routes[`/markets/${m.multiOutcome}`].file
+  const body = JSON.parse(await readFile(join(FIXTURES, file), 'utf8'))
+  body.rules = 'Simulated match. Yes if Athletic Club wins in regulation time, including stoppage time.'
+  body.question = 'Will Athletic Club beat Real Madrid?'
+  body.questionGroup.rules = body.rules
+  body.questionGroup.title = 'Spanish La Liga Matchday 15: Athletic Club v Real Madrid'
+  body.parent = { ...body.parent, id: '769', title: body.questionGroup.title, outcomeLabel: 'Athletic Club' }
+  return body
+}
+
 async function asFootballMatch() {
   const body = JSON.parse(await readFile(join(FIXTURES, manifest.routes['/markets'].file), 'utf8'))
   const list = Array.isArray(body) ? body : body.markets
   const target = list.find((market) => market.id === m.multiOutcome)
-  target.parent = { ...target.parent, id: '769', title: 'Spanish La Liga Matchday 15: Athletic Club v Real Madrid', outcomeLabel: 'Athletic Club' }
+  const detail = await matchDetail()
+  target.parent = detail.parent
+  target.question = detail.question
   return body
 }
 
@@ -377,6 +392,14 @@ const SHOTS = [
   },
   // The header search, focused with "/" (trending list open).
   { name: 'search-open', query: '', action: `await page.keyboard.press('/'); await page.waitForTimeout(200);` },
+  {
+    name: 'search-empty', query: '', viewportOnly: true,
+    action: `await page.keyboard.press('/'); await page.getByRole('combobox', { name: 'Search markets' }).fill('zzz-no-such-outcome'); await page.getByText(/No market matches/).waitFor();`,
+  },
+  {
+    name: 'shell-feed-sources', query: '', viewportOnly: true,
+    action: `await page.keyboard.press('Tab'); await page.locator('[data-feed-sources]').focus(); await page.getByRole('tooltip').waitFor(); await page.waitForTimeout(300);`,
+  },
   { name: 'search-buffalo', query: '', action: searchFor('Buffalo'), viewportOnly: true },
   {
     name: 'search-asset-fallback',
@@ -641,7 +664,7 @@ const SHOTS = [
     viewportOnly: true,
     // No links yet on this outcome, so each venue's match offers the
     // confirm form instead of "Already linked".
-    before: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await asFootballMatch()))} })); await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' })); await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === null, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await hyperliquidOnlyEstimate()))} }));`,
+    before: `await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await matchDetail()))} })); await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await asFootballMatch()))} })); await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' })); await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === null, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await hyperliquidOnlyEstimate()))} }));`,
     action: `await page.getByRole('button', { name: 'Find on Polymarket' }).click(); await page.waitForTimeout(300); await page.getByRole('table').last().waitFor(); await page.waitForTimeout(400);`,
   },
   {

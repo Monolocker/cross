@@ -421,7 +421,7 @@ function EventPage({
         </div>
       </header>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_348px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_314px] xl:grid-cols-[minmax(0,1fr)_348px]">
         <div className="flex min-w-0 flex-col gap-4">
           <section aria-label={isSettled ? 'Payouts' : 'Prices'} className="flex flex-col gap-2">
             {isSettled ? (
