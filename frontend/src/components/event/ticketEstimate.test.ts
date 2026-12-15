@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { VenueCost } from '../../types/execution'
-import { estimateState, ticketEstimate, typedContracts } from './ticketEstimate'
+import { estimatedAmounts, estimateState, ticketEstimate, typedContracts } from './ticketEstimate'
 
 function cost(overrides: Partial<VenueCost> = {}): VenueCost {
   return {
@@ -87,5 +87,20 @@ describe('estimateState', () => {
 
   it('is current when the estimate is for the typed size', () => {
     expect(estimateState('500', 500, false)).toEqual({ kind: 'current', size: 500 })
+  })
+})
+
+describe('mainnet estimate against indicative Testnet limits', () => {
+  it('counts fees once and omits binary outcomes for scalars or partials', () => {
+    const row = cost({ costPerContract: 0.2, feeNow: 2, feeIfWins: 0.7 })
+    expect(estimatedAmounts(row, true)).toEqual({ total: 100, net: 399.3, warnings: [] })
+    expect(estimatedAmounts(row, false).net).toBeNull()
+    expect(estimatedAmounts({ ...row, unfilled: 1 }, true).total).toBeNull()
+  })
+  it('flags only conflicts beyond the limit, minimum or band', () => {
+    expect(estimatedAmounts(cost({ bestAsk: 0.4, averagePrice: 0.45, filled: 2000 }), true).warnings).toHaveLength(0)
+    expect(estimatedAmounts(cost({ bestAsk: 0.4, averagePrice: 0.451, filled: 2000 }), true).warnings).toHaveLength(2)
+    expect(estimatedAmounts(cost({ averagePrice: 0.2, filled: 5 }), true).warnings).toHaveLength(0)
+    expect(estimatedAmounts(cost({ averagePrice: 0.2, filled: 4 }), true).warnings).toHaveLength(1)
   })
 })

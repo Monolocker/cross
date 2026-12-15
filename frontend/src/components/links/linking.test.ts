@@ -10,6 +10,7 @@ import {
   isClosedQuote,
   lookalikeSource,
   ourRules,
+  reviewPayload,
   safeVenueUrl,
 } from './linking'
 
@@ -99,5 +100,31 @@ describe('closeGap', () => {
     const gap = closeGap(game, '2026-12-04T00:00:00Z')
     expect(gap?.relation).toBe('before-event')
     expect(gap && closeGapText(gap)).toBe("Closes 3 days before this market's event")
+  })
+})
+
+describe('reviewing existing venue links', () => {
+  const link = { matchLevel: 'comparable', note: 'Different postponement deadlines.' } as const
+
+  it('retains the original note when reaffirming a manual link', () => {
+    expect(reviewPayload(link, 'comparable', null)).toEqual(link)
+  })
+
+  it('replaces an automatic disclaimer with the approved comparison', () => {
+    const auto = { ...link, source: 'auto', note: 'Rules not reviewed.' } as const
+    expect(reviewPayload(auto, 'comparable', null)).toEqual({
+      matchLevel: 'comparable',
+      note: 'Payouts match in the normal case but may differ in edge cases.',
+    })
+  })
+
+  it('records a known date difference when the note is missing', () => {
+    const gap = { days: 39, relation: 'after-deadline', against: '2027-02-21T12:00:00Z' } as const
+    expect(reviewPayload({ ...link, note: '  ' }, 'comparable', gap).note).toBe(closeGapText(gap) + '.')
+  })
+
+  it('does not reuse a superseded assessment when changing levels', () => {
+    expect(reviewPayload(link, 'identical', null)).toEqual({ matchLevel: 'identical', note: '' })
+    expect(reviewPayload({ ...link, matchLevel: 'identical' }, 'comparable', null).note).toContain('may differ')
   })
 })

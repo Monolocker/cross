@@ -8,7 +8,7 @@ export const NO_SIDE_UNAVAILABLE = 'No-side estimates not available for this ven
 
 // A row the venue simply does not offer (shown muted), as opposed to a
 // request that failed (shown as an error).
-export function isUnavailableRow(cost: VenueCost): boolean {
+export function isUnavailableRow(cost: Pick<VenueCost, 'error'>): boolean {
   return cost.error === NO_SIDE_UNAVAILABLE
 }
 

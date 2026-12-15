@@ -16,18 +16,20 @@ interface TooltipProps {
   // One element that can hold a ref (a span, a button).
   children: ReactNode
   side?: 'top' | 'bottom' | 'left' | 'right'
+  align?: 'start' | 'center' | 'end'
   className?: string
 }
 
 // A short note on hover or keyboard focus. Never the only place an
 // important fact lives: pair it with visible text or sr-only text.
-function Tooltip({ content, children, side = 'top', className }: TooltipProps) {
+function Tooltip({ content, children, side = 'top', align, className }: TooltipProps) {
   return (
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
           side={side}
+          align={align}
           sideOffset={4}
           collisionPadding={8}
           className={cn(

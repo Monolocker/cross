@@ -1,5 +1,5 @@
 import type { OutcomeMarket, OutcomeMarketDetail } from '../../types/market'
-import type { VenueQuote } from '../../types/venue'
+import type { LinkReview, MatchLevel, VenueLink, VenueQuote } from '../../types/venue'
 import { outcomeLabel } from '../event/outcomes'
 
 // Pure helpers for venue links and the linking tools (M5). Tested in
@@ -142,8 +142,18 @@ export function closeGapText(gap: CloseGap): string {
   }
 }
 
-// "Closes 39d late": the two-word form in a Venues row (V-F8); the
-// sentence is in its tooltip.
-export function closeGapShort(gap: CloseGap): string {
-  return `Closes ${gap.days}d ${gap.relation === 'before-event' ? 'early' : 'late'}`
+// The API requires a note on Comparable links. Keep the person's detail
+// on repeat review, but never carry an auto-linker's "unreviewed" claim
+// or a description of a different match level into the new judgement.
+export function reviewPayload(
+  link: Pick<VenueLink, 'source' | 'note' | 'matchLevel'>,
+  matchLevel: MatchLevel,
+  gap: CloseGap | null,
+): LinkReview {
+  if (link.source !== 'auto' && matchLevel === link.matchLevel && link.note.trim()) {
+    return { matchLevel, note: link.note }
+  }
+  if (matchLevel === 'identical') return { matchLevel, note: '' }
+  const note = gap ? closeGapText(gap) + '.' : 'Payouts match in the normal case but may differ in edge cases.'
+  return { matchLevel, note }
 }

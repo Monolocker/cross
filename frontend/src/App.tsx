@@ -1,3 +1,4 @@
+import type { EventReference } from "./components/ticket/eventReference"
 import { useEffect, useMemo, useState } from "react"
 import { useAllElsewhere } from "./api/allElsewhere"
 import { useMarketDetail, useMarkets } from "./api/queries"
@@ -18,7 +19,15 @@ import LeaderboardPage from "./components/LeaderboardPage"
 import SettingsPage from "./components/SettingsPage"
 import AppHeader from "./components/shell/AppHeader"
 import FeedTicker from "./components/shell/FeedTicker"
-import { discoverHref, readDiscoverFilters, readTraderTab, readView, viewHref, withTraderTab, type AppView } from "./components/shell/location"
+import {
+  discoverHref,
+  readDiscoverFilters,
+  readTraderTab,
+  readView,
+  viewHref,
+  withTraderTab,
+  type AppView,
+} from "./components/shell/location"
 import TraderDashboard from "./components/TraderDashboard"
 import { groupByMarket } from "./features/markets/crossVenue"
 import { DEFAULT_DISCOVER_FILTERS, type DiscoverFilters } from "./features/markets/discoverView"
@@ -53,11 +62,21 @@ function App() {
   const [selectedTrader, setSelectedTrader] = useState<string | null>(() => readTraderLocation()?.address ?? null)
   const [traderWindow, setTraderWindow] = useState<LeaderboardWindow>(() => readTraderLocation()?.window ?? "30d")
 
+  // Navigation context only. A Testnet order is always built independently.
+  const [handoff, setHandoff] = useState<{ reference: EventReference; account: string | null; chainId: number | null } | null>(
+    null,
+  )
+
   // Back / Forward change the URL without reloading; popstate is how the
   // app hears about it, and the URL is then the source of truth.
   useEffect(() => {
     function handlePopState() {
       const trader = readTraderLocation()
+      setHandoff((previous) => {
+        if (!previous || trader) return null
+        const destination = readView(window.location.search)
+        return destination === "portfolio" || previous.reference.marketId === readMarketLocation() ? previous : null
+      })
       setSelectedTrader(trader?.address ?? null)
       if (trader !== null) {
         setTraderWindow(trader.window)
@@ -79,6 +98,11 @@ function App() {
 
   const now = useNow(CLOCK_TICK_MS)
   const wallet = useWallet()
+  if (handoff && (handoff.account !== wallet.address || handoff.chainId !== wallet.chainId)) {
+    // The first connection completes a disconnected handoff. A change
+    // of connected account or disconnect must discard it.
+    setHandoff(handoff.account === null ? { ...handoff, account: wallet.address, chainId: wallet.chainId } : null)
+  }
   const watchlist = useWatchlist()
   const marketsQuery = useMarkets()
   const detailQuery = useMarketDetail(selectedMarketId)
@@ -93,8 +117,7 @@ function App() {
   // Errors only matter when there is no data to show. A failed
   // background refetch keeps the last good data on screen.
   const listError = marketsQuery.data === undefined && marketsQuery.error !== null ? marketsQuery.error.message : null
-  const elsewhereError =
-    elsewhereQuery.data === undefined && elsewhereQuery.error !== null ? elsewhereQuery.error.message : null
+  const elsewhereError = elsewhereQuery.data === undefined && elsewhereQuery.error !== null ? elsewhereQuery.error.message : null
 
   const detail = detailQuery.data ?? null
   const detailError = detail === null && detailQuery.error !== null ? detailQuery.error.message : null
@@ -115,6 +138,7 @@ function App() {
 
   // Back to Discover's table, with its filters.
   function closeMarket() {
+    setHandoff(null)
     setSelectedMarketId(null)
     if (readMarketLocation() !== null) {
       window.history.pushState(null, "", discoverHref(filters, window.location.pathname))
@@ -127,6 +151,7 @@ function App() {
   // Discover lands on its table (never an open market) with the given
   // filters, by default the ones it had.
   function handleView(next: AppView, nextFilters: DiscoverFilters = filters) {
+    setHandoff(null)
     if (next !== "leaderboard") {
       closeTraderUrl()
     }
@@ -149,6 +174,7 @@ function App() {
   // From a trader dashboard, the dashboard's URL stays the previous
   // entry, so Back returns to it.
   function openMarket(marketId: string) {
+    setHandoff(null)
     setSelectedTrader(null)
     setSelectedMarketId(marketId)
     setView("discover")
@@ -163,6 +189,7 @@ function App() {
   // (a copied link opens it, Back still leaves the page) and the page
   // does not scroll.
   function pickOutcome(marketId: string) {
+    setHandoff(null)
     setSelectedMarketId(marketId)
     window.history.replaceState(null, "", marketHref(marketId))
   }
@@ -171,6 +198,7 @@ function App() {
   // adds a history entry (pushState), so Back returns to where you were;
   // changing its window only rewrites the current entry (replaceState).
   function handleOpenTrader(address: string) {
+    setHandoff(null)
     setSelectedTrader(address)
     setTraderWindow(leaderboardWindow)
     window.history.pushState(null, "", traderHref({ address, window: leaderboardWindow }))
@@ -226,6 +254,9 @@ function App() {
   if (view === "portfolio") {
     page = (
       <AccountPage
+        reference={handoff?.reference}
+        onReturn={() => window.history.back()}
+        onDismiss={() => setHandoff(null)}
         network={TESTNET}
         master={wallet.address}
         onOpenSettings={() => handleView("settings")}
@@ -247,14 +278,10 @@ function App() {
           onOpenMarket={openMarket}
         />
       ) : (
-        <LeaderboardPage
-          timeWindow={leaderboardWindow}
-          onWindowChange={setLeaderboardWindow}
-          onSelectTrader={handleOpenTrader}
-        />
+        <LeaderboardPage timeWindow={leaderboardWindow} onWindowChange={setLeaderboardWindow} onSelectTrader={handleOpenTrader} />
       )
   } else if (selectedMarketId !== null && selectedMarket !== null) {
-    hasTicket = true
+    hasTicket = (detail?.status ?? selectedMarket.status) !== "settled"
     page = (
       <EventPage
         // One page per question (M3b): picking another outcome keeps the
@@ -276,7 +303,14 @@ function App() {
         onSelectMarket={openMarket}
         outcomes={questionOutcomes(markets, selectedMarket)}
         onPickOutcome={pickOutcome}
-        onOpenPortfolio={() => handleView("portfolio")}
+        marketUpdatedAt={marketsQuery.dataUpdatedAt || detailQuery.dataUpdatedAt}
+        refreshFailed={marketsQuery.isRefetchError || detailQuery.isRefetchError}
+        initial={handoff?.reference.marketId === selectedMarket.id ? handoff.reference : undefined}
+        onOpenSettings={() => handleView("settings")}
+        onOpenPortfolio={(reference) => {
+          handleView("portfolio")
+          setHandoff({ reference, account: wallet.address, chainId: wallet.chainId })
+        }}
       />
     )
   } else if (selectedMarketId !== null) {

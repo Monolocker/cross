@@ -50,10 +50,8 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
   const name = VENUE_NAMES[venue]
   const inputId = useId()
   const hintId = useId()
-  // Venues linked from this panel just now: the refetched list calls
-  // them linked, but this panel keeps showing its success message.
-  const [saved, setSaved] = useState<Venue[]>([])
-  const linked = linkedVenues.includes(venue) && !saved.includes(venue)
+  const [submitted, setSubmitted] = useState(false)
+  const linked = linkedVenues.includes(venue)
   const confirmRef = useRef<HTMLElement>(null)
 
   // Picking a result puts the confirm step below a long list: bring it
@@ -65,10 +63,12 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
   function chooseVenue(next: Venue) {
     setVenue(next)
     setReference(null)
+    setSubmitted(false)
     setChosen(null)
   }
 
   function lookUp() {
+    setSubmitted(false)
     setChosen(null)
     setReference(text.trim() === '' ? null : text.trim())
   }
@@ -79,7 +79,7 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
   if (linked) {
     results = (
       <Callout variant="info">
-        Already linked on {name}. To change it, remove the {name} link under Venue links first.
+        Already linked on {name}. Choose Review link from the {name} menu in Compare venues to check the match.
       </Callout>
     )
   } else if (reference !== null && lookup.isPending) {
@@ -126,7 +126,10 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
                 type="radio"
                 name="lookup-result"
                 checked={selected}
-                onChange={() => setChosen(quote)}
+                onChange={() => {
+                  setSubmitted(false)
+                  setChosen(quote)
+                }}
                 className="mt-1 accent-primary outline-none"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -180,9 +183,9 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
         </p>
       </div>
 
-      {results}
+      {!(linked && submitted) && results}
 
-      {chosen !== null && !linked && (
+      {chosen !== null && (!linked || submitted) && (
         <section ref={confirmRef} aria-label="Confirm the link" className="flex scroll-mt-4 flex-col gap-4 border-t border-line pt-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             {/* Critique F1: say which side lines up with which, both ways.
@@ -208,7 +211,7 @@ function ManualLinkPanel({ market, linkedVenues, ourRules, initialVenue = 'polym
             venue={venue}
             links={[{ marketId: market.id, externalId: chosen.externalId }]}
             identicalUnavailable={chosenGap !== null ? 'Unavailable: the close dates differ, so the payout cannot match in every case' : null}
-            onSaved={() => setSaved((list) => [...list, venue])}
+            onSubmitted={setSubmitted}
           />
         </section>
       )}

@@ -214,7 +214,7 @@ function SideButton({ side, label, outcome, ask, selected, onClick }: SideButton
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={`Buy ${label} on ${outcome}, ${formatAsk(ask)}`}
+      aria-label={`Price ${label} on ${outcome}, ${formatAsk(ask)}`}
       onClick={onClick}
       className={cn(
         'inline-flex h-8 w-24 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-sm font-medium outline-none',
@@ -222,10 +222,10 @@ function SideButton({ side, label, outcome, ask, selected, onClick }: SideButton
         'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
         side === 0
           ? selected
-            ? 'bg-up text-primary-foreground'
+            ? 'bg-up-soft text-up-text ring-1 ring-up'
             : 'bg-up-soft text-up-text hover:bg-up/25'
           : selected
-            ? 'bg-down text-primary-foreground'
+            ? 'bg-down-soft text-down-text ring-1 ring-down'
             : 'bg-down-soft text-down-text hover:bg-down/25',
       )}
     >
@@ -339,7 +339,7 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
       {picked && ticketSide !== null && (
         <p role="status" className="flex flex-wrap items-center gap-x-2 px-4 pb-2 pl-14 text-sm text-fg-2">
           <span>
-            Ticket and Venues now show {outcomeLabel(outcome)} · Buy{' '}
+            Estimate and venues now show {outcomeLabel(outcome)} · Price{' '}
             {outcome.sides[ticketSide]?.label ?? (ticketSide === 0 ? 'Yes' : 'No')}
           </span>
           <Button
@@ -359,8 +359,8 @@ function OutcomeRow({ outcome, color, open, onToggle, ticketSide, onPick, isSett
               when Yes or No is picked again (keyed by the side). */}
           <Tabs key={ticketSide ?? 'none'} defaultValue={ticketSide === 1 && no !== null ? 'no' : 'yes'} className="gap-0">
             <TabsList className="px-4" aria-label={`${outcomeLabel(outcome)}: book and chart`}>
-              <TabsTrigger value="yes">Trade {yes?.label ?? 'Yes'}</TabsTrigger>
-              {no !== null && <TabsTrigger value="no">Trade {no.label}</TabsTrigger>}
+              <TabsTrigger value="yes">Book · {yes?.label ?? 'Yes'}</TabsTrigger>
+              {no !== null && <TabsTrigger value="no">Book · {no.label}</TabsTrigger>}
               <TabsTrigger value="chart">Chart</TabsTrigger>
             </TabsList>
             <TabsContent value="yes">
@@ -613,7 +613,7 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
             {/* A mid, beside the Yes/No asks (M3d, E-F3). */}
             <span className="text-right">{pricesAreProbabilities(current) ? 'Implied prob. (mid)' : 'Price (mid)'}</span>
             <span>24h</span>
-            <span className="text-center">Buy</span>
+            <span className="text-center">Price</span>
           </div>
           <ul aria-label={`${question}: outcomes`}>
             {outcomes.map((outcome) => {

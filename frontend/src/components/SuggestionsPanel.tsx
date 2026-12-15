@@ -30,9 +30,8 @@ interface SuggestionCardProps {
 function SuggestionCard({ suggestion, market, alreadyLinked, ourRules }: SuggestionCardProps) {
   const venue = VENUE_NAMES[suggestion.venue]
   const url = suggestion.pairs.find((pair) => pair.quote.url != null)?.quote.url ?? null
-  // Linked from this card just now: keep the success message rather
-  // than the "already linked" note the refetched list would bring.
-  const [saved, setSaved] = useState(false)
+  // Keep the submitted card mounted as the venue list refreshes.
+  const [submitted, setSubmitted] = useState(false)
   // Critique F2: the first pair whose market closes far from this
   // question's event (the pairs usually share one close time).
   const gaps = suggestion.pairs.map((pair) => closeGap(market, pair.quote.closesAt))
@@ -78,11 +77,11 @@ function SuggestionCard({ suggestion, market, alreadyLinked, ourRules }: Suggest
         </TableBody>
       </Table>
 
-      {alreadyLinked && !saved ? (
+      {alreadyLinked && !submitted ? (
         // 22.5: no confirm form for a venue this outcome is already linked
         // to; confirming again could only be refused (409).
         <Callout variant="info">
-          Already linked on {venue}. To change it, remove the {venue} link under Venue links first.
+          Already linked on {venue}. Choose Review link from the {venue} menu in Compare venues to check the match.
         </Callout>
       ) : (
         <>
@@ -101,7 +100,7 @@ function SuggestionCard({ suggestion, market, alreadyLinked, ourRules }: Suggest
           <LinkConfirmForm
             venue={suggestion.venue}
             links={suggestion.pairs.map((pair) => ({ marketId: pair.marketId, externalId: pair.quote.externalId }))}
-            onSaved={() => setSaved(true)}
+            onSubmitted={setSubmitted}
             identicalUnavailable={gap != null ? 'Unavailable: the close dates differ, so the payout cannot match in every case' : null}
           />
         </>

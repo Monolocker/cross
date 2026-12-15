@@ -1,3 +1,4 @@
+import { MAX_ORDER_VALUE, MIN_ORDER_VALUE, PRICE_BAND } from '../../features/trading/ticket'
 import { allInCost } from '../../features/markets/crossVenue'
 import type { ExecutionVenue, VenueCost } from '../../types/execution'
 import { formatAsk } from '../market/askFormat'
@@ -76,13 +77,29 @@ export function typedContracts(text: string): number | null {
 // P1): the box can hold an invalid size, or a new one whose estimate is
 // still on its way (debounce, then the request), while the last estimate
 // is kept for continuity.
-export type EstimateState =
-  | { kind: 'invalid' }
-  | { kind: 'updating'; size: number }
-  | { kind: 'current'; size: number }
+export type EstimateState = { kind: 'invalid' } | { kind: 'updating'; size: number } | { kind: 'current'; size: number }
 
 export function estimateState(sizeText: string, estimateSize: number | null, loading: boolean): EstimateState {
   const size = typedContracts(sizeText)
   if (size === null) return { kind: 'invalid' }
   return loading || estimateSize !== size ? { kind: 'updating', size } : { kind: 'current', size }
+}
+
+// This walk has no limit price. These are indicative conflicts, never an
+// order check. costPerContract already includes the opening fee.
+export function estimatedAmounts(cost: VenueCost, binary: boolean) {
+  const principal = cost.averagePrice === null ? null : cost.averagePrice * cost.filled
+  const warnings: string[] = []
+  if (principal !== null && principal > MAX_ORDER_VALUE)
+    warnings.push('Estimated principal exceeds the ' + MAX_ORDER_VALUE + ' USDC Testnet buy cap.')
+  if (principal !== null && principal < MIN_ORDER_VALUE && cost.unfilled === 0)
+    warnings.push('Estimated principal is below the ' + MIN_ORDER_VALUE + ' USDC Testnet minimum.')
+  if (cost.averagePrice !== null && cost.bestAsk !== null && cost.averagePrice - cost.bestAsk > PRICE_BAND + 1e-9)
+    warnings.push('Average fill exceeds the ask by more than the ' + Math.round(100 * PRICE_BAND) + '¢ Testnet band.')
+  const total =
+    cost.costPerContract !== null && !cost.error && cost.unfilled === 0 && cost.filled > 0
+      ? cost.costPerContract * cost.filled
+      : null
+  const net = total === null || !binary ? null : cost.filled - total - cost.feeIfWins
+  return { warnings, total, net }
 }

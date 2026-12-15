@@ -401,6 +401,35 @@ const SHOTS = [
     action: `await page.getByText('Feed unavailable.').waitFor({ timeout: 10000 });`,
     viewportOnly: true,
   },
+  ...['fresh', 'tie', 'partial'].map((mode) => ({
+    name: 'event-' + mode,
+    query: `?market=${m.multiOutcome}`,
+    before: comparisonCase(mode),
+    viewportOnly: true,
+  })),
+  {
+    name: 'event-settlement-tip',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('button', { name: 'Settlement rules differ' }).hover();
+      await page.getByRole('tooltip').waitFor();
+      await page.waitForTimeout(200);`,
+    viewportOnly: true,
+  },
+  {
+    name: 'event-inspect',
+    query: `?market=${m.multiOutcome}`,
+    action: `await page.getByRole('button', { name: 'Inspect Polymarket' }).click();`,
+  },
+  {
+    name: 'event-handoff',
+    query: `?market=${m.multiOutcome}`,
+    before: WITH_WALLET,
+    action: `await page.getByRole('button', { name: 'Open Testnet ticket' }).click();
+      await page.getByRole('combobox', { name: 'Search Testnet outcomes' }).waitFor();`,
+    after: WITHOUT_WALLET,
+    keepScroll: true,
+    viewportOnly: true,
+  },
   { name: 'event-tight-sports', query: `?market=${m.tightSports}` },
   { name: 'event-tight-price', query: `?market=${m.tightPrice}` },
   { name: 'event-wide', query: `?market=${m.wide}` },
@@ -454,7 +483,7 @@ const SHOTS = [
   {
     name: 'event-outcomes-trade-no',
     query: `?market=${m.multiOutcome}`,
-    action: `await page.getByRole('tab', { name: 'Trade No' }).click(); await page.waitForTimeout(300);`,
+    action: `await page.getByRole('tab', { name: 'Book · No' }).click(); await page.waitForTimeout(300);`,
   },
   {
     // Price grouping: the open row's Yes book merged into 1¢ steps.
@@ -480,7 +509,7 @@ const SHOTS = [
     // was invisible before.
     name: 'event-focus-ring',
     query: `?market=${m.multiOutcome}`,
-    action: `await page.keyboard.press('Tab'); await page.getByRole('button', { name: /^Buy Yes on Kansas City Chiefs/ }).focus(); await page.waitForTimeout(200);`,
+    action: `await page.keyboard.press('Tab'); await page.getByRole('button', { name: /^Price Yes on Kansas City Chiefs/ }).focus(); await page.waitForTimeout(200);`,
   },
   {
     // The skip link, the first Tab stop on every page (critique D-F7).
@@ -492,14 +521,14 @@ const SHOTS = [
     // Yes on another outcome makes it the page's outcome (decision 1).
     name: 'event-outcome-picked',
     query: `?market=${m.multiOutcome}`,
-    action: `await page.getByRole('button', { name: /^Buy Yes on Kansas City Chiefs/ }).click(); await page.waitForTimeout(800);`,
+    action: `await page.getByRole('button', { name: /^Price Yes on Kansas City Chiefs/ }).click(); await page.waitForTimeout(800);`,
   },
   {
     // Keep No pending. Neither the verdict nor the ticket may relabel the Yes walk.
     name: 'event-side-loading',
     query: `?market=${m.multiOutcome}`,
     before: `await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === '1', () => {});`,
-    action: `await page.locator('#trade-panel').getByRole('button', { name: /^Buy No on/ }).click();
+    action: `await page.getByRole('group', {name:'Price side'}).getByRole('button', {name:'No',exact:true}).click();
       await page.getByText('Walking the Hyperliquid book…').waitFor();
       await page.getByText('Walking the order books…').waitFor({ state: 'attached' });`,
   },
@@ -507,7 +536,7 @@ const SHOTS = [
     // No on the page's own outcome: the ticket and Compare venues price No.
     name: 'event-outcome-no',
     query: `?market=${m.multiOutcome}`,
-    action: `await page.getByRole('button', { name: /^Buy No on Buffalo Bills/ }).first().click(); await page.waitForTimeout(800);`,
+    action: `await page.getByRole('button', { name: /^Price No on Buffalo Bills/ }).first().click(); await page.waitForTimeout(800);`,
   },
   {
     // A venue that cannot price No (a comparable Polymarket link to a
@@ -517,13 +546,13 @@ const SHOTS = [
     name: 'event-outcome-no-unavailable',
     query: `?market=${m.multiOutcome}`,
     before: `await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === '1', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await noSideUnavailable()))} }));`,
-    action: `await page.getByRole('button', { name: /^Buy No on Buffalo Bills/ }).first().click(); await page.waitForTimeout(800);`,
+    action: `await page.getByRole('button', { name: /^Price No on Buffalo Bills/ }).first().click(); await page.waitForTimeout(800);`,
   },
   {
     // A plain Yes/No market keeps its chart and book; the ticket's No is a button.
     name: 'event-ticket-no',
     query: `?market=${m.tightPrice}`,
-    action: `await page.locator('#trade-panel').getByRole('button', { name: /^Buy No on/ }).click(); await page.waitForTimeout(500);`,
+    action: `await page.getByRole('group', {name:'Price side'}).getByRole('button', {name:'No',exact:true}).click(); await page.waitForTimeout(500);`,
   },
   // M4: "Skip to ticket", the second Tab stop on an Event page, and the
   // ticket focused by it (E-F28).
@@ -579,6 +608,12 @@ const SHOTS = [
     viewportOnly: true,
     before: `await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await withAutoLink()))} }));`,
     action: `await page.getByRole('button', { name: 'More for the Kalshi link' }).click(); await page.getByRole('menuitem', { name: 'Review link…' }).click(); await page.getByRole('dialog').waitFor(); await page.waitForTimeout(400);`,
+  },
+  {
+    name: 'event-link-review-existing',
+    query: `?market=${m.multiOutcome}`,
+    viewportOnly: true,
+    action: `await page.getByRole('button', { name: 'More for the Polymarket link' }).click(); await page.getByRole('menuitem', { name: 'Review link…' }).click(); await page.getByRole('button', { name: 'Save review', exact: true }).waitFor(); await page.waitForTimeout(400);`,
   },
   {
     name: 'event-link-remove',
@@ -638,12 +673,21 @@ const SHOTS = [
     after: WITHOUT_WALLET,
   },
   {
+    name: 'portfolio-ticket-book-error',
+    query: '?view=portfolio',
+    before: `${WITH_KEY}
+      ${overrideInfo('l2Book','fail')}`,
+    action: `${fillOrder('0.41', '100')}
+      await page.getByText(/Book refresh failed/).first().waitFor();`,
+    after: WITHOUT_KEY,
+  },
+  {
     name: 'portfolio-ticket-review',
     query: '?view=portfolio',
-    before: WITH_WALLET,
+    before: WITH_KEY,
     action: `${fillOrder('0.41', '100')}
       await page.getByRole('button', { name: 'Review order' }).click(); await page.waitForTimeout(300);`,
-    after: WITHOUT_WALLET,
+    after: WITHOUT_KEY,
   },
   {
     // 1 contract at 0.41 is 0.41 USDC, under Hyperliquid's 1 USDC minimum.

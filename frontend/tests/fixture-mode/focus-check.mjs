@@ -38,6 +38,20 @@ const elsewhereFile = join(config.fixtures, manifest.routes[`/markets/${m.multiO
 const autoLinks = JSON.parse(await readFile(elsewhereFile, 'utf8')).map((entry) =>
   entry.link.venue === 'kalshi' ? { ...entry, link: { ...entry.link, source: 'auto', note: 'Matched automatically. Rules not reviewed.' } } : entry,
 )
+const ticketWallet = `if (!page.url().startsWith(${JSON.stringify(base)})) await page.goto(${JSON.stringify(base + '/')});
+      await page.evaluate(() => {
+        localStorage.setItem('cross.fixture.wallet', '1');
+        localStorage.setItem('cross.wallet.rdns', 'test.cross.fixture');
+        sessionStorage.setItem('cross.agent.testnet.0x00000000000000000000000000000000c0ffee01', JSON.stringify({
+          privateKey: '0x00000000000000000000000000000000000000000000000000000000000000c6',
+          address: '0x1745ceba112b0a41638e235ec59b35adf37b70ab',
+          name: 'cross fixture',
+          approvedAt: Date.parse('2026-12-04T09:00:00Z'),
+          validUntil: Date.parse('2027-12-04T09:00:00Z'),
+        }));
+      });`
+const clearTicketWallet = `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); sessionStorage.removeItem('cross.agent.testnet.0x00000000000000000000000000000000c0ffee01'); });`
+
 const PAGES = [
   {
     name: 'shell-search-feed',
@@ -128,6 +142,54 @@ const PAGES = [
       if (await lead.getByText('Not linked').count() !== 2) keyboardBad.push('missing unlinked venue labels');`,
   })),
   { name: 'event-multi-outcome', query: `?market=${m.multiOutcome}` },
+  {
+    name: 'event-handoff',
+    query: `?market=${m.multiOutcome}`,
+    before: ticketWallet,
+    action: `const keyboardBad = [];
+      const activate = async name => {
+        await page.getByRole('button', { name, exact: true }).focus();
+        await page.keyboard.press('Space');
+      };
+      await page.getByRole('button', { name: 'Settlement rules differ' }).focus();
+      const tooltip = page.getByRole('tooltip');
+      await tooltip.waitFor({ timeout: 3500 });
+      if (!/Polymarket.*Kalshi/s.test(await tooltip.textContent())) keyboardBad.push('missing settlement notes');
+      await page.keyboard.press('Escape');
+      await tooltip.waitFor({ state: 'hidden' });
+      const ticket = page.locator('#trade-panel');
+      const no = ticket.getByRole('button', { name: 'No', exact: true });
+      await no.focus();
+      await page.keyboard.press('Space');
+      if (await no.getAttribute('aria-pressed') !== 'true') keyboardBad.push('ticket side did not change');
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Space');
+      const contracts = ticket.getByLabel('Contracts');
+      await contracts.fill('100');
+      await ticket.getByRole('radio', { name: '500', exact: true }).focus();
+      await page.keyboard.press('Space');
+      if (await contracts.inputValue() !== '500') keyboardBad.push('ticket preset did not update quantity');
+      await activate('Inspect Polymarket');
+      await activate('Open Testnet ticket');
+      const search = page.getByRole('combobox', { name: 'Search Testnet outcomes' });
+      await search.waitFor();
+      if (!await search.evaluate(el => el === document.activeElement)) keyboardBad.push('handoff missed the Testnet search');
+      await page.keyboard.type('BTC-USD above 100000 on Oct 01');
+      await page.getByRole('option', { name: /BTC-USD above 100000 on Oct 01/ }).first().waitFor();
+      await page.keyboard.press('Enter');
+      const price = page.getByLabel('Price (0 to 1)');
+      if (await price.isVisible()) keyboardBad.push('the ticket inferred a side');
+      await page.locator('#order-ticket [aria-label="Side"] button').first().focus();
+      await page.keyboard.press('Space');
+      await activate('Use 500 contracts from Event');
+      if (await price.inputValue() !== '' || await page.getByLabel('Contracts').inputValue() !== '500') keyboardBad.push('size reuse changed the wrong field');
+      await activate('Return to Event');
+      const inspect = page.getByRole('button', { name: 'Inspect Polymarket' });
+      await inspect.waitFor();
+      if (!await page.locator('h1').evaluate(el => el === document.activeElement)) keyboardBad.push('return missed the Event heading');
+      if (await inspect.getAttribute('aria-pressed') !== 'true') keyboardBad.push('return lost the inspected venue');`,
+    after: clearTicketWallet,
+  },
   { name: 'event-tight-price', query: `?market=${m.tightPrice}` },
   // M5: the linking sheet, by keyboard. "Find on Polymarket" (a Venues
   // row, M5 extension) opens it, focus
@@ -195,20 +257,25 @@ const PAGES = [
     query: `?market=${m.multiOutcome}`,
     before: `await page.route(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(autoLinks))} }));`,
     action: `const keyboardBad = [];
-      const asker = page.getByRole('button', { name: 'More for the Kalshi link' });
-      await asker.focus();
-      await page.keyboard.press('Enter');
-      await page.getByRole('menu').waitFor();
-      await page.getByRole('menuitem', { name: 'Review link…' }).focus();
-      await page.keyboard.press('Enter');
-      await page.getByRole('dialog').waitFor();
-      await page.waitForTimeout(300);
-      const inside = await page.evaluate(() => document.querySelector('[role="dialog"]')?.contains(document.activeElement) ?? false);
-      if (!inside) keyboardBad.push('the review sheet opened without focus inside it');
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-      const back = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName);
-      if (back !== 'More for the Kalshi link') keyboardBad.push('after Esc focus went to "' + back + '", not back to More for the Kalshi link');`,
+      for (const [venue, action] of [['Kalshi', 'Approve link'], ['Polymarket', 'Save review']]) {
+        const name = 'More for the ' + venue + ' link';
+        const asker = page.getByRole('button', { name });
+        await asker.focus();
+        await page.keyboard.press('Enter');
+        await page.getByRole('menu').waitFor();
+        await page.getByRole('menuitem', { name: 'Review link…' }).focus();
+        await page.keyboard.press('Enter');
+        const dialog = page.getByRole('dialog');
+        await dialog.waitFor();
+        await page.waitForTimeout(300);
+        if (!await dialog.evaluate(el => el.contains(document.activeElement))) keyboardBad.push(venue + ' review opened without focus');
+        if (await dialog.locator('textarea').count()) keyboardBad.push(venue + ' review requested a note');
+        if (!await dialog.getByRole('button', { name: action, exact: true }).isEnabled()) keyboardBad.push(action + ' is disabled');
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+        const back = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName);
+        if (back !== name) keyboardBad.push('after Esc focus went to "' + back + '", not back to ' + name);
+      }`,
     after: `await page.unroute(${JSON.stringify(`${config.apiBase}/markets/${m.multiOutcome}/elsewhere`)});`,
   },
   // M4: Portfolio with the read-only fixture wallet (install.mjs) and
@@ -216,8 +283,7 @@ const PAGES = [
   {
     name: 'portfolio-ticket',
     query: '?view=portfolio',
-    before: `if (!page.url().startsWith(${JSON.stringify(base)})) await page.goto(${JSON.stringify(base + '/')});
-      await page.evaluate(() => { localStorage.setItem('cross.fixture.wallet', '1'); localStorage.setItem('cross.wallet.rdns', 'test.cross.fixture'); });`,
+    before: ticketWallet,
     // Keyboard only (M4 audit P0/P1): open the fold, search, pick with
     // the arrow keys and Enter, fill the order, Review, Back. Focus must
     // never fall to <body> on the way; the result joins this page's list.
@@ -239,6 +305,8 @@ const PAGES = [
       await page.keyboard.type('0.41');
       await page.getByLabel('Contracts').focus();
       await page.keyboard.type('100');
+      // A keyboard script can outrun the first book fetch.
+      await page.locator('#order-ticket').getByText(/Last fetched/).first().waitFor();
       await page.getByRole('button', { name: 'Review order' }).focus();
       await page.keyboard.press('Enter');
       await page.waitForTimeout(200);
@@ -248,7 +316,7 @@ const PAGES = [
       await page.waitForTimeout(200);
       await lost('Back');
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
-    after: `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); });`,
+    after: clearTicketWallet,
   },
   // M6: Portfolio with the fixture wallet's made-up activity and a
   // made-up trading key (sessionStorage, as the app keeps one; fixture

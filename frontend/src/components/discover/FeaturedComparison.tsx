@@ -1,3 +1,4 @@
+import { comparisonRows, rankComparison } from '../market/venueEstimate'
 import { ArrowUpRight, Clock3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HelpTip } from '@/components/ui/help-tip'
@@ -19,7 +20,7 @@ import MarketLink from '../market/MarketLink'
 import VenueLogo from '../market/VenueLogo'
 import { searchIdentity } from '../shell/searchIdentity'
 import MarketArt from './MarketArt'
-import { COMPARISON_SIZE, comparisonRows, currentEstimate, rankComparison } from './comparison'
+import { COMPARISON_SIZE, currentEstimate } from './comparison'
 
 interface Props {
   market: OutcomeMarket
@@ -126,7 +127,7 @@ export default function FeaturedComparison({ market, links, linksUnavailable, st
     rows.flatMap(({ cost }) => (cost?.breakEven != null ? [cost] : [])),
     COMPARISON_SIZE,
   )
-  const ranking = rankComparison(rows, stale || query.isError)
+  const ranking = rankComparison(rows, stale || query.isError || query.failureCount > 0 || query.isPlaceholderData)
   const { title, context } = searchIdentity(market)
   const closes = closesLabel(market, now)
   const localClose = formatTime(closes.full)?.local

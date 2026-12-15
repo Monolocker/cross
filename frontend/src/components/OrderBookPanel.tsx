@@ -62,7 +62,7 @@ function BookSideTable({ label, levels, side, maxTotal, unit }: BookSideTablePro
   }
 
   return (
-    <Table className="text-sm" aria-label={label}>
+    <Table className="text-sm [&_td]:px-1.5 [&_th]:px-1.5" aria-label={label}>
       <TableHeader>
         <TableRow>
           {columns.map((column) => (
@@ -242,9 +242,9 @@ function OrderBookBody({
       </div>
     )
   ) : (
-    <PanelHeader>
+    <PanelHeader className="flex-wrap gap-2 py-2">
       <div className="flex min-w-0 items-center gap-4">
-        <PanelTitle>Order book</PanelTitle>
+        <PanelTitle>Hyperliquid depth</PanelTitle>
         {!isSettled && (
           <LiveBadge
             socketStatus={socketStatus}
@@ -353,13 +353,20 @@ function OrderBookBody({
 }
 
 interface OrderBookPanelProps {
+  initialSide?: number
   marketId: string
   sides: OutcomeSide[]
   isSettled: boolean
 }
 
-function OrderBookPanel({ marketId, sides, isSettled }: OrderBookPanelProps) {
-  const [sideIndex, setSideIndex] = useState(0)
+function OrderBookPanel({ marketId, sides, isSettled, initialSide = 0 }: OrderBookPanelProps) {
+  const [sideIndex, setSideIndex] = useState(initialSide)
+  const [pricedSide, setPricedSide] = useState(initialSide)
+  // Inspecting depth is independent until the priced side changes.
+  if (pricedSide !== initialSide) {
+    setPricedSide(initialSide)
+    setSideIndex(initialSide)
+  }
   const [unit, setUnit] = useState<GroupingUnit>(FINEST_UNIT)
   const activeSide = sides[sideIndex] ?? null
 

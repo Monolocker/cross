@@ -66,3 +66,12 @@ export function orderRuleLines(): SafeguardLine[] {
 export function ticketSafeguards(input: SafeguardInput): SafeguardLine[] {
   return [...orderRuleLines(), keyLine(input)]
 }
+
+// Keep the same enforced limits visible beneath the Event estimate.
+export function compactOrderLimits() {
+  return [
+    { label: 'Buy cap', value: MAX_ORDER_VALUE + ' USDC' },
+    { label: 'Price band', value: '±' + cents(PRICE_BAND) },
+    { label: 'Minimum', value: MIN_ORDER_VALUE + ' USDC' },
+  ]
+}

@@ -1,26 +1,14 @@
-import { useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Check, Link as LinkIcon, Star } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Callout } from '@/components/ui/callout'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Fold } from '@/components/ui/collapsible'
 import { Panel, PanelHeader, PanelTitle } from '@/components/ui/panel'
 import { Stat } from '@/components/ui/stat'
 import { cn } from '@/lib/utils'
 import { useElsewhere, useExecution } from '../../api/queries'
-import {
-  bestNoAsk,
-  cheapestCost,
-  crossVenueView,
-  dearestQuote,
-  formatGap,
-  type QuoteVenue,
-  gapTone,
-  VENUE_FULL,
-  VENUE_SHORT,
-} from '../../features/markets/crossVenue'
-import { venueLabel } from '../../features/markets/discovery'
+import { bestNoAsk, crossVenueView, type QuoteVenue, gapTone, VENUE_FULL, VENUE_SHORT } from '../../features/markets/crossVenue'
 import { formatUsdVolume, type DiscoverFilters } from '../../features/markets/discoverView'
 import { formatProbability, isPriceUnreliable, pricesAreProbabilities, visibleChange } from '../../features/markets/pricing'
 import type { Network } from '../../features/trading/client'
@@ -45,13 +33,19 @@ import { useRemoveLink } from '../links/useRemoveLink'
 import LinkingSheet from '../links/LinkingSheet'
 import { eventCrumbs } from './crumbs'
 import { isOldQuote, quoteTimes, type StripAsk } from './eventText'
-import { estimateForSide, withLatestWalk } from './latestAsk'
+import { positionView, sideGap } from './venueVerdict'
+import { typedContracts } from './ticketEstimate'
+import { isStale } from '../discover/staleness'
+import { searchIdentity } from '../shell/searchIdentity'
+import type { EventReference } from '../ticket/eventReference'
+import { withLatestWalk } from './latestAsk'
 import RulesPanel from './RulesPanel'
 import { settledPayouts } from './settledPayouts'
 import OutcomesPanel from './OutcomesPanel'
-import { outcomeLabel, type SideIndex } from './outcomes'
+import { type SideIndex } from './outcomes'
 import TradePanel from './TradePanel'
 import VenueComparison from './VenueComparison'
+import { VENUES_HEADING_ID } from './focusVenues'
 
 const COPIED_MS = 1500
 
@@ -60,7 +54,7 @@ const COPIED_MS = 1500
 // then the value.
 function MetaFact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Badge variant="neutral" className="font-normal text-fg-3">
+    <Badge variant="neutral" className="text-sm font-normal text-fg-3 max-sm:h-auto max-sm:whitespace-normal">
       {label} <span className="text-fg">{children}</span>
     </Badge>
   )
@@ -83,7 +77,7 @@ function MetaTime({ label, value }: { label: string; value: string | null }) {
 // What the strip's ask is and when it was read (critique E-F1, E-F3): the
 // venue in words, the time behind a "?" (owner's call after M4: it was a
 // line under the strip), and an amber "over 10 min old" kept visible.
-function AskNote({ venue, at, now }: { venue: QuoteVenue; at: string | null; now: number }) {
+function AskNote({ venue, at, now, walk }: { walk: boolean; venue: QuoteVenue; at: string | null; now: number }) {
   const time = clockTime(at)
   const old = isOldQuote(at, now)
   return (
@@ -92,13 +86,15 @@ function AskNote({ venue, at, now }: { venue: QuoteVenue; at: string | null; now
       <HelpTip label={`When the ${VENUE_FULL[venue]} ask was read`}>
         {time !== null ? (
           <>
-            Ask as of <span className="font-mono tabular-nums">{time.utc}</span>{' '}
+            {venue === 'hyperliquid' ? (walk ? 'Execution walk' : 'Background book check') : 'Venue quote'} as of{' '}
+            <span className="font-mono tabular-nums">{time.utc}</span>{' '}
             <span className="font-mono tabular-nums">({time.local})</span>
           </>
         ) : (
           'Ask time unknown'
         )}
-        {old && ', over 10 min old'}. The order book streams live, so its prices can differ.
+        {old && ', over 10 min old'}. Background checks flag quotes over 10 minutes old. Execution rankings require books within
+        60 seconds. Streaming depth can differ.
       </HelpTip>
       {old && <span className="text-warn-text">· over 10 min old</span>}
     </span>
@@ -131,7 +127,11 @@ interface EventPageProps {
   // or asset).
   onOpenDiscover: (filters: DiscoverFilters) => void
   onSelectMarket: (marketId: string) => void
-  onOpenPortfolio: () => void
+  onOpenPortfolio: (reference: EventReference) => void
+  onOpenSettings: () => void
+  initial?: EventReference
+  marketUpdatedAt: number
+  refreshFailed: boolean
   // Every outcome of this market's question, in table order (empty for a
   // market outside a question), and how to make another one the page's
   // outcome without leaving the page (M3b decision 1).
@@ -161,17 +161,27 @@ function EventPage({
   onOpenDiscover,
   onSelectMarket,
   onOpenPortfolio,
+  onOpenSettings,
+  initial,
+  marketUpdatedAt,
+  refreshFailed,
   outcomes,
   onPickOutcome,
 }: EventPageProps) {
-  // One size drives both the comparison table and the ticket.
-  const [sizeText, setSizeText] = useState('500')
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (initial) heading.current?.focus({ preventScroll: true })
+  }, [initial])
+  // One size drives both the comparison table and the estimate.
+  const [sizeText, setSizeText] = useState(initial?.sizeText ?? '500')
   // Which side the ticket and the comparison price (M3b): 0 Yes, 1 No.
-  const [side, setSide] = useState<SideIndex>(0)
+  const [side, setSide] = useState<SideIndex>(initial?.side ?? 0)
+  const [inspected, setInspected] = useState<ExecutionVenue>(initial?.inspected ?? 'hyperliquid')
+  const [announcement, setAnnouncement] = useState('')
+  const { title, context } = searchIdentity(market)
   const [copied, setCopied] = useState(false)
   const debouncedText = useDebouncedValue(sizeText, 400)
-  const parsed = Number(debouncedText)
-  const size = Number.isFinite(parsed) && parsed > 0 && parsed <= 1_000_000 ? parsed : null
+  const size = typedContracts(debouncedText)
 
   // The detail response is fresher than the list item: a market can
   // settle between page load and opening it.
@@ -179,17 +189,37 @@ function EventPage({
   const isSettled = status === 'settled'
 
   const execution = useExecution(market.id, isSettled ? null : size, side)
-  const estimate = estimateForSide(execution.data, market.id, side)
   const elsewhere = useElsewhere(market.id)
   // One Hyperliquid ask per side everywhere on the page (critique E-F3):
   // the execution walk for the side it priced, the book check for the
   // other. `priced` is the market to read asks from.
-  const latest = withLatestWalk(market, execution.data, side)
+  const now = useNow(1000)
+  const stale =
+    refreshFailed ||
+    execution.isError ||
+    execution.failureCount > 0 ||
+    elsewhere.isError ||
+    elsewhere.failureCount > 0 ||
+    isStale(marketUpdatedAt, now) ||
+    isStale(elsewhere.dataUpdatedAt, now)
+  const links = elsewhere.data ?? []
+  const position = positionView(
+    market,
+    side,
+    sizeText,
+    execution.data,
+    links,
+    now,
+    stale,
+    execution.isPending || execution.isPlaceholderData,
+    inspected,
+  )
+  const hl = position.rows.find((row) => row.venue === 'hyperliquid')
+  const latest = withLatestWalk(market, hl?.cost ? position.data : undefined, side)
   const priced = latest.market
   const view = crossVenueView(priced, elsewhere.data)
-  const dearest = dearestQuote(view)
+  const gap = sideGap(view, side, market.payout === 'binary')
   const noAsk = market.payout === 'binary' && market.sides.length === 2 ? bestNoAsk(view) : null
-  const now = useNow(15_000)
   // When each strip ask was read (walk, book check, venue quote fetch);
   // the order book below streams live. Each ask's "?" says which.
   const sideLabels: [string, string] = [market.sides[0]?.label ?? 'Yes', market.sides[1]?.label ?? 'No']
@@ -197,15 +227,8 @@ function EventPage({
   const yesTime = view.best?.ask != null ? askTime({ venue: view.best.venue, side: 0 }) : null
   const noTime = noAsk !== null ? askTime({ venue: noAsk.venue, side: 1 }) : null
 
-  const notes = new Map<ExecutionVenue, string>()
-  const urls = new Map<ExecutionVenue, string>()
-  for (const entry of elsewhere.data ?? []) {
-    notes.set(entry.link.venue, entry.link.note)
-    if (entry.quote?.url != null) urls.set(entry.link.venue, entry.quote.url)
-  }
-  const entries = new Map<Venue, ElsewhereEntry>((elsewhere.data ?? []).map((entry) => [entry.link.venue, entry]))
   // The linking sheet (M5), opened from a Venues row: "Find on …" for an
-  // unlinked venue, "Review" for an automatic link (M5 extension).
+  // unlinked venue, "Review" for any existing link.
   const [linkingOpen, setLinkingOpen] = useState(false)
   const [linkTool, setLinkTool] = useState<LinkTool>(() => defaultTool(market))
   const [linkVenue, setLinkVenue] = useState<Venue>('polymarket')
@@ -225,11 +248,7 @@ function EventPage({
     setSheetOpener(trigger)
     setLinkingOpen(true)
   }
-  const removal = useRemoveLink(market)
-  const venues = estimate?.venues ?? []
-  const hlCost = venues.find((cost) => cost.venue === 'hyperliquid') ?? null
-  const cheapest = cheapestCost(venues)
-
+  const removal = useRemoveLink(market, isSettled ? 'venues-heading' : VENUES_HEADING_ID)
   const first = market.sides[0] ?? null
   const second = market.sides[1] ?? null
   const unreliable = isPriceUnreliable(market)
@@ -264,8 +283,8 @@ function EventPage({
     bestValue = formatAsk(view.best.ask)
     bestNote = (
       <>
-        <AskNote venue={view.best.venue} at={yesTime} now={now} />
-        {view.best.matchLevel === 'comparable' ? ' ≈' : ''}
+        <AskNote venue={view.best.venue} at={yesTime} now={now} walk={latest.times.yes !== market.book?.checkedAt} />
+        {view.best.matchLevel === 'comparable' ? ' · comparable' : ''}
       </>
     )
   } else if (!unreliable && first?.price != null) {
@@ -276,7 +295,7 @@ function EventPage({
   let impliedValue = '—'
   let impliedNote: string | undefined = unreliable ? 'Unreliable book' : 'No price yet'
   if (market.payout === 'scalar') {
-    impliedNote = 'Scalar payout: not a probability'
+    impliedNote = 'Scalar payout'
   } else if (pricesAreProbabilities(market) && first?.price != null) {
     impliedValue = formatProbability(first.price)
     // Says which kind of number it is (M3d, E-F3): a mid, beside asks.
@@ -285,18 +304,23 @@ function EventPage({
 
   // The gap reads by contrast, not hue (M2 decision 3, as GapBadge): a
   // small gap is faint, a notable or large one gets a badge.
-  const tone = view.gap !== null ? gapTone(view.gap) : null
+  const tone = gap ? gapTone(gap.gap) : null
   // Until the links load, "not linked" would be a guess.
-  const linksPending = elsewhere.isPending
-  let gapNote = linksPending ? 'Checking linked venues…' : view.linked === 0 ? 'Not linked yet' : 'Needs two quotes'
-  if (view.gap !== null && view.best !== null && dearest !== null) {
-    gapNote = `${VENUE_SHORT[view.best.venue]} ${formatAsk(view.best.ask)} → ${VENUE_SHORT[dearest.venue]} ${formatAsk(dearest.ask)}`
-  }
+  const linksPending = elsewhere.isPending || elsewhere.isError
+  const gapNote = gap
+    ? `${VENUE_SHORT[gap.first.venue]} ${formatAsk(gap.first.ask)} → ${VENUE_SHORT[gap.last.venue]} ${formatAsk(gap.last.ask)}`
+    : elsewhere.isError
+      ? 'Links unavailable'
+      : linksPending
+        ? 'Checking linked venues…'
+        : view.linked === 0
+          ? 'Not linked yet'
+          : 'Needs two quotes'
 
   const deployerAddress = detail?.deployer ?? null
 
   return (
-    <div className="mx-auto flex max-w-page flex-col gap-4 px-6 pt-6 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-3 px-6 pt-4 pb-12">
       <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-fg-3">
           <li>
@@ -325,7 +349,7 @@ function EventPage({
               )}
             </li>
           ))}
-          {market.parent !== null && (
+          {market.parent !== null && market.parent.title !== context && (
             <li className="flex min-w-0 items-center gap-2">
               <span aria-hidden="true" className="text-fg-4">
                 /
@@ -338,18 +362,28 @@ function EventPage({
         </ol>
       </nav>
 
-      <header className="flex items-start justify-between gap-6">
+      <header className="flex items-start justify-between gap-6 max-sm:flex-col max-sm:gap-2">
         <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="text-xl font-semibold text-fg">{market.question}</h1>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 ref={heading} tabIndex={-1} className="text-xl font-semibold tracking-tight text-fg">
+              {title}
+            </h1>
+            {context && <p className="text-base text-primary-text">{context}</p>}
+          </div>
+          <span role="status" className="sr-only">
+            {announcement}
+          </span>
           <ul aria-label="Market facts" className="flex flex-wrap items-center gap-2">
             {isSettled && (
               <li>
                 <Badge variant="neutral">Settled</Badge>
               </li>
             )}
-            <li>
-              <Badge variant="neutral">{market.payout === 'binary' ? 'Binary' : 'Scalar'}</Badge>
-            </li>
+            {market.payout === 'scalar' && (
+              <li>
+                <Badge variant="neutral">Scalar</Badge>
+              </li>
+            )}
             {!linksPending && (
               <li>
                 <Badge variant="neutral">{view.linked > 0 ? `Linked on ${view.linked + 1} venues` : 'Hyperliquid only'}</Badge>
@@ -364,12 +398,9 @@ function EventPage({
               </li>
             )}
             <li>
-              <MetaFact label="Vol 24h:">
+              <MetaFact label="24h volume">
                 <span className="font-mono tabular-nums">{formatUsdVolume(market.volume24h)}</span>
               </MetaFact>
-            </li>
-            <li>
-              <MetaFact label="Deployer:">{venueLabel(market.venue)}</MetaFact>
             </li>
           </ul>
         </div>
@@ -390,41 +421,44 @@ function EventPage({
         </div>
       </header>
 
-      {settlement !== null && (
-        <Callout variant="info" title={winningSide !== null ? `Settled: ${winningSide.label} won` : 'Settled'}>
-          {winningSide === null && <p>Settle fraction: {settlement.settleFraction ?? 'unknown'}.</p>}
-        </Callout>
-      )}
-
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_348px]">
         <div className="flex min-w-0 flex-col gap-4">
           <section aria-label={isSettled ? 'Payouts' : 'Prices'} className="flex flex-col gap-2">
             {isSettled ? (
               // Settled (V-F13): what each side paid, not the last asks.
               <Panel className="grid grid-cols-2 divide-x divide-line">
-                {(settlement !== null ? settledPayouts(settlement, market.sides.length) : market.sides.map(() => null)).map((paid, index) => (
-                  <Stat
-                    key={market.sides[index]?.label ?? index}
-                    size="md"
-                    className="p-4"
-                    label={`${market.sides[index]?.label ?? (index === 0 ? 'Yes' : 'No')} paid`}
-                    value={paid === null ? '—' : formatMoney(paid)}
-                    muted={paid === null || paid === 0}
-                    note={
-                      settlement === null
-                        ? 'Loading the settlement…'
-                        : paid === null
-                          ? 'Not in the settlement'
-                          : index === settlement.winningSideIndex
-                            ? 'per contract · the winning side'
-                            : 'per contract'
-                    }
-                  />
-                ))}
+                {(settlement !== null ? settledPayouts(settlement, market.sides.length) : market.sides.map(() => null)).map(
+                  (paid, index) => (
+                    <Stat
+                      key={market.sides[index]?.label ?? index}
+                      size="md"
+                      className="p-4"
+                      label={`${market.sides[index]?.label ?? (index === 0 ? 'Yes' : 'No')} paid`}
+                      value={paid === null ? '—' : formatMoney(paid)}
+                      muted={paid === null || paid === 0}
+                      note={
+                        settlement === null
+                          ? 'Loading the settlement…'
+                          : paid === null
+                            ? 'Not in the settlement'
+                            : index === settlement.winningSideIndex
+                              ? 'per contract · the winning side'
+                              : 'per contract'
+                      }
+                    />
+                  ),
+                )}
               </Panel>
             ) : (
-              <Panel className="grid grid-cols-4 divide-x divide-line">
-                <Stat size="md" className="p-4" label={`Best ${first?.label ?? 'Yes'}`} value={bestValue} note={bestNote} muted={bestValue === '—'} />
+              <Panel className="grid grid-cols-2 divide-x divide-line sm:grid-cols-4 [&_[data-slot=stat]]:gap-0 [&_[data-slot=stat]]:px-4 [&_[data-slot=stat]]:py-2">
+                <Stat
+                  size="md"
+                  className="p-4"
+                  label={`Best ${first?.label ?? 'Yes'}`}
+                  value={bestValue}
+                  note={bestNote}
+                  muted={bestValue === '—'}
+                />
                 <Stat
                   size="md"
                   className="p-4"
@@ -432,21 +466,25 @@ function EventPage({
                   value={noAsk !== null ? formatAsk(noAsk.ask) : '—'}
                   muted={noAsk === null}
                   note={
-                    noAsk !== null
-                      ? <AskNote venue={noAsk.venue} at={noTime} now={now} />
-                      : market.payout === 'binary'
-                        ? // The last book check's reading, not the live book (E-F30).
-                          unreliable
-                          ? 'No reliable price in the last check'
-                          : 'No bids in the last check'
-                        : 'Binary markets only'
+                    noAsk !== null ? (
+                      <AskNote venue={noAsk.venue} at={noTime} now={now} walk={latest.times.no !== market.book?.checkedAt} />
+                    ) : market.payout === 'binary' ? (
+                      // The last book check's reading, not the live book (E-F30).
+                      unreliable ? (
+                        'No reliable price in the last check'
+                      ) : (
+                        'No bids in the last check'
+                      )
+                    ) : (
+                      'No opposite ask for scalar markets'
+                    )
                   }
                 />
                 <Stat
                   size="md"
                   className="p-4"
-                  label={`${first?.label ?? 'Yes'} price gap`}
-                  value={view.gap !== null ? `+${formatGap(view.gap)}` : '—'}
+                  label={`${sideLabels[side]} ask gap · before fees`}
+                  value={gap ? formatAsk(gap.gap) : '—'}
                   muted={tone === null || tone === 'small'}
                   extra={
                     tone === 'large' ? (
@@ -462,7 +500,7 @@ function EventPage({
                 <Stat
                   size="md"
                   className="p-4"
-                  label="Implied probability"
+                  label={sideLabels[0] + ' implied probability'}
                   value={impliedValue}
                   muted={impliedValue === '—'}
                   extra={
@@ -484,21 +522,21 @@ function EventPage({
             <VenueComparison
               market={market}
               side={side}
-              sizeText={sizeText}
-              onSizeText={setSizeText}
-              size={size}
-              estimate={estimate}
-              estimateError={execution.error?.message ?? null}
-              notes={notes}
-              entries={entries}
+              position={position}
+              onInspect={(venue) => {
+                setInspected(venue)
+                setAnnouncement('Inspecting ' + VENUE_FULL[venue] + '. Estimate remains on Hyperliquid.')
+              }}
+              estimateError={execution.isError}
+              onRetry={() => void execution.refetch()}
+              links={links}
               linksLoading={elsewhere.isPending}
-              linksError={elsewhere.isError && elsewhere.data === undefined ? elsewhere.error.message : null}
+              linksError={elsewhere.isError}
               onRetryLinks={() => void elsewhere.refetch()}
               onFindVenue={findOn}
               onReview={review}
               onRemove={removal.request}
               removalStatus={removal.status}
-              urls={urls}
             />
           )}
 
@@ -508,14 +546,18 @@ function EventPage({
             <Panel aria-labelledby="venues-heading">
               <PanelHeader>
                 <div className="min-w-0">
-                  <PanelTitle id="venues-heading">Venues</PanelTitle>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <PanelTitle id="venues-heading" tabIndex={-1}>Venues</PanelTitle>
+                    {removal.status}
+                  </div>
                   <p className="text-sm text-fg-3">The markets on other venues this one was linked to</p>
                 </div>
               </PanelHeader>
               <div className="px-4 py-2">
                 <ElsewhereSection
                   key={`elsewhere-${market.id}`}
-                  market={market}
+                  onReview={review}
+                  onRemove={removal.request}
                   entries={elsewhere.data ?? []}
                   loading={elsewhere.isPending}
                   error={elsewhere.isError ? elsewhere.error.message : null}
@@ -537,14 +579,22 @@ function EventPage({
               }}
             />
           ) : (
-            <>
+            <div className="grid min-w-0 grid-cols-1 items-start gap-4 min-[1400px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
               <PriceChart market={market} />
-              <OrderBookPanel key={market.id} marketId={market.id} sides={market.sides} isSettled={isSettled} />
-            </>
+              <OrderBookPanel
+                key={market.id}
+                marketId={market.id}
+                sides={market.sides}
+                isSettled={isSettled}
+                initialSide={side}
+              />
+            </div>
           )}
 
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-            <RulesPanel detail={detail} detailError={detailError} />
+            <div id="event-rules">
+              <RulesPanel detail={detail} detailError={detailError} />
+            </div>
 
             <div className="flex min-w-0 flex-col gap-4">
               <Panel aria-labelledby="about-heading">
@@ -607,25 +657,52 @@ function EventPage({
         />
         {removal.dialog}
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
+        {isSettled ? (
+          <aside>
+            <Panel className="space-y-2 p-4">
+              <PanelTitle>Settlement</PanelTitle>
+              <p className="text-lg font-medium">
+                {winningSide
+                  ? winningSide.label + ' won'
+                  : settlement
+                    ? 'Settle fraction · ' + (settlement.settleFraction ?? 'unknown')
+                    : 'Settlement details unavailable'}
+              </p>
+              <p className="text-sm text-fg-2">Trading has ended. See the payouts and resolution rules for this market.</p>
+              <Button asChild size="sm">
+                <a href="#event-rules">Resolution rules</a>
+              </Button>
+            </Panel>
+          </aside>
+        ) : (
           <TradePanel
-            market={priced}
-            askTimes={latest.times}
+            title={title}
             network={network}
             master={master}
-            isSettled={isSettled}
+            side={side}
+            market={priced}
             sizeText={sizeText}
             onSizeText={setSizeText}
-            hyperliquid={hlCost}
-            cheapest={cheapest}
-            estimateSize={estimate?.size ?? null}
-            loading={execution.isPending || execution.isPlaceholderData}
-            onOpenPortfolio={onOpenPortfolio}
-            side={side}
-            onSide={setSide}
-            outcomeName={market.parent !== null ? outcomeLabel(market) : null}
+            position={position}
+            onSide={(value) => {
+              setSide(value)
+              setAnnouncement('Pricing ' + sideLabels[value] + ' on ' + title)
+            }}
+            error={execution.isError}
+            onRetry={() => void execution.refetch()}
+            onOpenSettings={onOpenSettings}
+            onOpenPortfolio={() =>
+              onOpenPortfolio({
+                marketId: market.id,
+                question: market.question,
+                side,
+                sideLabel: sideLabels[side],
+                sizeText,
+                inspected: position.active?.venue ?? inspected,
+              })
+            }
           />
-        </aside>
+        )}
       </div>
     </div>
   )

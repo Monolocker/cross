@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { SegmentedControl } from '@/components/ui/segmented-control'
@@ -29,7 +30,7 @@ interface LinkingSheetProps {
   ourRules: string | null
   // "Paste a market" starts on this venue (a "Find on …" row).
   venue: Venue
-  // An automatic link being reviewed (M5 extension, decision 1a): the
+  // An existing link being reviewed: the
   // sheet shows both rule texts and the review form instead of the tools.
   reviewing: ElsewhereEntry | null
   // Focus goes back here on close (the "More for the … link" trigger when
@@ -38,21 +39,24 @@ interface LinkingSheetProps {
 }
 
 function ReviewBody({ market, entry, ourRules }: { market: OutcomeMarket; entry: ElsewhereEntry; ourRules: string | null }) {
+  const [saved, setSaved] = useState(false)
   const { link, quote } = entry
   const name = VENUE_NAMES[link.venue]
   const sides = hyperliquidSides(market)
   const gap = closeGap(market, quote?.closesAt ?? null)
   return (
     <div className="flex flex-col gap-4">
-      <Callout variant="info" title="Auto-matched">
-        {AUTO_MATCH_TEXT} Read both rule texts, then save how they compare. Saving makes the link yours.
-      </Callout>
+      {link.source === 'auto' && !saved && (
+        <Callout variant="info" title="Auto-matched">
+          {AUTO_MATCH_TEXT}
+        </Callout>
+      )}
       <div className="flex flex-col gap-1">
         <p className="text-base text-fg">{quote?.title ?? link.externalId}</p>
         <p className="text-sm text-fg-2">
           Hyperliquid's <span className="font-medium text-fg">{sides.first}</span> is compared with{' '}
-          <span className="font-medium text-fg">{quote?.sideLabel ?? 'Yes'}</span> on this {name} market, and {sides.second} with its other
-          side. Check both pay out in the same case.
+          <span className="font-medium text-fg">{quote?.sideLabel ?? 'Yes'}</span> on this {name} market, and {sides.second} with
+          its other side. Check both pay out in the same case.
         </p>
         {quote?.url != null && (
           <div className="mt-1">
@@ -60,13 +64,13 @@ function ReviewBody({ market, entry, ourRules }: { market: OutcomeMarket; entry:
           </div>
         )}
       </div>
-      {gap !== null && quote !== null && <CloseGapNote gap={gap} variant="callout" venueName={name} closesAt={quote.closesAt} />}
+      {gap !== null && quote !== null && <CloseGapNote gap={gap} variant="review" venueName={name} closesAt={quote.closesAt} />}
       <RulesCompare ours={ourRules} venue={link.venue} theirs={quote?.rules ?? ''} headingLevel={3} />
       <LinkConfirmForm
         venue={link.venue}
         links={[{ marketId: link.marketId, externalId: link.externalId }]}
-        identicalUnavailable={gap !== null ? 'Unavailable: the close dates differ, so the payout cannot match in every case' : null}
-        reviewLinkId={link.id}
+        identicalUnavailable={gap !== null ? 'Unavailable because the close dates differ' : null}
+        existing={{ link, gap, onSaved: () => setSaved(true) }}
       />
     </div>
   )

@@ -1,3 +1,4 @@
+import type { EventReference } from './ticket/eventReference'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -39,7 +40,49 @@ import { positionTotals } from './portfolio/positionTotals'
 import NetworkBadge from './shell/NetworkBadge'
 import { portfolioHref, readPortfolioTab, type PortfolioTab } from './shell/location'
 
-interface AccountPageProps {
+interface ReferenceProps {
+  reference?: EventReference
+  onReturn: () => void
+  onDismiss: () => void
+}
+
+function connectionTarget(root: ParentNode) {
+  return (
+    root.querySelector<HTMLElement>('[data-connect] button:not(:disabled)') ?? root.querySelector<HTMLElement>('[data-connect]')
+  )
+}
+
+function ReferenceLine({ reference, onReturn, onDismiss }: ReferenceProps) {
+  if (!reference) return null
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 bg-primary-tint px-4 py-3">
+      <div className="min-w-0 basis-full sm:flex-1">
+        <p className="font-medium wrap-anywhere">{reference.question}</p>
+        <p className="mt-1 text-sm text-fg-2">
+          Mainnet reference · {reference.sideLabel} · <span className="font-mono tabular-nums">{reference.sizeText || '—'}</span>{' '}
+          contracts <span className="ml-2 text-warn-text">No verified Testnet match</span>
+        </p>
+      </div>
+      <Button size="sm" onClick={onReturn}>
+        Return to Event
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => {
+          onDismiss()
+          requestAnimationFrame(() =>
+            (document.querySelector<HTMLElement>('#order-ticket summary') ?? connectionTarget(document))?.focus(),
+          )
+        }}
+      >
+        Dismiss
+      </Button>
+    </div>
+  )
+}
+
+interface AccountPageProps extends ReferenceProps {
   network: Network
   master: string | null // the connected wallet; null when none
   onOpenSettings: () => void
@@ -61,24 +104,48 @@ function Header({ network }: { network: Network }) {
 // tabs (Positions, Open orders, Trade history, Order history, the tab in
 // the URL) with Side and Market filters over one table. Testnet until
 // mainnet trading.
-function AccountPage({ network, master, onOpenSettings, connect }: AccountPageProps) {
+function AccountPage({ network, master, onOpenSettings, connect, ...handoff }: AccountPageProps) {
+  const page = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!handoff.reference) return
+    const root = page.current
+    if (!root) return
+    const target =
+      master === null ? connectionTarget(root) : root.querySelector<HTMLElement>('#order-ticket input[role="combobox"]')
+    target?.focus({ preventScroll: true })
+    if (master === null) target?.scrollIntoView({ block: 'center' })
+    else root.querySelector('#order-ticket')?.scrollIntoView({ block: 'start' })
+  }, [handoff.reference, master])
   if (master === null) {
     return (
-      <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6">
+      <div ref={page} className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6">
         <Header network={network} />
         <Panel>
-          <EmptyState title="Connect a wallet" action={connect}>
-            See your {network.name} positions, open orders, trades and order history. Connecting shares your address;
-            nothing is signed.
+          <ReferenceLine {...handoff} />
+          <EmptyState
+            title="Connect a wallet"
+            action={
+              <div data-connect="" tabIndex={-1}>
+                {connect}
+              </div>
+            }
+          >
+            {handoff.reference && 'Connect to choose a separate Testnet outcome. '}
+            See your {network.name} positions, open orders, trades and order history. Connecting shares your address; nothing is
+            signed.
           </EmptyState>
         </Panel>
       </div>
     )
   }
-  return <AccountView key={master} network={network} master={master} onOpenSettings={onOpenSettings} />
+  return (
+    <div ref={page}>
+      <AccountView {...handoff} key={master} network={network} master={master} onOpenSettings={onOpenSettings} />
+    </div>
+  )
 }
 
-interface AccountViewProps {
+interface AccountViewProps extends ReferenceProps {
   network: Network
   master: string
   onOpenSettings: () => void
@@ -122,7 +189,7 @@ function LoadingRows() {
   )
 }
 
-function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
+function AccountView({ network, master, onOpenSettings, ...handoff }: AccountViewProps) {
   const queryClient = useQueryClient()
   const outcomes = useTestnetOutcomes()
   const positions = useOutcomePositions(network, master)
@@ -130,6 +197,10 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   const openOrders = useOpenOutcomeOrders(network, master)
   const fills = useOutcomeFills(network, master)
   const orderHistory = useOutcomeOrderHistory(network, master)
+  const ticket = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    if (handoff.reference && ticket.current) ticket.current.open = true
+  }, [handoff.reference])
   const [tab, setTab] = useState<PortfolioTab>(() => readPortfolioTab(window.location.search))
   const [side, setSide] = useState<string | null>(null)
   const [market, setMarket] = useState<number | null>(null)
@@ -189,7 +260,9 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   function closeDialog() {
     setClosing(null)
     requestAnimationFrame(() => {
-      const target = opener.current?.isConnected ? opener.current : document.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+      const target = opener.current?.isConnected
+        ? opener.current
+        : document.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
       target?.focus()
     })
   }
@@ -199,7 +272,10 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   async function loadBooks(targets: OutcomePosition[]) {
     try {
       const entries = await Promise.all(
-        targets.map(async (position) => [position.coin, await fetchBookTop(queryClient, network, position.coin)] as [string, BookTop | null]),
+        targets.map(
+          async (position) =>
+            [position.coin, await fetchBookTop(queryClient, network, position.coin)] as [string, BookTop | null],
+        ),
       )
       setClosing((current) => current && { ...current, books: new Map(entries), fetchedAt: Date.now(), error: null })
     } catch (exc) {
@@ -227,7 +303,10 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   // Headline numbers cover every position, whatever the filters.
   const totals = positionTotals(positions.isSuccess ? positionRows(positions.data, marks.data) : undefined)
 
-  const sideOptions: SelectOption[] = [{ value: ALL, label: 'All' }, ...options.sides.map((name) => ({ value: name, label: name }))]
+  const sideOptions: SelectOption[] = [
+    { value: ALL, label: 'All' },
+    ...options.sides.map((name) => ({ value: name, label: name })),
+  ]
   const marketOptions: SelectOption[] = [
     { value: ALL, label: 'All' },
     ...options.markets.map((item) => ({ value: String(item.id), label: item.name })),
@@ -240,7 +319,11 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
   } else if (query.isError) {
     body = (
       <div className="p-4">
-        <Callout variant="error" role="alert" title={`Could not load your ${TAB_LABELS[tab].toLowerCase()} from ${network.name}.`}>
+        <Callout
+          variant="error"
+          role="alert"
+          title={`Could not load your ${TAB_LABELS[tab].toLowerCase()} from ${network.name}.`}
+        >
           <Button variant="secondary" size="sm" className="mt-2" onClick={() => void query.refetch()}>
             Retry
           </Button>
@@ -278,9 +361,33 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
     body = <OrderHistoryTable rows={filtered.history} outcomes={names} />
   }
 
+  // Key the native fold so dismissing the reference preserves the draft.
+  const orderTicket = (
+    <details key="portfolio-ticket" ref={ticket} id="order-ticket" className="group rounded-panel border border-line bg-surface">
+      <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 py-2 text-lg font-semibold text-fg outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden list-none hover:bg-row-hover rounded-panel">
+        <ChevronRight
+          className="size-4 shrink-0 text-fg-3 transition-transform duration-100 group-open:rotate-90 motion-reduce:transition-none"
+          aria-hidden="true"
+        />
+        Place a {network.name} order
+      </summary>
+      <div className="space-y-4 border-t border-line p-4">
+        <ReferenceLine {...handoff} />
+        <OrderTicket
+          reference={handoff.reference}
+          onOpenSettings={onOpenSettings}
+          key={`order-ticket:${master}`}
+          network={network}
+          master={master}
+        />
+      </div>
+    </details>
+  )
+
   return (
     <div className="mx-auto flex max-w-page flex-col gap-6 px-6 pt-6">
       <Header network={network} />
+      {handoff.reference && orderTicket}
 
       {!hasKey && (
         <Callout variant="warn" title="No trading key in this tab">
@@ -297,19 +404,21 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
           value={usd(totals.value)}
           muted={totals.value === null}
           note={
-            positions.isError ? 'Positions unavailable' : totals.unpriced > 0 ? (
+            positions.isError ? (
+              'Positions unavailable'
+            ) : totals.unpriced > 0 ? (
               <>
                 {totals.value !== null && '+ '}
                 <span className="font-mono tabular-nums">{totals.unpriced}</span> unpriced
               </>
-            ) : 'at mark'
+            ) : (
+              'at mark'
+            )
           }
         />
         <Stat
           label="Unrealized PnL"
-          value={
-            totals.pnl === null ? '—' : <span className={TONE_TEXT[tone(totals.pnl)]}>{usd(totals.pnl, true)}</span>
-          }
+          value={totals.pnl === null ? '—' : <span className={TONE_TEXT[tone(totals.pnl)]}>{usd(totals.pnl, true)}</span>}
           note="at mark, before fees"
         />
         <Stat label="Open positions" value={positions.isSuccess ? positions.data.length : '—'} />
@@ -419,21 +528,7 @@ function AccountView({ network, master, onOpenSettings }: AccountViewProps) {
         />
       )}
 
-      {/* Until the ticket moves to market pages, new testnet orders are
-          placed here. A native details, not the Radix Fold, so a
-          half-built order survives closing the fold. */}
-      <details id="order-ticket" className="group rounded-panel border border-line bg-surface">
-        <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 py-2 text-lg font-semibold text-fg outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden list-none hover:bg-row-hover rounded-panel">
-          <ChevronRight
-            className="size-4 shrink-0 text-fg-3 transition-transform duration-100 group-open:rotate-90 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
-          Place a {network.name} order
-        </summary>
-        <div className="border-t border-line p-4">
-          <OrderTicket key={`order-ticket:${master}`} network={network} master={master} />
-        </div>
-      </details>
+      {!handoff.reference && orderTicket}
     </div>
   )
 }

@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { Check } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ConfirmDialog } from '@/components/ui/alert-dialog'
 import { Callout } from '@/components/ui/callout'
-import { cn } from '@/lib/utils'
 import { useDeleteLink } from '../../api/queries'
 import { VENUE_NAMES } from '../../features/markets/venues'
 import type { OutcomeMarket } from '../../types/market'
@@ -13,8 +13,7 @@ interface RemoveLink {
   request: (entry: ElsewhereEntry, trigger: HTMLElement) => void
   // The confirmation, rendered once wherever the caller likes.
   dialog: ReactNode
-  // The line that says what the last removal took away. Always rendered
-  // (empty until then), so it's announced, and focused after a removal.
+  // Keep the live region mounted next to the venue heading.
   status: ReactNode
 }
 
@@ -22,30 +21,34 @@ interface RemoveLink {
 // settled list: a styled confirmation naming exactly what goes, then a
 // status line. An automatic link is also remembered as rejected, so the
 // auto-linker never makes it again (M5 extension, decision 3a).
-export function useRemoveLink(market: OutcomeMarket): RemoveLink {
+export function useRemoveLink(market: OutcomeMarket, headingId: string): RemoveLink {
   const [removing, setRemoving] = useState<ElsewhereEntry | null>(null)
-  const [removed, setRemoved] = useState<string | null>(null)
+  const [removed, setRemoved] = useState<ElsewhereEntry | null>(null)
   const remove = useDeleteLink()
   const trigger = useRef<HTMLElement | null>(null)
   const justRemoved = useRef(false)
-  const statusRef = useRef<HTMLParagraphElement>(null)
   const isOpen = market.status === 'open'
   const label = outcomeLabel(market)
   const name = removing !== null ? VENUE_NAMES[removing.link.venue] : ''
   const auto = removing?.link.source === 'auto'
 
+  // Focus stays on the permanent heading when the receipt clears.
+  useEffect(() => {
+    if (!removed) return
+    const timeout = window.setTimeout(() => setRemoved(null), 6000)
+    return () => window.clearTimeout(timeout)
+  }, [removed])
+
   const status = (
-    <p
-      ref={statusRef}
-      role="status"
-      tabIndex={-1}
-      className={cn(
-        'text-sm text-fg-2 outline-none empty:hidden',
-        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
+    <span role="status" aria-atomic="true" className="inline-flex items-center gap-1.5 pl-2 text-sm text-fg-2 empty:sr-only">
+      {removed && removed.link.marketId === market.id && (
+        <>
+          <Check aria-hidden="true" className="size-4 shrink-0 text-primary-text" />
+          {VENUE_NAMES[removed.link.venue]} link removed
+          <span className="sr-only"> for {label}</span>
+        </>
       )}
-    >
-      {removed}
-    </p>
+    </span>
   )
 
   const dialog = (
@@ -61,22 +64,20 @@ export function useRemoveLink(market: OutcomeMarket): RemoveLink {
       onConfirm={() => {
         if (removing === null) return
         const target = removing
-        const venue = VENUE_NAMES[target.link.venue]
         remove.mutate(target.link.id, {
           onSuccess: () => {
             justRemoved.current = true
-            setRemoved(`${venue} link removed. Venues no longer compares ${venue} for ${label}.`)
+            setRemoved(target)
             setRemoving(null)
           },
         })
       }}
       onCloseAutoFocus={(event) => {
-        // Removed: the row's button is gone, so focus the line saying what
-        // happened. Cancelled: back to the button that asked.
+        // On removal the row's button disappears. Cancel keeps it.
         event.preventDefault()
         if (justRemoved.current) {
           justRemoved.current = false
-          statusRef.current?.focus()
+          document.getElementById(headingId)?.focus()
         } else if (trigger.current?.isConnected === true) {
           trigger.current.focus()
         }
@@ -110,6 +111,7 @@ export function useRemoveLink(market: OutcomeMarket): RemoveLink {
 
   return {
     request: (entry, button) => {
+      setRemoved(null)
       remove.reset()
       trigger.current = button
       setRemoving(entry)

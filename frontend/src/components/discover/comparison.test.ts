@@ -1,3 +1,4 @@
+import { comparisonRows, rankComparison, executionQuality } from '../market/venueEstimate'
 import { describe, expect, it } from 'vitest'
 import recorded from '../../../tests/fixtures/backend/markets.json'
 import elsewhere from '../../../tests/fixtures/backend/elsewhere.json'
@@ -8,7 +9,7 @@ import type { OutcomeMarket } from '../../types/market'
 import type { ExecutionEstimate, VenueCost } from '../../types/execution'
 import type { ElsewhereEntry } from '../../types/venue'
 import { withoutFallbacks } from '../market/fallback'
-import { chooseLead, comparisonRows, coverage, currentEstimate, executionQuality, rankComparison } from './comparison'
+import { chooseLead, coverage, currentEstimate } from './comparison'
 
 const markets = withoutFallbacks(recorded as OutcomeMarket[])
 const links = groupByMarket(elsewhere as ElsewhereEntry[])

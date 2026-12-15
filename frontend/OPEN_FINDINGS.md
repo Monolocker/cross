@@ -26,18 +26,18 @@ Tick a finding when it lands and name the commit or milestone.
 
 | ID | Sev | Where | Finding | Fix |
 |---|---|---|---|---|
-| E-F1 | P1 | TradePanel.tsx estimate, ticketEstimate.ts, safeguardLines.ts (ticket) | The estimate ignores the safeguards it lists: $4,714 sits under "Buys up to 900 USDC", and a 60¢ walk sits under "Fills at most 5¢", with the CTA still primary | Pure `ticketChecks(row)` from MAX_ORDER_VALUE / PRICE_BAND / MIN_ORDER_VALUE; mark each line passed or exceeded ("about 1,000 contracts fit", "Use 1,000"); CTA secondary when one fails |
-| E-F2 | P1 | TradePanel.tsx CTA, App.tsx (ticket) | "Trade on Testnet" drops outcome, side and size, and lands on a closed fold (also A P2) | Rename "Open testnet ticket"; open, scroll to and focus the fold; say the market has no testnet twin, or pre-fill a search; handle no wallet |
-| E-F4 | P2 | eventText `OLD_QUOTE_MS` (10 min) vs venueRows `OLD_BOOK_MS` (60 s) | Freshness thresholds disagree | One threshold, or say why the two differ |
-| E-F6 | P2 | VenueComparison.tsx | A Hyperliquid-only market gets a 10-column table that repeats the ticket | Shrink to the verdict plus a "link a venue" line until a venue is linked |
-| E-F7 | P3 | VenueComparison / TradePanel inputs (ticket) | Two inputs silently edit one size | Say they're linked, or keep one input |
-| E-F8 | P3 | TradePanel "Fee if it wins $0.70" vs Compare "0.14¢" (ticket) | Fee in two units; no Fee now row | One unit; add Fee now |
-| E-F9 | P2 | TradePanel (ticket) | A settled market keeps the primary CTA, Buy/Sell and safeguards | Hide or demote them when settled |
-| E-F10 | P2 | TradePanel SideChoice (ticket) | Unreliable book: solid green "—" side and primary CTA | Muted side buttons and secondary CTA on an unreliable book |
-| E-F11 | P2 | TradePanel SideChoice (ticket) | The selected side's solid fill outweighs the CTA (DESIGN.md spec) | Owner call: tint plus ring instead of a solid fill? |
+| ~~E-F1~~ (M12) | P1 | TradePanel.tsx estimate, ticketEstimate.ts, safeguardLines.ts (ticket) | The estimate ignores the safeguards it lists: $4,714 sits under "Buys up to 900 USDC", and a 60¢ walk sits under "Fills at most 5¢", with the CTA still primary | Pure `ticketChecks(row)` from MAX_ORDER_VALUE / PRICE_BAND / MIN_ORDER_VALUE; mark each line passed or exceeded ("about 1,000 contracts fit", "Use 1,000"); CTA secondary when one fails |
+| ~~E-F2~~ (M12) | P1 | TradePanel.tsx CTA, App.tsx (ticket) | "Trade on Testnet" drops outcome, side and size, and lands on a closed fold (also A P2) | Rename "Open testnet ticket"; open, scroll to and focus the fold; say the market has no testnet twin, or pre-fill a search; handle no wallet |
+| ~~E-F4~~ (M12) | P2 | eventText `OLD_QUOTE_MS` (10 min) vs venueRows `OLD_BOOK_MS` (60 s) | Freshness thresholds disagree | One threshold, or say why the two differ |
+| ~~E-F6~~ (M12) | P2 | VenueComparison.tsx | A Hyperliquid-only market gets a 10-column table that repeats the ticket | Shrink to the verdict plus a "link a venue" line until a venue is linked |
+| ~~E-F7~~ (M12) | P3 | VenueComparison / TradePanel inputs (ticket) | Two inputs silently edit one size | Say they're linked, or keep one input |
+| ~~E-F8~~ (M12) | P3 | TradePanel "Fee if it wins $0.70" vs Compare "0.14¢" (ticket) | Fee in two units; no Fee now row | One unit; add Fee now |
+| ~~E-F9~~ (M12) | P2 | TradePanel (ticket) | A settled market keeps the primary CTA, Buy/Sell and safeguards | Hide or demote them when settled |
+| ~~E-F10~~ (M12) | P2 | TradePanel SideChoice (ticket) | Unreliable book: solid green "—" side and primary CTA | Muted side buttons and secondary CTA on an unreliable book |
+| ~~E-F11~~ (M12) | P2 | TradePanel SideChoice (ticket) | The selected side's solid fill outweighs the CTA (DESIGN.md spec) | Owner call: tint plus ring instead of a solid fill? |
 | E-F12 | P2 | EventPage header vs About | "Deployer out" (dex code) vs the deployer address | Name the two differently |
 | E-F13 | P2 | EventPage header badge | Question outcomes badged "Binary" | "Outcome of N" for question outcomes |
-| E-F14 | P2 | OutcomesPanel side buttons, row actions | "Buy …", "BUY", "Trade Yes" on controls that only point the ticket or show books | Verbs for what happens ("Price Yes") |
+| ~~E-F14~~ (M12) | P2 | OutcomesPanel side buttons, row actions | "Buy …", "BUY", "Trade Yes" on controls that only point the ticket or show books | Verbs for what happens ("Price Yes") |
 | E-F15 | P2 | OutcomesPanel rows | 12 buttons and 4 numbers per outcome | Fewer controls per row |
 | E-F16 | P2 | OutcomesPanel rows | Wide books in outcome rows have no spread hint | Spread flag on the row |
 | E-F17 | P2 | OrderBookPanel | Standalone book uncapped; depth bars scaled to far-off orders | Cap levels; scale bars to the visible depth |
@@ -47,8 +47,8 @@ Tick a finding when it lands and name the commit or milestone.
 | E-F21 | P2 | OutcomesPanel, App.tsx | Raw 404/500 text, no retry | Plain error with Retry |
 | E-F22 | P3 | OutcomesPanel pick | Picking a side lower down collapses the open row and jumps the page (medium confidence) | Keep the scroll position |
 | E-F23 | P3 | TradePanel cheaper-venue line (ticket) | "See Compare venues" is plain text | Make it a link that focuses Compare |
-| E-F24 | P3 | TradePanel header (ticket) | First stop after Skip to ticket is an inert Buy button; Sell's reason only in `title` (also A P3) | Static Buy label; visible reason |
-| E-F25 | P3 | safeguardLines.ts (ticket) | Amber key line has no action | Link to Settings |
+| ~~E-F24~~ (M12) | P3 | TradePanel header (ticket) | First stop after Skip to ticket is an inert Buy button; Sell's reason only in `title` (also A P3) | Static Buy label; visible reason |
+| ~~E-F25~~ (M12) | P3 | safeguardLines.ts (ticket) | Amber key line has no action | Link to Settings |
 | E-F26 | P3 | LiveBadge, header times | Time formats drift (parentheses, zone names) | One time format |
 | E-F27 | P3 | VenueComparison footnotes | Two dense footnotes; ~173-char lines | Shorter lines; fold the assumptions |
 | E-F28 | P3 | VenueComparison rows | "+0.00¢" / "0.00¢" noise | Faint or blank zero |
@@ -64,7 +64,7 @@ Tick a finding when it lands and name the commit or milestone.
 | E-F38 | P3 | LookalikesSection | Raw spec keys, dex codes and prefixes in copy | **Done in M5:** readable spec labels (`humanizeSpecKey`) and the source named ("Hyperliquid", "Deployer xyz", `links/linking.ts`) |
 | E-F39 | P3 | OrderBookPanel tables | Book table names read from the maker's side | Taker-side names |
 | E-F40 | P3 | OrderBookPanel | Grouping control unlabelled | `aria-label` |
-| E-F41 | P3 | TradePanel rail (ticket) | Ticket ~760px with warnings: the sticky rail can clip safeguards | Scroll inside the rail, or unstick when taller than the window |
+| ~~E-F41~~ (M12) | P3 | TradePanel rail (ticket) | Ticket ~760px with warnings: the sticky rail can clip safeguards | Scroll inside the rail, or unstick when taller than the window |
 | E-F42 | P3 | TradePanel (ticket) | No Y/N or size keyboard shortcuts | Shortcuts |
 | E-B1 | P3 | VenueComparison at 390 | Straggler words (advisory) | `text-wrap: pretty` |
 
@@ -74,12 +74,12 @@ Fixed in M4: P0 combobox, P1 focus after Review/Back, P1 invalid/updating size. 
 
 | Sev | Where | Finding | Fix |
 |---|---|---|---|
-| P2 | TradePanel CTA, App.tsx, AccountPage | Trade on Testnet lands at the top of Portfolio, fold closed, focus on body; no wallet means no ticket | Same as E-F2 |
-| P2 | OrderTicket.tsx errors | Errors announced assertively before typing; no `aria-invalid`; hint inside the label makes the name "Price (0 to 1)48.00¢" | Hold empty-field errors until touched or Review; `role=status` for re-checks; `aria-invalid`/`aria-describedby`; hint outside the label |
-| P2 | OrderTicket.tsx Review | Review and Send offered with no trading key (checked only on Send) | Check with the order; replace Review with an explanation and a Settings link |
-| P2 | OrderTicket.tsx book | Testnet book can be stale or failed without saying so | Show the book time (amber when old) and the fetch error |
-| P3 | TicketSafeguards.tsx | Safeguard values not in the number font | JetBrains Mono on the values |
-| P3 | OrderTicket inside AccountPage | Bordered Safeguards box inside a panel | Hairline instead |
+| P2 (M12 fixed) | TradePanel CTA, App.tsx, AccountPage | Trade on Testnet lands at the top of Portfolio, fold closed, focus on body; no wallet means no ticket | Same as E-F2 |
+| P2 (M12 fixed) | OrderTicket.tsx errors | Errors announced assertively before typing; no `aria-invalid`; hint inside the label makes the name "Price (0 to 1)48.00¢" | Hold empty-field errors until touched or Review; `role=status` for re-checks; `aria-invalid`/`aria-describedby`; hint outside the label |
+| P2 (M12 fixed) | OrderTicket.tsx Review | Review and Send offered with no trading key (checked only on Send) | Check with the order; replace Review with an explanation and a Settings link |
+| P2 (M12 fixed) | OrderTicket.tsx book | Testnet book can be stale or failed without saying so | Show the book time (amber when old) and the fetch error |
+| P3 (M12 fixed) | TicketSafeguards.tsx | Safeguard values not in the number font | JetBrains Mono on the values |
+| P3 (M12 fixed) | OrderTicket inside AccountPage | Bordered Safeguards box inside a panel | Hairline instead |
 | P3 | AccountPage, OrderTicket | Testnet ticket fetches and polls while its fold is closed | Gate the queries on the fold being open |
 | P3 | TradePanel, OrderTicket | Inert focusable Buy; label-in-name (2.5.3); outcome title is a `p` (h1 to h3 jump) | Static label; name starts with the visible text; heading level |
 
@@ -194,18 +194,18 @@ Roadmap decision M6-6a: the P1s were fixed before M6, the rest parked. Two P1s a
 |---|---|---|---|---|
 | V-F6 | P2 | OutcomesPanel VenueOnlyRow | Venue-only asks carry no read time | "as of HH:MM:SS UTC (local)" in the chip tooltip and opened row |
 | V-F7 | P2 | Outcomes "Implied prob. (mid)" | Hyperliquid and Polymarket mids share a column; the source is tooltip-only | Visible venue mark beside venue-only values |
-| V-F9 | P2 | Venues | 5 amber lines and 2 amber badges on one panel | One panel-level line when every book is old; amber for the exception |
-| V-F10 | P2 | Venues row order | Kalshi before Polymarket; elsewhere Polymarket comes first | Fixed HL, PM, KS order, or by break-even |
-| V-F12 | P2 | Stat strip "Yes price gap" | An ask gap (vs Kalshi, one decimal) beside the verdict's break-even gap (vs Polymarket) | "Ask gap (before fees)", two decimals |
-| V-F14 | P2 | Ticket, settled (= E-F9) | Primary "Trade on Testnet" under "nothing left to buy" | Demote or hide when settled |
-| V-F15 | P2 | Ticket "Payout if Yes" | Gross payout is the rail's biggest green number, even on a near-worthless trade | Net profit beside it at the same weight (owner call) |
-| V-F16 | P2 | LinkMenu | Review is behind the icon menu unless the venue leads the verdict | Ghost "Review" in the Match cell for auto links |
+| ~~V-F9~~ (M12) | P2 | Venues | 5 amber lines and 2 amber badges on one panel | One panel-level line when every book is old; amber for the exception |
+| ~~V-F10~~ (M12) | P2 | Venues row order | Kalshi before Polymarket; elsewhere Polymarket comes first | Fixed HL, PM, KS order, or by break-even |
+| ~~V-F12~~ (M12) | P2 | Stat strip "Yes price gap" | An ask gap (vs Kalshi, one decimal) beside the verdict's break-even gap (vs Polymarket) | "Ask gap (before fees)", two decimals |
+| ~~V-F14~~ (M12) | P2 | Ticket, settled (= E-F9) | Primary "Trade on Testnet" under "nothing left to buy" | Demote or hide when settled |
+| ~~V-F15~~ (M12) | P2 | Ticket "Payout if Yes" | Gross payout is the rail's biggest green number, even on a near-worthless trade | Net profit beside it at the same weight (owner call) |
+| ~~V-F16~~ (M12) | P2 | LinkMenu | Review is behind the icon menu unless the venue leads the verdict | Ghost "Review" in the Match cell for auto links |
 | V-F17 | P2 | OutcomeRow venue marks | Marks mean "linked" but read as "listed"; the Chiefs show only HL | Hollow marks for listed-but-unlinked, or a tooltip |
-| V-F18 | P2 | Stat strip on two-sided markets | "Implied probability 25.9%" doesn't say which side | "ATL implied probability" |
+| ~~V-F18~~ (M12) | P2 | Stat strip on two-sided markets | "Implied probability 25.9%" doesn't say which side | "ATL implied probability" |
 | V-F33 | P2 | VenueOnlyRow chip | Compares raw asks across venues without fees | "Lowest ask (before fees)" |
-| VA-3 | P2 | VenueComparison verdict `role="status"` | About 25 words re-announced on every 15 s refetch that moves a number | Announce only user-caused changes, in a short sr-only line |
+| ~~VA-3~~ (M12) | P2 | VenueComparison verdict `role="status"` | About 25 words re-announced on every 15 s refetch that moves a number | Announce only user-caused changes, in a short sr-only line |
 | V-F19 | P3 | ElsewhereSection (settled) | "Remove link" is a visible button there, a menu item elsewhere | One pattern |
-| V-F20 | P3 | Ticket vs Venues fee (= E-F8) | "Fee if it wins" in total vs per contract | Label the unit |
+| ~~V-F20~~ (M12) | P3 | Ticket vs Venues fee (= E-F8) | "Fee if it wins" in total vs per contract | Label the unit |
 | V-F21 | P3 | Venues Slippage, venue-only 24h | "+0.00¢" on every row, 22 faint dashes | Faint or blank |
 | V-F22 | P3 | VenueOnlyRow meta | "Not on Hyperliquid" repeated under a heading that says so | Blank or "No volume data" |
 | V-F23 | P3 | OutcomeRow marks | Every Hyperliquid row repeats "HL" | Only non-HL marks there |
@@ -295,3 +295,17 @@ Existing D-F2 covers recovery from empty search. Discover line wrapping remains 
 - [ ] **M11-8 (P3, fixture stability)** The 390px Event link validation sheet can render its text with two different pixel patterns. The post-logo capture matches a saved pre-M10 image byte for byte. The checked-in reference matches the other pattern. Keep the existing reference pending a fixture rendering fix. A single keyboard run also flagged the Polymarket radio as out of view. A full rerun passed.
 
 PF-6, M8-7, M8-8, PF-3 and the remaining M10 findings stay parked. Event verdicts, pricing, settlement review and tickets remain outside this milestone.
+
+## M12 · Event and execution · 2026-12-15
+
+[Roadmap and verification](ROADMAP_M12.md). Rows marked M12 above retain the original findings for context. The approved decisions supersede any earlier proposed remedies.
+
+- [x] **M12-1 · Estimate and limits**. Cost now leads. Total opening and settlement fees, conditional net and gross payout share the same fill. A simulated 5,000-contract order showed both the cap and average-price warnings. No mainnet estimate certifies a Testnet order. The rail releases when it would clip safeguards.
+- [x] **M12-2 · Price trust**. Discover and Event agree on the recorded 1488 books. Blue identifies the lowest displayed full break-even. A ranking requires current reviewed evidence. Checked a fresh comparable pair, displayed ties, partials, failed links, invalid times, old and future books. Inspecting Polymarket leaves the Hyperliquid estimate in place.
+- [x] **M12-3 · Handoff and recovery**. Tested the disconnected explanation and keyboard path into search. The reference survived return navigation, cleared on account and chain changes and could be dismissed without losing a typed limit. Approval expiry, a changed checked action and a failed book refresh interrupted review. Retry required a new review. No live trading evidence is implied.
+- [x] **M12-4 · Regression audit**. Scoped table overflow to its scroll container, prevented wrapping the reference into a narrow column, and distinguished a missing response from a one-sided book. The keyboard test waits for the first successful fetch.
+- [ ] **M12-5 (P3, compact desktop)**. At 1024px the comparison needs horizontal scrolling inside its panel to reach Inspect. Keep the aligned five columns at the primary 1280px and 1440px widths. Revisit smaller widths with the deferred narrow-screen work.
+- [x] **M12-6 (P3, long settlement notes)**. The owner requested a neutral information tooltip. Full notes for every comparable venue are now available on hover or focus. Escape dismisses them. Automatic matches keep their Review action.
+- [x] **M12-7 · Venue link feedback**. Existing links remain reviewable from the venue menu. Review requires no typed note. A refreshed links list could interrupt the creation confirmation. Keep the submitted form mounted and direct the trader to Review link. Return focus to the venue heading after removal.
+
+No remaining in-scope P1 surfaced in the fixture review. The previous closed-fold polling finding, M9-7 trader and screen-reader evidence, PF-6, M11-8 and unrelated page findings remain open.

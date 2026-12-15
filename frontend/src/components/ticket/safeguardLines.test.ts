@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { keyLine, orderRuleLines, ticketSafeguards } from './safeguardLines'
+import { compactOrderLimits, keyLine, orderRuleLines, ticketSafeguards } from './safeguardLines'
 
 const NOW = Date.parse('2026-12-04T21:39:51Z')
 const MASTER = '0x0000000000000000000000000000000000000001'
 
 describe('orderRuleLines', () => {
+  it('shows all three limits in the compact Event footer', () => {
+    expect(compactOrderLimits()).toEqual([
+      { label: 'Buy cap', value: '900 USDC' },
+      { label: 'Price band', value: '±5¢' },
+      { label: 'Minimum', value: '1 USDC' },
+    ])
+  })
+
   it('states the enforced values', () => {
     expect(orderRuleLines().map((line) => line.value)).toEqual([
       'Buys up to 900 USDC',

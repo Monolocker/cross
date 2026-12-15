@@ -1,83 +1,122 @@
-import { describe, expect, it } from 'vitest'
-import type { VenueCost } from '../../types/execution'
-import { venueVerdict } from './venueVerdict'
+import { describe, it, expect } from 'vitest'
+import recorded from '../../../tests/fixtures/backend/markets.json'
+import elsewhere from '../../../tests/fixtures/backend/markets_1488_elsewhere.json'
+import estimate from '../../../tests/fixtures/backend/markets_1488_execution__size-500.json'
+import { crossVenueView } from '../../features/markets/crossVenue'
+import type { OutcomeMarket } from '../../types/market'
+import type { ExecutionEstimate } from '../../types/execution'
+import type { ElsewhereEntry } from '../../types/venue'
+import { positionView, sideGap } from './venueVerdict'
 
-function row(venue: VenueCost['venue'], breakEven: number | null, extra: Partial<VenueCost> = {}): VenueCost {
-  return {
-    venue,
-    externalId: venue === 'hyperliquid' ? null : 'X',
-    title: '',
-    matchLevel: venue === 'hyperliquid' ? null : 'identical',
-    filled: 500,
-    unfilled: 0,
-    bestAsk: 0.38,
-    mid: 0.375,
-    averagePrice: 0.381,
-    slippage: 0.001,
-    feeNow: 0,
-    feeIfWins: 0,
-    costPerContract: breakEven,
-    breakEven,
-    feeBasis: '',
-    warnings: [],
-    bookTime: null,
-    error: null,
-    ...extra,
-  }
+const market = (recorded as OutcomeMarket[]).find((m) => m.id === '1488')!
+const links = elsewhere as ElsewhereEntry[]
+const data = estimate as ExecutionEstimate
+const now = Date.parse('2026-12-04T21:39:51.904Z')
+function fresh(): ExecutionEstimate {
+  return { ...data, venues: data.venues.map((row) => ({ ...row, bookTime: new Date(now - 60000).toISOString() })) }
+}
+function view(response = fresh(), entries = links, size = '500', side: 0 | 1 = 0, stale = false) {
+  return positionView(market, side, size, response, entries, now, stale, false, 'polymarket')
 }
 
-describe('venueVerdict', () => {
-  it('leads with another venue and says what it saves against Hyperliquid, and the lowest-ask trap', () => {
-    const verdict = venueVerdict(
-      [row('hyperliquid', 0.3934), row('polymarket', 0.3881), row('kalshi', 0.395, { bestAsk: 0.37 })],
-      500,
-      'Yes',
-      false,
-    )
-    expect(verdict.lead).toEqual({ venue: 'polymarket', label: 'Cheapest for 500 Yes', breakEven: 0.3881, cheapest: true })
-    expect(verdict.sentence).toBe(
-      '0.53¢ less than Hyperliquid per contract. Kalshi shows the lowest ask, but fees and depth erase it at this size.',
-    )
-    expect(verdict.warn).toBe(false)
+describe('Event and Discover execution policy', () => {
+  it('withholds old rankings while retaining the lowest displayed full quote', () => {
+    const old = view(data)
+    expect(old.winner).toBeNull()
+    expect(old.allOld).toBe(true)
+    expect(old.lowest.has('hyperliquid')).toBe(true)
   })
-
-  it('names the next cheapest when Hyperliquid wins, with the walk when slippage is high', () => {
-    const verdict = venueVerdict(
-      [row('hyperliquid', 0.1, { bestAsk: 0.0769, averagePrice: 0.0966, slippage: 0.0197 }), row('polymarket', 0.12)],
-      500,
-      'Yes',
-      false,
+  it('keeps inspection independent and ranks including a reviewed comparable link at 60 seconds', () => {
+    expect(view().active?.venue).toBe('polymarket')
+    expect(view().ranking).toEqual({ best: 'hyperliquid', runner: 'polymarket', saving: '0.78¢' })
+    expect(view(fresh(), links, '500', 0, true).winner).toBeNull()
+  })
+  it('ranks by break-even regardless of the lowest ask, including a non-Hyperliquid winner', () => {
+    const response = fresh()
+    response.venues.find((r) => r.venue === 'kalshi')!.breakEven = 0.16
+    const result = view(response)
+    expect(result.ranking.best).toBe('kalshi')
+    expect(result.rows.map((row) => row.venue)).toEqual(['kalshi', 'hyperliquid', 'polymarket'])
+    expect(result.active?.venue).toBe('polymarket')
+  })
+  it('orders full prices before partials and missing values even when ranking is paused', () => {
+    const response = fresh()
+    const hl = response.venues.find((r) => r.venue === 'hyperliquid')!
+    const pm = response.venues.find((r) => r.venue === 'polymarket')!
+    hl.filled = 499
+    hl.unfilled = 1
+    pm.breakEven = null
+    const result = view(response)
+    expect(result.rows.map((row) => row.venue)).toEqual(['kalshi', 'hyperliquid', 'polymarket'])
+    expect(result.winner).toBeNull()
+  })
+  it('keeps an unreviewed low price visible first without promoting it to winner', () => {
+    const response = fresh()
+    response.venues.find((r) => r.venue === 'kalshi')!.breakEven = 0.12
+    const result = view(
+      response,
+      links.map((e) => (e.link.venue === 'kalshi' ? { ...e, link: { ...e.link, source: 'auto' } } : e)),
     )
-    expect(verdict.lead?.venue).toBe('hyperliquid')
-    expect(verdict.sentence).toBe(
-      '2.00¢ less than Polymarket, the next cheapest per contract. Filling 500 Yes walks the book from 7.69¢ to a 9.66¢ average.',
-    )
+    expect(result.rows[0].venue).toBe('kalshi')
+    expect(result.ranking.best).toBe('hyperliquid')
   })
-
-  it('shows a lone Hyperliquid break-even without calling it cheapest', () => {
-    const verdict = venueVerdict([row('hyperliquid', 0.16)], 500, 'No', false)
-    expect(verdict.lead).toEqual({ venue: 'hyperliquid', label: 'Only venue quoting 500 No', breakEven: 0.16, cheapest: false })
-    expect(verdict.sentence).toBe('Link it to Polymarket or Kalshi to compare costs.')
+  it('does not promote a single venue, failed fill, unreliable book, automatic match or partial', () => {
+    expect(view(fresh(), []).rows).toHaveLength(1)
+    expect(view(fresh(), []).winner).toBeNull()
+    for (const change of [
+      { filled: 100, unfilled: 400 },
+      { error: 'failed' },
+      { mid: null },
+      { bookTime: new Date(now - 60001).toISOString() },
+    ]) {
+      const response = fresh()
+      Object.assign(response.venues[0], change)
+      expect(view(response).winner).toBeNull()
+    }
+    expect(
+      view(
+        fresh(),
+        links.map((e) => ({ ...e, link: { ...e.link, source: 'auto' } })),
+      ).winner,
+    ).toBeNull()
   })
-
-  it('has no lead when no two venues fill the whole size', () => {
-    const verdict = venueVerdict([row('hyperliquid', 0.4, { unfilled: 100 }), row('polymarket', 0.39)], 500, 'Yes', false)
-    expect(verdict.lead).toBeNull()
-    expect(verdict.sentence).toMatch(/^No two venues can fill all 500 Yes/)
+  it('never promotes stale or mismatched identities across an edit', () => {
+    expect(view(fresh(), links, '501').winner).toBeNull()
+    expect(view(fresh(), links, '').rows).toEqual([])
+    expect(view(fresh(), links, '500', 1).rows).toEqual([])
+    expect(view({ ...fresh(), marketId: 'other' }).rows).toEqual([])
+    const changed = links.map((e) => ({ ...e, link: { ...e.link, externalId: 'new' } }))
+    expect(view(fresh(), changed).active?.cost).toBeNull()
   })
-
-  it('warns on an unreliable Hyperliquid book and leads with a venue that fills', () => {
-    const one = venueVerdict([row('hyperliquid', 0.9863, { averagePrice: 0.98 }), row('polymarket', 0.4)], 500, 'Yes', true)
-    expect(one.warn).toBe(true)
-    expect(one.lead).toEqual({ venue: 'polymarket', label: 'Fills all 500 Yes', breakEven: 0.4, cheapest: false })
-    expect(one.sentence).toBe("Hyperliquid's book has no reliable price: filling 500 Yes there would average 98.00¢ and break even at 98.63¢.")
-
-    const two = venueVerdict([row('hyperliquid', 0.9), row('polymarket', 0.4), row('kalshi', 0.41)], 500, 'Yes', true)
-    expect(two.lead).toMatchObject({ venue: 'polymarket', label: 'Cheapest for 500 Yes', cheapest: true })
-
-    const alone = venueVerdict([row('hyperliquid', 0.9)], 500, 'Yes', true)
-    expect(alone.lead).toBeNull()
-    expect(alone.sentence).toMatch(/Link it to Polymarket or Kalshi to compare costs/)
-    expect(alone.invite).toBe(true)
+  it('distinguishes a missing break-even from the cost now and a tie at displayed precision', () => {
+    const response = fresh()
+    const hl = response.venues.find((r) => r.venue === 'hyperliquid')!
+    const pm = response.venues.find((r) => r.venue === 'polymarket')!
+    pm.breakEven = hl.breakEven
+    expect(view(response).ranking.reason).toMatch(/tied/)
+    expect(view(response).lowest).toEqual(new Set(['hyperliquid', 'polymarket']))
+    hl.breakEven = null
+    expect(view(response).lowest).toEqual(new Set(['polymarket']))
+    expect(view(response).winner).toBeNull()
+  })
+  it('withholds the verdict while a previous response is pending', () => {
+    const pending = positionView(market, 0, '500', fresh(), links, now, false, true, 'kalshi')
+    expect(pending.current).toBe(false)
+    expect(pending.winner).toBeNull()
+  })
+  it('uses the requested size, including fractional estimates', () => {
+    const response = fresh()
+    response.size = 1.5
+    response.venues.forEach((row) => (row.filled = 1.5))
+    expect(view(response, links, '1.5').winner?.venue).toBe('hyperliquid')
+  })
+  it('uses the opposite bid for No and never borrows a Yes gap', () => {
+    const noBids = links.map((e) => ({ ...e, quote: { ...e.quote!, bid: null } }))
+    expect(view({ ...fresh(), side: 1 }, noBids, '500', 1).winner).toBeNull()
+    const quotes = crossVenueView(market, noBids)
+    expect(sideGap(quotes, 0, true)).not.toBeNull()
+    expect(sideGap(quotes, 1, true)).toBeNull()
+    expect(sideGap(crossVenueView(market, links), 1, true)?.last.ask).toBeCloseTo(0.84)
+    expect(sideGap(quotes, 1, false)).toBeNull()
   })
 })
