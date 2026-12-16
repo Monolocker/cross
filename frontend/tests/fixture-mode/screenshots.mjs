@@ -302,7 +302,12 @@ const SHOTS = [
     before: `await page.route(${linksUrl},route => route.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));`,
   },
   { name: 'discover-sort', query: '', action: `${waitForListAsk} await page.getByRole('combobox', {name: /^Sort:/}).click();`, viewportOnly: true },
-  { name: 'discover-live', query: '?sort=live', action: waitForListAsk, viewportOnly: true },
+  {
+    name: 'discover-live',
+    query: '?sort=live',
+    action: `await page.getByText('No confirmed live events').waitFor();`,
+    viewportOnly: true,
+  },
   { name: 'discover', query: '', action: waitForListAsk },
   // M2 Discover states.
   { name: 'discover-gaps', query: '?tab=gaps' },

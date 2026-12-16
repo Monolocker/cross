@@ -134,6 +134,7 @@ const PAGES = [
       await next.waitFor({ timeout: 4000 });`,
   },
   { name: 'discover', query: '' },
+  { name: 'discover-live', query: '?sort=live' },
   { name: 'discover-category', query: '?category=sports' },
   ...[['crypto', '58044'], ['econ', '19988'], ['tradfi', '58075']].map(([category, id]) => ({
     name: 'discover-' + category,

@@ -10,6 +10,8 @@ import { Select, type SelectOption } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import { liveEventIds, useLiveEvents } from '../../api/liveEvents'
+import { liveCandidates } from './live'
 import { useSparklines } from '../../api/queries'
 import { crossVenueView, dearestQuote, VENUE_SHORT } from '../../features/markets/crossVenue'
 import {
@@ -20,15 +22,11 @@ import {
   filterByCloseBucket,
   filterByVenue,
   listVenues,
+  sortEntries,
   venueLabel,
   type CloseFilter,
 } from '../../features/markets/discovery'
-import {
-  CATEGORY_FILTERS,
-  DEFAULT_DISCOVER_FILTERS,
-  DISCOVER_TABS,
-  type DiscoverTab,
-} from '../../features/markets/discoverView'
+import { CATEGORY_FILTERS, DEFAULT_DISCOVER_FILTERS, DISCOVER_TABS, type DiscoverTab } from '../../features/markets/discoverView'
 import { entryMembers, groupEntries, type ListEntry } from '../../features/markets/grouping'
 import { isMoverEligible } from '../../features/markets/pricing'
 import { countByTab, filterByTab } from '../../features/markets/tabs'
@@ -43,7 +41,7 @@ import { isOldQuote } from '../event/eventText'
 import GapBadge from '../market/GapBadge'
 import MarketLink from '../market/MarketLink'
 import DiscoverTable from './DiscoverTable'
-import { isSortMode, SORT_MODE_LABELS, SORT_MODES, sortEntries, type SortMode, type DiscoverFilters } from './sort'
+import { isSortMode, SORT_MODE_LABELS, SORT_MODES, listSort, type SortMode, type DiscoverFilters } from './sort'
 import { bucketEntries } from './buckets'
 import DiscoverBuckets, { BucketsSkeleton } from './DiscoverBuckets'
 import { activeSub, assetLabel, matchesSub, sportLabel, subFilterItems, subFilterKind } from './subfilters'
@@ -228,14 +226,26 @@ function DiscoverPage({
   // rail notes would read as "nothing there", which is not what we know.
   const noList = loading || error !== null
 
-  const byCategory = filters.category === 'all' ? markets : filterByTab(markets, filters.category)
+  const liveOnly = filters.tab !== 'gaps' && filters.sort === 'live'
+  const linksUnknown = linksPending || elsewhereError !== null
+  const linksStale = linksRefreshFailed || isStale(linksUpdatedAt, clock)
+  const canCheck = liveOnly && !noList && !stale && !linksUnknown && !linksStale
+  const candidatesById = liveCandidates(canCheck ? markets : [], elsewhereByMarket, clock)
+  const live = useLiveEvents([...new Set(candidatesById.values())].sort())
+  const checking = liveOnly && (linksPending || (candidatesById.size > 0 && live.isPending))
+  const liveUnavailable =
+    liveOnly && (stale || linksStale || elsewhereError !== null || live.isError || isStale(live.dataUpdatedAt, clock))
+  const confirmed = liveOnly && !liveUnavailable ? liveEventIds(live.data ?? [], Math.max(clock, live.dataUpdatedAt)) : null
+  const scopeMarkets = liveOnly ? markets.filter((market) => confirmed?.has(candidatesById.get(market.id) ?? '')) : markets
+
+  const byCategory = filters.category === 'all' ? scopeMarkets : filterByTab(scopeMarkets, filters.category)
   // Inside a category (M2d): one sport, or one asset.
   const sub = activeSub(filters)
   const bySub = sub === null ? byCategory : byCategory.filter((market) => matchesSub(market, sub.kind, sub.value))
   const byDeployer = filterByVenue(bySub, filters.deployer)
   const visible = filterByCloseBucket(byDeployer, filters.close, now)
 
-  const categoryCounts = countByTab(filterByCloseBucket(filterByVenue(markets, filters.deployer), filters.close, now))
+  const categoryCounts = countByTab(filterByCloseBucket(filterByVenue(scopeMarkets, filters.deployer), filters.close, now))
   const deployerCounts = countByVenue(filterByCloseBucket(bySub, filters.close, now))
   const subKind = subFilterKind(filters.category)
   const subCounted = filterByCloseBucket(filterByVenue(byCategory, filters.deployer), filters.close, now)
@@ -259,7 +269,7 @@ function DiscoverPage({
       body: 'No outcome is quoted on two venues yet. Link a market to Polymarket or Kalshi from its Event page.',
     }
   } else {
-    entries = sortEntries(groupEntries(matching, markets), filters.sort, now)
+    entries = sortEntries(groupEntries(matching, markets), listSort(filters.sort), now)
     empty =
       filters.tab === 'watchlist' && watchedIds.length === 0
         ? { title: 'Your watchlist is empty', body: 'Open a market and press Watch to follow it here.' }
@@ -269,17 +279,16 @@ function DiscoverPage({
           }
   }
 
-  // Changing the list sort leaves the featured set and the current page alone.
-  const scope = JSON.stringify([filters.tab, filters.category, sub?.value, filters.deployer, filters.close])
+  // Only LIVE changes the featured set. The other sorts just reorder the list.
+  const scope = JSON.stringify([liveOnly, filters.tab, filters.category, sub?.value, filters.deployer, filters.close])
   const featuredView = filters.tab !== 'gaps'
   const candidates = noList || !featuredView ? [] : featuredMarkets(matching)
   const linkStats = coverage(visible, elsewhereByMarket)
-  const linksUnknown = linksPending || elsewhereError !== null
-  const linksStale = linksRefreshFailed || isStale(linksUpdatedAt, clock)
-  const globalMissing = coverage(markets, elsewhereByMarket).missing
+  const globalMissing = coverage(scopeMarkets, elsewhereByMarket).missing
   const gapsUnknown = linksUnknown || ((linksStale || linkStats.missing > 0) && visibleGaps.length === 0)
   // The unfiltered category view keeps its sections. Each other view uses the full table.
-  const bucketView = filters.tab === 'all' && filters.category === 'all'
+  const bucketView = !liveOnly && filters.tab === 'all' && filters.category === 'all'
+  const showHighlights = !liveOnly || entries.length > 0
   const bucketsShown = bucketView && !noList && entries.length > 0
 
   const shownOutcomes = entries.reduce((total, entry) => total + entryMembers(entry).length, 0)
@@ -290,12 +299,12 @@ function DiscoverPage({
   const tabCounts: Record<DiscoverTab, number> = {
     all: visible.length,
     gaps: visibleGaps.length,
-    watchlist: watchedIds.length,
+    watchlist: liveOnly ? scopeMarkets.filter((market) => watched.has(market.id)).length : watchedIds.length,
   }
 
-  // The rail looks at every market, whatever the filters.
-  const topGaps = gapRows(markets, elsewhereByMarket).slice(0, RAIL_ITEMS)
-  const movers = markets
+  // LIVE also limits the highlights, regardless of category.
+  const topGaps = gapRows(scopeMarkets, elsewhereByMarket).slice(0, RAIL_ITEMS)
+  const movers = scopeMarkets
     .filter(isMoverEligible)
     .sort((a, b) => Math.abs(b.change24h ?? 0) - Math.abs(a.change24h ?? 0))
     .slice(0, RAIL_ITEMS)
@@ -358,6 +367,23 @@ function DiscoverPage({
         Some linked quotes could not be read. You can still browse Hyperliquid markets.
       </EmptyState>
     )
+  } else if (checking) {
+    body = <TableSkeleton />
+  } else if (liveOnly && entries.length === 0) {
+    body = (
+      <EmptyState
+        title={liveUnavailable ? 'Live status unavailable' : 'No confirmed live events'}
+        action={
+          <Button variant="secondary" onClick={() => onFiltersChange({ sort: 'trending' })}>
+            Show trending markets
+          </Button>
+        }
+      >
+        {liveUnavailable
+          ? 'Live status will refresh automatically.'
+          : 'LIVE shows linked events that Polymarket confirms are underway.'}
+      </EmptyState>
+    )
   } else if (entries.length === 0) {
     body = (
       <EmptyState
@@ -397,6 +423,7 @@ function DiscoverPage({
     featured = (
       <FeaturedComparison
         key={scope}
+        live={liveOnly}
         markets={candidates}
         elsewhereByMarket={elsewhereByMarket}
         linksUnavailable={elsewhereError !== null}
@@ -454,7 +481,7 @@ function DiscoverPage({
             {DISCOVER_TABS.map((tab) => (
               <TabsTrigger key={tab.value} value={tab.value}>
                 {tab.label}
-                {!noList && (
+                {!noList && !checking && !liveUnavailable && (
                   <span className="font-mono text-sm text-fg-3 tabular-nums">
                     {tab.value === 'gaps' && gapsUnknown ? '—' : tabCounts[tab.value]}
                   </span>
@@ -463,7 +490,20 @@ function DiscoverPage({
             ))}
           </TabsList>
           <div className="flex flex-wrap items-center gap-x-3 pb-2 text-sm text-fg-3 lg:pb-0" role="status">
-            {noList ? (
+            {liveOnly && !noList ? (
+              <span>
+                {checking ? (
+                  'Checking live events…'
+                ) : liveUnavailable ? (
+                  'Polymarket · status unknown'
+                ) : (
+                  <>
+                    <span className="font-mono tabular-nums text-fg-2">{matching.length}</span>{' '}
+                    {matching.length === 1 ? 'live outcome' : 'live outcomes'} · Polymarket
+                  </>
+                )}
+              </span>
+            ) : noList ? (
               loading ? (
                 'Loading markets…'
               ) : (
@@ -504,7 +544,7 @@ function DiscoverPage({
                   <FilterChip
                     key={option.value}
                     label={option.label}
-                    count={noList ? undefined : count}
+                    count={noList || checking || liveUnavailable ? undefined : count}
                     active={active}
                     disabled={!active && !noList && count === 0}
                     // A new category starts without the old one's sport or asset.
@@ -544,11 +584,7 @@ function DiscoverPage({
                 <Select
                   label="Sort"
                   value={filters.sort}
-                  title={
-                    filters.sort === 'live'
-                      ? 'Open markets past their scheduled start appear first. Timing is estimated from the schedule.'
-                      : undefined
-                  }
+                  title={filters.sort === 'live' ? 'Only events confirmed in progress by Polymarket.' : undefined}
                   options={sortOptions}
                   align="end"
                   onValueChange={(value) => {
@@ -607,7 +643,7 @@ function DiscoverPage({
             </div>
           )}
 
-          {filters.tab === 'watchlist' && unlistedWatched.length > 0 && (
+          {!liveOnly && filters.tab === 'watchlist' && unlistedWatched.length > 0 && (
             <Callout>
               <span className="font-mono tabular-nums">{unlistedWatched.length}</span> watched market
               {unlistedWatched.length === 1 ? ' is' : 's are'} no longer listed (settled or removed).{' '}
@@ -617,7 +653,7 @@ function DiscoverPage({
             </Callout>
           )}
 
-          {!noList && (linksUnknown || linksStale || linkStats.missing > 0) && (
+          {showHighlights && !noList && (linksUnknown || linksStale || linkStats.missing > 0) && (
             <div
               role="status"
               className={cn('flex flex-wrap items-center gap-2 text-sm', linksPending ? 'text-fg-3' : 'text-warn-text')}
@@ -638,7 +674,13 @@ function DiscoverPage({
           )}
           {staleNote}
           {featured}
-          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 pt-1 xl:grid-cols-[minmax(0,1fr)_260px] min-[1400px]:grid-cols-[minmax(0,1fr)_300px] min-[1400px]:gap-6">
+          <div
+            className={cn(
+              'grid grid-cols-[minmax(0,1fr)] items-start gap-4 pt-1',
+              showHighlights &&
+                'xl:grid-cols-[minmax(0,1fr)_260px] min-[1400px]:grid-cols-[minmax(0,1fr)_300px] min-[1400px]:gap-6',
+            )}
+          >
             <div className="flex min-w-0 flex-col gap-4">
               {bucketView && loading ? (
                 <BucketsSkeleton />
@@ -663,7 +705,7 @@ function DiscoverPage({
               ) : (
                 <Panel aria-label="Markets" className="relative overflow-clip max-lg:overflow-x-auto">
                   {body}
-                  {!noList && (
+                  {!noList && showHighlights && (
                     <footer className="flex items-center justify-between gap-4 border-t border-line px-4 py-2 text-sm text-fg-3">
                       <span>
                         {shownOutcomes > 0 && (
@@ -679,86 +721,88 @@ function DiscoverPage({
               )}
             </div>
 
-            <aside aria-label="Market highlights" className="sticky top-4 flex flex-col gap-3">
-              <h2 className="text-sm font-medium text-fg-3">Across all markets</h2>
-              <Panel>
-                <PanelHeader>
-                  <PanelTitle>Largest price gaps</PanelTitle>
-                  {topGaps.length > 0 && (
-                    <Button variant="link" size="sm" onClick={() => onFiltersChange({ tab: 'gaps' })}>
-                      See all
-                    </Button>
+            {showHighlights && (
+              <aside aria-label="Market highlights" className="sticky top-4 flex flex-col gap-3">
+                <h2 className="text-sm font-medium text-fg-3">{liveOnly ? 'Across live markets' : 'Across all markets'}</h2>
+                <Panel>
+                  <PanelHeader>
+                    <PanelTitle>Largest price gaps</PanelTitle>
+                    {topGaps.length > 0 && (
+                      <Button variant="link" size="sm" onClick={() => onFiltersChange({ tab: 'gaps' })}>
+                        See all
+                      </Button>
+                    )}
+                  </PanelHeader>
+                  {loading || linksPending ? (
+                    <RailSkeleton />
+                  ) : (
+                    <div className="flex flex-col gap-3 p-2 pb-4">
+                      {elsewhereError !== null ? (
+                        <Callout variant="error" className="mx-2">
+                          Linked venues unavailable: {elsewhereError}
+                        </Callout>
+                      ) : error !== null ? (
+                        <p className="px-2 pt-2 text-sm text-fg-3">Waiting for the market list.</p>
+                      ) : topGaps.length === 0 && (globalMissing > 0 || linksStale) ? (
+                        <p className="px-2 pt-2 text-sm text-warn-text">Gap coverage unavailable.</p>
+                      ) : topGaps.length === 0 ? (
+                        <p className="px-2 pt-2 text-sm text-fg-3">No outcome is quoted on two venues yet.</p>
+                      ) : (
+                        <ol>
+                          {(linksStale || globalMissing > 0) && (
+                            <li className="px-2 text-sm text-warn-text">{linksStale ? 'Stale snapshot' : 'Partial coverage'}</li>
+                          )}
+                          {topGaps.map((row) => (
+                            <RailRow
+                              key={row.market.id}
+                              title={railTitle(row.market)}
+                              sub={row.span}
+                              value={<GapBadge gap={row.gap} />}
+                              marketId={row.market.id}
+                              onOpenMarket={onOpenMarket}
+                            />
+                          ))}
+                        </ol>
+                      )}
+                      <p className="px-2 text-sm text-fg-3">
+                        Gap = dearest minus cheapest Yes ask across linked venues. ≈ marks comparable links, which can pay
+                        differently at the edges.
+                      </p>
+                    </div>
                   )}
-                </PanelHeader>
-                {loading || linksPending ? (
-                  <RailSkeleton />
-                ) : (
-                  <div className="flex flex-col gap-3 p-2 pb-4">
-                    {elsewhereError !== null ? (
-                      <Callout variant="error" className="mx-2">
-                        Linked venues unavailable: {elsewhereError}
-                      </Callout>
-                    ) : error !== null ? (
-                      <p className="px-2 pt-2 text-sm text-fg-3">Waiting for the market list.</p>
-                    ) : topGaps.length === 0 && (globalMissing > 0 || linksStale) ? (
-                      <p className="px-2 pt-2 text-sm text-warn-text">Gap coverage unavailable.</p>
-                    ) : topGaps.length === 0 ? (
-                      <p className="px-2 pt-2 text-sm text-fg-3">No outcome is quoted on two venues yet.</p>
-                    ) : (
-                      <ol>
-                        {(linksStale || globalMissing > 0) && (
-                          <li className="px-2 text-sm text-warn-text">{linksStale ? 'Stale snapshot' : 'Partial coverage'}</li>
-                        )}
-                        {topGaps.map((row) => (
-                          <RailRow
-                            key={row.market.id}
-                            title={railTitle(row.market)}
-                            sub={row.span}
-                            value={<GapBadge gap={row.gap} />}
-                            marketId={row.market.id}
-                            onOpenMarket={onOpenMarket}
-                          />
-                        ))}
-                      </ol>
-                    )}
-                    <p className="px-2 text-sm text-fg-3">
-                      Gap = dearest minus cheapest Yes ask across linked venues. ≈ marks comparable links, which can pay
-                      differently at the edges.
-                    </p>
-                  </div>
-                )}
-              </Panel>
+                </Panel>
 
-              <Panel>
-                <PanelHeader>
-                  <PanelTitle>Biggest movers · 24h</PanelTitle>
-                </PanelHeader>
-                {loading ? (
-                  <RailSkeleton />
-                ) : (
-                  <div className="flex flex-col gap-3 p-2 pb-4">
-                    {error !== null ? (
-                      <p className="px-2 pt-2 text-sm text-fg-3">Waiting for the market list.</p>
-                    ) : movers.length === 0 ? (
-                      <p className="px-2 pt-2 text-sm text-fg-3">No qualifying moves yet.</p>
-                    ) : (
-                      <ol>
-                        {movers.map((market) => (
-                          <RailRow
-                            key={market.id}
-                            title={railTitle(market)}
-                            value={<ChangeValue change={market.change24h ?? 0} />}
-                            marketId={market.id}
-                            onOpenMarket={onOpenMarket}
-                          />
-                        ))}
-                      </ol>
-                    )}
-                    <p className="px-2 text-sm text-fg-3">Usable book and at least 1,000 contracts traded only.</p>
-                  </div>
-                )}
-              </Panel>
-            </aside>
+                <Panel>
+                  <PanelHeader>
+                    <PanelTitle>Biggest movers · 24h</PanelTitle>
+                  </PanelHeader>
+                  {loading ? (
+                    <RailSkeleton />
+                  ) : (
+                    <div className="flex flex-col gap-3 p-2 pb-4">
+                      {error !== null ? (
+                        <p className="px-2 pt-2 text-sm text-fg-3">Waiting for the market list.</p>
+                      ) : movers.length === 0 ? (
+                        <p className="px-2 pt-2 text-sm text-fg-3">No qualifying moves yet.</p>
+                      ) : (
+                        <ol>
+                          {movers.map((market) => (
+                            <RailRow
+                              key={market.id}
+                              title={railTitle(market)}
+                              value={<ChangeValue change={market.change24h ?? 0} />}
+                              marketId={market.id}
+                              onOpenMarket={onOpenMarket}
+                            />
+                          ))}
+                        </ol>
+                      )}
+                      <p className="px-2 text-sm text-fg-3">Usable book and at least 1,000 contracts traded only.</p>
+                    </div>
+                  )}
+                </Panel>
+              </aside>
+            )}
           </div>
         </TabsContent>
       </Tabs>

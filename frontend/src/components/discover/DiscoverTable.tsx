@@ -138,12 +138,12 @@ function BestCell({ market, view, times }: { market: OutcomeMarket; view: CrossV
   )
 }
 
-function ClosesCell({ market, now }: { market: OutcomeMarket; now: number }) {
+function TimeCell({ market, now, live }: { market: OutcomeMarket; now: number; live: boolean }) {
   const closes = closesLabel(market, now)
   return (
     <TableCell numeric title={closes.full ?? undefined}>
       <div className="text-sm text-fg-2">{closes.when}</div>
-      <div className="mt-0.5 text-sm text-fg-3">{closes.relative}</div>
+      <div className="mt-0.5 text-sm text-fg-3">{live ? 'In progress' : closes.relative}</div>
     </TableCell>
   )
 }
@@ -170,13 +170,14 @@ function TrendCell({ market, sparklines }: { market: OutcomeMarket; sparklines: 
   )
 }
 
-interface RowNav {
+interface RowProps {
+  live: boolean
   // The row that holds the table's one tab stop (roving tabindex).
   activeKey: string | null
   onFocusRow: (key: string) => void
 }
 
-interface MarketRowProps extends RowNav {
+interface MarketRowProps extends RowProps {
   market: OutcomeMarket
   entries: ElsewhereEntry[] | undefined
   // Undefined while the trend data loads or when it failed.
@@ -187,7 +188,7 @@ interface MarketRowProps extends RowNav {
   onOpenMarket: (marketId: string) => void
 }
 
-function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocusRow, onOpenMarket }: MarketRowProps) {
+function MarketRow({ market, live, entries, sparklines, now, nested, activeKey, onFocusRow, onOpenMarket }: MarketRowProps) {
   const view = crossVenueView(market, entries)
   const times = (venue: QuoteVenue) => askTime(market, entries, venue)
   const autoMatched = (venue: QuoteVenue) => entries?.find((entry) => entry.link.venue === venue)?.link.source === 'auto'
@@ -259,12 +260,12 @@ function MarketRow({ market, entries, sparklines, now, nested, activeKey, onFocu
       <TableCell numeric>{change !== null ? <ChangeValue change={change} /> : DASH}</TableCell>
       <TrendCell market={market} sparklines={sparklines} />
       <TableCell numeric>{formatUsdVolume(market.volume24h)}</TableCell>
-      <ClosesCell market={market} now={now} />
+      <TimeCell live={live} market={market} now={now} />
     </TableRow>
   )
 }
 
-interface QuestionRowsProps extends RowNav {
+interface QuestionRowsProps extends RowProps {
   entry: QuestionEntry
   expanded: boolean
   onToggle: () => void
@@ -295,7 +296,7 @@ function QuestionRows({ entry, expanded, onToggle, elsewhereByMarket, sparklines
         <TableCell numeric className="pt-3">
           {formatUsdVolume(volume)}
         </TableCell>
-        <ClosesCell market={first} now={now} />
+        <TimeCell live={nav.live} market={first} now={now} />
       </TableRow>
       {named.map((market) => (
         <MarketRow
@@ -385,7 +386,8 @@ function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sparklines, s
     return first.kind === 'market' ? first.market.id : (entryMembers(first)[0]?.id ?? null)
   })()
   const activeKey = focusedKey ?? firstKey
-  const nav: RowNav = { activeKey, onFocusRow: setFocusedKey }
+  const live = !gapsTab && sort === 'live'
+  const nav: RowProps = { activeKey, onFocusRow: setFocusedKey, live }
 
   function toggle(questionId: string) {
     setExpanded((current) => {
@@ -429,7 +431,7 @@ function DiscoverTable({ entries, elsewhereByMarket, now, gapsTab, sparklines, s
             7d
           </TableHead>
           {sortHead('Vol 24h', 'trending')}
-          {sortHead('Closes', 'soonest')}
+          {live ? <TableHead numeric>Started</TableHead> : sortHead('Closes', 'soonest')}
         </TableRow>
       </TableHeader>
       <TableBody onKeyDown={moveFocus}>

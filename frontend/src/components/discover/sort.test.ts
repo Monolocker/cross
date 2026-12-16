@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import recorded from '../../../tests/fixtures/backend/markets_1488.json'
 import type { OutcomeMarket } from '../../types/market'
 import type { ListEntry } from '../../features/markets/grouping'
-import { SORT_MODES, SORT_MODE_LABELS, sortEntries } from './sort'
+import elsewhere from '../../../tests/fixtures/backend/elsewhere.json'
+import type { ElsewhereEntry } from '../../types/venue'
+import { liveEventIds } from '../../api/liveEvents'
+import { sortEntries } from '../../features/markets/discovery'
+import { liveCandidates } from './live'
+import { SORT_MODES, SORT_MODE_LABELS, listSort } from './sort'
 
 const now = Date.parse('2026-12-04T20:00:00Z')
 const start = new Date(now - 60000).toISOString()
@@ -37,24 +42,57 @@ describe('Discover sorting', () => {
     expect(rows[0].key).toBe('1')
   })
 
-  it('prioritizes started events, newest start first, and uses volume to break ties', () => {
-    const rows = [
-      row('1', 10),
-      row('2', 5, { eventAt: new Date(now).toISOString() }),
-      row('3', 20),
-      row('4', 100, { eventAt: future }),
-    ]
-    expect(sortEntries(rows, 'live', now).map((entry) => entry.key)).toEqual(['2', '3', '1', '4'])
-    expect(sortEntries(rows, 'live', now + 60000).map((entry) => entry.key)).toEqual(['4', '3', '1', '2'])
+  it('uses volume within the confirmed set', () => {
+    expect(listSort('live')).toBe('trending')
+  })
+})
+
+describe('LIVE', () => {
+  const match = { id: '1357374', active: true, closed: false }
+  const inPlay = {
+    active: true,
+    closed: false,
+    live: true,
+    ended: false,
+    startTime: start,
+    updatedAt: new Date(now - 1000).toISOString(),
+  }
+  const idsFor = (patch: Record<string, unknown>, at = now) => liveEventIds([{ ...match, events: [{ ...inPlay, ...patch }] }], at)
+
+  it('requires an exact linked Polymarket ID on an open, started contract', () => {
+    const market = { ...(recorded as OutcomeMarket), eventAt: start, resolvesBy: future }
+    const pair = (elsewhere as ElsewhereEntry[]).filter((entry) => entry.link.marketId === market.id)
+    const links = new Map([[market.id, pair]])
+    expect(liveCandidates([market], links, now).get(market.id)).toBe(match.id)
+    expect(liveCandidates([market], new Map(), now).size).toBe(0)
+    expect(liveCandidates([market], new Map([[market.id, pair.filter((e) => e.link.venue === 'kalshi')]]), now).size).toBe(0)
+    for (const patch of [{ eventAt: future }, { eventAt: null }, { resolvesBy: start }, { status: 'settled' as const }]) {
+      expect(liveCandidates([{ ...market, ...patch }], links, now).size).toBe(0)
+    }
   })
 
-  it('does not infer live status from a resolution date, past observation, or settled contract', () => {
-    const rows = [
-      row('1', 100, { eventAt: null }),
-      row('2', 80, { resolvesBy: start }),
-      row('3', 20, { status: 'settled' }),
-      row('4', 1),
-    ]
-    expect(sortEntries(rows, 'live', now).map((entry) => entry.key)).toEqual(['4', '1', '2', '3'])
+  it('requires a current in-progress event even for an actively trading market', () => {
+    expect([...idsFor({})]).toEqual([match.id])
+    expect(liveEventIds([match, null, { ...match, closed: true, events: [inPlay] }], now).size).toBe(0)
+    for (const patch of [
+      { live: false },
+      { live: 'true' },
+      { live: undefined },
+      { ended: true },
+      { ended: undefined },
+      { closed: true },
+      { active: false },
+      { finishedTimestamp: start },
+      { period: 'Final' },
+      { gameStatus: 'Delayed' },
+      { period: 'Postponed' },
+      { period: 'Suspended' },
+      { startTime: future },
+      { startTime: new Date(now - 2 * 86400000).toISOString() },
+      { updatedAt: 'bad' },
+      { updatedAt: future },
+    ])
+      expect(idsFor(patch).size).toBe(0)
+    expect(idsFor({}, now + 60000).size).toBe(0)
   })
 })

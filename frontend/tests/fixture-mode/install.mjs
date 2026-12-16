@@ -42,6 +42,10 @@ export const INSTALL_FILE = join(HERE, '.generated/install.js')
 // it may only use its own argument and the CONFIG it is handed.
 async function installFixtureMode(page, CONFIG) {
   const context = page.context()
+  // LIVE is opt-in. Never consult real event status from a frozen fixture.
+  await context.route('https://gamma-api.polymarket.com/markets**', (route) =>
+    route.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } }),
+  )
   const backendPrefix = CONFIG.apiBase + '/'
 
   await context.route(backendPrefix + '**', async (route) => {

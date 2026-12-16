@@ -25,6 +25,7 @@ import MarketArt from './MarketArt'
 import { COMPARISON_SIZE, currentEstimate } from './comparison'
 
 interface Props {
+  live: boolean
   markets: OutcomeMarket[]
   elsewhereByMarket: ReadonlyMap<string, ElsewhereEntry[]>
   linksUnavailable: boolean
@@ -157,7 +158,7 @@ export function FeaturedSkeleton() {
 
 // Only the displayed market subscribes to execution. Keep the pager mounted
 // so navigation retains focus, and verify response identity before showing a price.
-export default function FeaturedComparison({ markets, elsewhereByMarket, linksUnavailable, stale, onOpenMarket }: Props) {
+export default function FeaturedComparison({ live, markets, elsewhereByMarket, linksUnavailable, stale, onOpenMarket }: Props) {
   const [picked, setPicked] = useState<string | null>(null)
   const index = markets.findIndex((item) => item.id === picked)
   const position = Math.max(0, index)
@@ -198,7 +199,7 @@ export default function FeaturedComparison({ markets, elsewhereByMarket, linksUn
               HIP-4 deployer · <span className="font-medium text-fg">{venueLabel(market.venue)}</span>
             </p>
             <p>
-              Closes{' '}
+              {live ? 'Started' : 'Closes'}{' '}
               <span className={number} title={closes.full ?? undefined}>
                 {closes.when}
               </span>
