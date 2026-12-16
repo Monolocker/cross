@@ -1,5 +1,7 @@
-import { comparisonRows, rankComparison } from '../market/venueEstimate'
-import { ArrowUpRight, Clock3 } from 'lucide-react'
+import { useState } from 'react'
+import { Tooltip } from '@/components/ui/tooltip'
+import { comparisonRows } from '../market/venueEstimate'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Panel } from '@/components/ui/panel'
@@ -23,8 +25,8 @@ import MarketArt from './MarketArt'
 import { COMPARISON_SIZE, currentEstimate } from './comparison'
 
 interface Props {
-  market: OutcomeMarket
-  links: ElsewhereEntry[]
+  markets: OutcomeMarket[]
+  elsewhereByMarket: ReadonlyMap<string, ElsewhereEntry[]>
   linksUnavailable: boolean
   stale: boolean
   onOpenMarket: (id: string) => void
@@ -47,18 +49,38 @@ function QuoteRow({
   return (
     <tr className="border-t border-line-strong">
       <th scope="row" className="py-2 text-left font-normal">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <VenueLogo venue={venue} />
-            {VENUE_FULL[venue]}
-          </span>
-          {link && (
-            <span className={cn('inline-flex items-center text-sm', auto || comparable ? 'text-warn-text' : 'text-fg-3')}>
-              {auto ? 'Auto · unreviewed' : comparable ? 'Comparable' : 'Identical'}
-              <HelpTip label={`${VENUE_FULL[venue]} settlement rules`}>{link.note || 'See the linked rules on Event.'}</HelpTip>
-            </span>
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          <VenueLogo venue={venue} />
+          {link ? (
+            <Tooltip
+              className="max-w-[min(26rem,calc(100vw-2rem))] wrap-anywhere"
+              content={
+                <>
+                  <span className="font-medium text-fg">
+                    {auto ? 'Auto · unreviewed' : comparable ? 'Comparable' : 'Identical'}:{' '}
+                  </span>
+                  {link.note.trim() ||
+                    (auto
+                      ? 'Matched automatically. Rules not reviewed.'
+                      : comparable
+                        ? 'Payouts match in the normal case but may differ in edge cases.'
+                        : 'Reviewed as having the same settlement rules.')}
+                </>
+              }
+            >
+              <span
+                tabIndex={0}
+                role="group"
+                aria-label={VENUE_FULL[venue]}
+                className="cursor-help rounded-control underline decoration-dashed decoration-fg-4 underline-offset-4 hover:decoration-fg focus-visible:decoration-fg"
+              >
+                {VENUE_FULL[venue]}
+              </span>
+            </Tooltip>
+          ) : (
+            VENUE_FULL[venue]
           )}
-        </div>
+        </span>
         <div className="flex flex-wrap items-center gap-x-2 text-sm text-fg-3">
           {cost?.bookTime && (
             <span className={number} title={formatTime(cost.bookTime)?.utc}>
@@ -106,6 +128,7 @@ function ListAskRow({ market }: { market: OutcomeMarket }) {
         <span className={cn(number, 'text-sm text-fg-3')}>
           {ask === null ? 'No reliable ask' : (clockLabel(market.book?.checkedAt ?? null) ?? 'Time unavailable')}
         </span>
+        {market.book?.quality === 'wide' && <span className="ml-2 text-sm text-warn">Wide spread</span>}
       </th>
       <td className={cn(cell, number)}>{formatAsk(ask)}</td>
       <td colSpan={3} className={cn(cell, 'text-sm text-warn')}>
@@ -115,8 +138,35 @@ function ListAskRow({ market }: { market: OutcomeMarket }) {
   )
 }
 
-// Only the visible lead mounts an observer. Event shares the same query key.
-export default function FeaturedComparison({ market, links, linksUnavailable, stale, onOpenMarket }: Props) {
+export function FeaturedSkeleton() {
+  return (
+    <Panel aria-hidden="true" className="grid gap-6 p-6 lg:h-[266px] lg:grid-cols-[39%_minmax(0,1fr)]">
+      <div className="flex flex-col justify-center gap-4">
+        <Skeleton className="h-6 w-1/2" />
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-9 w-32" />
+      </div>
+      <div className="flex flex-col justify-evenly gap-4">
+        {[0, 1, 2].map((n) => (
+          <Skeleton key={n} className="h-8" />
+        ))}
+      </div>
+    </Panel>
+  )
+}
+
+// Only the displayed market subscribes to execution. Keep the pager mounted
+// so navigation retains focus, and verify response identity before showing a price.
+export default function FeaturedComparison({ markets, elsewhereByMarket, linksUnavailable, stale, onOpenMarket }: Props) {
+  const [picked, setPicked] = useState<string | null>(null)
+  const index = markets.findIndex((item) => item.id === picked)
+  const position = Math.max(0, index)
+  if (picked !== null && index < 0) setPicked(null)
+  const market = markets[position]
+  const links = elsewhereByMarket.get(market.id) ?? []
+  function step(delta: number) {
+    setPicked(markets[(position + delta + markets.length) % markets.length].id)
+  }
   const query = useExecution(market.id, COMPARISON_SIZE, 0)
   const now = useNow(1000)
   const data = currentEstimate(query.data, market.id)
@@ -127,7 +177,6 @@ export default function FeaturedComparison({ market, links, linksUnavailable, st
     rows.flatMap(({ cost }) => (cost?.breakEven != null ? [cost] : [])),
     COMPARISON_SIZE,
   )
-  const ranking = rankComparison(rows, stale || query.isError || query.failureCount > 0 || query.isPlaceholderData)
   const { title, context } = searchIdentity(market)
   const closes = closesLabel(market, now)
   const localClose = formatTime(closes.full)?.local
@@ -168,30 +217,63 @@ export default function FeaturedComparison({ market, links, linksUnavailable, st
           </MarketLink>
         </Button>
       </div>
-      <div className="flex min-w-0 flex-col justify-center px-4 py-3 lg:min-h-[264px] xl:px-6">
+      <div className="flex min-w-0 flex-col px-4 pt-4 pb-3 lg:min-h-[264px] xl:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-x-1.5 font-medium">
             <span>Estimate for</span>
             <span className={number}>{COMPARISON_SIZE}</span> <span className="text-up-text">{side}</span> contracts
             <HelpTip label="About this estimate">
-              Selected by 24h volume, prioritizing outcomes with asks on multiple venues. Cost now includes opening fees.
-              Break-even also includes fees if the position wins. Change size or side on Event.
+              Up to five markets by 24h volume. Blue marks the lowest displayed full break-even, including older books and
+              unreviewed links. Cost now includes opening fees. Break-even also includes fees if the position wins. Change size or
+              side on Event.
             </HelpTip>
           </div>
-          <span
-            className={cn('inline-flex items-center gap-1.5 text-sm', old || stale || query.isError ? 'text-warn' : 'text-fg-3')}
-          >
-            <Clock3 className="size-3.5" aria-hidden="true" />
-            {query.isError && data
-              ? 'Refresh failed'
-              : stale
-                ? 'Stale snapshot'
-                : old
-                  ? 'Old books'
-                  : singleVenue && !data && !loading
-                    ? 'Market list ask'
-                    : 'Book times below'}
-          </span>
+          <div className="flex items-center gap-3">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1.5 text-sm',
+                old || stale || query.isError ? 'text-warn' : 'text-fg-3',
+              )}
+            >
+              <Clock3 className="size-3.5" aria-hidden="true" />
+              {query.isError && data
+                ? 'Refresh failed'
+                : stale
+                  ? 'Stale snapshot'
+                  : old
+                    ? 'Old books'
+                    : singleVenue && !data && !loading
+                      ? 'Market list ask'
+                      : 'Book times below'}
+            </span>
+            {markets.length > 1 && (
+              <div
+                role="group"
+                aria-label="Featured markets"
+                className="flex items-center gap-1 border-l border-line-strong pl-2"
+                onKeyDown={(event) => {
+                  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+                  event.preventDefault()
+                  step(event.key === 'ArrowLeft' ? -1 : 1)
+                }}
+              >
+                <Button variant="ghost" size="icon-sm" aria-label="Previous featured market" onClick={() => step(-1)}>
+                  <ChevronLeft className="size-4" aria-hidden="true" />
+                </Button>
+                <span
+                  className="min-w-10 text-center font-mono text-sm text-fg-2 tabular-nums"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  {position + 1} / {markets.length}
+                  <span className="sr-only"> {market.question}</span>
+                </span>
+                <Button variant="ghost" size="icon-sm" aria-label="Next featured market" onClick={() => step(1)}>
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
         {data || (singleVenue && !loading) ? (
           <>
@@ -218,8 +300,9 @@ export default function FeaturedComparison({ market, links, linksUnavailable, st
                   {rows.map((row) => (
                     <QuoteRow key={row.venue} row={row} allOld={allOld} lowestDisplayed={lowest.has(row.venue)} />
                   ))}
-                  {singleVenue &&
-                    (['polymarket', 'kalshi'] as const).map((venue) => (
+                  {(['polymarket', 'kalshi'] as const)
+                    .filter((venue) => !links.some((entry) => entry.link.venue === venue))
+                    .map((venue) => (
                       <tr key={venue} className="border-t border-line-strong">
                         <th scope="row" className="py-3 text-left font-medium">
                           <span className="flex items-center gap-1.5">
@@ -234,33 +317,11 @@ export default function FeaturedComparison({ market, links, linksUnavailable, st
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-wrap items-center gap-x-2 border-t border-line-strong pt-2 text-sm text-fg-2">
-              {!singleVenue && lowest.size > 0 && (!ranking.best || !lowest.has(ranking.best)) && (
-                <span>Lowest shown in blue.</span>
-              )}
-              {singleVenue ? (
-                <span>
-                  {linksUnavailable ? 'Check linked venues on the market page.' : 'Open market to link Polymarket or Kalshi.'}
-                </span>
-              ) : ranking.reason !== undefined ? (
-                <span>{ranking.reason}</span>
-              ) : (
-                <span>
-                  <strong className={cn('font-medium', lowest.has(ranking.best) && 'text-primary-text')}>
-                    {VENUE_FULL[ranking.best]}
-                  </strong>{' '}
-                  has the lowest eligible break-even · <span className={number}>{ranking.saving}</span> below{' '}
-                  {VENUE_FULL[ranking.runner]}.
-                </span>
-              )}
-              {rows.some((row) => row.comparable) && <span className="text-warn-text">Settlement rules differ.</span>}
-              {market.book?.quality === 'wide' && <span className="text-warn">Wide Hyperliquid spread.</span>}
-              {(query.isError || !data) && (
-                <Button variant="link" onClick={() => void query.refetch()}>
-                  Retry estimate
-                </Button>
-              )}
-            </div>
+            {(query.isError || !data) && (
+              <Button variant="link" className="self-end" onClick={() => void query.refetch()}>
+                Retry estimate
+              </Button>
+            )}
           </>
         ) : loading ? (
           <div role="status" className="flex min-h-48 flex-col justify-evenly text-sm text-fg-3">

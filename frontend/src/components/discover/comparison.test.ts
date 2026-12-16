@@ -9,7 +9,7 @@ import type { OutcomeMarket } from '../../types/market'
 import type { ExecutionEstimate, VenueCost } from '../../types/execution'
 import type { ElsewhereEntry } from '../../types/venue'
 import { withoutFallbacks } from '../market/fallback'
-import { chooseLead, coverage, currentEstimate } from './comparison'
+import { featuredMarkets, coverage, currentEstimate } from './comparison'
 
 const markets = withoutFallbacks(recorded as OutcomeMarket[])
 const links = groupByMarket(elsewhere as ElsewhereEntry[])
@@ -23,65 +23,39 @@ describe('Discover coverage and featured outcome', () => {
   it('counts displayed markets once, excluding settled and fallback IDs', () => {
     expect(markets).toHaveLength(287)
     expect(coverage(markets, links)).toEqual({ linked: 1, missing: 0 })
-    expect(chooseLead(markets, links, null)).toBe(buffalo)
-    expect(
-      chooseLead(
-        markets.filter((m) => m.id !== buffalo.id),
-        links,
-        buffalo.id,
-      ),
-    ).toBeNull()
   })
-  it('counts links with missing quotes but does not choose them', () => {
-    const failed = groupByMarket(pair.map((e) => ({ ...e, quote: null, error: 'down' })))
-    expect(coverage(markets, failed)).toEqual({ linked: 1, missing: 2 })
-    expect(chooseLead(markets, failed, buffalo.id)).toBeNull()
+
+  it('orders the five highest-volume markets independently of links and returns fresh objects', () => {
+    const ids = ['53189', '53179', '11492', '53191', '1488']
+    const input = [...markets].reverse()
+    expect(featuredMarkets(input).map((m) => m.id)).toEqual(ids)
+    const refreshed = { ...buffalo, volume24h: 3000000 }
+    expect(featuredMarkets(input.map((m) => (m.id === buffalo.id ? refreshed : m)))[0]).toBe(refreshed)
+    expect(coverage([buffalo], groupByMarket(pair.map((e) => ({ ...e, quote: null, error: 'down' }))))).toEqual({
+      linked: 1,
+      missing: 2,
+    })
   })
-  it('honors filters, volume, stable ties and an eligible held ID even when siblings reorder', () => {
-    const sibling = { ...buffalo, id: '1489', volume24h: 999999 }
-    const both = new Map(links).set(
-      sibling.id,
-      pair.map((e) => ({ ...e, link: { ...e.link, marketId: sibling.id } })),
-    )
-    expect(chooseLead([buffalo, sibling], both, null)).toBe(sibling)
-    expect(chooseLead([buffalo, sibling], both, buffalo.id)).toBe(buffalo)
-    expect(chooseLead([sibling], both, buffalo.id)).toBe(sibling)
-    expect(chooseLead([{ ...sibling, volume24h: buffalo.volume24h }, buffalo], both, null)).toBe(buffalo)
-    expect(chooseLead([{ ...sibling, volume24h: null }, buffalo], both, null)).toBe(buffalo)
+
+  it('excludes settled, scalar and fallback outcomes, keeps real zero ahead of unknown and makes ties stable', () => {
+    const input: OutcomeMarket[] = [
+      { ...buffalo, id: '1', status: 'settled' },
+      { ...buffalo, id: '2', payout: 'scalar' },
+      { ...buffalo, id: '3', parent: { ...buffalo.parent!, role: 'fallback' } },
+      { ...buffalo, id: '4', volume24h: null },
+      { ...buffalo, id: '6', volume24h: 0 },
+      { ...buffalo, id: '5', volume24h: 0 },
+    ]
+    expect(featuredMarkets(input).map((m) => m.id)).toEqual(['5', '6', '4'])
+    expect(featuredMarkets([])).toEqual([])
   })
-  it.each([
-    ['crypto', '58044'],
-    ['econ', '19988'],
-    ['tradfi', '58075'],
-  ] as const)('keeps the comparison scoped to %s without external links', (category, id) => {
+
+  it.each(['sports', 'crypto', 'econ', 'tradfi'] as const)('scopes the top five to %s', (category) => {
     const visible = filterByTab(markets, category)
-    const lead = chooseLead(visible, links, buffalo.id, category)
-    expect(lead?.id).toBe(id)
-    expect(chooseLead([], links, id, category)).toBeNull()
-    expect(chooseLead(visible.filter((m) => m.id !== id), links, id, category)?.id).not.toBe(id)
-  })
-  it('holds a single venue through volume changes until a linked ask becomes available', () => {
-    const [first, second] = filterByTab(markets, 'crypto').filter((m) => m.book?.quality === 'tight' && m.book.ask !== null)
-    const visible = [{ ...first, volume24h: 1 }, { ...second, volume24h: 2 }]
-    expect(chooseLead(visible, links, first.id, 'crypto')?.id).toBe(first.id)
-    const linked = new Map([[first.id, pair.map((e) => ({ ...e, link: { ...e.link, marketId: first.id } }))]])
-    expect(chooseLead(visible, linked, second.id, 'crypto')?.id).toBe(first.id)
-    expect(chooseLead(visible, links, null, 'sports')).toBeNull()
-  })
-  it('prefers usable asks and only previews unpriced open binary outcomes as a last resort', () => {
-    const unpriced = { ...buffalo, id: 'no-ask', book: null }
-    expect(chooseLead([unpriced], links, null, 'econ')).toBe(unpriced)
-    expect(chooseLead([unpriced, buffalo], new Map(), unpriced.id, 'econ')).toBe(buffalo)
-    expect(chooseLead([{ ...buffalo, status: 'settled' }, { ...buffalo, payout: 'scalar' }], links, null, 'econ')).toBeNull()
-  })
-  it('rejects closed, scalar and unpriced markets for the linked-only view', () => {
-    for (const override of [
-      { status: 'settled' },
-      { payout: 'scalar' },
-      { book: null },
-      { book: { ...buffalo.book!, quality: 'unreliable' } },
-    ] as const)
-      expect(chooseLead([{ ...buffalo, ...override }], links, null)).toBeNull()
+    const picks = featuredMarkets(visible)
+    expect(picks).toHaveLength(Math.min(5, visible.length))
+    expect(picks.every((m) => visible.includes(m))).toBe(true)
+    expect(picks[0].volume24h).toBe(Math.max(...visible.map((m) => m.volume24h ?? -1)))
   })
 })
 
@@ -150,12 +124,20 @@ describe('Discover execution comparison', () => {
     }
   })
   it('excludes a failed link while still comparing the remaining reviewed books', () => {
-    const partial = pair.map((entry) => entry.link.venue === 'polymarket' ? { ...entry, error: 'down', quote: null } : entry)
+    const partial = pair.map((entry) => (entry.link.venue === 'polymarket' ? { ...entry, error: 'down', quote: null } : entry))
     const result = rows({}, partial)
     expect(coverage([buffalo], new Map([[buffalo.id, partial]]))).toEqual({ linked: 1, missing: 1 })
     expect(result[1].problem).toBe('Quote unavailable')
     expect(rankComparison(result, false).runner).toBe('kalshi')
-    expect(rankComparison(rows({}, partial.map((entry) => ({ ...entry, error: 'down' }))), false).best).toBeUndefined()
+    expect(
+      rankComparison(
+        rows(
+          {},
+          partial.map((entry) => ({ ...entry, error: 'down' })),
+        ),
+        false,
+      ).best,
+    ).toBeUndefined()
   })
   it('does not rank unreviewed matches or reuse a replaced external ID', () => {
     for (const change of [{ source: 'auto' }, { externalId: 'another' }] as const) {

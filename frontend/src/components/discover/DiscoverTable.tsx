@@ -10,7 +10,8 @@ import {
   type QuoteVenue,
   type VenueQuoteView,
 } from '../../features/markets/crossVenue'
-import { categoryLabel, venueLabel, type SortMode } from '../../features/markets/discovery'
+import type { SortMode } from './sort'
+import { categoryLabel, venueLabel } from '../../features/markets/discovery'
 import { closesLabel, formatUsdVolume } from '../../features/markets/discoverView'
 import { entryMembers, type ListEntry, type QuestionEntry } from '../../features/markets/grouping'
 import { isPriceUnreliable, visibleChange } from '../../features/markets/pricing'

@@ -1,10 +1,10 @@
-import { CLOSE_FILTERS, isSortMode, type CloseFilter } from '../../features/markets/discovery'
+import { isSortMode, type DiscoverFilters } from '../discover/sort'
+import { CLOSE_FILTERS, type CloseFilter } from '../../features/markets/discovery'
 import {
   CATEGORY_FILTERS,
   DEFAULT_DISCOVER_FILTERS,
   DISCOVER_TABS,
   type CategoryFilter,
-  type DiscoverFilters,
   type DiscoverTab,
 } from '../../features/markets/discoverView'
 import { readMarketLocation } from '../../features/markets/url'
@@ -69,7 +69,7 @@ export function isModifiedClick(event: {
 //   tab=all|gaps|watchlist  category=sports|crypto|econ|tradfi
 //   deployer=<name>  (deployer= with no value is Hyperliquid's own)
 //   closes=awaiting|under-24h|1-7d|over-7d|undated
-//   sort=default|trending|movers|soonest|newest
+//   sort=trending|live|newest|soonest|movers
 //   sport=<key>  with category=sports (M2d), e.g. soccer
 //   asset=<coin> with category=crypto|tradfi (M2d), e.g. BTC, xyz:GOLD
 //

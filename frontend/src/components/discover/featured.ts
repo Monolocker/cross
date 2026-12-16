@@ -1,50 +1,12 @@
 import { bestNoAsk, crossVenueView, type CrossVenueView, type QuoteVenue } from '../../features/markets/crossVenue'
-import { sortEntries } from '../../features/markets/discovery'
-import { entryMembers, type ListEntry } from '../../features/markets/grouping'
+import { type ListEntry } from '../../features/markets/grouping'
 import { isPriceUnreliable, visibleChange } from '../../features/markets/pricing'
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
 import { MAX_SERIES } from '../charts/series'
 import { askTime } from '../market/askTime'
 
-// Discover's featured chart panel (M2b): which markets it pages through
-// and which outcomes it shows. Pure functions, tested in featured.test.ts.
-
-export const FEATURED_COUNT = 5
-
-// One question appears once, even on the Price gaps tab where its
-// outcomes are listed as separate rows.
-function questionKey(entry: ListEntry): string {
-  if (entry.kind === 'question') return `q:${entry.id}`
-  return entry.market.parent !== null ? `q:${entry.market.parent.id}` : `m:${entry.market.id}`
-}
-
-// The entries the list below the panel shows: everything except the
-// featured ones (M2c decision 1), so no market is listed twice. Matched
-// by question, so a question featured whole also drops its outcomes
-// where they are listed flat.
-export function withoutFeatured(entries: ListEntry[], featured: ListEntry[]): ListEntry[] {
-  if (featured.length === 0) return entries
-  const keys = new Set(featured.map(questionKey))
-  return entries.filter((entry) => !keys.has(questionKey(entry)))
-}
-
-// The busiest entries (24h volume) among those the table shows, with the
-// current tab and filters already applied. Reuses the table's own
-// "trending" order, so the two never disagree.
-export function featuredCandidates(entries: ListEntry[], now: number): ListEntry[] {
-  const seen = new Set<string>()
-  const picks: ListEntry[] = []
-  for (const entry of sortEntries(entries, 'trending', now)) {
-    const key = questionKey(entry)
-    if (seen.has(key) || !entryMembers(entry).some((market) => market.status === 'open')) continue
-    seen.add(key)
-    picks.push(entry)
-    if (picks.length === FEATURED_COUNT) break
-  }
-  return picks
-}
-
+// Outcome rows for the category cards below the comparison.
 export interface FeaturedOutcome {
   key: string
   label: string

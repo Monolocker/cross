@@ -1,4 +1,5 @@
-import type { CategoryFilter, DiscoverFilters } from '../../features/markets/discoverView'
+import type { DiscoverFilters } from './sort'
+import type { CategoryFilter } from '../../features/markets/discoverView'
 import type { OutcomeMarket } from '../../types/market'
 
 // Filters inside a category (M2d): Sports by sport, Crypto and Tradfi by

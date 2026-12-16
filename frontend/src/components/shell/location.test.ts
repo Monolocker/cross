@@ -139,6 +139,13 @@ describe('Discover filters in the URL', () => {
     expect(readDiscoverFilters(discoverHref(filters, '/').slice(1))).toEqual(filters)
   })
 
+  it('keeps LIVE in the URL and falls back to Trending for the retired default sort', () => {
+    expect(readDiscoverFilters('?sort=default').sort).toBe('trending')
+    const live = readDiscoverFilters('?sort=live')
+    expect(live.sort).toBe('live')
+    expect(discoverHref(live, '/')).toBe('/?sort=live')
+  })
+
   it('leaves a filtered Discover URL on Discover', () => {
     expect(readView('?tab=gaps&category=sports')).toBe('discover')
   })

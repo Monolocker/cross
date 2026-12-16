@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 export interface SelectOption {
   value: string
   label: string
+  labelClassName?: string
   // Shown right-aligned in the mono face, e.g. how many markets match.
   count?: number
   disabled?: boolean
@@ -43,7 +44,7 @@ function Select({ label, value, options, onValueChange, disabled, title, classNa
         )}
       >
         <span className="text-fg-3">{label}</span>
-        <SelectPrimitive.Value>{current?.label}</SelectPrimitive.Value>
+        <SelectPrimitive.Value>{current && <OptionLabel option={current} />}</SelectPrimitive.Value>
         <SelectPrimitive.Icon asChild>
           <ChevronDown className="size-3.5 text-fg-3" aria-hidden="true" />
         </SelectPrimitive.Icon>
@@ -70,6 +71,10 @@ function Select({ label, value, options, onValueChange, disabled, title, classNa
   )
 }
 
+function OptionLabel({ option }: { option: SelectOption }) {
+  return option.labelClassName ? <span className={option.labelClassName}>{option.label}</span> : option.label
+}
+
 function SelectItem({ option }: { option: SelectOption }): ReactNode {
   return (
     <SelectPrimitive.Item
@@ -86,7 +91,9 @@ function SelectItem({ option }: { option: SelectOption }): ReactNode {
           <Check className="size-4 text-primary-text" aria-hidden="true" />
         </SelectPrimitive.ItemIndicator>
       </span>
-      <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText>
+        <OptionLabel option={option} />
+      </SelectPrimitive.ItemText>
       {option.count !== undefined && (
         <span className="ml-auto font-mono text-sm text-fg-3 tabular-nums">{option.count}</span>
       )}

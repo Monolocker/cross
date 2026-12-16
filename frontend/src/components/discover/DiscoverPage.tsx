@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ActiveFilter, FilterChip } from '@/components/ui/filter-chip'
-import { SegmentedControl } from '@/components/ui/segmented-control'
-import { chooseLead, coverage } from './comparison'
-import FeaturedComparison from './FeaturedComparison'
+import { coverage, featuredMarkets } from './comparison'
+import FeaturedComparison, { FeaturedSkeleton } from './FeaturedComparison'
 import { Panel, PanelHeader, PanelTitle } from '@/components/ui/panel'
 import { Select, type SelectOption } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -20,20 +19,14 @@ import {
   countCloseBuckets,
   filterByCloseBucket,
   filterByVenue,
-  isSortMode,
   listVenues,
-  SORT_MODE_LABELS,
-  SORT_MODES,
-  sortEntries,
   venueLabel,
   type CloseFilter,
-  type SortMode,
 } from '../../features/markets/discovery'
 import {
   CATEGORY_FILTERS,
   DEFAULT_DISCOVER_FILTERS,
   DISCOVER_TABS,
-  type DiscoverFilters,
   type DiscoverTab,
 } from '../../features/markets/discoverView'
 import { entryMembers, groupEntries, type ListEntry } from '../../features/markets/grouping'
@@ -50,10 +43,9 @@ import { isOldQuote } from '../event/eventText'
 import GapBadge from '../market/GapBadge'
 import MarketLink from '../market/MarketLink'
 import DiscoverTable from './DiscoverTable'
-import { BUCKET_SIZE, bucketEntries } from './buckets'
+import { isSortMode, SORT_MODE_LABELS, SORT_MODES, sortEntries, type SortMode, type DiscoverFilters } from './sort'
+import { bucketEntries } from './buckets'
 import DiscoverBuckets, { BucketsSkeleton } from './DiscoverBuckets'
-import { featuredCandidates, withoutFeatured } from './featured'
-import FeaturedPanel, { FeaturedSkeleton } from './FeaturedPanel'
 import { activeSub, assetLabel, matchesSub, sportLabel, subFilterItems, subFilterKind } from './subfilters'
 import SubFilterRow from './SubFilterRow'
 import { searchIdentity } from '../shell/searchIdentity'
@@ -257,6 +249,7 @@ function DiscoverPage({
   const unlistedWatched = loading ? [] : watchedIds.filter((id) => !markets.some((market) => market.id === id))
   const filtered = filters.category !== 'all' || filters.deployer !== null || filters.close !== 'all' || sub !== null
 
+  const matching = filters.tab === 'watchlist' ? visible.filter((market) => watched.has(market.id)) : visible
   let entries: ListEntry[]
   let empty: { title: string; body: string }
   if (filters.tab === 'gaps') {
@@ -265,46 +258,21 @@ function DiscoverPage({
       title: 'No price gaps',
       body: 'No outcome is quoted on two venues yet. Link a market to Polymarket or Kalshi from its Event page.',
     }
-  } else if (filters.tab === 'watchlist') {
-    entries = sortEntries(
-      groupEntries(
-        visible.filter((market) => watched.has(market.id)),
-        markets,
-      ),
-      filters.sort,
-      now,
-    )
-    empty =
-      watchedIds.length === 0
-        ? { title: 'Your watchlist is empty', body: 'Open a market and press Watch to follow it here.' }
-        : { title: 'No watched markets match', body: 'No markets match these filters.' }
   } else {
-    entries = sortEntries(groupEntries(visible, markets), filters.sort, now)
-    empty = { title: 'No markets match', body: 'No markets match these filters.' }
+    entries = sortEntries(groupEntries(matching, markets), filters.sort, now)
+    empty =
+      filters.tab === 'watchlist' && watchedIds.length === 0
+        ? { title: 'Your watchlist is empty', body: 'Open a market and press Watch to follow it here.' }
+        : {
+            title: filters.tab === 'watchlist' ? 'No watched markets match' : 'No markets match',
+            body: 'No markets match these filters.',
+          }
   }
 
+  // Changing the list sort leaves the featured set and the current page alone.
   const scope = JSON.stringify([filters.tab, filters.category, sub?.value, filters.deployer, filters.close])
-  const [selection, setSelection] = useState<{ scope: string; id: string | null; charts: boolean }>({
-    scope,
-    id: null,
-    charts: false,
-  })
-  const sameView = scope === selection.scope
-  const lead = !noList && !linksPending && filters.tab === 'all'
-    ? chooseLead(visible, elsewhereByMarket, sameView ? selection.id : null, filters.category)
-    : null
-  const leadId = lead?.id ?? null
-  // Reconcile before rendering children so a filter change cannot start a
-  // request for the previous view. Sorting alone doesn't reset the choice.
-  if (!sameView || leadId !== selection.id) {
-    setSelection({ scope, id: leadId, charts: sameView && selection.charts })
-  }
-  const charts = sameView && selection.charts
-  const comparing = lead !== null && !charts
-  const pendingLead = filters.tab === 'all' && linksPending && entries.length > 0
   const featuredView = filters.tab !== 'gaps'
-  const candidates = noList || !featuredView || comparing || pendingLead ? [] : featuredCandidates(entries, now)
-  const listed = withoutFeatured(entries, candidates)
+  const candidates = noList || !featuredView ? [] : featuredMarkets(matching)
   const linkStats = coverage(visible, elsewhereByMarket)
   const linksUnknown = linksPending || elsewhereError !== null
   const linksStale = linksRefreshFailed || isStale(linksUpdatedAt, clock)
@@ -312,9 +280,9 @@ function DiscoverPage({
   const gapsUnknown = linksUnknown || ((linksStale || linkStats.missing > 0) && visibleGaps.length === 0)
   // The unfiltered category view keeps its sections. Each other view uses the full table.
   const bucketView = filters.tab === 'all' && filters.category === 'all'
-  const bucketsShown = bucketView && !noList && listed.length > 0
+  const bucketsShown = bucketView && !noList && entries.length > 0
 
-  const shownOutcomes = listed.reduce((total, entry) => total + entryMembers(entry).length, 0)
+  const shownOutcomes = entries.reduce((total, entry) => total + entryMembers(entry).length, 0)
   // The oldest ask the view's markets put on screen (M3d, D-F1): asks come
   // from book checks and venue quotes, each with its own time.
   const oldestAsk = noList ? null : oldestAskTime(entries.flatMap(entryMembers), elsewhereByMarket)
@@ -355,7 +323,14 @@ function DiscoverPage({
     label: CLOSE_FILTER_LABELS[option],
     count: noList ? undefined : closeCounts[option],
   }))
-  const sortOptions: SelectOption[] = SORT_MODES.map((mode) => ({ value: mode, label: SORT_MODE_LABELS[mode] }))
+  const sortOptions: SelectOption[] = SORT_MODES.map((mode) => ({
+    value: mode,
+    label: SORT_MODE_LABELS[mode],
+    labelClassName:
+      mode === 'live'
+        ? 'inline-flex items-center gap-1.5 font-medium text-down-text before:size-1.5 before:rounded-full before:bg-down'
+        : undefined,
+  }))
 
   const categoryLabel = CATEGORY_FILTERS.find((option) => option.value === filters.category)?.label ?? filters.category
 
@@ -398,13 +373,11 @@ function DiscoverPage({
         <p>{empty.body}</p>
       </EmptyState>
     )
-  } else if (listed.length === 0) {
-    body = <p className="px-4 py-6 text-sm text-fg-3">Every matching market is featured above.</p>
   } else {
     body = (
       <div className={cn('transition-opacity duration-200', stale && 'opacity-stale')}>
         <DiscoverTable
-          entries={listed}
+          entries={entries}
           elsewhereByMarket={elsewhereByMarket}
           now={now}
           gapsTab={filters.tab === 'gaps'}
@@ -417,35 +390,20 @@ function DiscoverPage({
     )
   }
 
-  // Reserve the shared space while links load. Only the chart view deduplicates entries.
   let featured: ReactNode = null
-  if (comparing) {
+  if (featuredView && (loading || (linksPending && candidates.length > 0))) {
+    featured = <FeaturedSkeleton />
+  } else if (candidates.length > 0) {
     featured = (
       <FeaturedComparison
-        key={lead.id}
-        market={lead}
-        links={elsewhereByMarket.get(lead.id) ?? []}
+        key={scope}
+        markets={candidates}
+        elsewhereByMarket={elsewhereByMarket}
         linksUnavailable={elsewhereError !== null}
         stale={stale || linksStale}
         onOpenMarket={onOpenMarket}
       />
     )
-  } else if ((loading && featuredView) || pendingLead) {
-    featured = <FeaturedSkeleton comparison={filters.tab === 'all' && !charts} />
-  } else if (error === null) {
-    if (candidates.length > 0) {
-      featured = (
-        <FeaturedPanel
-          // A new view starts at its own top market.
-          key={`${filters.tab}|${filters.category}|${sub?.value ?? '*'}|${filters.deployer ?? '*'}|${filters.close}`}
-          candidates={candidates}
-          elsewhereByMarket={elsewhereByMarket}
-          now={now}
-          stale={stale || linksStale}
-          onOpenMarket={onOpenMarket}
-        />
-      )
-    }
   }
 
   const staleNote = stale ? (
@@ -573,17 +531,6 @@ function DiscoverPage({
               }}
             />
             <div className="ml-auto flex flex-wrap items-center gap-3">
-              {lead && (
-                <SegmentedControl<'compare' | 'charts'>
-                  aria-label="Featured view"
-                  value={charts ? 'charts' : 'compare'}
-                  options={[
-                    { value: 'compare', label: 'Compare venues' },
-                    { value: 'charts', label: 'Featured charts' },
-                  ]}
-                  onValueChange={(value) => setSelection({ scope, id: lead.id, charts: value === 'charts' })}
-                />
-              )}
               {filters.tab === 'gaps' ? (
                 <Select
                   label="Sort"
@@ -597,6 +544,11 @@ function DiscoverPage({
                 <Select
                   label="Sort"
                   value={filters.sort}
+                  title={
+                    filters.sort === 'live'
+                      ? 'Open markets past their scheduled start appear first. Timing is estimated from the schedule.'
+                      : undefined
+                  }
                   options={sortOptions}
                   align="end"
                   onValueChange={(value) => {
@@ -691,31 +643,23 @@ function DiscoverPage({
               {bucketView && loading ? (
                 <BucketsSkeleton />
               ) : bucketsShown ? (
-                <>
-                  <DiscoverBuckets
-                    buckets={bucketEntries(listed)}
-                    counts={categoryCounts}
-                    categoryHref={(category) => discoverHref({ ...filters, category }, window.location.pathname)}
-                    onOpenCategory={(category) => {
-                      onFiltersChange({ category, sport: null, asset: null })
-                      window.scrollTo({ top: 0 })
-                    }}
-                    stale={stale}
-                    elsewhereByMarket={elsewhereByMarket}
-                    sparklines={sparklines.data}
-                    now={now}
-                    watchedIds={watched}
-                    onToggleWatch={onToggleWatch}
-                    onUnwatch={onRemoveUnlisted}
-                    onOpenMarket={onOpenMarket}
-                  />
-                  <div className="flex items-center justify-between gap-4 border-t border-line pt-3 text-sm text-fg-3">
-                    <span>
-                      Each category shows its first <span className="font-mono tabular-nums">{BUCKET_SIZE}</span> by the current
-                      sort; open a category for all of them
-                    </span>
-                  </div>
-                </>
+                <DiscoverBuckets
+                  buckets={bucketEntries(entries)}
+                  counts={categoryCounts}
+                  categoryHref={(category) => discoverHref({ ...filters, category }, window.location.pathname)}
+                  onOpenCategory={(category) => {
+                    onFiltersChange({ category, sport: null, asset: null })
+                    window.scrollTo({ top: 0 })
+                  }}
+                  stale={stale}
+                  elsewhereByMarket={elsewhereByMarket}
+                  sparklines={sparklines.data}
+                  now={now}
+                  watchedIds={watched}
+                  onToggleWatch={onToggleWatch}
+                  onUnwatch={onRemoveUnlisted}
+                  onOpenMarket={onOpenMarket}
+                />
               ) : (
                 <Panel aria-label="Markets" className="relative overflow-clip max-lg:overflow-x-auto">
                   {body}
@@ -725,14 +669,7 @@ function DiscoverPage({
                         {shownOutcomes > 0 && (
                           <>
                             Showing <span className="font-mono tabular-nums">{shownOutcomes}</span>{' '}
-                            {shownOutcomes === 1 ? 'outcome' : 'outcomes'}
-                            {candidates.length > 0 && (
-                              <>
-                                {' '}
-                                (<span className="font-mono tabular-nums">{candidates.length}</span> featured above)
-                              </>
-                            )}{' '}
-                            · greyed prices have no usable order book
+                            {shownOutcomes === 1 ? 'outcome' : 'outcomes'} · greyed prices have no usable order book
                           </>
                         )}
                       </span>

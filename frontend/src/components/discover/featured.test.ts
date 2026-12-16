@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ListEntry, QuestionEntry } from '../../features/markets/grouping'
 import type { BookSummary, OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
-import {
-  entryVolume,
-  featuredCandidates,
-  featuredOutcomes,
-  formatMultiple,
-  payoutMultiple,
-  withoutFeatured,
-} from './featured'
+import { entryVolume, featuredOutcomes, formatMultiple, payoutMultiple } from './featured'
 
 function book(bid: number, ask: number): BookSummary {
   return { quality: 'tight', source: 'sweep', bid, ask, spread: ask - bid, checkedAt: null }
@@ -43,45 +36,6 @@ function single(m: OutcomeMarket): ListEntry {
 function question(id: string, named: OutcomeMarket[]): QuestionEntry {
   return { kind: 'question', key: `q${id}`, id, title: `Question ${id}`, named, fallback: null, totalNamed: named.length }
 }
-
-const now = Date.parse('2026-12-04T00:00:00Z')
-
-describe('featuredCandidates', () => {
-  it('takes the five busiest entries', () => {
-    const entries = [10, 50, 30, 70, 20, 60].map((volume, i) => single(market(String(i), { volume24h: volume })))
-    expect(featuredCandidates(entries, now).map((entry) => (entry.kind === 'market' ? entry.market.id : ''))).toEqual([
-      '3',
-      '5',
-      '1',
-      '2',
-      '4',
-    ])
-  })
-
-  it('lists a question once when its outcomes are separate rows', () => {
-    const parent = { id: '200', title: 'Q', role: 'named' as const, outcomeLabel: 'A' }
-    const entries = [
-      single(market('1', { parent, volume24h: 90 })),
-      single(market('2', { parent: { ...parent, outcomeLabel: 'B' }, volume24h: 80 })),
-      single(market('3', { volume24h: 10 })),
-    ]
-    expect(featuredCandidates(entries, now)).toHaveLength(2)
-  })
-
-  it('skips entries with nothing open', () => {
-    expect(featuredCandidates([single(market('1', { status: 'settled' }))], now)).toEqual([])
-  })
-})
-
-describe('withoutFeatured', () => {
-  it('drops featured entries, and a featured question’s flat outcomes', () => {
-    const parent = { id: '300', title: 'Q', role: 'named' as const, outcomeLabel: 'A' }
-    const featuredQuestion = question('300', [market('31', { parent })])
-    const rest = [single(market('31', { parent })), single(market('40')), single(market('41'))]
-    const kept = withoutFeatured([...rest, featuredQuestion], [featuredQuestion, single(market('41'))])
-    expect(kept.map((entry) => entry.key)).toEqual(['40'])
-  })
-})
 
 describe('featuredOutcomes', () => {
   it('charts both named sides of a game, the second mirrored', () => {

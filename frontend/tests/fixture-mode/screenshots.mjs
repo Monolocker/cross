@@ -46,7 +46,7 @@ const m = manifest.markets
 
 // The market list endpoint, for the shots that make it slow or fail.
 const MARKETS_URL = JSON.stringify(`${config.apiBase}/markets`)
-// Every candles request, for the featured chart's error and thin states.
+// Every candles request, for the Event chart error state.
 const CANDLES_URL = JSON.stringify(`${config.apiBase}/markets/*/candles**`)
 
 // name -> the URL query that opens it (every page has one since M1),
@@ -160,8 +160,8 @@ async function withLookalike() {
 async function withWideFeatured() {
   const body = JSON.parse(await readFile(join(FIXTURES, manifest.routes['/markets'].file), 'utf8'))
   const list = Array.isArray(body) ? body : body.markets
-  const target = list.find((market) => market.id === manifest.featuredMarkets[0])
-  target.book = { ...target.book, quality: 'wide', bid: 0.2101, spread: target.book.ask - 0.2101 }
+  const target = list.find((market) => market.id === '53189')
+  target.book = { ...target.book, quality: 'wide', bid: target.book.ask - 0.04, spread: 0.04 }
   return body
 }
 
@@ -263,9 +263,11 @@ function comparisonCase(mode) {
   }
   return `await page.route(${leadUrl}, route => route.fulfill({ json: ${JSON.stringify(body)}, headers: {'access-control-allow-origin':'*'} }));`
 }
-const showChart = `await page.getByText('Featured charts',{ exact: true }).click({ timeout: 5000 });`
-// The recording has list asks but no execution capture for these three leads.
+// #1488 is fifth by volume and has recorded execution data on all three venues.
+const showBills = `await page.getByRole('button', { name: 'Previous featured market' }).click();
+  await page.getByRole('link', { name: /Open market: Buffalo Bills/ }).waitFor();`
 const waitForListAsk = `await page.getByRole('button', { name: 'Retry estimate' }).waitFor({ timeout: 5500 });`
+const autoIndex = await withAutoLink()
 // Limit the list to a recorded oil market with a complete execution response.
 const oil = JSON.parse(await readFile(join(FIXTURES, manifest.routes['/markets'].file), 'utf8'))
   .filter((market) => market.id === m.tightPrice)
@@ -274,6 +276,7 @@ const SHOTS = [
     name: 'discover-compare-' + mode,
     query: '',
     before: comparisonCase(mode),
+    action: showBills,
     viewportOnly: true,
   })),
   {
@@ -281,7 +284,7 @@ const SHOTS = [
     query: '',
     viewportOnly: true,
     before: `await page.route(${leadUrl},route => route.fulfill({status:503,body:'Unavailable'}));`,
-    action: `await page.getByRole('button',{ name: 'Retry estimate' }).waitFor({ timeout: 5500 });`,
+    action: `${showBills} ${waitForListAsk}`,
   },
   { name: 'discover-links-pending', query: '', viewportOnly: true, before: `await page.route(${linksUrl},()=>{});` },
   {
@@ -289,16 +292,18 @@ const SHOTS = [
     query: '',
     viewportOnly: true,
     before: `await page.route(${linksUrl},route => route.fulfill({status:503,body:'Unavailable'}));`,
-    action: `await page.getByRole('button',{ name: 'Retry links' }).waitFor({ timeout: 5500 });`,
+    action: `await page.getByRole('button',{ name: 'Retry links' }).waitFor({ timeout: 5500 }); ${waitForListAsk}`,
   },
   {
     name: 'discover-no-links',
+    action: waitForListAsk,
     query: '',
     viewportOnly: true,
     before: `await page.route(${linksUrl},route => route.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));`,
   },
-  { name: 'discover-charts', query: '', action: showChart, viewportOnly: true },
-  { name: 'discover', query: '' },
+  { name: 'discover-sort', query: '', action: `${waitForListAsk} await page.getByRole('combobox', {name: /^Sort:/}).click();`, viewportOnly: true },
+  { name: 'discover-live', query: '?sort=live', action: waitForListAsk, viewportOnly: true },
+  { name: 'discover', query: '', action: waitForListAsk },
   // M2 Discover states.
   { name: 'discover-gaps', query: '?tab=gaps' },
   { name: 'discover-filtered', query: '?category=sports&closes=1-7d&sort=soonest' },
@@ -321,39 +326,45 @@ const SHOTS = [
       await page.waitForTimeout(16000);`,
     after: `await page.clock.setFixedTime(${config.frozenAtMs});`,
   },
-  // The comparison leads by default. Switch to charts before exercising the pager and chart states.
   {
     name: 'discover-featured-page3',
     query: '',
-    action: `${showChart}
+    action: `await page.getByRole('button', { name: 'Next featured market' }).click();
       await page.getByRole('button', { name: 'Next featured market' }).click();
-      await page.getByRole('button', { name: 'Next featured market' }).click();
-      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});`,
+      ${waitForListAsk}`,
   },
   {
-    name: 'discover-featured-error',
+    name: 'discover-compare-note',
+    keepScroll: true,
     query: '',
-    before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'Hyperliquid rate limit' }) }));`,
-    // Candles retry 3 times (1 s, 2 s, 4 s) before showing the error.
-    action: `${showChart} await page.waitForTimeout(8500);`,
+    viewportOnly: true,
+    action: `${showBills} const venue = page.getByRole('region', { name: 'Featured comparison' }).getByText('Polymarket', { exact: true });
+      await venue.scrollIntoViewIfNeeded();
+      await venue.hover();
+      await page.getByRole('tooltip').filter({hasText:/Comparable:/}).waitFor();`,
   },
   {
-    name: 'discover-featured-thin',
-    action: showChart,
+    name: 'discover-compare-auto',
+    keepScroll: true,
     query: '',
-    before: `await page.route(${CANDLES_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ marketId: '0', coin: '', range: '1w', interval: '1h', candles: [] }) }));`,
+    viewportOnly: true,
+    before: `await page.route(${linksUrl}, route => route.fulfill({ json: ${JSON.stringify(autoIndex)}, headers: {'access-control-allow-origin':'*'} }));`,
+    action: `${showBills} const venue = page.getByRole('region', { name: 'Featured comparison' }).getByText('Kalshi', { exact: true });
+      await venue.scrollIntoViewIfNeeded();
+      await venue.hover();
+      await page.getByRole('tooltip').filter({hasText:/Auto · unreviewed:/}).waitFor();`,
   },
   // M3d: the featured panel carries the cards' flags (a wide book here).
   {
     name: 'discover-featured-wide',
-    action: showChart,
+    action: waitForListAsk,
     query: '',
     before: `await page.route(${MARKETS_URL}, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: ${JSON.stringify(JSON.stringify(await withWideFeatured()))} }));`,
   },
   // M3d: a card whose watched outcome isn't its lead keeps a filled star.
   {
     name: 'discover-watched-non-lead',
-    action: showChart,
+    action: waitForListAsk,
     query: '',
     before: seedStorage([['cross.watchlist', JSON.stringify([WATCHED_NON_LEAD])]]),
     after: clearStorage(['cross.watchlist']),
@@ -364,15 +375,17 @@ const SHOTS = [
   { name: 'discover-category', query: '?category=crypto', action: waitForListAsk },
   { name: 'discover-econ', query: '?category=econ', action: waitForListAsk },
   ...['crypto', 'econ', 'tradfi'].map((category) => ({
-    name: 'discover-' + category + '-charts',
+    name: 'discover-' + category + '-page2',
     query: '?category=' + category,
-    action: showChart,
+    action: `await page.getByRole('button', { name: 'Next featured market' }).click();
+      await page.mouse.move(0, 0);
+      await page.getByRole('region', { name: 'Featured comparison' }).getByRole('table').waitFor({ timeout: 5500 });`,
     viewportOnly: true,
   })),
   // M2d filters inside a category: a sport, an asset, the asset row
   // opened past its first 8, and a coin icon that fails (monogram).
   { name: 'discover-sports-soccer', query: '?category=sports&sport=soccer' },
-  { name: 'discover-crypto-btc', query: '?category=crypto&asset=BTC', action: showChart },
+  { name: 'discover-crypto-btc', query: '?category=crypto&asset=BTC', action: waitForListAsk },
   {
     name: 'discover-tradfi-oil',
     query: '?category=tradfi&asset=xyz%3ACL',

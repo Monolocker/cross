@@ -1,5 +1,3 @@
-import { hyperliquidQuote } from '../../features/markets/crossVenue'
-import type { CategoryFilter } from '../../features/markets/discoverView'
 import type { ExecutionEstimate } from '../../types/execution'
 import type { OutcomeMarket } from '../../types/market'
 import type { ElsewhereEntry } from '../../types/venue'
@@ -27,35 +25,13 @@ function openBinary(market: OutcomeMarket) {
   )
 }
 
-// Operate on filtered outcomes before grouping. Never pin a stale market
-// object across polls, and never query costs to select the lead.
-export function chooseLead(markets: OutcomeMarket[], links: LinkMap, heldId: string | null, category: CategoryFilter = 'all') {
-  const allowSingle = category === 'crypto' || category === 'econ' || category === 'tradfi'
-  let best: OutcomeMarket | null = null
-  let bestPriority = -1
-  for (const market of markets) {
-    if (!openBinary(market)) continue
-    const priced = hyperliquidQuote(market).ask !== null
-    const linked = priced && links.get(market.id)?.some(({ quote, error }) => !error && quote?.ask != null)
-    if (!linked && !allowSingle) continue
-    // A linked comparison always supersedes a single-venue preview. Keep
-    // the same outcome through volume changes within each group.
-    const priority = linked ? 2 : priced ? 1 : 0
-    if (priority < bestPriority) continue
-    if (priority === bestPriority && best?.id === heldId) continue
-    const volume = market.volume24h ?? -1
-    if (
-      !best ||
-      priority > bestPriority ||
-      market.id === heldId ||
-      volume > (best.volume24h ?? -1) ||
-      (volume === (best.volume24h ?? -1) && market.id < best.id)
-    ) {
-      best = market
-      bestPriority = priority
-    }
-  }
-  return best
+// The comparison prices an individual contract. Rank by that contract's
+// displayed volume, even when its siblings share a row in the list.
+export function featuredMarkets(markets: OutcomeMarket[]) {
+  return markets
+    .filter(openBinary)
+    .sort((a, b) => (b.volume24h ?? -1) - (a.volume24h ?? -1) || a.id.localeCompare(b.id))
+    .slice(0, 5)
 }
 
 export function currentEstimate(data: ExecutionEstimate | undefined, id: string) {
