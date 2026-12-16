@@ -195,22 +195,26 @@ class NoSideToken(Exception):
     """This link can't honestly price our No side on this market."""
 
 
-def side_token_id(raw_market: dict[str, Any], side: int, flipped: bool, match_level: str) -> str | None:
+def side_token_id(
+    raw_market: dict[str, Any], side: int, flipped: bool, match_level: str, *, paired_game: bool = False
+) -> str | None:
     """The CLOB token that prices our `side` (0 Yes, 1 No) on a linked market.
 
     Our side 0 is the market's first outcome, or its SECOND on a flipped
     link (VenueLink.flipped: a game listing the away team first). Our
-    side 1 is the other token, but it only means "our outcome's No" when
-    the link is identical or the market is literally Yes/No: a comparable
-    link to named outcomes (team A vs team B) may differ from our No at
-    the edges in ways the link's note does not cover, so that raises
-    NoSideToken. None when the market has no such token.
+    side 1 is the other token. For comparable named outcomes require a
+    verified two-team pairing. Otherwise the opposite token may describe
+    a different outcome from the one requested.
     """
     ours, theirs = (no_token_id, yes_token_id) if flipped else (yes_token_id, no_token_id)
     if side == 0:
         return ours(raw_market)
     token = theirs(raw_market)
-    if token is None or (match_level == "comparable" and not is_yes_no_market(raw_market)):
+    if paired_game:
+        tokens = _decode_list(raw_market.get("clobTokenIds"))
+        if len(tokens) != 2 or not all(isinstance(t, str) and t.strip() for t in tokens) or tokens[0] == tokens[1]:
+            raise NoSideToken
+    if token is None or (match_level == "comparable" and not paired_game and not is_yes_no_market(raw_market)):
         raise NoSideToken
     return token
 

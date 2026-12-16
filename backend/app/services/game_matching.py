@@ -89,6 +89,22 @@ def kalshi_game_market(
     return None
 
 
+def moneyline_orientation(
+    market: dict[str, Any], first: Team, second: Team, kickoff: datetime | None
+) -> bool | None:
+    """False for our team order, True for reversed, None for a different game."""
+    if market.get("sportsMarketType") != "moneyline" or market.get("closed"):
+        return None
+    outcomes = [str(o).strip() for o in _decode_list(market.get("outcomes"))]
+    if len(outcomes) != 2 or not strictly_near(market.get("gameStartTime") or market.get("endDate"), kickoff):
+        return None
+    if is_nickname(first, outcomes[0]) and is_nickname(second, outcomes[1]):
+        return False
+    if is_nickname(second, outcomes[0]) and is_nickname(first, outcomes[1]):
+        return True
+    return None
+
+
 def polymarket_moneyline(
     events: list[dict[str, Any]], league: str, first: Team, second: Team, kickoff: datetime | None
 ) -> tuple[dict[str, Any], bool] | None:
@@ -100,20 +116,10 @@ def polymarket_moneyline(
         if event.get("closed") or not str(event.get("slug", "")).startswith(prefix):
             continue
         for market in event.get("markets") or []:
-            if not isinstance(market, dict) or market.get("sportsMarketType") != "moneyline":
+            if not isinstance(market, dict):
                 continue
-            if market.get("closed"):
-                continue
-            outcomes = [str(o).strip() for o in _decode_list(market.get("outcomes"))]
-            if len(outcomes) != 2:
-                continue
-            if is_nickname(first, outcomes[0]) and is_nickname(second, outcomes[1]):
-                flipped = False
-            elif is_nickname(second, outcomes[0]) and is_nickname(first, outcomes[1]):
-                flipped = True
-            else:
-                continue  # other teams
-            if not strictly_near(market.get("gameStartTime") or market.get("endDate"), kickoff):
+            flipped = moneyline_orientation(market, first, second, kickoff)
+            if flipped is None:
                 continue
             # The quote's URL needs the event's slug; search nests the
             # market inside its event without repeating it.

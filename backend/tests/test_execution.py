@@ -226,6 +226,50 @@ class ExecutionSideTests(unittest.TestCase):
         self.assertEqual(self.poly.tokens, [])  # never fetched a book
         self.assertIsNone(self.row(body, "hyperliquid")["error"])
 
+    def set_game(self, flipped: bool) -> None:
+        game = main.app.state.snapshot.markets[0]
+        game.competition = "NFL"
+        game.parent = None
+        game.question = "NFL Regular Season: Philadelphia Eagles v Seattle Seahawks"
+        game.sides = [SimpleNamespace(label="PHI"), SimpleNamespace(label="SEA")]
+        self.poly.markets["pm-game"] = {
+            **TEAMS_MARKET, "question": "Eagles vs. Seahawks", "sportsMarketType": "moneyline",
+            "gameStartTime": NOW.isoformat(),
+            "outcomes": ["Seahawks", "Eagles"] if flipped else ["Eagles", "Seahawks"],
+        }
+        pm = link(1, "polymarket", "pm-game", "comparable")
+        pm.flipped = flipped
+        pm.source = "auto"
+        self.set_links([pm, link(2, "kalshi", "KXGAME-1", "comparable")])
+
+    def test_team_switch_prices_both_tokens_on_the_same_links(self) -> None:
+        for flipped in (True, False):
+            with self.subTest(flipped=flipped):
+                main.app.state.execution_cache = {}
+                self.set_game(flipped)
+                for side in (0, 1, 0):
+                    result = self.get(f"size=500&side={side}")
+                    self.assertEqual(len(result["venues"]), 3)
+                    self.assertTrue(all(v["error"] is None for v in result["venues"]))
+                    pm = self.row(result, "polymarket")
+                    self.assertEqual(pm["externalId"], "pm-game")
+                    self.assertEqual(pm["matchLevel"], "comparable")
+                    self.assertEqual(pm["bestAsk"], 0.39 if side ^ flipped else 0.63)
+
+    def test_unverified_opponent_is_never_priced(self) -> None:
+        for change in (
+            {"outcomes": ["Eagles", "Bills"]}, {"outcomes": ["Seahawks", "Eagles"]},
+            {"gameStartTime": "2025-01-01T00:00:00Z"}, {"sportsMarketType": "spread"},
+            {"clobTokenIds": ["yes-tok"]}, {"clobTokenIds": ["yes-tok", "yes-tok"]},
+        ):
+            with self.subTest(change=change):
+                main.app.state.execution_cache = {}
+                self.set_game(False)
+                self.poly.markets["pm-game"].update(change)
+                row = self.row(self.get("size=500&side=1"), "polymarket")
+                self.assertEqual(row["error"], main.NO_SIDE_UNAVAILABLE)
+                self.assertEqual(self.poly.tokens, [])
+
     def test_polymarket_side_1_missing_no_token_is_error_row(self) -> None:
         self.set_links([link(1, "polymarket", "pm-onetoken", "identical")])
         row = self.row(self.get("size=500&side=1"), "polymarket")

@@ -54,7 +54,7 @@ from app.services.polymarket import (
 )
 from app.services.autolink import AutoLinker
 from app.services.futures_matching import FuturesMatcher
-from app.services.game_matching import GameMatcher
+from app.services.game_matching import GameMatcher, moneyline_orientation, parse_game
 from app.services.venue_outcomes import VenueOutcomeFinder
 from app.services.suggestions import SuggestionFinder
 from app.services.fill_collector import LEADERBOARD_WEIGHT_PER_MINUTE, FillCollector
@@ -946,7 +946,7 @@ async def hyperliquid_execution(
     )
 
 
-async def polymarket_execution(link: VenueLink, size: float, side: int = 0) -> VenueCost:
+async def polymarket_execution(market: OutcomeMarket, link: VenueLink, size: float, side: int = 0) -> VenueCost:
     client: PolymarketClient = app.state.polymarket
     raw = await cached_input(
         ("polymarket", "market", link.external_id),
@@ -955,8 +955,16 @@ async def polymarket_execution(link: VenueLink, size: float, side: int = 0) -> V
     )
     if raw is None:
         raise PolymarketError("Market no longer listed on Polymarket")
+    # For a two-team game, side 1 names the opponent directly. Recheck
+    # both teams, kickoff and order before using the opposite token.
+    paired_game = False
+    if side == 1 and link.match_level == "comparable" and raw.get("sportsMarketType") == "moneyline":
+        game = parse_game(market)
+        if game is not None:
+            _, first, second = game
+            paired_game = moneyline_orientation(raw, first, second, market.event_at) is link.flipped
     try:
-        token = side_token_id(raw, side, link.flipped, link.match_level)
+        token = side_token_id(raw, side, link.flipped, link.match_level, paired_game=paired_game)
     except NoSideToken as exc:
         raise SideUnavailable(NO_SIDE_UNAVAILABLE) from exc
     if token is None:
@@ -1037,9 +1045,8 @@ async def market_execution(
     What side 1 means per venue:
       - Hyperliquid: the outcome's second token, walked on its own
         merged book (coin #<10*id+1>). Fees as for side 0.
-      - Polymarket: the market's second CLOB token. Only priced when the
-        link is identical or the market's outcomes are literally Yes/No;
-        otherwise (or with no second token) the row carries an error.
+      - Polymarket: the opposite CLOB token in the linked orientation.
+        Requires identical rules, literal Yes/No, or a verified matchup.
       - Kalshi: the market's No contract. Asks come from Yes bids at
         1 - price, bids from the No bids; same fee model as Yes.
     Input caches are keyed per source book (Hyperliquid coin, Polymarket
@@ -1061,9 +1068,11 @@ async def market_execution(
 
     store: LinkStore = app.state.link_store
     for link in await asyncio.to_thread(store.links_for_market, market_id):
-        estimate = polymarket_execution if link.venue == "polymarket" else kalshi_execution
         try:
-            venues.append(await estimate(link, size, side))
+            if link.venue == "polymarket":
+                venues.append(await polymarket_execution(market, link, size, side))
+            else:
+                venues.append(await kalshi_execution(link, size, side))
         except (PolymarketError, KalshiError, SideUnavailable, KeyError, ValueError) as exc:
             venues.append(VenueCost(venue=link.venue, external_id=link.external_id, title="",
                                     match_level=link.match_level, error=str(exc)))
