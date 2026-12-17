@@ -19,7 +19,7 @@ const badgeVariants = cva(
         // to miss without borrowing a meaning color (mainnet).
         inverse: 'border-transparent bg-fg text-bg',
         hyperliquid: 'border-transparent bg-venue-hl-soft text-venue-hl',
-        polymarket: 'border-transparent bg-venue-pm-soft text-venue-pm',
+        polymarket: 'border-transparent bg-venue-pm text-fg',
         kalshi: 'border-transparent bg-venue-ks-soft text-venue-ks',
       },
     },

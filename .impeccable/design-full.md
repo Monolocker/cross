@@ -31,10 +31,9 @@ colors:
   warn-text: "#e4d3b0"
   warn-soft: "#2e2410"
   warn-line: "#4a3a17"
-  venue-hl: "#9db5ff"
-  venue-hl-soft: "#1e2a4a"
-  venue-pm: "#5ec8e0"
-  venue-pm-soft: "#0f2a30"
+  venue-hl: "#88f4d9"
+  venue-hl-soft: "#0f2c2c"
+  venue-pm: "#284ff7"
   venue-ks: "#d3d7de"
   venue-ks-soft: "#262a31"
   series-1: "#00a888"
@@ -165,7 +164,9 @@ Near-black neutrals with three meaning colors and one interactive accent. No gra
 - **Caution Amber** (#f5b54a, `warn`; text #e4d3b0 `warn-text`; fill #2e2410 `warn-soft`; border #4a3a17 `warn-line`): warnings only: wide or unreliable books, stale data, lookalikes, testnet, comparable-link notes.
 
 ### Venue identity
-- **Hyperliquid** (#9db5ff on #1e2a4a), **Polymarket** (#5ec8e0 on #0f2a30), **Kalshi** (#d3d7de on #262a31). Use these colors for venue identity. Discover and Event comparison panels pair a 20px venue logo with the full name. The SVG is decorative. Compact price badges elsewhere retain the short codes.
+- **Hyperliquid** (mint #88f4d9 on dark teal #0f2c2c), **Polymarket** (blue #284ff7), **Kalshi** (#d3d7de on #262a31). Each venue's own brand colors (owner's call, 2026-12-17), used for venue identity only: logo marks and the short-code badges. Discover and Event comparison panels and the trade ticket pair a 20px venue logo (`VenueLogo`, decorative SVG) with the full name; compact price badges elsewhere keep the short codes.
+- **Badges**: HL is mint text on dark teal (11.3:1). Polymarket's blue fails AA as text on the dark surfaces, so its badge is a solid blue fill with `fg` text (4.9:1); its logo is the blue mark itself (3.0:1 on `surface`, decorative). Kalshi keeps its neutral chip and white mark.
+- The mint is Hyperliquid's brand, not the Meaning Rule's green, and the Polymarket blue is not Signal Blue: neither appears outside venue marks and badges.
 
 ### Chart series
 - **Series 1** (#00a888, `series-1`), **Series 2** (#9887ef, `series-2`), **Series 3** (#e76624, `series-3`): lines and their swatches in multi-series charts, assigned in this order and never cycled. Marks only: legend text, values and labels stay in the text tokens. Checked on `surface` with the dataviz validator: every pair stays apart under deuteranopia, protanopia and tritanopia, and each line is 3:1 or better. No fourth color passed with all three, so a chart draws at most three lines and names the rest ("+ 5 more outcomes in the table below").
@@ -184,7 +185,7 @@ Near-black neutrals with three meaning colors and one interactive accent. No gra
 
 **The Series Rule.** Series colors mean "this line is that outcome" and nothing else. They are never meaning colors (no green/red for up/down on a series line) and never text.
 
-**The One Amber Rule.** Amber belongs to warnings. Polymarket used to share it; since Milestone 1 Polymarket is cyan (#5ec8e0), so amber on screen always means "be careful".
+**The One Amber Rule.** Amber belongs to warnings. Polymarket used to share it; since Milestone 1 Polymarket has its own color (cyan, then its brand blue #284ff7 since 2026-12-17), so amber on screen always means "be careful".
 
 ## Typography
 

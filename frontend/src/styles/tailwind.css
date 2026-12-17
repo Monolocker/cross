@@ -59,11 +59,12 @@
   --color-warn-soft: #2e2410;
   --color-warn-line: #4a3a17;
 
-  /* Venue identity. */
-  --color-venue-hl: #9db5ff;
-  --color-venue-hl-soft: #1e2a4a;
-  --color-venue-pm: #5ec8e0;
-  --color-venue-pm-soft: #0f2a30;
+  /* Venue identity: each venue's own brand colors (DESIGN.md, Venue
+     identity). Hyperliquid's mint on its dark teal; Polymarket's blue
+     carries light text on a solid fill, since as text it fails AA. */
+  --color-venue-hl: #88f4d9;
+  --color-venue-hl-soft: #0f2c2c;
+  --color-venue-pm: #284ff7;
   --color-venue-ks: #d3d7de;
   --color-venue-ks-soft: #262a31;
 
