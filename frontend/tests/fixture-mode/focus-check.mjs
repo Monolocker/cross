@@ -548,6 +548,35 @@ const PAGES = [
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
   },
   {
+    name: 'wallet-picker',
+    query: '?view=settings',
+    action: `const keyboardBad = [];
+      const connect = page.locator('main').getByRole('button', { name: 'Connect wallet' });
+      await connect.press('Enter');
+      const picker = page.getByRole('dialog', { name: 'Connect wallet' });
+      await picker.getByRole('link', { name: /Get Rabby/ }).waitFor();
+      await picker.getByRole('link', { name: /Get MetaMask/ }).waitFor();
+      // Announce late, like an extension loading after the page. These
+      // providers reject every request and never sign anything.
+      await page.evaluate(() => {
+        for (const [rdns, name] of [['app.phantom', 'Phantom'], ['io.metamask', 'MetaMask'], ['io.rabby', 'Rabby']]) {
+          const info = { uuid: rdns, name, rdns, icon: '' };
+          const provider = { request: async () => { throw { code: 4001 }; } };
+          window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: { info, provider } }));
+        }
+      });
+      const choices = picker.getByRole('button', { name: /^Connect / });
+      await choices.first().waitFor();
+      if ((await choices.allTextContents()).join(',') !== 'Rabby,MetaMask') keyboardBad.push('unexpected wallet choices');
+      await choices.first().press('Enter');
+      await picker.getByRole('alert').waitFor();
+      if (!await choices.first().evaluate(el => el === document.activeElement)) keyboardBad.push('rejection lost the selected wallet');
+      await page.keyboard.press('Escape');
+      await picker.waitFor({ state: 'hidden' });
+      await page.waitForTimeout(150);
+      if (!await connect.evaluate(el => el === document.activeElement)) keyboardBad.push('Esc lost the wallet picker trigger');`,
+  },
+  {
     name: 'settings',
     query: '?view=settings',
     before: `if (!page.url().startsWith(${JSON.stringify(base)})) await page.goto(${JSON.stringify(base + '/')});

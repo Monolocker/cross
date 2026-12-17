@@ -1,6 +1,5 @@
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Callout } from '@/components/ui/callout'
 import { compactOrderLimits } from './ticket/safeguardLines'
 import { Panel, PanelBody, PanelHeader, PanelTitle } from '@/components/ui/panel'
 import type { Network } from '../features/trading/client'
@@ -10,6 +9,7 @@ import { shortAddress } from '../utils/format'
 import TradingKeyPanel from './TradingKeyPanel'
 import Facts from './settings/Facts'
 import NetworkBadge from './shell/NetworkBadge'
+import WalletPicker from './shell/WalletPicker'
 
 function WalletIcon({ info }: { info: WalletInfo }) {
   const icon = safeIcon(info.icon)
@@ -60,34 +60,14 @@ function WalletPanel({ network, wallet }: { network: Network; wallet: WalletStat
               </Button>
             </div>
           </>
-        ) : wallet.wallets.length === 0 ? (
-          <p className="text-base text-fg-2">
-            No browser wallet detected. Install or unlock a wallet extension, then reload this page.
-          </p>
         ) : (
-          <div className="flex flex-wrap gap-2">
-            {wallet.wallets.map((info) => (
-              <Button
-                key={info.uuid}
-                variant="secondary"
-                size="lg"
-                disabled={wallet.status === 'connecting'}
-                onClick={() => wallet.connect(info.uuid)}
-              >
-                <WalletIcon info={info} />
-                Connect {info.name}
-              </Button>
-            ))}
+          <div>
+            <WalletPicker wallet={wallet} />
           </div>
         )}
         <p className="text-sm text-fg-3 text-pretty">
           Connecting shares your public address. Your private key stays in your wallet.
         </p>
-        {wallet.error !== null && (
-          <Callout variant="error" role="alert">
-            {wallet.error}
-          </Callout>
-        )}
       </PanelBody>
     </Panel>
   )
