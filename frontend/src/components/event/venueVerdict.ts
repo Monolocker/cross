@@ -27,13 +27,13 @@ export function positionView(
 ) {
   const data = estimateForSide(response, market.id, side)
   const state = estimateState(sizeText, data?.size ?? null, pending)
-  const rows = data && state.kind !== 'invalid' ? comparisonRows(market, links, data, now) : []
+  const rows = data && state.kind !== 'invalid' ? comparisonRows(market, links, data, now, 'event') : []
   const active = rows.find((row) => row.venue === inspected) ?? rows.find((row) => row.venue === 'hyperliquid')
   rows.sort((a, b) => displayedBreakEven(a) - displayedBreakEven(b))
   const current = state.kind === 'current'
   const ranking = rankComparison(rows, stale || !current)
   const lowest = lowestBreakEvens(
-    rows.flatMap((row) => (row.cost?.breakEven != null ? [row.cost] : [])),
+    rows.flatMap((row) => (!row.unreliable && row.cost?.breakEven != null ? [row.cost] : [])),
     data?.size ?? 0,
   )
   const allOld = rows.length > 0 && rows.every((row) => row.age === 'Old book')

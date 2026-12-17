@@ -342,6 +342,11 @@ interface PriceChartProps {
 // stays in the stat strip.
 function PriceChart({ market }: PriceChartProps) {
   const [range, setRange] = useState<CandleRange>('1w')
+  const matchup =
+    market.category === 'sports' &&
+    market.payout === 'binary' &&
+    market.sides.length === 2 &&
+    market.sides.every(({ label }) => label.trim() !== '' && !/^(yes|no)$/i.test(label.trim()))
 
   return (
     <Panel aria-labelledby="price-history-heading">
@@ -350,7 +355,7 @@ function PriceChart({ market }: PriceChartProps) {
         <SegmentedControl aria-label="Chart range" value={range} options={RANGES} onValueChange={setRange} />
       </PanelHeader>
       <PanelBody>
-        <PriceHistoryBody market={market} range={range} />
+        <PriceHistoryBody market={market} range={range} bothSides={matchup} />
       </PanelBody>
     </Panel>
   )

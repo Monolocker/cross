@@ -24,7 +24,13 @@ function bookAge(cost: VenueCost, now: number) {
 
 // Resolve the exact venue link again on refresh. A replacement link on
 // the same venue must not inherit the previous contract's estimate.
-export function comparisonRows(market: OutcomeMarket, links: ElsewhereEntry[], data: ExecutionEstimate, now: number) {
+export function comparisonRows(
+  market: OutcomeMarket,
+  links: ElsewhereEntry[],
+  data: ExecutionEstimate,
+  now: number,
+  display: 'discover' | 'event' = 'discover',
+) {
   if (market.id !== data.marketId || !(data.size > 0) || !Number.isFinite(data.size)) return []
   return ORDER.flatMap((venue) => {
     const entry = links.find((e) => e.link.venue === venue && e.link.marketId === market.id)
@@ -35,7 +41,9 @@ export function comparisonRows(market: OutcomeMarket, links: ElsewhereEntry[], d
     const book = hyperliquidQuote(market)
     const unavailable = data.side === 1 ? book.bid === null : book.ask === null
     const unreliable = quality === 'unreliable' || (venue === 'hyperliquid' && unavailable)
-    const cost = row && !row.error && !unreliable ? row : null
+    // Event can display a walk from a suspect book. A displayed fill
+    // remains ineligible for a savings claim, even with a complete size.
+    const cost = row && !row.error && (!unreliable || display === 'event') ? row : null
     const age = cost && bookAge(cost, now)
     const complete = cost?.filled === data.size && cost.unfilled === 0
     let problem: string | null = null
@@ -60,6 +68,7 @@ export function comparisonRows(market: OutcomeMarket, links: ElsewhereEntry[], d
         link,
         cost,
         quality,
+        unreliable,
         age,
         problem,
         auto,

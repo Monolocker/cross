@@ -2,14 +2,8 @@ import { MAX_ORDER_VALUE, MIN_ORDER_VALUE, PRICE_BAND } from '../../features/tra
 import { allInCost } from '../../features/markets/crossVenue'
 import type { ExecutionVenue, VenueCost } from '../../types/execution'
 import { formatAsk } from '../market/askFormat'
-import { isHighSlippage } from './venueRows'
 
-// What the Event ticket says about its Hyperliquid estimate (M4, critique
-// E-F7, E-F56): the warnings Compare venues gives for the same row,
-// carried into the ticket so it never looks calmer than the table, and a
-// cheaper venue named in a plain line. Pure, tested in
-// ticketEstimate.test.ts.
-
+// The ticket prices Hyperliquid even when another venue is being inspected.
 export interface TicketEstimate {
   // Hyperliquid's row, or null while it loads or when it failed.
   row: VenueCost | null
@@ -17,7 +11,7 @@ export interface TicketEstimate {
   // A venue that breaks even lower for the same full fill, and by how
   // much per contract; null when Hyperliquid is cheapest, when either
   // side is incomplete, or when Hyperliquid's book has no reliable price
-  // (the warning already says so, and Compare venues leaves it out).
+  // and is excluded from ranking.
   cheaper: { venue: ExecutionVenue; saving: number } | null
 }
 
@@ -32,17 +26,6 @@ export function ticketEstimate(hyperliquid: VenueCost | null, cheapest: VenueCos
   const warnings: string[] = []
   const size = row.filled + row.unfilled
   const breakEven = allInCost(row)
-  if (unreliable) {
-    warnings.push(
-      row.averagePrice !== null && breakEven !== null
-        ? `Hyperliquid's book has no reliable price: this fill would average ${formatAsk(row.averagePrice)} and break even at ${formatAsk(breakEven)}.`
-        : "Hyperliquid's book has no reliable price.",
-    )
-  } else if (isHighSlippage(row) && row.bestAsk !== null && row.averagePrice !== null) {
-    warnings.push(
-      `Filling ${contracts(size)} walks the book from ${formatAsk(row.bestAsk)} to a ${formatAsk(row.averagePrice)} average.`,
-    )
-  }
   if (row.unfilled > 0) {
     warnings.push(`The book can fill only ${contracts(row.filled)} of ${contracts(size)} contracts right now.`)
   }
@@ -68,7 +51,7 @@ export function ticketEstimate(hyperliquid: VenueCost | null, cheapest: VenueCos
 export const MAX_CONTRACTS = 1_000_000
 
 export function typedContracts(text: string): number | null {
-  if (text.trim() === '') return null
+  if (!/^(?:\d+\.?\d*|\.\d+)$/.test(text.trim())) return null
   const value = Number(text)
   return Number.isFinite(value) && value > 0 && value <= MAX_CONTRACTS ? value : null
 }
@@ -102,4 +85,24 @@ export function estimatedAmounts(cost: VenueCost, binary: boolean) {
       : null
   const net = total === null || !binary ? null : cost.filled - total - cost.feeIfWins
   return { warnings, total, net }
+}
+
+// Event is a buy estimate. The execution API's slippage is the dollar
+// difference from the top ask. The ticket compares the walk to the mid.
+export function estimatedSlippage(cost: VenueCost | null): number | null {
+  if (!cost || cost.venue !== 'hyperliquid' || cost.error || cost.unfilled !== 0 || !(cost.filled > 0)) return null
+  const { mid, averagePrice } = cost
+  if (mid === null || averagePrice === null || !(mid > 0) || !Number.isFinite(averagePrice) || averagePrice < mid) return null
+  return ((averagePrice - mid) / mid) * 100
+}
+
+export function parseMaxSlippage(text: string): number | null {
+  if (!/^(?:\d+\.?\d{0,2}|\.\d{1,2})$/.test(text.trim())) return null
+  const percent = Number(text)
+  return percent <= 100 ? percent : null
+}
+
+export function spreadDetail(cost: VenueCost): string {
+  if (cost.bestAsk === null || cost.averagePrice === null || !cost.filled) return 'The bid and ask are far apart.'
+  return `Filling ${contracts(cost.filled)} contracts walks the book from ${formatAsk(cost.bestAsk)} to a ${formatAsk(cost.averagePrice)} average.`
 }

@@ -293,7 +293,7 @@ function EventPage({
   }
 
   let impliedValue = '—'
-  let impliedNote: string | undefined = unreliable ? 'Unreliable book' : 'No price yet'
+  let impliedNote: ReactNode = unreliable ? <BookQualityNote book={market.book} now={now} /> : 'No price yet'
   if (market.payout === 'scalar') {
     impliedNote = 'Scalar payout'
   } else if (pricesAreProbabilities(market) && first?.price != null) {
@@ -392,11 +392,6 @@ function EventPage({
             <li>
               <MetaTime label="Event" value={market.eventAt} />
             </li>
-            {market.resolvesBy !== market.eventAt && (
-              <li>
-                <MetaTime label="Resolves by" value={market.resolvesBy} />
-              </li>
-            )}
             <li>
               <MetaFact label="24h volume">
                 <span className="font-mono tabular-nums">{formatUsdVolume(market.volume24h)}</span>
@@ -514,7 +509,7 @@ function EventPage({
                 />
               </Panel>
             )}
-            <BookQualityNote book={market.book} now={now} />
+            {(!unreliable || market.payout === 'scalar') && <BookQualityNote book={market.book} now={now} />}
             <LookalikesSection lookalikes={market.lookalikes} onSelectMarket={onSelectMarket} />
           </section>
 

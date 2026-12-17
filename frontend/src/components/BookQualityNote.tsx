@@ -1,4 +1,4 @@
-import { Callout } from '@/components/ui/callout'
+import { EstimateTip } from './event/EstimateTip'
 import { cn } from '@/lib/utils'
 import { isOldQuote } from './event/eventText'
 import { clockTime } from './market/clock'
@@ -61,10 +61,10 @@ function BookQualityNote({ book, now }: BookQualityNoteProps) {
   }
 
   return (
-    <Callout variant="warn" role="note">
+    <EstimateTip label="Unreliable book">
       {describeUnreliable(book)}
       <CheckedAt at={book.checkedAt} now={now} />. The live order book below can differ.
-    </Callout>
+    </EstimateTip>
   )
 }
 

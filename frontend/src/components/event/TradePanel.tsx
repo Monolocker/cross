@@ -10,16 +10,15 @@ import { formatMoney } from '../../utils/format'
 import { formatAsk } from '../market/askFormat'
 import type { OutcomeMarket } from '../../types/market'
 import { Input } from '@/components/ui/input'
-import { SegmentedControl } from '@/components/ui/segmented-control'
+import SlippageField from './SlippageField'
+import { BookTip } from './EstimateTip'
 import { sideAsks } from './outcomes'
 import VenueLogo from '../market/VenueLogo'
 import TicketSafeguards from '../ticket/TicketSafeguards'
 import { TICKET_ID } from '../ticket/focusTicket'
 import { focusVenues, VENUES_HEADING_ID } from './focusVenues'
-import { MAX_CONTRACTS, ticketEstimate, estimatedAmounts } from './ticketEstimate'
+import { estimatedSlippage, ticketEstimate, estimatedAmounts } from './ticketEstimate'
 import type { PositionView } from './venueVerdict'
-
-const QUICK_SIZES = [100, 500, 1000, 5000]
 
 interface Props {
   network: Network
@@ -63,6 +62,7 @@ export default function TradePanel({
 }: Props) {
   const approval = useApproval(network, master)
   const rail = useRef<HTMLElement>(null)
+  const [maxSlippage, setMaxSlippage] = useState(8)
   const [fits, setFits] = useState(false)
   useLayoutEffect(() => {
     const el = rail.current
@@ -82,9 +82,19 @@ export default function TradePanel({
   const amounts = cost && estimatedAmounts(cost, market.payout === 'binary')
   const asks = sideAsks(market)
   const sideName = market.sides[side]?.label
-  const { warnings, cheaper } = ticketEstimate(cost ?? null, winner, false)
+  const { warnings, cheaper } = ticketEstimate(cost ?? null, winner, hl?.unreliable ?? false)
+  const slippage = current && !error ? estimatedSlippage(cost ?? null) : null
+  const overMaximum = slippage !== null && slippage > maxSlippage + 1e-9
   const caution =
-    stale || !current || !cost || hl?.age || hl?.problem || hl?.quality === 'wide' || warnings.length || amounts?.warnings.length
+    overMaximum ||
+    stale ||
+    !current ||
+    !cost ||
+    hl?.age ||
+    hl?.problem ||
+    hl?.quality === 'wide' ||
+    warnings.length ||
+    amounts?.warnings.length
   return (
     <aside ref={rail} className={cn('min-w-0', fits && 'lg:sticky lg:top-4')}>
       <Panel
@@ -107,7 +117,7 @@ export default function TradePanel({
           <div role="group" aria-label="Price side" className="grid grid-cols-2 gap-1 rounded-control bg-bg-sunk p-1">
             {market.sides.slice(0, 2).map((outcome, index) => {
               const selected = side === index
-              const ask = index === 0 ? asks.yes : asks.no
+              const ask = selected && current && cost?.bestAsk != null ? cost.bestAsk : index === 0 ? asks.yes : asks.no
               return (
                 <button
                   key={outcome.coin}
@@ -135,33 +145,23 @@ export default function TradePanel({
               )
             })}
           </div>
-          <div className="space-y-2">
-            <div className="relative">
-              <label htmlFor="event-size" className="absolute inset-y-0 left-3 flex items-center font-medium text-fg-2">
-                Contracts
-              </label>
-              <Input
-                id="event-size"
-                type="number"
-                step="any"
-                min={0}
-                max={MAX_CONTRACTS}
-                inputMode="decimal"
-                value={sizeText}
-                aria-invalid={state.kind === 'invalid'}
-                aria-describedby={state.kind === 'invalid' ? 'size-error' : undefined}
-                onChange={(event) => onSizeText(event.target.value)}
-                className="h-11 pr-3 pl-24 text-right font-mono text-lg font-medium tabular-nums"
-              />
-            </div>
-            <SegmentedControl
-              aria-label="Quick sizes"
-              className="flex w-full font-mono tabular-nums [&_button]:flex-1 [&_button]:justify-center"
+          <div className="relative">
+            <label htmlFor="event-size" className="absolute inset-y-0 left-3 flex items-center font-medium text-fg-2">
+              Contracts
+            </label>
+            <Input
+              id="event-size"
+              type="text"
+              autoComplete="off"
+              inputMode="decimal"
               value={sizeText}
-              onValueChange={onSizeText}
-              options={QUICK_SIZES.map((n) => ({ label: n.toLocaleString('en-US'), value: String(n) }))}
+              aria-invalid={state.kind === 'invalid'}
+              aria-describedby={state.kind === 'invalid' ? 'size-error' : undefined}
+              onChange={(event) => onSizeText(event.target.value)}
+              className="h-11 pr-3 pl-24 text-right font-mono text-lg font-medium tabular-nums"
             />
           </div>
+          <SlippageField estimate={slippage} maximum={maxSlippage} over={overMaximum} onChange={setMaxSlippage} />
           {state.kind === 'invalid' ? (
             <p id="size-error" className="text-sm text-warn-text">
               Enter more than zero and up to 1,000,000 contracts.
@@ -205,8 +205,14 @@ export default function TradePanel({
                   </Button>
                 </p>
               )}
-              {hl.quality === 'wide' && <p className="text-sm text-warn-text">Wide spread.</p>}
-              {hl.problem && (hl.complete || cost.unfilled === 0) && <p className="text-sm text-warn-text">{hl.problem}</p>}
+              {(hl.unreliable || hl.quality === 'wide') && (
+                <div>
+                  <BookTip row={hl} />
+                </div>
+              )}
+              {hl.problem && !hl.unreliable && (hl.complete || cost.unfilled === 0) && (
+                <p className="text-sm text-warn-text">{hl.problem}</p>
+              )}
               {[...warnings, ...amounts.warnings].map((warning) => (
                 <p key={warning} className="text-sm text-warn-text">
                   {warning}

@@ -21,12 +21,13 @@ import VenueSiteLink from '../links/VenueSiteLink'
 
 import { formatAsk } from '../market/askFormat'
 import type { ComparisonRow } from '../market/venueEstimate'
+import { BookTip, EstimateTip } from './EstimateTip'
 import { isUnavailableRow } from './venueRows'
 import type { PositionView } from './venueVerdict'
 
 // Keep the formula beside the column it explains.
 const FORMULA =
-  'Blue marks the lowest displayed full fill, even when ranking is paused. Per $1 contract, break-even = (avg fill + fee now) ÷ (1 − fee if wins). Use fees per contract in this formula. Cost now includes opening fees. A winning fee is deducted at settlement.'
+  'Blue marks the lowest full fill from a reliable book, even when ranking is paused. Per $1 contract, break-even = (avg fill + fee now) ÷ (1 − fee if wins). Use fees per contract in this formula. Cost now includes opening fees. A winning fee is deducted at settlement.'
 const FORMULA_LABEL = 'How break-even is worked out'
 const LINKABLE: Venue[] = ['polymarket', 'kalshi']
 const number = 'font-mono tabular-nums whitespace-nowrap'
@@ -93,9 +94,11 @@ function Inspection({ row, size }: { row: ComparisonRow; size: number }) {
                 {cost.filled.toLocaleString('en-US')} / {size.toLocaleString('en-US')}
               </span>
             </span>
-            <span>
-              Slippage <span className={number}>{formatAsk(cost.slippage)}</span> / contract
-            </span>
+            {entry && (
+              <span>
+                Slippage <span className={number}>{formatAsk(cost.slippage)}</span> / contract
+              </span>
+            )}
             <span>
               Fee now <span className={number}>{formatMoney(cost.feeNow)}</span>
             </span>
@@ -103,6 +106,9 @@ function Inspection({ row, size }: { row: ComparisonRow; size: number }) {
               Fee if it wins <span className={number}>{formatMoney(cost.feeIfWins)}</span>
             </span>
           </>
+        )}
+        {!entry && cost && (
+          <EstimateTip label="Fee calculation">Fees shown are totals for the estimated fill. {cost.feeBasis}</EstimateTip>
         )}
         {venue !== 'hyperliquid' && quote?.url && <VenueSiteLink venue={venue} url={quote.url} compact className="ml-auto" />}
       </div>
@@ -112,11 +118,9 @@ function Inspection({ row, size }: { row: ComparisonRow; size: number }) {
           {warning}
         </p>
       ))}
-      {(cost || quote?.rules) && (
+      {entry && (cost || quote?.rules) && (
         <details className="mt-1">
-          <summary className="w-fit cursor-pointer text-primary-text">
-            {entry ? 'Fees and contract rules' : 'Fee calculation'}
-          </summary>
+          <summary className="w-fit cursor-pointer text-primary-text">Fees and contract rules</summary>
           <div className="mt-2 max-w-[85ch] space-y-2 wrap-anywhere">
             {cost && <p>Fees shown are totals for the estimated fill. {cost.feeBasis}</p>}
             {quote?.rules && <p>{quote.rules}</p>}
@@ -129,7 +133,7 @@ function Inspection({ row, size }: { row: ComparisonRow; size: number }) {
 
 function Quote({ row, props }: { row: ComparisonRow; props: Props }) {
   const { position, onInspect, onReview, onRemove } = props
-  const { venue, cost, entry, problem, age, complete, quality } = row
+  const { venue, cost, entry, problem, age, complete } = row
   // The direct Review shortcut disappears after approval. Its menu stays mounted.
   const menu = useRef<HTMLButtonElement>(null)
   const selected = position.active === row
@@ -174,9 +178,13 @@ function Quote({ row, props }: { row: ComparisonRow; props: Props }) {
             </span>
           )}
           {age && !position.allOld && <span>{age}</span>}
-          {quality === 'wide' && <span>Wide spread</span>}
-          {row.highSlippage && <span>High slippage</span>}
-          {problem && !row.error && (
+          <BookTip row={row} />
+          {row.unreliable && cost && !complete && (
+            <span className={number}>
+              Filled {cost.filled} / {position.data?.size}
+            </span>
+          )}
+          {problem && !row.error && !row.unreliable && (
             <span>
               {problem}
               {cost && !complete && (
@@ -294,10 +302,17 @@ export default function VenueComparison(props: Props) {
             </Button>
           </p>
         ) : (
-          <div role="status" className="space-y-3 p-4">
-            <span className="sr-only">Walking the order books…</span>
-            <Skeleton className="h-8" />
-            <Skeleton className="h-24" />
+          <div role="status" className="px-4 pb-3">
+            <span className="sr-only">Walking the order books for {sideLabel}…</span>
+            {(['hyperliquid', ...LINKABLE.filter((venue) => links.some((entry) => entry.link.venue === venue))] as const).map(
+              (venue) => (
+                <div key={venue} className="flex items-center gap-2 border-b border-line py-4">
+                  <VenueLogo venue={venue} />
+                  <span className="w-28">{VENUE_FULL[venue]}</span>
+                  <Skeleton className="h-4 flex-1" />
+                </div>
+              ),
+            )}
           </div>
         )
       ) : (

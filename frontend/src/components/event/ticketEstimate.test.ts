@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { VenueCost } from '../../types/execution'
-import { estimatedAmounts, estimateState, ticketEstimate, typedContracts } from './ticketEstimate'
+import {
+  estimatedSlippage,
+  parseMaxSlippage,
+  spreadDetail,
+  estimatedAmounts,
+  estimateState,
+  ticketEstimate,
+  typedContracts,
+} from './ticketEstimate'
 
 function cost(overrides: Partial<VenueCost> = {}): VenueCost {
   return {
@@ -37,19 +45,30 @@ describe('ticketEstimate', () => {
     expect(ticketEstimate(hl, hl, false)).toEqual({ row: hl, warnings: [], cheaper: null })
   })
 
-  it('names an unreliable book with what the fill would cost, and compares nothing', () => {
+  it('keeps unreliable fills out of cheaper-venue claims', () => {
     const hl = cost({ averagePrice: 0.9863, breakEven: 0.99 })
     const pm = cost({ venue: 'polymarket', breakEven: 0.2 })
-    const result = ticketEstimate(hl, pm, true)
-    expect(result.warnings).toEqual([
-      "Hyperliquid's book has no reliable price: this fill would average 98.63¢ and break even at 99.00¢.",
-    ])
-    expect(result.cheaper).toBeNull()
+    expect(ticketEstimate(hl, pm, true)).toEqual({ row: hl, warnings: [], cheaper: null })
   })
 
-  it('calls out high slippage', () => {
+  it('explains a wide spread with actual fill values without an extra slippage warning', () => {
     const hl = cost({ bestAsk: 0.0769, averagePrice: 0.0966, slippage: 0.0197 })
-    expect(ticketEstimate(hl, hl, false).warnings).toEqual(['Filling 500 walks the book from 7.69¢ to a 9.66¢ average.'])
+    expect(ticketEstimate(hl, hl, false).warnings).toEqual([])
+    expect(spreadDetail(hl)).toBe('Filling 500 contracts walks the book from 7.69¢ to a 9.66¢ average.')
+  })
+
+  it('compares the size-specific average with the Hyperliquid mid', () => {
+    expect(estimatedSlippage(cost({ averagePrice: 0.27, bestAsk: 0.26, mid: 0.25 }))).toBeCloseTo(8)
+    expect(estimatedSlippage(cost({ averagePrice: 0.25, mid: 0.25 }))).toBe(0)
+    for (const patch of [{ mid: null }, { mid: 0 }, { unfilled: 2 }, { averagePrice: null }, { error: 'failed' }])
+      expect(estimatedSlippage(cost(patch))).toBeNull()
+  })
+
+  it('accepts a percentage with up to two decimals', () => {
+    expect(parseMaxSlippage('0')).toBe(0)
+    expect(parseMaxSlippage('8.00')).toBe(8)
+    expect(parseMaxSlippage('12.34')).toBe(12.34)
+    for (const value of ['', '0.001', '8%', '-1', '101', '1e1']) expect(parseMaxSlippage(value)).toBeNull()
   })
 
   it('says when the book cannot fill the size', () => {
@@ -71,7 +90,7 @@ describe('typedContracts', () => {
   })
 
   it('rejects empty, zero, negative and too large', () => {
-    for (const text of ['', ' ', '0', '-3', '1000001', 'abc']) expect(typedContracts(text)).toBeNull()
+    for (const text of ['', ' ', '0', '-3', '1000001', 'abc', '1e3', '0x10']) expect(typedContracts(text)).toBeNull()
   })
 })
 

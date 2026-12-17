@@ -471,7 +471,27 @@ const SHOTS = [
     keepScroll: true,
     viewportOnly: true,
   },
-  { name: 'event-tight-sports', query: `?market=${m.tightSports}` },
+  {
+    name: 'event-tight-sports',
+    query: `?market=${m.tightSports}`,
+    action: `await page.getByRole('img', {name: /Price history of ATL and DET/}).waitFor();`,
+  },
+  {
+    name: 'event-slippage',
+    query: `?market=${m.tightSports}`,
+    viewportOnly: true,
+    keepScroll: true,
+    action: `await page.getByRole('button', { name: /Edit maximum slippage/ }).click();
+      await page.getByLabel('Maximum slippage', { exact: true }).waitFor();`,
+  },
+  {
+    name: 'event-spread-tip',
+    query: `?market=${m.wide}`,
+    viewportOnly: true,
+    keepScroll: true,
+    action: `await page.locator('#trade-panel').getByText('Wide spread', {exact: true}).hover();
+      await page.getByRole('tooltip').filter({ hasText: /Filling 500 contracts/ }).waitFor();`,
+  },
   { name: 'event-tight-price', query: `?market=${m.tightPrice}` },
   { name: 'event-wide', query: `?market=${m.wide}` },
   { name: 'event-unreliable', query: `?market=${m.unreliable}` },
@@ -571,7 +591,11 @@ const SHOTS = [
     before: `await page.route((url) => url.pathname.endsWith('/markets/${m.multiOutcome}/execution') && url.searchParams.get('side') === '1', () => {});`,
     action: `await page.getByRole('group', {name:'Price side'}).getByRole('button', {name:'No',exact:true}).click();
       await page.getByText('Walking the Hyperliquid book…').waitFor();
-      await page.getByText('Walking the order books…').waitFor({ state: 'attached' });`,
+      await page.getByText('Walking the order books for No…').waitFor({ state: 'attached' });
+      const comparison = page.getByRole('region', {name:'Compare venues'});
+      for (const name of ['Hyperliquid', 'Polymarket', 'Kalshi']) {
+        await comparison.getByText(name, {exact:true}).waitFor();
+      }`,
   },
   {
     // No on the page's own outcome: the ticket and Compare venues price No.

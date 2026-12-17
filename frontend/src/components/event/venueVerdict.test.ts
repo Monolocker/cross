@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import recorded from '../../../tests/fixtures/backend/markets.json'
 import elsewhere from '../../../tests/fixtures/backend/markets_1488_elsewhere.json'
 import estimate from '../../../tests/fixtures/backend/markets_1488_execution__size-500.json'
+import opposite from '../../../tests/fixtures/backend/markets_1488_execution__size-500_side-1.json'
 import { crossVenueView } from '../../features/markets/crossVenue'
 import type { OutcomeMarket } from '../../types/market'
 import type { ExecutionEstimate } from '../../types/execution'
@@ -80,6 +81,34 @@ describe('Event and Discover execution policy', () => {
       ).winner,
     ).toBeNull()
   })
+  it('displays full unreliable execution values without treating them as a reliable winner', () => {
+    const response = fresh()
+    const pm = response.venues.find((row) => row.venue === 'polymarket')!
+    pm.mid = null
+    pm.breakEven = 0.01
+    const result = view(response)
+    expect(result.active?.cost).toBe(pm)
+    expect(result.active?.total).toBe(pm.costPerContract! * 500)
+    expect(result.active?.unreliable).toBe(true)
+    expect(result.active?.rank).toBeNull()
+    expect(result.lowest.has('polymarket')).toBe(false)
+    expect(result.ranking.best).not.toBe('polymarket')
+  })
+
+  it('retains the automatic Polymarket link and prices the selected side on each switch', () => {
+    const entries = links.map((entry) => ({
+      ...entry,
+      link: { ...entry.link, source: 'auto' as const },
+    }))
+    for (const response of [data, opposite as ExecutionEstimate, data]) {
+      const { rows, active } = view(response, entries, '500', response.side)
+      expect(rows).toHaveLength(3)
+      expect(active?.auto).toBe(true)
+      expect(active?.cost).toBe(response.venues.find((row) => row.venue === 'polymarket'))
+      expect(active?.rank).toBeNull()
+    }
+  })
+
   it('never promotes stale or mismatched identities across an edit', () => {
     expect(view(fresh(), links, '501').winner).toBeNull()
     expect(view(fresh(), links, '').rows).toEqual([])
