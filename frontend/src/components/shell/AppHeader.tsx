@@ -96,7 +96,7 @@ function AppHeader({ view, markets, network, wallet, onView, onHome, onSearchSel
   const secondaryCurrent = SECONDARY.find((page) => page.view === view)
 
   return (
-    <header className="border-b border-line bg-bg">
+    <header className="bg-bg">
       <div className="mx-auto flex max-w-page flex-wrap items-stretch gap-x-3 px-4 sm:px-6 lg:h-13 lg:flex-nowrap lg:gap-x-5 xl:gap-x-8">
         <a
           href={window.location.pathname}

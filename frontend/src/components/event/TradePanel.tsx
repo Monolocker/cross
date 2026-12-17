@@ -114,7 +114,7 @@ export default function TradePanel({
         </PanelHeader>
         <div className="space-y-3 px-4 py-4">
           <p className="text-lg font-bold text-pretty wrap-anywhere">{title}</p>
-          <div role="group" aria-label="Price side" className="grid grid-cols-2 gap-1 rounded-control bg-bg-sunk p-1">
+          <div role="group" aria-label="Price side" className="grid grid-cols-2 gap-2">
             {market.sides.slice(0, 2).map((outcome, index) => {
               const selected = side === index
               const ask = selected && current && cost?.bestAsk != null ? cost.bestAsk : index === 0 ? asks.yes : asks.no
@@ -127,12 +127,12 @@ export default function TradePanel({
                   aria-describedby={'event-ask-' + index}
                   onClick={() => onSide(index === 0 ? 0 : 1)}
                   className={cn(
-                    'inline-flex min-h-9 cursor-pointer flex-wrap items-center justify-center gap-1.5 rounded-control px-2 py-1 font-medium wrap-anywhere outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
+                    'inline-flex min-h-10 cursor-pointer flex-wrap items-center justify-center gap-1.5 rounded-control border px-2 py-1 font-medium wrap-anywhere outline-none transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary',
                     selected
                       ? index === 0
-                        ? 'bg-up-soft text-up-text ring-1 ring-up'
-                        : 'bg-down-soft text-down-text ring-1 ring-down'
-                      : 'text-fg-2 hover:bg-raised hover:text-fg',
+                        ? 'border-up/60 bg-up-soft text-up-text'
+                        : 'border-down/60 bg-down-soft text-down-text'
+                      : 'border-line-strong text-fg-2 hover:border-fg-4 hover:bg-row-hover hover:text-fg',
                   )}
                 >
                   {selected && <Check className="size-3.5" aria-hidden="true" />}
@@ -158,7 +158,7 @@ export default function TradePanel({
               aria-invalid={state.kind === 'invalid'}
               aria-describedby={state.kind === 'invalid' ? 'size-error' : undefined}
               onChange={(event) => onSizeText(event.target.value)}
-              className="h-11 pr-3 pl-24 text-right font-mono text-lg font-medium tabular-nums"
+              className="h-11 bg-transparent pr-3 pl-24 text-right font-mono text-lg font-medium tabular-nums"
             />
           </div>
           <SlippageField estimate={slippage} maximum={maxSlippage} over={overMaximum} onChange={setMaxSlippage} />
