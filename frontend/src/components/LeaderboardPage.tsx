@@ -16,6 +16,7 @@ import type { LeaderboardRow, LeaderboardWindow } from '../types/leaderboard'
 import { formatTime } from '../utils/format'
 import AddressChip from './AddressChip'
 import RowsSkeleton from './RowsSkeleton'
+import TraderSearch from './leaderboard/TraderSearch'
 import WindowSwitch from './leaderboard/WindowSwitch'
 import { rankMove, rankMoveText, type RankMove } from './leaderboard/rankMove'
 import { tone, TONE_TEXT, usd } from './portfolio/format'
@@ -204,8 +205,8 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
                     <TableCell numeric>
                       <Button
                         size="sm"
-                        variant="ghost"
-                        className="font-sans text-fg-2"
+                        variant="secondary"
+                        className="w-16 rounded-panel bg-transparent font-sans text-fg-2"
                         aria-expanded={isOpen}
                         aria-controls={isOpen ? detailsId : undefined}
                         aria-label={`${isOpen ? 'Hide' : 'Show'} details for ${row.address}`}
@@ -237,9 +238,12 @@ function LeaderboardPage({ timeWindow, onWindowChange, onSelectTrader }: Leaderb
       <PageHeader
         title="Leaderboard"
         subtitle="Realized PnL after fees on HIP-4 markets"
-        className="max-sm:flex-col max-sm:items-start max-sm:gap-3"
+        className="grid gap-3 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,760px)] lg:gap-6"
         actions={
-          <WindowSwitch value={timeWindow} onChange={onWindowChange} windowStart={data?.windowStart} shownWindow={data?.window} />
+          <div className="grid w-full items-start gap-3 sm:grid-cols-[minmax(0,1fr)_22rem] sm:gap-6">
+            <TraderSearch onSelectTrader={onSelectTrader} />
+            <WindowSwitch value={timeWindow} onChange={onWindowChange} windowStart={data?.windowStart} shownWindow={data?.window} />
+          </div>
         }
       />
       <Panel aria-label="Ranked traders" className="overflow-clip">

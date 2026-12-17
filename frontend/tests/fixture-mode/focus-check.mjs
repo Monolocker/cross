@@ -440,7 +440,7 @@ const PAGES = [
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
     after: `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); sessionStorage.clear(); });`,
   },
-  // M7: the window switch, a row's Details and the address chip, by keyboard.
+  // The window switch, trader lookup, a row's Details and the address chip, by keyboard.
   {
     name: 'leaderboard',
     query: '?view=leaderboard',
@@ -463,6 +463,18 @@ const PAGES = [
       await page.waitForTimeout(400);
       if ((await page.getByRole('radio', { name: '30d' }).getAttribute('aria-checked')) !== 'true') keyboardBad.push('ArrowRight + Space did not choose 30d');
       await lost('choosing 30d');
+      const search = page.getByRole('searchbox', { name: 'Search trader address' });
+      await search.fill('0x1234');
+      await search.press('Enter');
+      await page.getByText(/40 hexadecimal characters/).waitFor();
+      if (!await search.evaluate(el => el === document.activeElement && el.getAttribute('aria-invalid') === 'true')) keyboardBad.push('invalid address lost focus or the validation state');
+      await search.press('Escape');
+      if (await search.inputValue() || await search.getAttribute('aria-invalid') === 'true') keyboardBad.push('Esc did not reset the trader lookup');
+      await search.fill('  ${manifest.topTrader.toUpperCase()}  ');
+      await search.press('Enter');
+      await page.waitForURL(url => url.searchParams.get('trader') === '${manifest.topTrader.toLowerCase()}' && url.searchParams.get('window') === '30d');
+      await page.getByRole('img', { name: /^Cumulative realized PnL/ }).waitFor();
+      await page.goBack();
       await page.getByRole('radio', { name: '30d' }).focus();
       await page.waitForTimeout(100);
       await page.keyboard.press('ArrowLeft');
