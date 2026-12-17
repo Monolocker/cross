@@ -89,7 +89,7 @@ export default function MarketCard({
           <MarketMark market={first} />
         </span>
         <div className="min-w-0">
-          <h3 className="font-medium text-fg">
+          <h3 className="text-base leading-[1.5] font-bold text-fg">
             <MarketLink
               data-market-link=""
               marketId={lead.marketId}
@@ -101,8 +101,12 @@ export default function MarketCard({
               {identity.title}
             </MarketLink>
           </h3>
-          <div className="text-sm text-fg-3">
-            {identity.context && <>{identity.context} · </>}
+          <div className="text-sm leading-[1.5] text-fg-3">
+            {identity.context && (
+              <>
+                <span className="italic">{identity.context}</span> ·{' '}
+              </>
+            )}
             {entry.kind === 'question' && (
               <>
                 <MarketLink
@@ -185,7 +189,7 @@ function Quote({
         FOCUS_RING,
       )}
     >
-      <span className="text-left leading-tight text-fg-2 wrap-anywhere" title={outcome.label}>
+      <span className="text-left text-base leading-[1.5] text-fg-2 wrap-anywhere" title={outcome.label}>
         {outcome.label}
       </span>
       <span className="hidden justify-end text-fg-4 lg:flex">
@@ -208,7 +212,7 @@ function Quote({
         comparableNote={outcome.comparableNote}
         at={outcome.askAt}
         unreliable={outcome.unreliable}
-        className="justify-end text-base text-fg"
+        className="justify-end text-base text-fg [&_.font-mono]:font-bold"
       />
     </MarketLink>
   )

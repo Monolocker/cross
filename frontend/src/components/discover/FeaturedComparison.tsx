@@ -35,7 +35,7 @@ interface Props {
 
 const number = 'font-mono tabular-nums whitespace-nowrap'
 const cell = 'py-2 pl-3 text-right align-middle'
-const heading = 'text-xs uppercase tracking-[0.06em] text-fg-3 font-medium'
+const heading = 'text-sm font-normal tracking-[0.01em] text-fg-3'
 
 function QuoteRow({
   row,
@@ -108,7 +108,7 @@ function QuoteRow({
       <td className={cn(cell, number)}>{formatAsk(cost?.averagePrice ?? null)}</td>
       <td className={cn(cell, number)}>{total === null ? '—' : formatMoney(total)}</td>
       <td
-        className={cn(cell, number, lowestDisplayed ? LOWEST_BREAK_EVEN : 'text-base font-medium')}
+        className={cn(cell, number, lowestDisplayed ? cn(LOWEST_BREAK_EVEN, 'text-base leading-6 font-bold') : 'text-base font-medium')}
         aria-description={lowestDisplayed ? 'Lowest displayed break-even' : undefined}
       >
         {formatAsk(complete ? (cost?.breakEven ?? null) : null)}
@@ -189,9 +189,9 @@ export default function FeaturedComparison({ live, markets, elsewhereByMarket, l
       <div className="relative flex flex-col items-start justify-center gap-5 bg-primary-tint p-6 lg:pr-[45%]">
         <MarketArt market={market} />
         <div className="relative min-w-0 max-w-full wrap-anywhere">
-          <h2 className="text-xl font-semibold tracking-tight text-balance">{title}</h2>
-          {context && <p className="mt-1 font-medium text-primary-text text-balance">{context}</p>}
-          <div className="mt-3 text-sm text-fg-2">
+          <h2 className="text-xl leading-[1.3] font-bold tracking-[-0.01em] text-balance">{title}</h2>
+          {context && <p className="mt-1 text-balance text-fg-2 italic">{context}</p>}
+          <div className="mt-3 text-sm leading-[1.5] text-fg-2">
             <p>
               <span className={number}>{formatUsdVolume(market.volume24h)}</span> volume · 24h
             </p>
@@ -220,7 +220,7 @@ export default function FeaturedComparison({ live, markets, elsewhereByMarket, l
       </div>
       <div className="flex min-w-0 flex-col px-4 pt-4 pb-3 lg:min-h-[264px] xl:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-x-1.5 font-medium">
+          <div className="flex flex-wrap items-center gap-x-1.5 text-base leading-6 font-semibold">
             <span>Estimate for</span>
             <span className={number}>{COMPARISON_SIZE}</span> <span className="text-up-text">{side}</span> contracts
             <HelpTip label="About this estimate">

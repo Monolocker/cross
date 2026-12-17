@@ -141,3 +141,19 @@
     outline-offset: 2px;
   }
 }
+
+@layer components {
+  /* Discover uses a single system face for titles, italic context and
+     tabular quotes. Keep the shared header and other pages on the app scale. */
+  .discover-typography {
+    --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: var(--font-sans);
+    --text-base: 14px;
+    --text-lg: 20px;
+    --text-xl: 26px;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-variant-numeric: tabular-nums lining-nums;
+    line-height: 1.5;
+  }
+}

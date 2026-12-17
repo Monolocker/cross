@@ -39,7 +39,7 @@ export default function DiscoverBuckets({
             onOpen={onOpenCategory}
           />
           <div
-            className="mt-2 hidden grid-cols-[minmax(0,1fr)_480px_178px_24px] items-center gap-2 border-b border-line-strong px-2 py-1.5 text-right text-xs font-medium tracking-[0.06em] text-fg-3 uppercase lg:grid"
+            className="mt-2 hidden grid-cols-[minmax(0,1fr)_480px_178px_24px] items-center gap-2 border-b border-line-strong px-2 py-1.5 text-right text-sm tracking-[0.01em] text-fg-3 lg:grid"
             aria-hidden="true"
           >
             <span className="text-left">Market</span>
@@ -94,15 +94,15 @@ function BucketHeading({
   }
 
   return (
-    <h2 id={id} className="text-lg font-semibold text-fg">
+    <h2 id={id} className="text-lg leading-[1.4] font-bold text-fg">
       <a
         href={href}
         onClick={handleClick}
         aria-label={`${bucket.label}: see all${count !== null ? ` ${count}` : ''} outcomes`}
-        className="group/bucket inline-flex items-center gap-2 rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="group/bucket inline-flex items-center gap-3 rounded-control outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <span className="group-hover/bucket:underline">{bucket.label}</span>
-        {count !== null && <span className="font-mono text-sm font-normal text-fg-3 tabular-nums">{count}</span>}
+        {count !== null && <span className="font-mono text-sm font-normal tracking-normal text-fg-3 tabular-nums">{count}</span>}
         <ChevronRight className="size-4 text-primary-text" aria-hidden="true" />
       </a>
     </h2>

@@ -233,7 +233,7 @@ function MarketRow({ market, live, entries, sparklines, now, nested, activeKey, 
           marketId={market.id}
           onOpenMarket={onOpenMarket}
           tabIndex={-1}
-          className={cn('block hover:underline', nested ? 'truncate text-fg-2' : 'font-medium text-fg wrap-anywhere')}
+          className={cn('block hover:underline', nested ? 'truncate text-fg-2' : 'text-base leading-[1.5] font-bold text-pretty text-fg wrap-anywhere')}
           title={market.question}
         >
           {title}

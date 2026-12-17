@@ -158,7 +158,7 @@ function RailRow({ marketId, title, sub, value, onOpenMarket }: RailRowProps) {
         className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-control px-2 py-2 text-left transition-colors duration-100 outline-none hover:bg-row-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-0 focus-visible:outline-primary"
       >
         <span className="min-w-0">
-          <span className="line-clamp-2 text-base text-fg-2">{title}</span>
+          <span className="line-clamp-2 text-sm leading-[1.5] font-medium text-pretty text-fg-2">{title}</span>
           {sub !== undefined && <span className="mt-0.5 block font-mono text-sm text-fg-3 tabular-nums">{sub}</span>}
         </span>
         <span className="shrink-0 pt-0.5">{value}</span>
@@ -464,7 +464,7 @@ function DiscoverPage({
     ) : null
 
   return (
-    <div className="mx-auto max-w-page px-4 pt-3 sm:px-6">
+    <div className="discover-typography mx-auto max-w-page px-4 pt-3 sm:px-6">
       <h1 className="sr-only">Discover</h1>
       <Tabs
         value={filters.tab}
@@ -477,12 +477,16 @@ function DiscoverPage({
         className="gap-0"
       >
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line">
-          <TabsList aria-label="Market views" className="h-10 border-0">
+          <TabsList aria-label="Market views" className="h-10 max-w-full border-0 max-sm:overflow-x-auto">
             {DISCOVER_TABS.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                className="font-bold max-sm:after:bottom-0 max-sm:focus-visible:-outline-offset-2"
+              >
                 {tab.label}
                 {!noList && !checking && !liveUnavailable && (
-                  <span className="font-mono text-sm text-fg-3 tabular-nums">
+                  <span className="font-mono text-sm font-normal text-fg-3 tabular-nums">
                     {tab.value === 'gaps' && gapsUnknown ? '—' : tabCounts[tab.value]}
                   </span>
                 )}
@@ -543,6 +547,7 @@ function DiscoverPage({
                 return (
                   <FilterChip
                     key={option.value}
+                    className="font-bold [&>span]:font-normal"
                     label={option.label}
                     count={noList || checking || liveUnavailable ? undefined : count}
                     active={active}
@@ -676,7 +681,7 @@ function DiscoverPage({
           {featured}
           <div
             className={cn(
-              'grid grid-cols-[minmax(0,1fr)] items-start gap-4 pt-1',
+              'grid grid-cols-[minmax(0,1fr)] items-start gap-4 pt-2',
               showHighlights &&
                 'xl:grid-cols-[minmax(0,1fr)_260px] min-[1400px]:grid-cols-[minmax(0,1fr)_300px] min-[1400px]:gap-6',
             )}
@@ -723,10 +728,10 @@ function DiscoverPage({
 
             {showHighlights && (
               <aside aria-label="Market highlights" className="sticky top-4 flex flex-col gap-3">
-                <h2 className="text-sm font-medium text-fg-3">{liveOnly ? 'Across live markets' : 'Across all markets'}</h2>
+                <h2 className="text-base leading-6 font-bold text-fg-2">{liveOnly ? 'Across live markets' : 'Across all markets'}</h2>
                 <Panel>
                   <PanelHeader>
-                    <PanelTitle>Largest price gaps</PanelTitle>
+                    <PanelTitle className="text-base leading-[1.4] font-bold">Largest price gaps</PanelTitle>
                     {topGaps.length > 0 && (
                       <Button variant="link" size="sm" onClick={() => onFiltersChange({ tab: 'gaps' })}>
                         See all
@@ -774,7 +779,7 @@ function DiscoverPage({
 
                 <Panel>
                   <PanelHeader>
-                    <PanelTitle>Biggest movers · 24h</PanelTitle>
+                    <PanelTitle className="text-base leading-[1.4] font-bold">Biggest movers · 24h</PanelTitle>
                   </PanelHeader>
                   {loading ? (
                     <RailSkeleton />
