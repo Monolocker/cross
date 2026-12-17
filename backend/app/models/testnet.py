@@ -1,14 +1,12 @@
-"""Testnet outcomes for the frontend's test bench (M27.7b)"""
+"""Public outcome metadata for display on either network."""
 
 from pydantic import BaseModel
 
 from app.models.market import PayoutKind
 
-class TestnetOutcome(BaseModel):
-    """One testnet outcome, titled by the same code as mainnet markets
-    
-    No prices: the ticket reads live books from testnet directly
-    """
+
+class OutcomeLabel(BaseModel):
+    """No prices or trading eligibility are implied by a historical label."""
 
     id: str
     title: str

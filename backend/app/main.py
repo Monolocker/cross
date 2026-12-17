@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from collections.abc import Awaitable, Callable
-from typing import Any, AsyncIterator, cast
+from typing import Any, AsyncIterator, Literal, cast
 
 import httpx
 from fastapi import FastAPI, HTTPException, Path, Query, Response
@@ -27,7 +27,7 @@ from app.models.costs import ExecutionEstimate, VenueCost
 from app.models.feed import Feed
 from app.models.leaderboard import Leaderboard, LeaderboardWindow
 from app.models.market import OutcomeMarket, OutcomeMarketDetail
-from app.models.testnet import TestnetOutcome
+from app.models.testnet import OutcomeLabel
 from app.models.trader import TraderDashboard
 from app.models.venue import (
     ElsewhereEntry,
@@ -65,7 +65,8 @@ from app.services.trader_dashboard import build_orders, build_positions, compute
 from app.services.traders import TraderStore
 from app.services.sweep import BookSweeper
 from app.services.hyperliquid import HYPERLIQUID_TESTNET_INFO_URL, HyperliquidClient, HyperliquidError
-from app.services.testnet import testnet_outcomes
+from app.services.outcome_labels import HistoricalLabels
+from app.services.testnet import outcome_label, testnet_outcomes
 from app.services.normalize import (
     MarketData,
     TopOfBook,
@@ -168,6 +169,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.hyperliquid = HyperliquidClient(app.state.http)
     # Testnet info, for the order ticket's market list (27.7b)
     app.state.hyperliquid_testnet = HyperliquidClient(app.state.http, HYPERLIQUID_TESTNET_INFO_URL)
+    app.state.label_catalogue_lock = asyncio.Lock()
+    app.state.labels = {
+        "mainnet": HistoricalLabels(app.state.hyperliquid),
+        "testnet": HistoricalLabels(app.state.hyperliquid_testnet),
+    }
     # Other venues (M22), sharing the same connection pool
     app.state.polymarket = PolymarketClient(app.state.http)
     app.state.kalshi = KalshiClient(app.state.http)
@@ -1127,16 +1133,10 @@ LEADERBOARD_TTL_SECONDS = 60.0
 TESTNET_OUTCOMES_TTL_SECONDS = 300.0
 
 
-@app.get("/testnet/outcomes")
-async def testnet_outcome_list() -> list[TestnetOutcome]:
-    """Testnet outcomes with mainnet-quality titles (Milestone 27.7b).
-
-    Read-only metadata only. Orders never pass through this backend:
-    the browser signs and sends them to Hyperliquid itself.
-    """
+async def testnet_catalogue() -> tuple[MarketData, list[OutcomeLabel]]:
     client: HyperliquidClient = app.state.hyperliquid_testnet
 
-    async def load() -> list[TestnetOutcome]:
+    async def load() -> tuple[MarketData, list[OutcomeLabel]]:
         meta = await client.fetch_outcome_meta()
         try:
             templates = await client.fetch_outcome_templates()
@@ -1144,12 +1144,55 @@ async def testnet_outcome_list() -> list[TestnetOutcome]:
             # Titles then fall back to the raw description, as on mainnet.
             logger.warning("Testnet templates unavailable: %s", exc)
             templates = []
-        return testnet_outcomes(meta, templates)
+        data = MarketData(meta=meta, templates=index_templates(templates))
+        return data, testnet_outcomes(data)
 
     try:
-        return await cached_input(("hyperliquid-testnet", "outcomes"), TESTNET_OUTCOMES_TTL_SECONDS, load)
+        async with app.state.label_catalogue_lock:
+            return await cached_input(("hyperliquid-testnet", "outcomes"), TESTNET_OUTCOMES_TTL_SECONDS, load)
     except HyperliquidError as exc:
         raise HTTPException(status_code=502, detail=f"Testnet unavailable: {exc}") from exc
+
+
+@app.get("/testnet/outcomes")
+async def testnet_outcome_list() -> list[OutcomeLabel]:
+    """Testnet outcomes with mainnet-quality titles (Milestone 27.7b).
+
+    Read-only metadata only. Orders never pass through this backend:
+    the browser signs and sends them to Hyperliquid itself.
+    """
+    _, rows = await testnet_catalogue()
+    return rows
+
+
+@app.get("/outcome-labels/{network}/{outcome_id}")
+async def historical_label(
+    network: Literal["testnet", "mainnet"],
+    outcome_id: int = Path(ge=0, le=2**31 - 1),
+) -> OutcomeLabel | None:
+    """Look up one public market ID without adding it to the active ticket."""
+    if network == "testnet":
+        data, rows = await testnet_catalogue()
+        for row in rows:
+            if row.id == str(outcome_id):
+                return row
+    else:
+        # Only metadata is needed here. Avoid parallel quote refreshes
+        # when several historical rows become visible at once.
+        snapshot: Snapshot | None = app.state.snapshot
+        if snapshot is None:
+            async with app.state.label_catalogue_lock:
+                snapshot = await get_snapshot()
+        data = snapshot.data
+        for market in snapshot.markets:
+            if market.id == str(outcome_id):
+                return outcome_label(market, None)
+
+    labels: HistoricalLabels = app.state.labels[network]
+    try:
+        return await labels.lookup(outcome_id, data)
+    except HyperliquidError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @app.get("/leaderboard")
