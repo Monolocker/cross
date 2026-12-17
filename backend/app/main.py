@@ -198,6 +198,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.sparklines = {}
     # window -> (computed_at_monotonic, WindowResult)
     app.state.leaderboard = {}
+    app.state.leaderboard_locks = {}
     # unified feed: each source caches itself
     app.state.feed = FeedService(app.state.http, app.state.hyperliquid, live_markets)
 
@@ -1122,10 +1123,7 @@ async def venue_lookup(
 # ---------------------------------------------------------------
 # Trader leaderboard (Milestone 23.3)
 # ---------------------------------------------------------------
-# 23.3a probe: one window's aggregation scans every stored fill (about
-# 300 ms at 1.9M fills, and the table keeps growing). So each window is
-# computed at most once per TTL, off the event loop, and every sort and
-# limit is served from that one result.
+# Keep a complete ranking per interval, shared by every requested limit.
 LEADERBOARD_TTL_SECONDS = 60.0
 
 # Testnet markets change rarely; one refresh costs weight 40
@@ -1206,13 +1204,17 @@ async def leaderboard(
     ranked; the rest are counted in tradersExcluded.
     """
     cache: dict[str, tuple[float, WindowResult]] = app.state.leaderboard
-    cached = cache.get(window)
-    if cached is not None and time.monotonic() - cached[0] < LEADERBOARD_TTL_SECONDS:
-        result = cached[1]
-    else:
-        store: TraderStore = app.state.trader_store
-        result = await asyncio.to_thread(compute_window, store, window)
-        cache[window] = (time.monotonic(), result)
+    # Multiple tabs or simultaneous refreshes share one calculation.
+    # An expensive All-Time request must not block shorter intervals.
+    locks: dict[str, asyncio.Lock] = app.state.leaderboard_locks
+    async with locks.setdefault(window, asyncio.Lock()):
+        cached = cache.get(window)
+        if cached is not None and time.monotonic() - cached[0] < LEADERBOARD_TTL_SECONDS:
+            result = cached[1]
+        else:
+            store: TraderStore = app.state.trader_store
+            result = await asyncio.to_thread(compute_window, store, window)
+            cache[window] = (time.monotonic(), result)
     return build_leaderboard(result, window, limit)
 
 # ---------------------------------------------------------------

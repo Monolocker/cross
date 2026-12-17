@@ -158,6 +158,20 @@ FROM traders t
 # sides count as one market), then per trader. A market is a win or a
 # loss only if something was realized on it (any closed_pnl other than
 # 0): an open position has only opening fills, whose closed_pnl is 0.
+TRADER_TOTALS = """
+SELECT address,
+    SUM(gross_pnl) AS gross_pnl,
+    SUM(trading_pnl) AS trading_pnl,
+    SUM(settlement_pnl) AS settlement_pnl,
+    SUM(fees) AS fees,
+    SUM(volume) AS volume,
+    COUNT(*) AS markets,
+    COALESCE(SUM(realized AND gross_pnl - fees > 0), 0) AS wins,
+    COALESCE(SUM(realized AND gross_pnl - fees < 0), 0) AS losses
+FROM m
+GROUP BY address
+"""
+
 LEADERBOARD = f"""
 WITH m AS (
     SELECT f.address,
@@ -173,18 +187,7 @@ WITH m AS (
       AND f.time >= COALESCE(:start, t.coverage_from)
     GROUP BY f.address, outcome
 )
-SELECT address,
-    SUM(gross_pnl) AS gross_pnl,
-    SUM(trading_pnl) AS trading_pnl,
-    SUM(settlement_pnl) AS settlement_pnl,
-    SUM(fees) AS fees,
-    SUM(volume) AS volume,
-    COUNT(*) AS markets,
-    COALESCE(SUM(realized AND gross_pnl - fees > 0), 0) AS wins,
-    COALESCE(SUM(realized AND gross_pnl - fees < 0), 0) AS losses
-FROM m
-GROUP BY address
-"""
+""" + TRADER_TOTALS
 
 # Net PnL per trader for fills in [start, end): the leaderboard as it
 # stood at `end`, for rank movement (M7). Same completeness rule and the
@@ -197,6 +200,61 @@ WHERE {COMPLETE}
   AND f.time < :end
 GROUP BY f.address
 """
+
+# Optional hourly totals. Read just the partial hours from the primary
+# key (address, coin, time, tid) so rolling cutoffs remain millisecond exact.
+HOUR_MS = 3_600_000
+WINDOW_PARTS = f"""
+WITH eligible AS (
+    SELECT address, COALESCE(:start, coverage_from) AS lo
+    FROM traders t WHERE {COMPLETE}
+), parts AS (
+    SELECT h.address, h.coin, h.gross, h.trading, h.settlement, h.fees, h.volume, h.realized
+    FROM eligible t CROSS JOIN leaderboard_hourly h ON h.address = t.address
+    WHERE h.bucket BETWEEN t.lo AND COALESCE(:end - {HOUR_MS}, 9223372036854775807)
+    UNION ALL
+    SELECT f.address, f.coin, f.closed_pnl,
+        CASE WHEN f.dir IN ('Buy','Sell') THEN f.closed_pnl ELSE 0 END,
+        CASE WHEN f.dir = 'Settlement' THEN f.closed_pnl ELSE 0 END,
+        f.fee, CASE WHEN f.dir IN ('Buy','Sell') THEN f.px * f.sz ELSE 0 END,
+        f.closed_pnl <> 0
+    FROM eligible t CROSS JOIN leaderboard_hourly h ON h.address = t.address
+    CROSS JOIN trader_fills f ON f.address = h.address AND f.coin = h.coin
+      AND f.time >= MAX(t.lo, h.bucket)
+      AND f.time < MIN(COALESCE(:end, h.bucket + {HOUR_MS}), h.bucket + {HOUR_MS})
+    WHERE h.bucket IN (
+        CASE WHEN t.lo % {HOUR_MS} <> 0 THEN t.lo / {HOUR_MS} * {HOUR_MS} END,
+        CASE WHEN :end % {HOUR_MS} <> 0 THEN :end / {HOUR_MS} * {HOUR_MS} END
+    )
+)
+"""
+
+HOURLY_LEADERBOARD = WINDOW_PARTS + """
+, m AS (
+    SELECT address, CAST(substr(coin, 2) AS INTEGER) / 10 AS outcome,
+           SUM(gross) AS gross_pnl, SUM(trading) AS trading_pnl,
+           SUM(settlement) AS settlement_pnl, SUM(fees) AS fees,
+           SUM(volume) AS volume, MAX(realized) AS realized
+    FROM parts GROUP BY address, outcome
+)
+""" + TRADER_TOTALS
+
+HOURLY_NET_UNTIL = WINDOW_PARTS + """
+SELECT address, SUM(gross) - SUM(fees) FROM parts GROUP BY address
+"""
+
+
+def _hourly_ready(db: sqlite3.Connection) -> bool:
+    # A partial restore without the maintenance triggers must use raw fills.
+    objects = db.execute("""
+        SELECT COUNT(*) FROM sqlite_master
+        WHERE name IN ('leaderboard_state', 'leaderboard_hourly', 'leaderboard_insert',
+                       'leaderboard_update', 'leaderboard_delete')
+    """).fetchone()[0]
+    if objects != 5:
+        return False
+    return bool(db.execute("SELECT 1 FROM leaderboard_state WHERE version=1 AND ready=1").fetchone())
+
 
 # One trader's dashboard (26.2), same definitions as the leaderboard.
 # Titles come from the history recorder's `markets` table (21.1), which
@@ -343,9 +401,8 @@ class TraderStore:
             if str(f.get("coin", "")).startswith("#") and "time" in f
         ]
         with closing(self._connect()) as connection, connection:
-            before = connection.total_changes
-            connection.executemany(INSERT_FILL, rows)
-            return connection.total_changes - before
+            # total_changes also counts writes by the optional summary trigger.
+            return connection.executemany(INSERT_FILL, rows).rowcount
 
     def mark_collected(
         self, address: str, fills_through: int | None, coverage_from: int | None
@@ -381,8 +438,11 @@ class TraderStore:
         params = {"start": start_ms, "lag_ms": lag_ms}
         with closing(self._connect()) as connection:
             connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            sql = HOURLY_LEADERBOARD if _hourly_ready(connection) else LEADERBOARD
+            params["end"] = None
             known, pending, complete = connection.execute(TRADER_SUMMARY, params).fetchone()
-            rows = [dict(row) for row in connection.execute(LEADERBOARD, params)]
+            rows = [dict(row) for row in connection.execute(sql, params)]
         return LeaderboardData(known, pending, complete, rows)
 
     def leaderboard_net_until(
@@ -391,7 +451,9 @@ class TraderStore:
         """(address, net PnL) of complete traders for fills in [start_ms, end_ms)."""
         params = {"start": start_ms, "end": end_ms, "lag_ms": lag_ms}
         with closing(self._connect()) as connection:
-            return [(row[0], row[1]) for row in connection.execute(LEADERBOARD_NET_UNTIL, params)]
+            connection.execute("BEGIN")
+            sql = HOURLY_NET_UNTIL if _hourly_ready(connection) else LEADERBOARD_NET_UNTIL
+            return [(row[0], row[1]) for row in connection.execute(sql, params)]
 
     def trader(self, address: str) -> tuple[int | None, int | None, int] | None:
         """(coverage_from, fills_through, last_trade_at), or None if unknown."""
