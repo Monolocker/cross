@@ -18,6 +18,7 @@ interface SelectProps {
   value: string
   options: SelectOption[]
   onValueChange: (value: string) => void
+  onCloseAutoFocus?: (event: Event) => void
   disabled?: boolean
   title?: string
   className?: string
@@ -28,7 +29,7 @@ interface SelectProps {
 // label sits inside the trigger so a filter bar reads "Deployer All".
 // Radix reserves "" as "no value": callers map an empty value to a
 // sentinel of their own.
-function Select({ label, value, options, onValueChange, disabled, title, className, align = 'start' }: SelectProps) {
+function Select({ label, value, options, onValueChange, onCloseAutoFocus, disabled, title, className, align = 'start' }: SelectProps) {
   const current = options.find((option) => option.value === value)
   return (
     <SelectPrimitive.Root value={value} onValueChange={onValueChange} disabled={disabled}>
@@ -51,6 +52,7 @@ function Select({ label, value, options, onValueChange, disabled, title, classNa
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
+          onCloseAutoFocus={onCloseAutoFocus}
           position="popper"
           sideOffset={4}
           align={align}

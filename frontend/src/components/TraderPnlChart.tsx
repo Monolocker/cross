@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { formatChartTime, linearScale } from '../features/markets/chart'
 import { pnlDomain, stepPath, valueIndexAt, type PnlChartPoint } from '../features/trader/chart'
 import type { LeaderboardWindow } from '../types/leaderboard'
@@ -7,10 +7,11 @@ import { formatTime } from '../utils/format'
 import { useElementWidth } from './charts/useElementWidth'
 import { tone, TONE_TEXT, usd } from './portfolio/format'
 import { compactUsd, niceTicks } from './trader/pnlAxis'
+import { pnlSegments } from './trader/pnlSegments'
 
 const PAD = { top: 8, right: 64, bottom: 22, left: 4 }
 const Y_TICKS = 5
-const LINE = 'var(--color-primary)'
+const LINE = { up: 'var(--color-up)', down: 'var(--color-down)', flat: 'var(--color-fg-3)' }
 
 interface TraderPnlChartProps {
   series: PnlPoint[]
@@ -24,6 +25,7 @@ interface TraderPnlChartProps {
 // ticks, a dashed zero line, and a readout above that shows the latest
 // value or the value at the crosshair (pointer, or ←/→/Home/End).
 function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProps) {
+  const patternId = useId()
   const { ref, width } = useElementWidth<HTMLDivElement>()
   const [announcement, setAnnouncement] = useState('')
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
@@ -106,6 +108,13 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
               setAnnouncement('')
             }}
           >
+            <defs>
+              {(['up', 'down'] as const).map((sign) => (
+                <pattern key={sign} id={`${patternId}-${sign}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(-25)">
+                  <path d="M0 1H5" stroke={LINE[sign]} strokeOpacity="0.16" />
+                </pattern>
+              ))}
+            </defs>
             {niceTicks(yDomain, Y_TICKS).map((value) => (
               <g key={value}>
                 <line
@@ -135,17 +144,20 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
               {formatChartTime(last.time, '1d')}
             </text>
 
-            <path
-              d={stepPath(points, x, y)}
-              fill="none"
-              stroke={LINE}
-              strokeWidth={2}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            />
+            {pnlSegments(points).map((segment, index) => {
+              const path = stepPath(segment.points, x, y)
+              return (
+                <g key={index}>
+                  {segment.tone !== 'flat' && (
+                    <path d={`${path} V${y(0)} H${x(segment.points[0].time)} Z`} fill={`url(#${patternId}-${segment.tone})`} />
+                  )}
+                  <path d={path} fill="none" stroke={LINE[segment.tone]} strokeWidth={2} strokeLinejoin="round" />
+                </g>
+              )
+            })}
 
             {hovered === null ? (
-              <circle cx={x(last.time)} cy={y(last.value)} r={4} fill={LINE} stroke="var(--color-surface)" strokeWidth={2} />
+              <circle cx={x(last.time)} cy={y(last.value)} r={4} fill={LINE[tone(last.value)]} stroke="var(--color-surface)" strokeWidth={2} />
             ) : (
               <g aria-hidden="true">
                 <line
@@ -160,7 +172,7 @@ function TraderPnlChart({ series, timeWindow, height = 260 }: TraderPnlChartProp
                   cx={x(hovered.time)}
                   cy={y(hovered.value)}
                   r={4}
-                  fill={LINE}
+                  fill={LINE[tone(hovered.value)]}
                   stroke="var(--color-surface)"
                   strokeWidth={2}
                 />

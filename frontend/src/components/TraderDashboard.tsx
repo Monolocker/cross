@@ -282,6 +282,7 @@ function TraderDashboard({ address, timeWindow, onWindowChange, onClose, onOpenM
         </div>
         <Panel aria-label="Activity" className="overflow-clip">
           <TraderActivity
+            key={`${address}-${data.window}`}
             tab={tab}
             onTabChange={chooseTab}
             positions={positions}

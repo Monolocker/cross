@@ -517,6 +517,22 @@ const PAGES = [
       await page.keyboard.press('ArrowLeft');
       await page.waitForTimeout(300);
       if (page.url().includes('tab=')) keyboardBad.push('All kept a tab in the URL: ' + page.url());
+      const settlement = page.getByRole('combobox', { name: /^Settlement:/ });
+      await settlement.press('Enter');
+      await page.getByRole('option', { name: 'Won' }).press('Enter');
+      const rows = page.locator('main tbody tr');
+      if (await rows.count() !== 5 || await rows.filter({ hasText: 'Won' }).count() !== 5) keyboardBad.push('Won should show five realized wins');
+      await settlement.press('Enter');
+      await page.getByRole('option', { name: 'All' }).press('Enter');
+      await page.getByRole('combobox', { name: /^Rows per page:/ }).press('Enter');
+      await page.getByRole('option', { name: '10', exact: true }).press('Enter');
+      const selected = page.getByRole('tab', { selected: true });
+      await page.waitForTimeout(200);
+      if (!await selected.evaluate(el => el === document.activeElement)) keyboardBad.push('changing page size lost focus');
+      await page.getByRole('button', { name: 'Next page' }).press('Enter');
+      if (await rows.count() !== 8 || !await page.getByRole('button', { name: 'Next page' }).isDisabled()) keyboardBad.push('last page should show eight rows and disable Next');
+      await page.getByRole('button', { name: 'Previous page' }).press('Enter');
+      if (await rows.count() !== 10 || !await page.getByRole('button', { name: 'Previous page' }).isDisabled()) keyboardBad.push('first page should show ten rows and disable Previous');
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
   },
   {

@@ -1,6 +1,9 @@
-import type { MouseEvent, ReactNode } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
+import { Select } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
@@ -9,6 +12,15 @@ import type { ResolvedMarket, TraderOrder, TraderPositions } from '../types/trad
 import { TimeCell } from './portfolio/cells'
 import { contracts, priceCents, tone, TONE_TEXT, usd } from './portfolio/format'
 import { isModifiedClick, TRADER_TABS, type TraderTab } from './shell/location'
+import { activityPage, tabForSettlement, type Settlement } from './trader/activityPage'
+
+const SETTLEMENTS: { value: Settlement; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'open', label: 'Open' },
+  { value: 'won', label: 'Won' },
+  { value: 'lost', label: 'Lost' },
+]
+const PAGE_SIZES = [10, 20, 30, 50].map((size) => ({ value: String(size), label: String(size), labelClassName: 'font-mono tabular-nums' }))
 
 const TAB_LABELS: Record<TraderTab, string> = {
   all: 'All',
@@ -61,6 +73,37 @@ interface TraderActivityProps {
 // the tab in the URL). Open and Orders are live; Resolved covers the
 // chosen window; All = Open + Resolved. Prices in ¢, times UTC first.
 function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenMarket }: TraderActivityProps) {
+  const [settlement, setSettlement] = useState<Settlement>('all')
+  const [page, setPage] = useState(0)
+  const [size, setSize] = useState(30)
+  const toolbar = useRef<HTMLDivElement>(null)
+  const resized = useRef(false)
+  const rows = activityPage(tab, settlement, page, size, positions?.items ?? [], orders ?? [], resolved)
+
+  function focusActivity() {
+    toolbar.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true })
+    toolbar.current?.scrollIntoView({ block: 'start' })
+  }
+
+  function changePage(next: number) {
+    setPage(next)
+    focusActivity()
+  }
+
+  function changeTab(value: string) {
+    setPage(0)
+    setSettlement('all')
+    onTabChange(TRADER_TABS.find((item) => item === value) ?? 'all')
+  }
+
+  function changeSettlement(value: string) {
+    const next = SETTLEMENTS.find((option) => option.value === value)?.value ?? 'all'
+    const nextTab = tabForSettlement(tab, next)
+    if (nextTab !== tab) onTabChange(nextTab)
+    setSettlement(next)
+    setPage(0)
+  }
+
   const unavailable = <EmptyState title="Live data unavailable">Positions and orders couldn't be read from Hyperliquid just now.</EmptyState>
 
   const counts: Record<TraderTab, number | null> = {
@@ -91,7 +134,7 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
           </TableRow>
         </TableHeader>
         <TableBody>
-          {positions.items.map((item) => (
+          {rows.open.map((item) => (
             <TableRow key={item.coin} className="hover:bg-row-hover">
               <TableCell className="py-2">
                 <MarketLink marketId={item.marketId} title={item.title} onOpenMarket={onOpenMarket} />
@@ -132,7 +175,7 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
           </TableRow>
         </TableHeader>
         <TableBody>
-          {orders.map((order) => {
+          {rows.orders.map((order) => {
             const notes = [order.tif === 'Alo' ? 'post only' : null, order.reduceOnly ? 'reduce only' : null].filter(Boolean).join(' · ')
             return (
               <TableRow key={`${order.coin}-${order.placedAt}-${order.price}`} className="hover:bg-row-hover">
@@ -203,7 +246,7 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
             <TableHead>Last fill</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>{resolved.map(resolvedRow)}</TableBody>
+        <TableBody>{rows.resolved.map(resolvedRow)}</TableBody>
       </Table>,
     )
   }
@@ -211,13 +254,12 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
   // Open positions first (they are "now"), then the window's resolved
   // markets, newest first.
   function allTable() {
-    const open = positions?.items ?? []
-    if (open.length === 0 && resolved.length === 0) {
+    if (rows.total === 0) {
       return positions === null ? unavailable : <EmptyState title="Nothing in this window">No open positions and no realized PnL in this window.</EmptyState>
     }
     return (
       <>
-        {positions === null && <p className="px-4 pt-3 text-sm text-fg-3">Open positions are unavailable right now; resolved markets follow.</p>}
+        {positions === null && settlement === 'all' && <p className="px-4 pt-3 text-sm text-fg-3">Open positions are unavailable right now. Resolved markets follow.</p>}
         {scroll(
           <Table className="min-w-[760px]">
             <TableHeader>
@@ -230,7 +272,7 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
               </TableRow>
             </TableHeader>
             <TableBody>
-              {open.map((item) => (
+              {rows.open.map((item) => (
                 <TableRow key={`open-${item.coin}`} className="hover:bg-row-hover">
                   <TableCell className="py-2">
                     <MarketLink marketId={item.marketId} title={item.title} onOpenMarket={onOpenMarket} />
@@ -250,7 +292,7 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
                   <TableCell className="text-sm text-fg-3">now</TableCell>
                 </TableRow>
               ))}
-              {resolved.map(resolvedRow)}
+              {rows.resolved.map(resolvedRow)}
             </TableBody>
           </Table>,
         )}
@@ -260,12 +302,25 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
 
   const bodies: Record<TraderTab, () => ReactNode> = { all: allTable, open: openTable, orders: ordersTable, resolved: resolvedTable }
 
+  function content() {
+    if (settlement !== 'all' && rows.total === 0) {
+      if (settlement === 'open' && positions === null) return unavailable
+      return (
+        <EmptyState
+          title={settlement === 'open' ? 'No open positions' : `No markets ${settlement} in this window`}
+          action={<Button onClick={() => changeSettlement('all')}>Clear filter</Button>}
+        />
+      )
+    }
+    return bodies[tab]()
+  }
+
   return (
-    <Tabs className="gap-0" value={tab} onValueChange={(value) => onTabChange(TRADER_TABS.find((item) => item === value) ?? 'all')}>
-      <div className="overflow-x-auto px-4 pt-2">
-        <TabsList aria-label="Trader activity" className="h-auto flex-wrap gap-y-0 sm:h-9 sm:min-w-max sm:flex-nowrap">
+    <Tabs className="gap-0" value={tab} onValueChange={changeTab}>
+      <div ref={toolbar} className="flex scroll-mt-4 flex-wrap items-center justify-between gap-x-4 border-b border-line px-4">
+        <TabsList aria-label="Trader activity" className="h-auto flex-wrap gap-y-0 border-0">
           {TRADER_TABS.map((item) => (
-            <TabsTrigger key={item} value={item} className="px-1 focus-visible:-outline-offset-2">
+            <TabsTrigger key={item} value={item} className="h-11 px-1 focus-visible:-outline-offset-2">
               {TAB_LABELS[item]}
               {counts[item] !== null && (
                 <span className={cn('font-mono text-sm tabular-nums', tab === item ? 'text-primary-text' : 'text-fg-3')}>
@@ -275,12 +330,47 @@ function TraderActivity({ tab, onTabChange, positions, orders, resolved, onOpenM
             </TabsTrigger>
           ))}
         </TabsList>
+        <Select label="Settlement" align="end" className="my-1.5 ml-auto" value={settlement} options={SETTLEMENTS} onValueChange={changeSettlement} />
       </div>
       {TRADER_TABS.map((item) => (
         <TabsContent key={item} value={item}>
-          {item === tab && bodies[item]()}
+          {item === tab && content()}
         </TabsContent>
       ))}
+      {rows.total > 0 && (
+        <nav aria-label="Activity pages" className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 border-t border-line px-3 py-2">
+          <Select
+            label="Rows per page"
+            className="border-transparent text-sm"
+            value={String(size)}
+            options={PAGE_SIZES}
+            onValueChange={(value) => {
+              resized.current = true
+              setSize(Number(value))
+              setPage(0)
+            }}
+            onCloseAutoFocus={(event) => {
+              // Keep Escape on the trigger. A new size starts at the top.
+              if (!resized.current) return
+              resized.current = false
+              event.preventDefault()
+              focusActivity()
+            }}
+          />
+          <div className="flex items-center gap-1">
+            <span role="status" aria-atomic="true" className="mr-2 text-sm text-fg-2">
+              <span className="font-mono tabular-nums">{rows.start + 1}–{rows.end}</span> of{' '}
+              <span className="font-mono tabular-nums">{rows.total}</span>
+            </span>
+            <Button size="icon" variant="ghost" aria-label="Previous page" disabled={rows.index === 0} onClick={() => changePage(rows.index - 1)}>
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Next page" disabled={rows.end === rows.total} onClick={() => changePage(rows.index + 1)}>
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          </div>
+        </nav>
+      )}
     </Tabs>
   )
 }
