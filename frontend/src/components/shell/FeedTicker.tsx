@@ -1,6 +1,7 @@
-import { Newspaper, Trophy, ChartNoAxesColumn, TriangleAlert } from 'lucide-react'
+import { Newspaper, Trophy, ChartNoAxesColumn, TriangleAlert, Pause, Play } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
-import { type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 import { useFeed } from '../../api/queries'
@@ -40,7 +41,7 @@ function sourceSummary(sources: FeedSourceStatus[]): string {
 // Words in Inter, numbers in the mono face; the text underlines on hover
 // and focus so it reads as a link.
 const ITEM =
-  'group/item inline-flex max-w-[44ch] cursor-pointer items-center gap-1.5 whitespace-nowrap text-sm text-fg-3 transition-colors duration-100 hover:text-fg focus-visible:text-fg'
+  'group/item inline-flex max-w-[44ch] cursor-pointer items-center gap-1.5 whitespace-nowrap text-sm text-fg-2 transition-colors duration-100 hover:text-fg focus-visible:text-fg'
 const TEXT = 'truncate group-hover/item:underline group-focus-visible/item:underline'
 const NUMBER = 'font-mono tabular-nums'
 
@@ -63,7 +64,11 @@ function FeedEntry({ item, onSelectMarket }: FeedEntryProps) {
     return (
       <button type="button" className={ITEM} tabIndex={-1} title={item.text} onClick={() => onSelectMarket(marketId)}>
         <ChartNoAxesColumn aria-hidden="true" className="size-3.5 shrink-0 text-primary-text" />
-        {item.probability !== null && <span className={cn(NUMBER, 'text-fg')}>{formatPrice(item.probability)}</span>}
+        {item.probability !== null && (
+          <span className={cn(NUMBER, 'rounded-control bg-primary-soft px-2 py-1 text-base leading-4 font-semibold text-primary-text')}>
+            {formatPrice(item.probability)}
+          </span>
+        )}
         <span className={TEXT}>{item.text}</span>
       </button>
     )
@@ -82,13 +87,24 @@ function FeedEntry({ item, onSelectMarket }: FeedEntryProps) {
   const title = [item.text, item.source, published?.utc, published?.local].filter(Boolean).join(' · ')
   const change = item.change24h
   return (
-    <a className={ITEM} href={href} target="_blank" rel="noopener noreferrer" tabIndex={-1} title={title}>
+    <a
+      className={cn(ITEM, item.kind === 'ticker' && 'grid justify-items-start gap-0')}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabIndex={-1}
+      title={title}
+    >
       {item.kind === 'news' && <Newspaper className="size-3.5 shrink-0" aria-hidden="true" />}
       {item.kind === 'sports' && <Trophy className="size-3.5 shrink-0" aria-hidden="true" />}
-      <span className={cn(TEXT, item.kind === 'ticker' && 'font-medium text-fg')}>{item.text}</span>
+      <span className={cn(TEXT, item.kind === 'ticker' && 'max-w-full text-xs font-semibold text-fg')}>{item.text}</span>
       {item.kind === 'ticker' && (
         <span
-          className={cn(NUMBER, change === null || change === 0 ? 'text-fg-3' : change > 0 ? 'text-up-text' : 'text-down-text')}
+          className={cn(
+            NUMBER,
+            'text-base leading-4 font-semibold',
+            change === null || change === 0 ? 'text-fg-3' : change > 0 ? 'text-up-text' : 'text-down-text',
+          )}
         >
           {change === null ? '—' : signedPercent.format(change)}
         </span>
@@ -108,8 +124,8 @@ const ROVING_KEYS = new Set(['ArrowRight', 'ArrowLeft', 'Home', 'End'])
 // Each row ends with the same gap that separates its items, so the two
 // copies join seamlessly and -50% is exactly one copy.
 //
-// The source summary is the single tab stop. Arrow keys move through
-// the first copy. Tab leaves the strip from any headline.
+// Arrow keys move from the source summary through the first copy.
+// Tab skips the remaining headlines and goes to the pause control.
 function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
   const shown = items.filter(renders)
 
@@ -145,7 +161,7 @@ function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
       {shown.map((item, index) => (
         <li
           key={`${item.kind}-${item.url ?? item.marketId ?? ''}-${index}`}
-          className="flex items-center after:mx-4 after:h-3 after:w-px after:bg-line-strong"
+          className="flex items-center after:mx-3 after:h-6 after:w-px after:bg-line-strong"
         >
           <FeedEntry item={item} onSelectMarket={onSelectMarket} />
         </li>
@@ -157,7 +173,7 @@ function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
 function FeedFrame({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <section aria-label="News and market feed" className="group border-b border-line-soft bg-bg-sunk">
-      <div className="mx-auto flex h-8 max-w-page items-center gap-3 px-4 sm:px-6 lg:h-7">
+      <div className="mx-auto flex h-10 max-w-page items-center gap-3 px-4 sm:px-6">
         {label}
         {children}
       </div>
@@ -181,6 +197,7 @@ interface FeedTickerProps {
 // Loading, empty and error each keep the strip's height, so the page
 // never jumps when the feed arrives.
 function FeedTicker({ onSelectMarket }: FeedTickerProps) {
+  const [paused, setPaused] = useState(false)
   const feed = useFeed()
   const data = feed.data
 
@@ -246,7 +263,7 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
     </Tooltip>
   )
 
-  if (data.items.length === 0) {
+  if (!data.items.some(renders)) {
     return (
       <FeedFrame label={label}>
         <p className="text-sm text-fg-3">No headlines right now.</p>
@@ -254,6 +271,7 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
     )
   }
 
+  const pauseLabel = paused ? 'Resume feed' : 'Pause feed'
   const trackStyle = { '--feed-duration': `${data.items.length * SECONDS_PER_ITEM}s` } as CSSProperties
 
   // Keyboard focus stops the strip at its start instead of pausing it
@@ -268,16 +286,31 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
     <FeedFrame label={label}>
       <div
         onBlur={handleBlur}
-        className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,currentColor_calc(100%-20px),transparent)] focus-within:[mask-image:none] has-[:focus-visible]:px-1"
+        className="group/track min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,currentColor_calc(100%-20px),transparent)] focus-within:[mask-image:none] has-[:focus-visible]:px-1"
       >
         <div
-          className="flex w-max animate-feed group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused] group-has-[:focus-visible]:animate-none"
+          className={cn(
+            'flex w-max animate-feed group-hover/track:[animation-play-state:paused]',
+            'group-has-[[data-feed-sources]:hover]:[animation-play-state:paused] group-focus-within/track:[animation-play-state:paused]',
+            'group-has-[[data-feed-sources]:focus-visible]:animate-none has-[:focus-visible]:animate-none',
+            paused && '[animation-play-state:paused]',
+          )}
           style={trackStyle}
         >
           <FeedRow items={data.items} duplicate={false} onSelectMarket={onSelectMarket} />
           <FeedRow items={data.items} duplicate onSelectMarket={onSelectMarket} />
         </div>
       </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={pauseLabel}
+        title={pauseLabel}
+        className={cn(paused && 'bg-primary-soft text-primary-text')}
+        onClick={() => setPaused((value) => !value)}
+      >
+        {paused ? <Play aria-hidden="true" fill="currentColor" /> : <Pause aria-hidden="true" fill="currentColor" />}
+      </Button>
     </FeedFrame>
   )
 }
