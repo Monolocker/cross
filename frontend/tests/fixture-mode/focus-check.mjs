@@ -97,8 +97,8 @@ const PAGES = [
         if (!await items.nth(index).evaluate(el => el === document.activeElement)) keyboardBad.push(key + ' missed the feed item');
       }
       await page.keyboard.press('Tab');
-      const pause = page.getByRole('button', { name: 'Pause feed' });
-      const track = page.getByRole('region', { name: 'News and market feed' }).locator('.animate-feed');
+      const pause = page.getByRole('button', { name: 'Pause headlines' });
+      const track = page.getByRole('region', { name: 'News and markets' }).locator('.animate-feed');
       const scrolling = () => track.evaluate(el => {
         const style = getComputedStyle(el);
         return style.animationName !== 'none' && style.animationPlayState === 'running';
@@ -107,7 +107,7 @@ const PAGES = [
         keyboardBad.push('Tab missed the feed pause button');
       } else {
         await page.keyboard.press('Space');
-        if (!await page.getByRole('button', { name: 'Resume feed' }).isVisible() || await scrolling()) keyboardBad.push('Space did not pause the feed');
+        if (!await page.getByRole('button', { name: 'Resume headlines' }).isVisible() || await scrolling()) keyboardBad.push('Space did not pause the feed');
         await page.keyboard.press('Tab');
         if (await scrolling()) keyboardBad.push('Leaving the pause button restarted the feed');
         await page.keyboard.press('Shift+Tab');

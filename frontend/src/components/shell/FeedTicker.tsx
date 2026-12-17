@@ -1,4 +1,4 @@
-import { Newspaper, Trophy, ChartNoAxesColumn, TriangleAlert, Pause, Play } from 'lucide-react'
+import { Newspaper, Trophy, ChartNoAxesColumn, TriangleAlert, Info, Pause, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
@@ -172,7 +172,7 @@ function FeedRow({ items, duplicate, onSelectMarket }: FeedRowProps) {
 
 function FeedFrame({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <section aria-label="News and market feed" className="group bg-bg">
+    <section aria-label="News and markets" className="group bg-bg">
       <div className="mx-auto flex h-10 max-w-page items-center gap-3 px-4 sm:px-6">
         {label}
         {children}
@@ -204,16 +204,22 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
   if (data === undefined) {
     if (feed.error !== null) {
       return (
-        <FeedFrame label={<span className={LABEL}>Feed</span>}>
+        <FeedFrame
+          label={
+            <span className={cn(LABEL, 'text-warn')}>
+              <TriangleAlert className="size-3" aria-hidden="true" />
+            </span>
+          }
+        >
           <p className="truncate text-sm text-fg-3" title={feed.error.message}>
-            Feed unavailable.
+            Headlines unavailable.
           </p>
         </FeedFrame>
       )
     }
     return (
-      <FeedFrame label={<span className={LABEL}>Feed</span>}>
-        <div className="flex min-w-0 flex-1 gap-8 overflow-hidden" role="status" aria-label="Loading feed">
+      <FeedFrame label={null}>
+        <div className="flex min-w-0 flex-1 gap-8 overflow-hidden" role="status" aria-label="Loading headlines">
           <Skeleton className="h-3 w-56" />
           <Skeleton className="h-3 w-40" />
           <Skeleton className="h-3 w-64" />
@@ -231,7 +237,7 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
       className="max-w-[min(30rem,calc(100vw-2rem))] wrap-anywhere whitespace-pre-line"
       content={[
         sourceSummary(data.sources) || 'No sources reported',
-        data.items.some(renders) && 'Use ← and → to browse the feed.',
+        data.items.some(renders) && 'Use ← and → to browse headlines.',
       ]
         .filter(Boolean)
         .join('\n')}
@@ -239,9 +245,19 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
       <span
         data-feed-sources=""
         role="group"
-        aria-label="Feed sources. Use the left and right arrows to browse headlines."
+        aria-label={
+          (failing > 0 ? `${failing} ${failing === 1 ? 'source' : 'sources'} failed to refresh. ` : '') +
+          'Headline sources. Use the left and right arrows to browse headlines.'
+        }
         tabIndex={0}
-        className={cn(LABEL, 'cursor-help focus-visible:rounded-control focus-visible:text-fg')}
+        className={cn(
+          LABEL,
+          'cursor-help focus-visible:rounded-control focus-visible:text-fg',
+          // No visible label while every source is healthy: the element
+          // stays the keyboard entry (arrows, sources tooltip) and shows
+          // an info mark only while focused.
+          failing === 0 && 'sr-only focus-visible:not-sr-only',
+        )}
         onKeyDown={(event) => {
           if (!ROVING_KEYS.has(event.key)) return
           const items = event.currentTarget
@@ -252,12 +268,12 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
           items[event.key === 'End' || event.key === 'ArrowLeft' ? items.length - 1 : 0].focus()
         }}
       >
-        Feed
-        {failing > 0 && (
-          <span className="inline-flex items-center gap-1 text-warn">
-            <TriangleAlert className="size-3" aria-hidden="true" /> <span className={NUMBER}>{failing}</span>
-            <span className="sr-only"> {failing === 1 ? 'source' : 'sources'} failed to refresh</span>
+        {failing > 0 ? (
+          <span className="inline-flex items-center gap-1 text-warn" aria-hidden="true">
+            <TriangleAlert className="size-3" /> <span className={NUMBER}>{failing}</span>
           </span>
+        ) : (
+          <Info className="size-3.5" aria-hidden="true" />
         )}
       </span>
     </Tooltip>
@@ -271,7 +287,7 @@ function FeedTicker({ onSelectMarket }: FeedTickerProps) {
     )
   }
 
-  const pauseLabel = paused ? 'Resume feed' : 'Pause feed'
+  const pauseLabel = paused ? 'Resume headlines' : 'Pause headlines'
   const trackStyle = { '--feed-duration': `${data.items.length * SECONDS_PER_ITEM}s` } as CSSProperties
 
   // Keyboard focus stops the strip at its start instead of pausing it

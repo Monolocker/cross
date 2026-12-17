@@ -741,7 +741,7 @@ function DiscoverPage({
                   {loading || linksPending ? (
                     <RailSkeleton />
                   ) : (
-                    <div className="flex flex-col gap-3 p-2 pb-4">
+                    <div className="flex flex-col gap-3 p-2">
                       {elsewhereError !== null ? (
                         <Callout variant="error" className="mx-2">
                           Linked venues unavailable: {elsewhereError}
@@ -769,10 +769,6 @@ function DiscoverPage({
                           ))}
                         </ol>
                       )}
-                      <p className="px-2 text-sm text-fg-3">
-                        Gap = dearest minus cheapest Yes ask across linked venues. ≈ marks comparable links, which can pay
-                        differently at the edges.
-                      </p>
                     </div>
                   )}
                 </Panel>
@@ -784,7 +780,7 @@ function DiscoverPage({
                   {loading ? (
                     <RailSkeleton />
                   ) : (
-                    <div className="flex flex-col gap-3 p-2 pb-4">
+                    <div className="flex flex-col gap-3 p-2">
                       {error !== null ? (
                         <p className="px-2 pt-2 text-sm text-fg-3">Waiting for the market list.</p>
                       ) : movers.length === 0 ? (
@@ -802,7 +798,6 @@ function DiscoverPage({
                           ))}
                         </ol>
                       )}
-                      <p className="px-2 text-sm text-fg-3">Usable book and at least 1,000 contracts traded only.</p>
                     </div>
                   )}
                 </Panel>

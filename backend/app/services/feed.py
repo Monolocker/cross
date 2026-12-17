@@ -7,7 +7,9 @@ Sources, all verified by the M24.0b / M24.1 probes:
     (one per category). GDELT refused every request (429), so it is not
     used.
   - sports: ESPN's JSON news endpoints for the NFL and NBA. ESPN's RSS
-    feeds answered 202 with an empty body.
+    feeds answered 202 with an empty body. The site.api.espn.com host
+    started answering 403 from its CDN (Akamai, any User-Agent) on
+    2026-12-17; the same API on site.web.api.espn.com answers 200.
   - ticker: Hyperliquid metaAndAssetCtxs for the perps our price markets
     are about (default dex and HIP-3 dexes such as "xyz").
   - trending: our own snapshot, no external request.
@@ -59,8 +61,8 @@ EXTERNAL_TIMEOUT = httpx.Timeout(10.0, connect=5.0)
 USER_AGENT = "Cross (local read-only outcome market terminal)"
 GOOGLE_NEWS_URL = "https://news.google.com/rss/search"
 ESPN_NEWS_URLS = {
-    "NFL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/news",
-    "NBA": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news",
+    "NFL": "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/news",
+    "NBA": "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/news",
 }
 # Trade page form seen in bet.hypurr.fun's feed: /trade/BTC, /trade/xyz:AAPL
 HL_TRADE_URL = "https://app.hyperliquid.xyz/trade/"

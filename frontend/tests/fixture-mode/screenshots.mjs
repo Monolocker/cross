@@ -439,7 +439,7 @@ const SHOTS = [
     name: 'shell-feed-error',
     query: '',
     before: `await page.route(${JSON.stringify(config.apiBase + '/feed')}, (route) => route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: 'Unavailable' }));`,
-    action: `await page.getByText('Feed unavailable.').waitFor({ timeout: 10000 });`,
+    action: `await page.getByText('Headlines unavailable.').waitFor({ timeout: 10000 });`,
     viewportOnly: true,
   },
   ...['fresh', 'tie', 'partial'].map((mode) => ({
