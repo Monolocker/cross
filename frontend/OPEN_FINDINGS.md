@@ -238,7 +238,7 @@ Fixed during M6 (found by `focus:check`): Cancel no longer disables its own focu
 
 Fixed during M7 (found by `focus:check`): the rank arrows were 100 extra tab stops (now sr-only text and a tooltip); the Deployers legend swatches had no visible focus ring.
 
-- [ ] **LB-1 (P2, data)** Settled markets on a trader's dashboard often read "Market #48109": the backend has no title for them (the history recorder's `markets` table doesn't hold every settled outcome). A backend fix, not a style one.
+- [x] **LB-1 (P2, data)** Portfolio and Trader look up missing market names by network and ID using the read-only public settlement record. The recorded 30-day Trader dashboard recovered all 12 missing titles, including the biggest win. Testnet outcome 27434 now has the original BTC question and side in both histories. IDs remain available if a title cannot be verified.
 - [ ] **LB-2 (P3)** On a phone the Leaderboard and the trader's activity tables scroll sideways (760px), like Positions did before PF-1. Stacked rows would show rank, move, address and Net PnL without scrolling.
 - [x] **LB-3 (P3)** M13 · The 24h move column now has a visible comparison timestamp and a keyboard explanation of the same window 24 hours earlier. The backend still determines movement.
 - [x] **LB-4 (P3)** M13 · A two-column spacer places expanded details under the address.
@@ -320,10 +320,10 @@ The M12 control showed duplicated filter labels, clipped Portfolio focus, Leader
 - [x] **M13-1 (P3, compact desktops)** At 1024px the 1080px Deployers table scrolls within 974px. The page itself fits. Check access to Next event and the legend alongside the other wide tables in M14. Both primary desktop widths fit.
 - [x] **M13-2 (P3, shared components)** The last consumers of `ui/stat-strip.tsx` now have page-specific layouts. Confirm it remains unused during M14 consolidation and retire it then.
 
-LB-1 still needs market titles from data. PF-3, LB-2 (920px ranking and 760px activity tables at 390px), LB-6/V-F30 and other responsive work remain deferred. PF-6 and M11-8 retain their original reference images. Screen-reader behavior and real trader comprehension still need direct testing.
+PF-3, LB-2 (920px ranking and 760px activity tables at 390px), LB-6/V-F30 and other responsive work remain deferred. PF-6 and M11-8 retain their original reference images. Screen-reader behavior and real trader comprehension still need direct testing.
 
 ## M14 · Consolidation · 2026-12-15
 
-[Review, grouped dispositions and verification](M14_REVIEW.md). No open frontend P0 or P1 reproduced in the recorded paths. See A-7 for selected-book polling, M8-10 for performance, M9-7 for user and assistive technology evidence and LB-1 for missing titles. The continuous ticker remains an owner exception. Dedicated phone layouts are still deferred.
+[Review, grouped dispositions and verification](M14_REVIEW.md). No open frontend P0 or P1 reproduced in the recorded paths. See A-7 for selected-book polling, M8-10 for performance and M9-7 for user and assistive technology evidence. The continuous ticker remains an owner exception. Dedicated phone layouts are still deferred.
 
 - [ ] **M14-1 (P3, fixture stability)** Settings at 390px showed a different text raster in the full run. Five replays matched the historical reference. Preserve it until the variation is understood. See also M11-8 and PF-6.

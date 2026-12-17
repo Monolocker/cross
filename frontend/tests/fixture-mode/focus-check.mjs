@@ -393,6 +393,11 @@ const PAGES = [
         if (await page.evaluate(() => document.activeElement === document.body || document.activeElement === null)) keyboardBad.push('focus fell to <body> after ' + step);
       };
       const active = () => page.evaluate(() => (document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent || '').trim());
+      const scrolls = await page.getByRole('tablist', {name:'Portfolio'}).evaluate(el => {
+        const parent = el.parentElement;
+        return /auto|scroll/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight;
+      });
+      if (scrolls) keyboardBad.push('Portfolio tab strip has a vertical scrollbar');
       await page.getByRole('tab', { name: /^Positions/ }).focus();
       await page.keyboard.press('ArrowRight');
       await page.waitForTimeout(300);

@@ -12,6 +12,8 @@ import { WINDOW_LABELS } from '../features/leaderboard/options'
 import { marketHref } from '../features/markets/url'
 import type { LeaderboardWindow } from '../types/leaderboard'
 import { formatTime } from '../utils/format'
+import { missingTraderIds, withTraderLabels } from './market/historyLabels'
+import { useHistoryLabels } from './market/useHistoryLabels'
 import AddressChip from './AddressChip'
 import TraderActivity from './TraderActivity'
 import TraderPnlChart from './TraderPnlChart'
@@ -38,6 +40,7 @@ function Signed({ value }: { value: number }) {
 // fills; positions and orders are live.
 function TraderDashboard({ address, timeWindow, onWindowChange, onClose, onOpenMarket }: TraderDashboardProps) {
   const dashboard = useTraderDashboard(address, timeWindow)
+  const labels = useHistoryLabels('mainnet', missingTraderIds(dashboard.data))
   const [tab, setTab] = useState<TraderTab>(() => readTraderTab(window.location.search))
 
   // Back and Forward restore the tab the URL names.
@@ -145,7 +148,7 @@ function TraderDashboard({ address, timeWindow, onWindowChange, onClose, onOpenM
     )
   }
 
-  const data = dashboard.data
+  const data = withTraderLabels(dashboard.data, labels)
   const windowLabel = WINDOW_LABELS[data.window]
   const { stats, positions, biggestWin } = data
   const historyFrom = formatTime(data.historyFrom)

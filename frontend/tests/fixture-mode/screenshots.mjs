@@ -775,8 +775,15 @@ const SHOTS = [
   { name: 'portfolio-positions', query: '?view=portfolio', before: WITH_WALLET, after: WITHOUT_WALLET },
   // The other tabs open from their URLs (decision 5a).
   { name: 'portfolio-orders', query: '?view=portfolio&tab=orders', before: WITH_WALLET, after: WITHOUT_WALLET },
-  { name: 'portfolio-trades', query: '?view=portfolio&tab=trades', before: WITH_WALLET, after: WITHOUT_WALLET },
-  { name: 'portfolio-history', query: '?view=portfolio&tab=history', before: WITH_WALLET, after: WITHOUT_WALLET },
+  ...['trades', 'history'].map((tab) => ({
+    name: 'portfolio-' + tab,
+    query: '?view=portfolio&tab=' + tab,
+    before: WITH_WALLET,
+    action: `const btc = page.getByRole('row').filter({ hasText: /BTC be above 58623/ });
+      await btc.filter({hasText: 'Buy Yes'}).waitFor();
+      await btc.filter({hasText: 'Sell Yes'}).waitFor();`,
+    after: WITHOUT_WALLET,
+  })),
   {
     name: 'portfolio-sell',
     query: '?view=portfolio',

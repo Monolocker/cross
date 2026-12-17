@@ -217,7 +217,7 @@ async function installFixtureMode(page, CONFIG) {
 //     on hold for a sell, so its Sell is unavailable.
 // Open orders: those two sells and a resting buy of 100 #201150 at 38¢
 // (38 USDC on hold). History: the buys that built the positions, a
-// closed position on 10225 "June Fed rate change" (bought 60 at 40¢,
+// closed BTC position on expired outcome 27434 (bought 60 at 40¢,
 // sold at 45¢: +$3.00), a canceled and a rejected order.
 const at = (iso) => Date.parse(iso)
 const FIXTURE_ACTIVITY = {
@@ -227,16 +227,16 @@ const FIXTURE_ACTIVITY = {
     { coin: '#201150', side: 'B', limitPx: '0.38', sz: '100.0', origSz: '100.0', oid: 900101, timestamp: at('2026-12-03T22:10:04Z'), orderType: 'Limit', tif: 'Gtc', reduceOnly: false },
   ],
   userFills: [
-    { coin: '#102251', px: '0.45', sz: '60.0', side: 'A', time: at('2026-12-04T17:22:40Z'), dir: 'Sell', closedPnl: '3.0', fee: '0.0', feeToken: 'USDC', oid: 900095, tid: 700012, crossed: true },
+    { coin: '#274340', px: '0.45', sz: '60.0', side: 'A', time: at('2026-11-26T02:22:40Z'), dir: 'Sell', closedPnl: '3.0', fee: '0.0', feeToken: 'USDC', oid: 900095, tid: 700012, crossed: true },
     { coin: '#102491', px: '0.8', sz: '300.0', side: 'B', time: at('2026-12-04T12:31:08Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900093, tid: 700011, crossed: true },
     { coin: '#110741', px: '0.52', sz: '50.0', side: 'B', time: at('2026-12-03T20:15:55Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900091, tid: 700010, crossed: false },
     { coin: '#201150', px: '0.41', sz: '80.0', side: 'B', time: at('2026-12-02T16:48:21Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900088, tid: 700009, crossed: true },
     { coin: '#201150', px: '0.41', sz: '120.0', side: 'B', time: at('2026-12-02T16:48:21Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900088, tid: 700008, crossed: true },
-    { coin: '#102251', px: '0.4', sz: '60.0', side: 'B', time: at('2026-12-01T14:02:10Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900080, tid: 700005, crossed: false },
+    { coin: '#274340', px: '0.4', sz: '60.0', side: 'B', time: at('2026-11-25T14:02:10Z'), dir: 'Buy', closedPnl: '0.0', fee: '0.0', feeToken: 'USDC', oid: 900080, tid: 700005, crossed: false },
   ],
   historicalOrders: [
     { order: { coin: '#102491', side: 'A', limitPx: '0.78', sz: '100.0', origSz: '100.0', oid: 900103, timestamp: at('2026-12-04T19:05:12Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'open', statusTimestamp: at('2026-12-04T19:05:12Z') },
-    { order: { coin: '#102251', side: 'A', limitPx: '0.43', sz: '0.0', origSz: '60.0', oid: 900095, timestamp: at('2026-12-04T17:22:40Z'), orderType: 'Market', tif: 'Ioc' }, status: 'filled', statusTimestamp: at('2026-12-04T17:22:40Z') },
+    { order: { coin: '#274340', side: 'A', limitPx: '0.43', sz: '0.0', origSz: '60.0', oid: 900095, timestamp: at('2026-11-26T02:22:40Z'), orderType: 'Market', tif: 'Ioc' }, status: 'filled', statusTimestamp: at('2026-11-26T02:22:40Z') },
     { order: { coin: '#201150', side: 'B', limitPx: '0.48', sz: '500.0', origSz: '500.0', oid: 900094, timestamp: at('2026-12-04T13:12:00Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'rejected', statusTimestamp: at('2026-12-04T13:12:00Z') },
     { order: { coin: '#102491', side: 'B', limitPx: '0.82', sz: '0.0', origSz: '300.0', oid: 900093, timestamp: at('2026-12-04T12:31:08Z'), orderType: 'Market', tif: 'Ioc' }, status: 'filled', statusTimestamp: at('2026-12-04T12:31:08Z') },
     { order: { coin: '#110741', side: 'A', limitPx: '0.56', sz: '50.0', origSz: '50.0', oid: 900102, timestamp: at('2026-12-04T15:41:30Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'open', statusTimestamp: at('2026-12-04T15:41:30Z') },
@@ -244,7 +244,7 @@ const FIXTURE_ACTIVITY = {
     { order: { coin: '#110741', side: 'B', limitPx: '0.52', sz: '0.0', origSz: '50.0', oid: 900091, timestamp: at('2026-12-03T20:02:00Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'filled', statusTimestamp: at('2026-12-03T20:15:55Z') },
     { order: { coin: '#201150', side: 'B', limitPx: '0.39', sz: '150.0', origSz: '150.0', oid: 900090, timestamp: at('2026-12-02T09:30:00Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'canceled', statusTimestamp: at('2026-12-02T16:40:12Z') },
     { order: { coin: '#201150', side: 'B', limitPx: '0.43', sz: '0.0', origSz: '200.0', oid: 900088, timestamp: at('2026-12-02T16:48:21Z'), orderType: 'Market', tif: 'Ioc' }, status: 'filled', statusTimestamp: at('2026-12-02T16:48:21Z') },
-    { order: { coin: '#102251', side: 'B', limitPx: '0.4', sz: '0.0', origSz: '60.0', oid: 900080, timestamp: at('2026-12-01T13:58:44Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'filled', statusTimestamp: at('2026-12-01T14:02:10Z') },
+    { order: { coin: '#274340', side: 'B', limitPx: '0.4', sz: '0.0', origSz: '60.0', oid: 900080, timestamp: at('2026-11-25T13:58:44Z'), orderType: 'Limit', tif: 'Gtc' }, status: 'filled', statusTimestamp: at('2026-11-25T14:02:10Z') },
   ],
 }
 
@@ -305,7 +305,9 @@ async function withMadeUpMovement(file) {
 export async function loadConfig() {
   const manifest = JSON.parse(await readFile(join(FIXTURES, 'manifest.json'), 'utf8'))
   const wsBooks = JSON.parse(await readFile(join(FIXTURES, manifest.hyperliquid.wsBooks), 'utf8'))
-  const inlineBodies = {}
+  // Public labels fetched separately for the IDs missing from the frozen
+  // catalogues. Synthetic wallet activity stays separate from these records.
+  const inlineBodies = JSON.parse(await readFile(join(FIXTURES, 'backend/outcome_labels.json'), 'utf8'))
   for (const [key, hit] of Object.entries(manifest.routes)) {
     if (key.startsWith('/leaderboard?') && hit.status === 200) inlineBodies[key] = await withMadeUpMovement(hit.file)
   }

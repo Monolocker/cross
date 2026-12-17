@@ -1,0 +1,119 @@
+{
+  "/outcome-labels/testnet/27434": {
+    "id": "27434",
+    "title": "Will BTC be above 58623 at Nov 26, 2026 03:00 UTC?",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/48079": {
+    "id": "48079",
+    "title": "Liverpool — English Premier League Matchday 12: Everton v Liverpool",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/48084": {
+    "id": "48084",
+    "title": "Tottenham Hotspur — English Premier League Matchday 12: Sunderland v Tottenham Hotspur",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/48101": {
+    "id": "48101",
+    "title": "Arsenal — English Premier League Matchday 12: Arsenal v Manchester City",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/48109": {
+    "id": "48109",
+    "title": "Real Madrid — Spanish La Liga Matchday 14: Real Madrid v Deportivo Alavés",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/48111": {
+    "id": "48111",
+    "title": "Deportivo Alavés — Spanish La Liga Matchday 14: Real Madrid v Deportivo Alavés",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/48116": {
+    "id": "48116",
+    "title": "FC Barcelona — Spanish La Liga Matchday 14: RC Deportivo v FC Barcelona",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/48121": {
+    "id": "48121",
+    "title": "Atletico Madrid — Spanish La Liga Matchday 14: Elche CF v Atletico Madrid",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/48453": {
+    "id": "48453",
+    "title": "CS2: PGL Major Singapore S1 Round 5: Imperial v Wildcard",
+    "sides": [
+      "IMP",
+      "WC"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/49322": {
+    "id": "49322",
+    "title": "Paris Saint Germain — French Ligue 1 Matchday 12: Paris Saint Germain v Lorient",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/49342": {
+    "id": "49342",
+    "title": "Inter Milan — Italian Serie A Matchday 13: Inter Milan v Genoa",
+    "sides": [
+      "Yes",
+      "No"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/50611": {
+    "id": "50611",
+    "title": "NBA Regular Season: Detroit Pistons v Denver Nuggets",
+    "sides": [
+      "DET",
+      "DEN"
+    ],
+    "payout": "binary"
+  },
+  "/outcome-labels/mainnet/52516": {
+    "id": "52516",
+    "title": "NBA Regular Season: Cleveland Cavaliers v Indiana Pacers",
+    "sides": [
+      "CLE",
+      "IND"
+    ],
+    "payout": "binary"
+  }
+}

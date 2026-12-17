@@ -25,6 +25,9 @@ import {
   useOutcomePositions,
   useTestnetOutcomes,
 } from '../features/trading/queries'
+import { toTestnetOutcomes } from '../features/trading/testnetMarkets'
+import { readableTitle } from './market/historyLabels'
+import { useHistoryLabels } from './market/useHistoryLabels'
 import type { BookTop } from '../features/trading/ticket'
 import { walletErrorMessage } from '../features/wallet/eip1193'
 import OrderTicket from './OrderTicket'
@@ -213,7 +216,6 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  const names = outcomes.data
   const orderRows: OpenOrderRow[] = (openOrders.data ?? []).flatMap((order) => {
     const coin = outcomeCoin(order.coin)
     return coin === null ? [] : [{ ...order, ...coin }]
@@ -226,7 +228,15 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
   }
   const queries = { positions, orders: openOrders, trades: fills, history: orderHistory }
   const query = queries[tab]
-  const options = filterOptions(rowsByTab[tab] ?? [], names)
+  // Keep history metadata local to the account. Expired markets must
+  // never enter the ticket's active outcome catalogue.
+  const active = network.isMainnet ? [] : (outcomes.data ?? [])
+  const known = new Set(active.filter((row) => readableTitle(row.label)).map((row) => row.id))
+  const rows = rowsByTab[tab] ?? []
+  const missing = outcomes.isPending && !network.isMainnet ? [] : rows.filter((row) => !known.has(row.outcomeId))
+  const historical = useHistoryLabels(network.isMainnet ? 'mainnet' : 'testnet', missing.map((row) => String(row.outcomeId)))
+  const names = historical.size ? [...toTestnetOutcomes([...historical.values()]), ...active] : active
+  const options = filterOptions(rows, names)
 
   function chooseTab(next: PortfolioTab) {
     setTab(next)
@@ -428,26 +438,24 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
       </section>
 
       <Tabs value={tab} onValueChange={(value) => chooseTab(readPortfolioTab(`?tab=${value}`))} className="gap-3">
-        <div className="overflow-x-auto">
-          <TabsList
-            aria-label="Portfolio"
-            className="h-auto flex-wrap gap-x-4 gap-y-0 max-[480px]:grid max-[480px]:grid-cols-2 max-[480px]:gap-x-1 sm:h-9 sm:min-w-max sm:flex-nowrap"
-          >
-            {(Object.keys(TAB_LABELS) as PortfolioTab[]).map((item) => {
-              const rows = item === 'orders' ? (openOrders.data === undefined ? undefined : orderRows) : rowsByTab[item]
-              return (
-                <TabsTrigger key={item} value={item} className="h-9 px-1 focus-visible:-outline-offset-2">
-                  {TAB_LABELS[item]}
-                  {rows !== undefined && (
-                    <span className={cn('font-mono text-sm tabular-nums', tab === item ? 'text-primary-text' : 'text-fg-3')}>
-                      {rows.length}
-                    </span>
-                  )}
-                </TabsTrigger>
-              )
-            })}
-          </TabsList>
-        </div>
+        <TabsList
+          aria-label="Portfolio"
+          className="h-auto flex-wrap gap-x-4 gap-y-0 max-[480px]:grid max-[480px]:grid-cols-2 max-[480px]:gap-x-1 sm:h-9"
+        >
+          {(Object.keys(TAB_LABELS) as PortfolioTab[]).map((item) => {
+            const rows = rowsByTab[item]
+            return (
+              <TabsTrigger key={item} value={item} className="h-9 px-1 focus-visible:-outline-offset-2 sm:h-auto">
+                {TAB_LABELS[item]}
+                {rows !== undefined && (
+                  <span className={cn('font-mono text-sm tabular-nums', tab === item ? 'text-primary-text' : 'text-fg-3')}>
+                    {rows.length}
+                  </span>
+                )}
+              </TabsTrigger>
+            )
+          })}
+        </TabsList>
 
         {(Object.keys(TAB_LABELS) as PortfolioTab[]).map((item) => (
           <TabsContent key={item} value={item} className="flex flex-col gap-3">
