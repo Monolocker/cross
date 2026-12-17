@@ -32,7 +32,7 @@ function Fold({ title, meta, defaultOpen = false, children, className }: FoldPro
           className="size-4 shrink-0 text-fg-3 transition-transform duration-100 group-data-[state=open]/fold:rotate-90 motion-reduce:transition-none"
           aria-hidden="true"
         />
-        <span className="text-lg font-semibold text-fg">{title}</span>
+        <span className="text-base font-bold text-fg">{title}</span>
         {meta !== undefined && <span className="text-sm text-fg-3">{meta}</span>}
       </CollapsiblePrimitive.Trigger>
       <CollapsiblePrimitive.Content className="border-t border-line p-4">{children}</CollapsiblePrimitive.Content>

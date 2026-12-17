@@ -464,7 +464,7 @@ function DiscoverPage({
     ) : null
 
   return (
-    <div className="discover-typography mx-auto max-w-page px-4 pt-3 sm:px-6">
+    <div className="mx-auto max-w-page px-4 pt-3 sm:px-6">
       <h1 className="sr-only">Discover</h1>
       <Tabs
         value={filters.tab}

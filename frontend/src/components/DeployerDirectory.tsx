@@ -74,7 +74,7 @@ function DeployerRow({
         <div className="flex min-w-0 flex-col gap-1">
           <button
             type="button"
-            className="inline-flex w-fit cursor-pointer items-center gap-1 rounded-control text-left font-semibold text-fg group-hover:text-primary-text focus-visible:text-primary-text"
+            className="inline-flex w-fit cursor-pointer items-center gap-1 rounded-control text-left font-bold text-fg group-hover:text-primary-text focus-visible:text-primary-text"
             aria-label={`Show ${label} markets in Discover`}
           >
             {label}
@@ -246,7 +246,7 @@ function DeployerDirectory({ activeVenue, onSelectVenue }: DeployerDirectoryProp
     <div className="mx-auto flex max-w-page flex-col gap-4 px-6 pt-4 pb-10">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Deployers</h1>
+          <h1 className="text-xl font-bold tracking-[-0.01em]">Deployers</h1>
           <p className="mt-1 text-sm text-fg-3">Select a deployer to view its HIP-4 markets in Discover.</p>
         </div>
         <dl aria-label="Deployer totals" className="flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-8 sm:text-right">
@@ -258,7 +258,7 @@ function DeployerDirectory({ activeVenue, onSelectVenue }: DeployerDirectoryProp
           ].map(([label, value]) => (
             <div key={label}>
               <dt className="text-sm text-fg-3">{label}</dt>
-              <dd className="font-mono text-lg font-medium tabular-nums">{loaded ? value : '—'}</dd>
+              <dd className="font-mono text-lg font-bold tabular-nums">{loaded ? value : '—'}</dd>
             </div>
           ))}
         </dl>

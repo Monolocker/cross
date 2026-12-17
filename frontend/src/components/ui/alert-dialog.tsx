@@ -50,7 +50,7 @@ function ConfirmDialog({
       <AlertPrimitive.Portal>
         <AlertPrimitive.Overlay className="fixed inset-0 z-50 bg-bg/70" />
         <AlertPrimitive.Content onCloseAutoFocus={onCloseAutoFocus} className="fixed top-1/2 left-1/2 z-50 flex w-[min(440px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-panel border border-line-strong bg-surface p-6 font-sans text-fg shadow-lg outline-none">
-          <AlertPrimitive.Title className="text-lg font-semibold text-fg">{title}</AlertPrimitive.Title>
+          <AlertPrimitive.Title className="text-lg font-bold text-fg">{title}</AlertPrimitive.Title>
           <AlertPrimitive.Description asChild>
             <div className="text-base text-fg-2">{children}</div>
           </AlertPrimitive.Description>

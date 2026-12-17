@@ -14,7 +14,7 @@ function PageHeader({ title, subtitle, actions, className }: PageHeaderProps) {
   return (
     <header className={cn('flex items-end justify-between gap-6', className)}>
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight text-fg">{title}</h1>
+        <h1 className="text-xl font-bold tracking-[-0.01em] text-balance text-fg">{title}</h1>
         {subtitle !== undefined && <p className="mt-1 text-sm text-fg-3">{subtitle}</p>}
       </div>
       {actions !== undefined && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

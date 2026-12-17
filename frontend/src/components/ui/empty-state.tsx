@@ -15,7 +15,7 @@ interface EmptyStateProps {
 function EmptyState({ title, children, action, className }: EmptyStateProps) {
   return (
     <div data-slot="empty-state" className={cn('flex flex-col items-center gap-2 px-6 py-12 text-center', className)}>
-      <h2 className="text-lg font-semibold text-fg">{title}</h2>
+      <h2 className="text-base font-bold text-fg">{title}</h2>
       {children !== undefined && <div className="max-w-[60ch] text-base text-fg-3">{children}</div>}
       {action !== undefined && <div className="mt-2">{action}</div>}
     </div>

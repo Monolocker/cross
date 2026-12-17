@@ -365,10 +365,10 @@ function EventPage({
       <header className="flex items-start justify-between gap-6 max-sm:flex-col max-sm:gap-2">
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 ref={heading} tabIndex={-1} className="text-xl font-semibold tracking-tight text-fg">
+            <h1 ref={heading} tabIndex={-1} className="text-xl font-bold tracking-[-0.01em] text-balance text-fg">
               {title}
             </h1>
-            {context && <p className="text-base text-primary-text">{context}</p>}
+            {context && <p className="text-base text-fg-2 italic">{context}</p>}
           </div>
           <span role="status" className="sr-only">
             {announcement}

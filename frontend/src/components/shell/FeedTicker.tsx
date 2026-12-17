@@ -38,7 +38,7 @@ function sourceSummary(sources: FeedSourceStatus[]): string {
     .join('\n')
 }
 
-// Words in Inter, numbers in the mono face; the text underlines on hover
+// Numbers carry font-mono (tabular figures); the text underlines on hover
 // and focus so it reads as a link.
 const ITEM =
   'group/item inline-flex max-w-[44ch] cursor-pointer items-center gap-1.5 whitespace-nowrap text-sm text-fg-2 transition-colors duration-100 hover:text-fg focus-visible:text-fg'
@@ -182,7 +182,7 @@ function FeedFrame({ label, children }: { label: ReactNode; children: ReactNode 
 }
 
 const LABEL =
-  'inline-flex shrink-0 items-center gap-1.5 border-r border-line-strong pr-3 text-xs font-medium tracking-[0.06em] text-fg-3 uppercase'
+  'inline-flex shrink-0 items-center gap-1.5 border-r border-line-strong pr-3 text-sm font-normal tracking-[0.01em] text-fg-3'
 
 interface FeedTickerProps {
   onSelectMarket: (marketId: string) => void

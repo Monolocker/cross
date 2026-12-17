@@ -24,11 +24,11 @@ interface StatProps {
 function Stat({ label, value, note, extra, size = 'lg', muted = false, className }: StatProps) {
   return (
     <div data-slot="stat" className={cn('flex min-w-0 flex-col gap-1', className)}>
-      <div className="text-xs font-medium tracking-[0.04em] text-fg-3">{label}</div>
+      <div className="text-sm font-normal tracking-[0.01em] text-fg-3">{label}</div>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span
           className={cn(
-            'font-mono font-semibold tabular-nums',
+            'font-mono font-bold tabular-nums',
             size === 'lg' ? 'text-xl' : 'text-lg',
             muted ? 'text-fg-3' : 'text-fg',
           )}

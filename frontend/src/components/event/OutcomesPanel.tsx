@@ -641,7 +641,7 @@ function OutcomesPanel({ outcomes, current, ticketSide, isSettled, onPick }: Out
           mid is still in view before scrolling. */}
       <div className="relative overflow-x-auto">
         <div className="min-w-[660px] lg:max-xl:min-w-[640px]">
-          <div className={cn(TABLE_GRID, 'border-b border-line py-2 text-xs font-medium tracking-[0.04em] text-fg-3 uppercase')}>
+          <div className={cn(TABLE_GRID, 'border-b border-line py-2 text-sm font-normal tracking-[0.01em] text-fg-3')}>
             <span className="pl-10">Outcome</span>
             {/* A mid, beside the Yes/No asks (M3d, E-F3). */}
             <span className="text-right">{pricesAreProbabilities(current) ? 'Implied prob. (mid)' : 'Price (mid)'}</span>

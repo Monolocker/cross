@@ -74,7 +74,7 @@ function PositionsTable({ rows, outcomes, descending, onToggleSort, onSell }: Po
           <Button
             size="sm"
             variant="ghost"
-            className="h-auto px-1 py-0.5 text-xs font-medium tracking-[0.04em] uppercase text-fg-3"
+            className="h-auto px-1 py-0.5 text-sm font-normal tracking-[0.01em] text-fg-3"
             onClick={onToggleSort}
             aria-label={descending ? 'Sorted by value, largest first. Sort smallest first' : 'Sorted by value, smallest first. Sort largest first'}
           >
@@ -97,11 +97,11 @@ function PositionsTable({ rows, outcomes, descending, onToggleSort, onSell }: Po
                 </div>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1">
                   <div className="flex flex-col">
-                    <dt className="text-xs font-medium tracking-[0.04em] uppercase text-fg-3">Value</dt>
+                    <dt className="text-sm font-normal tracking-[0.01em] text-fg-3">Value</dt>
                     <dd className="font-mono text-base text-fg tabular-nums">{usd(row.value)}</dd>
                   </div>
                   <div className="flex flex-col items-end">
-                    <dt className="text-xs font-medium tracking-[0.04em] uppercase text-fg-3">PnL</dt>
+                    <dt className="text-sm font-normal tracking-[0.01em] text-fg-3">PnL</dt>
                     <dd className={`font-mono text-base tabular-nums ${TONE_TEXT[pnlTone]}`}>
                       {usd(row.pnl, true)}
                       {row.roe !== null && <span className="text-sm"> {percent(row.roe)}</span>}

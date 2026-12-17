@@ -32,7 +32,7 @@ function TableHead({ className, numeric = false, ...props }: ComponentProps<'th'
     <th
       data-slot="table-head"
       className={cn(
-        'sticky top-0 z-10 h-8 bg-bg-sunk px-2 text-left align-middle text-xs font-medium tracking-[0.06em] whitespace-nowrap text-fg-3 uppercase first:pl-4 last:pr-4',
+        'sticky top-0 z-10 h-8 bg-bg-sunk px-2 text-left align-middle text-sm font-normal tracking-[0.01em] whitespace-nowrap text-fg-3 first:pl-4 last:pr-4',
         numeric && 'text-right',
         className,
       )}
@@ -94,7 +94,7 @@ function SortableHead({ children, sorted, onSort, showSortHint, numeric = false,
           type="button"
           onClick={onSort}
           title={title}
-          className={cn(layout, 'group/sort cursor-pointer uppercase transition-colors duration-100 hover:text-fg')}
+          className={cn(layout, 'group/sort cursor-pointer transition-colors duration-100 hover:text-fg')}
         >
           {content}
         </button>

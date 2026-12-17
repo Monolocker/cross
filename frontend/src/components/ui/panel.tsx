@@ -20,7 +20,7 @@ function PanelHeader({ className, ...props }: ComponentProps<'header'>) {
 }
 
 function PanelTitle({ className, ...props }: ComponentProps<'h2'>) {
-  return <h2 data-slot="panel-title" className={cn('text-lg font-semibold text-fg', className)} {...props} />
+  return <h2 data-slot="panel-title" className={cn('text-base font-bold text-fg', className)} {...props} />
 }
 
 function PanelBody({ className, ...props }: ComponentProps<'div'>) {

@@ -83,7 +83,7 @@ function SettingsPage({ network, wallet }: SettingsPageProps) {
   return (
     <div className="mx-auto flex max-w-[1080px] flex-col gap-4 px-6 pt-4 pb-10">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+        <h1 className="text-xl font-bold tracking-[-0.01em]">Settings</h1>
         <NetworkBadge network={network} />
       </header>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">

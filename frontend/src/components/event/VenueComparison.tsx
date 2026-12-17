@@ -339,7 +339,7 @@ export default function VenueComparison(props: Props) {
               <caption className="sr-only">
                 Execution estimates for {data.size} {sideLabel} contracts
               </caption>
-              <thead className="text-xs tracking-[0.04em] text-fg-3 uppercase [&_th]:pb-2 [&_th]:font-medium">
+              <thead className="text-sm tracking-[0.01em] text-fg-3 [&_th]:pb-2 [&_th]:font-normal">
                 <tr>
                   <th scope="col" className="pl-4 text-left">
                     Venue

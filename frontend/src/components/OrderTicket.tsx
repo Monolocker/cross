@@ -351,7 +351,7 @@ function OrderTicket({ network, master, reference, onOpenSettings }: OrderTicket
         ) : (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-0.5">
-              <h3 className="text-lg font-semibold text-fg">{selected.label}</h3>
+              <h3 className="text-lg font-bold text-pretty text-fg">{selected.label}</h3>
               <p className="font-mono text-sm text-fg-3 tabular-nums">
                 outcome #{selected.id}
                 {selected.detail !== '' && ` · ${selected.detail}`}

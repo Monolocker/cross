@@ -33,7 +33,7 @@ function DialogContent({ className, children, width = 'md', ...props }: DialogCo
 }
 
 function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn('text-lg font-semibold text-fg', className)} {...props} />
+  return <DialogPrimitive.Title className={cn('text-lg font-bold text-fg', className)} {...props} />
 }
 
 function DialogDescription({ className, ...props }: ComponentProps<typeof DialogPrimitive.Description>) {

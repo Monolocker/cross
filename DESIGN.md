@@ -42,34 +42,40 @@ colors:
   series-3: "#e76624"
 typography:
   title:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "24px"
-    fontWeight: 600
-    lineHeight: "32px"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "26px"
+    fontWeight: 700
+    lineHeight: "34px"
+    letterSpacing: "-0.01em"
   heading:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "16px"
-    fontWeight: 600
-    lineHeight: "24px"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "20px"
+    fontWeight: 700
+    lineHeight: "28px"
   body:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "13px"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
   dense:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: "16px"
   label:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: "16px"
+    letterSpacing: "0.01em"
+  badge:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "11px"
     fontWeight: 500
     lineHeight: "16px"
-    letterSpacing: "0.04em"
   number:
-    fontFamily: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace"
-    fontFeature: "'tnum' 1"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFeature: "'tnum' 1, 'lnum' 1"
 rounded:
   control: "4px"
   panel: "6px"
@@ -133,7 +139,7 @@ The [M9 exploration](frontend/explorations/m9/README.md) established C’s compo
 <!-- impeccable:design-map -->
 Name: Cross
 Colors: bg #0e1014, bg-sunk #0b0d11, surface #15181e, raised #1b1f27, raised-2 #1f2430, row-hover #181c24, line #222731, line-soft #1d2129, line-strong #2e3440, fg #e7e9ee, fg-2 #c9cdd4, fg-3 #9aa1ad, fg-4 #8a92a0, primary #6e8bff (+24 more in the frontmatter)
-Fonts: Inter (title, heading, body, dense, label); JetBrains Mono (number)
+Fonts: system UI face (title, heading, body, dense, label, badge, number)
 Spacing: half 4px, 1 8px, 2 16px, 3 24px, 4 32px
 Radius: control 4px, panel 6px
 North Star: "The Quiet Terminal"
@@ -142,7 +148,7 @@ Rules:
 - The AA Rule. Every text/background pair meets WCAG AA (4.5:1, or 3:1 for text ≥ 18.66px bold / 24px).
 - The Series Rule. Series colors mean "this line is that outcome" and nothing else.
 - The One Amber Rule. Amber belongs to warnings.
-- The Mono Number Rule. Every number (prices, sizes, PnL, volume, percentages, times, addresses) is JetBrains Mono with tabular figures, right-aligned in tables.
+- The Tabular Number Rule. Every number (prices, sizes, PnL, volume, percentages, times, addresses) uses tabular lining figures and carries `font-mono tabular-nums` (the same system face), right-aligned in tables.
 - The Cents Rule. Prices are cents (63¢).
 - The UTC Rule. Times show UTC first and the viewer's local time second (the existing `TimeValue` behavior).
 Don't:

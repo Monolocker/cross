@@ -63,7 +63,7 @@ function Sheet({ open, onOpenChange, title, description, actions, children, clas
                 keeps the width it needs. */}
             <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div className="flex min-w-0 flex-col gap-1">
-                <DialogPrimitive.Title className="text-lg font-semibold text-fg">{title}</DialogPrimitive.Title>
+                <DialogPrimitive.Title className="text-lg font-bold text-fg">{title}</DialogPrimitive.Title>
                 {description !== undefined ? (
                   <DialogPrimitive.Description className="text-sm text-fg-3">{description}</DialogPrimitive.Description>
                 ) : (

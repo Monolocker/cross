@@ -42,34 +42,40 @@ colors:
   series-3: "#e76624"
 typography:
   title:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "24px"
-    fontWeight: 600
-    lineHeight: "32px"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "26px"
+    fontWeight: 700
+    lineHeight: "34px"
+    letterSpacing: "-0.01em"
   heading:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "16px"
-    fontWeight: 600
-    lineHeight: "24px"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "20px"
+    fontWeight: 700
+    lineHeight: "28px"
   body:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
-    fontSize: "13px"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "14px"
     fontWeight: 400
     lineHeight: "20px"
   dense:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: "16px"
   label:
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: "16px"
+    letterSpacing: "0.01em"
+  badge:
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "11px"
     fontWeight: 500
     lineHeight: "16px"
-    letterSpacing: "0.04em"
   number:
-    fontFamily: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace"
-    fontFeature: "'tnum' 1"
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontFeature: "'tnum' 1, 'lnum' 1"
 rounded:
   control: "4px"
   panel: "6px"
@@ -141,7 +147,7 @@ The comparison is the product. Wherever a market appears, its cross-venue price,
 **Key Characteristics:**
 - Dark, near-black surfaces separated by hairlines, not shadows.
 - Tables as the primary layout pattern.
-- Inter for words, JetBrains Mono with tabular figures for every number.
+- One system UI face for words and numbers; every figure is tabular and lining.
 - Five type sizes, an 8px grid, two radii.
 - Every data view has a designed loading, empty, error and stale state.
 - Desktop-only by the owner's current preference.
@@ -182,20 +188,21 @@ Near-black neutrals with three meaning colors and one interactive accent. No gra
 
 ## Typography
 
-**UI Font:** Inter (with system-ui, -apple-system, Segoe UI, sans-serif)
-**Number Font:** JetBrains Mono (with ui-monospace, SF Mono, Menlo, monospace), always with `font-variant-numeric: tabular-nums`
+**UI Font:** the platform's system UI face (`system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`): SF Pro on macOS, Segoe UI on Windows, Roboto on Android. No web font is loaded.
+**Number Font:** the same face. The body sets `font-variant-numeric: tabular-nums lining-nums` (`frontend/index.html`), and `--font-mono` points at `--font-sans`, so `font-mono` marks a number without changing its face.
 
-**Character:** A neutral grotesk for words and a monospaced face for every figure, so columns of prices, sizes and PnL line up digit for digit.
+**Character:** One familiar face that reads as the trader's own operating system, with bold titles and sentence-case labels. Tabular figures keep columns of prices, sizes and PnL aligned digit for digit. Discover set this direction (2026-12-17) and the rest of the app follows it.
 
 ### Hierarchy (the five sizes; nothing else)
-- **Title** (600, 24px / 32px, `text-xl`): page titles and the Event ticket’s conditional payout. The stat strip uses Heading size.
-- **Heading** (600, 16px / 24px, `text-lg`): section and panel headings.
-- **Body** (400, 13px / 20px, `text-base`): default UI text, table cells on comfortable tables.
-- **Dense** (400, 12px / 16px, `text-sm`): dense table cells, meta lines, hints.
-- **Label** (500, 11px / 16px, 0.04em tracking, `text-xs`): table headers, field labels, badges. Table headers and the feed label use uppercase with 0.06em tracking.
+- **Title** (700, 26px / 34px, -0.01em tracking, `text-xl`): page titles (`PageHeader` and every page's h1), the featured comparison's market and the Event ticket’s conditional payout. Balance the wrap.
+- **Heading** (700, 20px / 28px, `text-lg`): section headings (Discover's bucket headings), dialog and sheet titles, the market name at the top of a trade ticket, and Stat values at `md` size.
+- **Body** (400, 14px / 20px, `text-base`): default UI text and table cells on comfortable tables. **Panel titles**, collapsible titles and empty-state titles are Body at 700 (`PanelTitle`), so a panel header never outweighs the page's sections. Market titles in lists and cards are Body at 700 with `text-pretty`; outcome labels stay 400.
+- **Dense** (400, 12px / 16px, `text-sm`): dense table cells, meta lines, hints. Market context lines (the competition or series under or beside a title) are italic: `fg-3` in lists and `fg-2` in page headers. They are never Signal Blue, because that color means "interactive".
+- **Label** (400, 12px / 16px, 0.01em tracking, `text-sm`): table and column headers, stat labels, field labels and the feed label, all sentence case in `fg-3`. Nothing is uppercase.
+- **Badge** (500, 11px / 16px, `text-xs`): badges, keyboard hints and chart axis labels. This is the fifth size.
 
 ### Named Rules
-**The Mono Number Rule.** Every number (prices, sizes, PnL, volume, percentages, times, addresses) is JetBrains Mono with tabular figures, right-aligned in tables.
+**The Tabular Number Rule.** Every number (prices, sizes, PnL, volume, percentages, times, addresses) uses tabular lining figures, right-aligned in tables. Keep `font-mono tabular-nums` on numbers: `--font-mono` is the same system face, so the class marks "this is a number" and keeps the figures aligned if the face ever changes.
 
 **No fallback outcomes.** A multi-outcome question's fallback (the catch-all that pays when no named outcome does) is left out of Discover, search and the Outcomes panel (owner's call, 2026-12-07; `frontend/src/components/market/fallback.ts`). A direct link to one still opens its Event page, and Portfolio still shows any position held in one.
 
@@ -236,7 +243,7 @@ Built on shadcn/ui primitives restyled with these tokens (shipping shadcn's defa
 
 - **Buttons**: primary (Signal Blue fill), secondary (`surface` fill, `fg-2` text, `line-strong` border), ghost (text only), buy (green), sell (red), danger. 32px tall, 36px for trade actions. Disabled buttons say why (title or adjacent text).
 - **Tabs and segmented controls**. Active tabs use `fg` with a 2px Signal Blue underline, like the page navigation. Desktop tabs have a 24px gap. Segments retain the `primary-soft` selection fill.
-- **Page headers and filters**. Use Title with tight tracking, Dense metadata and right-aligned actions. Use `surface` with a hairline for selects. Category and sub-filter chips are transparent at rest, with `primary-soft` and `primary-text` on selection. Removable filters keep their border and ×.
+- **Page headers and filters**. Use Title (bold, -0.01em tracking), Dense metadata and right-aligned actions. Use `surface` with a hairline for selects. Category and sub-filter chips are transparent at rest, with `primary-soft` and `primary-text` on selection. Removable filters keep their border and ×.
 - **Market search**. A 32px field opens up to eight results in a right-aligned 34rem list on desktop. Show the outcome or matchup first where the source clearly separates it. Retain the full question, date, threshold or competition and market ID. The accessible name includes the outcome even if supplied separately. Use the existing asset logo, monogram or sport icon at 20px beside the text. Align 24h volumes to the right in tabular mono. Keep the busiest traded markets as the empty-query suggestions.
 - **Tables**: one shared table with sticky header, sortable columns (`aria-sort`), right-aligned numeric columns, keyboard row navigation with arrow keys where rows open something. Use `bg-sunk` behind headings. On desktop reserve 12px plus a 4px gap for the sort arrow on sortable columns. Place it before a numeric heading so the last character lines up with the values and the column stays still when the sort changes.
 - **Inputs**: `bg-sunk` well, hairline border, Signal Blue focus ring, always a visible `<label>`. Numeric inputs use the number font.
@@ -282,7 +289,7 @@ Built on shadcn/ui primitives restyled with these tokens (shipping shadcn's defa
   - Pair the outcome, event, 24h volume, HIP-4 deployer, close and Open market link with a category illustration or local asset mark. Request just the visible estimate for 500 first-side contracts using Event’s query. Open the exact Event without pre-filling a ticket.
   - Keep the large market artwork in the Signal Blue palette. Fit every asset image into the inner circle, preserve contrast across opaque and transparent artwork and fall back to the initial when the image fails. Small asset icons and venue logos retain their own colors.
   - Keep Hyperliquid, Polymarket and Kalshi in order. Underline linked venue names with a dashed line. Show review status and settlement details on hover or focus. Distinguish missing links from a failed lookup. If a single-venue estimate fails, show the timestamped list ask when available and offer a retry. Never derive a fill from that ask.
-  - Align execution asks, average fills, cost now and break-even on the right. Show book times under venue names, UTC then local. Use 16px semibold Signal Blue (`primary-text`) for the lowest displayed full-size break-even, including a sole quote or prices tied at displayed precision. Keep other values in 13px medium. This highlight can include old books and unreviewed links. Omit the ranking verdict. Show filled size on partials and omit their full cost.
+  - Align execution asks, average fills, cost now and break-even on the right. Show book times under venue names, UTC then local. Use 14px bold Signal Blue (`primary-text`) for the lowest displayed full-size break-even, including a sole quote or prices tied at displayed precision. Keep other values in 14px medium. This highlight can include old books and unreviewed links. Omit the ranking verdict. Show filled size on partials and omit their full cost.
 - **Sub-filter row** (Discover, M2d): once Sports, Crypto or Tradfi is picked, a second row of `FilterChip`s under the category chips: "All sports", then each sport (by outcome count, Other last) or each asset (busiest by 24h volume first). Each chip carries an icon before its label and its count; 8 show, then "+ N more". One pick at a time, kept in the URL (`sport=`, `asset=`), shown in "Filtered by", cleared by picking another category. Econ has none.
 - **Sport icons**: our own one-color line drawings at 16px in the chip's ink (American football, soccer ball, basketball; a controller for eSports, a trophy for any other sport). Decorative: the label beside them names the sport.
 - **Asset logos**: Hyperliquid's coin icon (the one its app shows) at 16px, `alt=""` since the ticker sits beside it; a monogram tile (`raised-2`, mono first letter) when it fails to load. Logos are their owners' marks, shown only to identify the asset. HIP-3 assets drop their dex prefix in the label ("GOLD", not "xyz:GOLD").

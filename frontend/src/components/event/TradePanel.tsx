@@ -113,7 +113,7 @@ export default function TradePanel({
           </span>
         </PanelHeader>
         <div className="space-y-3 px-4 py-4">
-          <p className="text-lg font-semibold wrap-anywhere">{title}</p>
+          <p className="text-lg font-bold text-pretty wrap-anywhere">{title}</p>
           <div role="group" aria-label="Price side" className="grid grid-cols-2 gap-1 rounded-control bg-bg-sunk p-1">
             {market.sides.slice(0, 2).map((outcome, index) => {
               const selected = side === index
@@ -190,7 +190,7 @@ export default function TradePanel({
                   {amounts.net !== null && <Row label="Net result if it wins">{formatMoney(amounts.net)}</Row>}
                   <div className="flex items-baseline justify-between gap-2 pt-1 font-medium">
                     <dt>{amounts.net === null ? 'Break-even' : 'Payout if ' + sideName + ' wins'}</dt>
-                    <dd className="font-mono text-xl font-semibold tabular-nums">
+                    <dd className="font-mono text-xl font-bold tabular-nums">
                       {amounts.net === null ? formatAsk(cost.breakEven) : formatMoney(cost.filled)}
                     </dd>
                   </div>

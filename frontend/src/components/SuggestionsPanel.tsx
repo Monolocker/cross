@@ -42,7 +42,7 @@ function SuggestionCard({ suggestion, market, alreadyLinked, ourRules }: Suggest
   return (
     <section aria-label={`${venue} match`} className="flex flex-col gap-4 border-b border-line pb-6 last:border-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex min-w-0 items-center gap-2 text-base font-semibold text-fg">
+        <h3 className="flex min-w-0 items-center gap-2 text-base font-bold text-fg">
           <VenueBadge venue={suggestion.venue} />
           <span className="truncate">{suggestion.eventTitle}</span>
         </h3>
