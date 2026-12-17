@@ -68,7 +68,7 @@ export default function SlippageField({ estimate, maximum, over, onChange }: Pro
                     onChange={(event) => setDraft(event.target.value)}
                     aria-describedby="event-max-help"
                     aria-invalid={value === null}
-                    className="pr-7 text-right font-mono tabular-nums"
+                    className="bg-transparent pr-7 text-right font-mono tabular-nums"
                   />
                   <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-fg-3">%</span>
                 </div>

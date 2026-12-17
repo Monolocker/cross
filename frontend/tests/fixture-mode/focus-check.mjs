@@ -211,7 +211,9 @@ const PAGES = [
       await maximum.press('Enter');
       await page.getByRole('dialog', {name:'Edit maximum slippage'}).waitFor({state:'hidden'});
       if (!(await edit.innerText()).includes('3.25%')) keyboardBad.push('maximum slippage did not update');
-      if (!await edit.evaluate(el => el === document.activeElement)) keyboardBad.push('lost slippage trigger');
+      // Radix returns focus to the trigger one task after the popover
+      // unmounts (FocusScope's setTimeout), so wait for it, not the hide.
+      if (!await page.waitForFunction(el => el === document.activeElement, await edit.elementHandle(), { timeout: 1000 }).then(() => true, () => false)) keyboardBad.push('lost slippage trigger');
       await activate('Inspect Polymarket');
       await activate('Open Testnet ticket');
       const search = page.getByRole('combobox', { name: 'Search Testnet outcomes' });
