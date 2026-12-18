@@ -3,11 +3,12 @@ import type { StoredAgent } from '../../features/trading/agentStore'
 import type { BookTop } from '../../features/trading/ticket'
 
 export const MAX_FETCH_AGE = 15_000
-type BookRead = { data?: BookTop | null; dataUpdatedAt: number; isError: boolean; failureCount: number }
+type BookRead = { data?: BookTop | null; dataUpdatedAt: number; isFetchedAfterMount: boolean; isError: boolean; failureCount: number }
 
 export function bookBlock(book: BookRead, now: number) {
   if (book.isError || book.failureCount > 0) return 'Book refresh failed'
-  if (!book.data || !book.dataUpdatedAt) return 'Waiting for a Testnet book'
+  // A reselected query can return cached data before its first refresh.
+  if (!book.isFetchedAfterMount || !book.data || !book.dataUpdatedAt) return 'Waiting for a Testnet book'
   if (now - book.dataUpdatedAt > MAX_FETCH_AGE) return 'Last book fetch was over 15 seconds ago'
   return null
 }

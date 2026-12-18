@@ -52,6 +52,7 @@ function Field({
 }
 
 interface OrderTicketProps {
+  open: boolean
   reference?: EventReference
   onOpenSettings: () => void
   network: Network
@@ -67,7 +68,7 @@ interface OrderTicketProps {
 // M4: rebuilt on the design system, with the safeguards beside the form
 // and the reviewed order stated in words before it is signed. The order
 // logic is unchanged.
-function OrderTicket({ network, master, reference, onOpenSettings }: OrderTicketProps) {
+function OrderTicket({ network, master, open, reference, onOpenSettings }: OrderTicketProps) {
   const queryClient = useQueryClient()
   const listId = useId()
   const outcomes = useTestnetOutcomes()
@@ -103,7 +104,9 @@ function OrderTicket({ network, master, reference, onOpenSettings }: OrderTicket
 
   const selected = outcomes.data?.find((outcome) => outcome.id === selectedId) ?? null
   const encoding = selected === null ? null : 10 * selected.id + side
-  const book = useBookTop(network, !sideChosen || encoding === null ? null : `#${encoding}`)
+  // Keep the draft mounted. A null coin unsubscribes just this book and
+  // invalidates confirmation through the same gate as a missing quote.
+  const book = useBookTop(network, open && sideChosen && encoding !== null ? `#${encoding}` : null)
   // Typing searches; an empty, focused box shows the busiest outcomes.
   const trending = query.trim() === ''
   const matches = useMemo(() => {

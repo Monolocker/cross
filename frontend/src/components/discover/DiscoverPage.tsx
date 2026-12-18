@@ -485,6 +485,7 @@ function DiscoverPage({
                 className="font-bold max-sm:after:bottom-0 max-sm:focus-visible:-outline-offset-2"
               >
                 {tab.label}
+                {loading && <span aria-hidden="true" className="h-3 w-3 rounded-control bg-raised" />}
                 {!noList && !checking && !liveUnavailable && (
                   <span className="font-mono text-sm font-normal text-fg-3 tabular-nums">
                     {tab.value === 'gaps' && gapsUnknown ? '—' : tabCounts[tab.value]}
@@ -493,7 +494,14 @@ function DiscoverPage({
               </TabsTrigger>
             ))}
           </TabsList>
-          <div className="flex flex-wrap items-center gap-x-3 pb-2 text-sm text-fg-3 lg:pb-0" role="status">
+          <div
+            className={cn(
+              'flex flex-wrap items-center gap-x-3 pb-2 text-sm text-fg-3 lg:pb-0',
+              // Reserve room for coverage and the oldest ask while they load.
+              loading && 'w-full min-h-10 sm:w-[34rem] sm:min-h-0',
+            )}
+            role="status"
+          >
             {liveOnly && !noList ? (
               <span>
                 {checking ? (
@@ -547,7 +555,10 @@ function DiscoverPage({
                 return (
                   <FilterChip
                     key={option.value}
-                    className="font-bold [&>span]:font-normal"
+                    className={cn(
+                      'font-bold [&>span]:font-normal',
+                      loading && 'after:h-3 after:w-4 after:rounded-control after:bg-raised',
+                    )}
                     label={option.label}
                     count={noList || checking || liveUnavailable ? undefined : count}
                     active={active}

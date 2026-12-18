@@ -139,7 +139,7 @@ function AccountPage({ network, master, onOpenSettings, connect, ...handoff }: A
   }
   return (
     <div ref={page}>
-      <AccountView {...handoff} key={master} network={network} master={master} onOpenSettings={onOpenSettings} />
+      <AccountView {...handoff} key={`${network.name}:${master}`} network={network} master={master} onOpenSettings={onOpenSettings} />
     </div>
   )
 }
@@ -197,6 +197,7 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
   const fills = useOutcomeFills(network, master)
   const orderHistory = useOutcomeOrderHistory(network, master)
   const ticket = useRef<HTMLDetailsElement>(null)
+  const [ticketOpen, setTicketOpen] = useState(false)
   useEffect(() => {
     if (handoff.reference && ticket.current) ticket.current.open = true
   }, [handoff.reference])
@@ -369,7 +370,15 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
 
   // Key the native fold so dismissing the reference preserves the draft.
   const orderTicket = (
-    <details key="portfolio-ticket" ref={ticket} id="order-ticket" className="group rounded-panel border border-line bg-surface">
+    <details
+      key="portfolio-ticket"
+      ref={ticket}
+      id="order-ticket"
+      onToggle={(event) => {
+        if (event.target === event.currentTarget) setTicketOpen(event.currentTarget.open)
+      }}
+      className="group rounded-panel border border-line bg-surface"
+    >
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 py-2 text-base font-bold text-fg outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden list-none hover:bg-row-hover rounded-panel">
         <ChevronRight
           className="size-4 shrink-0 text-fg-3 transition-transform duration-100 group-open:rotate-90 motion-reduce:transition-none"
@@ -380,9 +389,9 @@ function AccountView({ network, master, onOpenSettings, ...handoff }: AccountVie
       <div className="space-y-4 border-t border-line p-4">
         <ReferenceLine {...handoff} />
         <OrderTicket
+          open={ticketOpen}
           reference={handoff.reference}
           onOpenSettings={onOpenSettings}
-          key={`order-ticket:${master}`}
           network={network}
           master={master}
         />

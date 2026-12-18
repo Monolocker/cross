@@ -141,7 +141,10 @@ function ListAskRow({ market }: { market: OutcomeMarket }) {
 
 export function FeaturedSkeleton() {
   return (
-    <Panel aria-hidden="true" className="grid gap-6 p-6 lg:h-[266px] lg:grid-cols-[39%_minmax(0,1fr)]">
+    <Panel
+      aria-hidden="true"
+      className="grid h-[560px] gap-6 p-6 sm:h-[512px] lg:h-[312px] lg:grid-cols-[39%_minmax(0,1fr)] min-[72rem]:h-[280px]"
+    >
       <div className="flex flex-col justify-center gap-4">
         <Skeleton className="h-6 w-1/2" />
         <Skeleton className="h-4 w-2/3" />

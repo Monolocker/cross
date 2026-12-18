@@ -7,6 +7,7 @@ const ask = { px: 0.42, sz: 100 }
 const fetch = {
   data: { bestBid: null, bestAsk: ask, asks: [ask], bids: [] },
   dataUpdatedAt: 1000,
+  isFetchedAfterMount: true,
   failureCount: 0,
   isError: false,
 }
@@ -16,6 +17,10 @@ const action = orderAction([order])
 const reviewed = { ...approval, action }
 
 describe('Testnet review', () => {
+  it('requires a new fetch when reopening even with a recent cached book', () => {
+    expect(bookBlock({ ...fetch, isFetchedAfterMount: false }, 1100)).toMatch(/Waiting/)
+    expect(bookBlock(fetch, 1100)).toBeNull()
+  })
   it('accepts a recently fetched one-sided book and pauses only after 15 seconds', () => {
     expect(bookBlock(fetch, 16000)).toBeNull()
     expect(bookBlock(fetch, 16001)).toMatch(/15 seconds/)
