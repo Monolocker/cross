@@ -1,5 +1,17 @@
 # Open critique and audit findings
 
+**M14.4 · December 18, 2026.** The [closeout review](M14_REVIEW.md) supersedes the December 15 disposition where later polish or retesting changed the evidence.
+
+| ID | Disposition |
+| --- | --- |
+| A-7 · P3 | Closed. The selected Testnet book stops polling when the Portfolio ticket is closed. Review clears and requires a fresh fetch on reopen. |
+| PF-6, M11-8, M14-1 | Closed for the named historical references. Both desktop cases and the two 390px cases passed fresh and warm captures. Discover loading and both picker variants were checked separately. |
+| M14-2 · P3 | Closed. The shared navigation now fits at 320px on Leaderboard and Trader. Both URLs are in the keyboard suite. |
+| M14-3 · P3 | Intermittent Chrome rendering. Tiny mark, divider and heading variations reproduced in separate full runs. Exact cases and repeat results in the review. Retain threshold 8 and inspect any recurrence. |
+| LB-1 · P2 | Historical lookup and fallback covered by network, including 27434. An unknown title still needs source metadata. |
+| M9-6/7 · P2 | Synthetic density checked. Real linked-outcome, trader and assistive-technology evidence remains open. See manual checklist. |
+| M8-10 · P3 | Deferred. Bundle warning remains. No consistent startup win measured. Obtain representative device traces before considering route splitting. |
+
 **M14 · 2026-12-15.** See the [consolidation review](M14_REVIEW.md) for the current disposition by ID, workspace checks, evidence and deferrals. The earlier tables and checklists preserve the original reports. A checked item may describe the defect as it appeared before the fix.
 
 The redesign's backlog of known defects. The owner chose (2026-12-08) to fix two findings after M4 and park the rest here for later milestones. The full reports are in `.impeccable/critique/` and `.impeccable/audit/` (not committed); this file keeps the open findings in the repo.

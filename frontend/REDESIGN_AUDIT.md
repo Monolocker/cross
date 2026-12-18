@@ -1,5 +1,7 @@
 # Redesign audit (Milestone 0)
 
+**December 18, 2026 · M14.4.** [Current closeout results and manual checklist](M14_REVIEW.md) · [Decision history](ROADMAP_M14.md) · [Remaining evidence](OPEN_FINDINGS.md). The redesign is ready for owner review. The visual suite now covers 128 states at two widths, including both wallet picker states. Earlier migration and font references are historical. The current design uses the system UI face with tabular figures.
+
 Snapshot of the frontend at commit `aebb183` ("clean up dead components…"), written before any visual change. It lists every component, the CSS it depends on, the UI primitives it builds by hand, and how it migrates to Tailwind v4 + shadcn/ui. The rules the migration follows are in [../DESIGN.md](../DESIGN.md); product truth is in [../PRODUCT.md](../PRODUCT.md).
 
 **M14 implemented (2026-12-15).** [Review and remaining evidence](M14_REVIEW.md). Sections 1–4 describe the migration starting point, with later component updates marked by milestone. The current theme is in [section 5](#5-tailwind--shadcn-setup-done-in-m0). [Section 8](#8-migration-plan-proposed-order) records the completed milestones.

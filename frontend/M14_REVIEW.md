@@ -1,5 +1,85 @@
 # M14 · Consolidation review
 
+## Closeout review · December 18, 2026
+
+**Scope.** The owner approved all seven [closeout decisions](ROADMAP_M14.md#closeout-m141m144). The control is `d5760fa` after Discover, Event, Portfolio, Leaderboard, Trader, wallet, feed, typography and venue polish. The original review below applies to `d73bac5`. The following updates supersede its results where they overlap.
+
+### M14.1 · Reference decisions
+
+Chrome 159.0.8154.112 on Apple silicon, Darwin 27, Node 24.22.1, system UI font, en-US, America/Chicago, DPR 1. Production previews used the December 4, 2026 21:39:51 UTC fixture clock. No recorded responses changed. The 1440×900 and 390×844 runs use the same clipping rules, animation controls and per-channel threshold of 8. Separate sessions ran subsets of the existing screenshot definitions. Independent repeats ran the same steps in isolated Playwright contexts. Full-page captures now wait for offscreen coin images to decode or fall back. The link form capture checks invalid field focus after scrolling to Confirm.
+
+The 252 inherited files all differed from the control, 123 in dimensions. The old references spanned several revisions, including the previous typeface, wallet entry point, feed, badges and ticket surfaces. Group review covered Discover (64), Event (94), Portfolio (40), Leaderboard (12), Trader (12), Deployers (6), Settings (8), shell (8) and search (8). Four new files cover the centered picker with two simulated providers and with no providers. The local gallery preserves the prior references, control, candidate, overlays and CSV with pixel counts, including size changes. The independent filename check covered both missing and unexpected files.
+
+| Case | Decision and evidence |
+| --- | --- |
+| PF-6 · `event-outcome-picked@1440` | Replace the old ticket. Chiefs #1491 Yes stays pressed and focused. The control scrolled to 1,061 before the normal capture reset to zero. |
+| PF-6 · `shell-skip-link@1440` | Replace the cards. First Tab focuses Skip to content above the current table at scroll zero. |
+| M11-8 · `event-link-note-missing@390` | Replace after checking the focused invalid note, visible explanation, Comparable selection and disabled Identical. The sheet starts at the top. Keyboard selection is separately checked before confirmation. |
+| M14-1 · `settings@390` | Replace after stable text rendering with the system face. Verify the Testnet badge, Connect wallet trigger and limits. |
+| `discover-loading@390` | Replace after reserving the stacked comparison and count layout. The pending list stays distinct from a confirmed empty list. |
+| `wallet-picker` and `wallet-picker-missing` | Add both widths. The synthetic choices reject requests. Missing providers show install links. |
+
+All nine cases matched their references in a fresh context and two warm repetitions per case. The first independent comparison of the two complete candidate sets matched 253/256. At 1440px, Portfolio and Settings each differed by 34 edge pixels on the Cross mark and Discover Econ page 2 by one divider row (1,106 pixels, max delta 13). Both warm targeted repeats agreed with the selected references. Keep these rasterization differences visible on future runs. No masks or threshold changes.
+
+### M14.2 · Measured changes
+
+**A-7 closed.** A native disclosure left its mounted ticket subscribed to the selected Testnet book. The disclosure now passes its open state to the ticket. Closing it detaches only that selected coin using the existing null-coin query path. Confirmation clears. Draft fields survive a close and reopen on the same account and order network. Review and Send require a post-subscription fetch, even if a cached price is recent. The 15-second cutoff, retry checks and the exact-action comparison still apply.
+
+| Simulated requests per 60 seconds | Initially closed | Open | Closed again |
+| --- | ---: | ---: | ---: |
+| Selected book, control | 0 | 12 | 12 |
+| Selected book, candidate | 0 | 12 | 0 |
+| Spot contexts and balances, each build and each request | 4 | 4 | 4 |
+| Open orders, each build | 12 | 12 | 12 |
+| Fills and order history, each build and each request | 2 | 2 | 2 |
+
+Reopening triggered a book request within the first 900 ms and restored 0.39. A separate delayed response kept Review disabled, retained 100 contracts at 0.41 and cleared Send. A failed refresh stayed blocked until Retry succeeded. A simulated hidden interval of 5.6 seconds yielded no book requests and the next visible interval yielded one. No exchange requests in these tests. No shared query cadence or backend changes.
+
+**Discover.** The loading status moved horizontally as counts arrived, controls expanded and the list shifted under the comparison. Reserve count slots, coverage width and a responsive comparison height. The settled layout is unchanged. The table shows medians [minimum–maximum] over five alternating runs per build and condition at 1440×900. Cold used a new browser context, warm reused it for a second navigation. Interception disables the HTTP cache. Times are local milliseconds to the first market link and volume text, then to 100 ranking rows and to 30d data replacing the previous period. Shift is the sum of layout shifts without recent input through the initial observation interval. Treat it as a laboratory measurement.
+
+| Build and visit | First market | Shift | Leaderboard | 30d switch |
+| --- | ---: | ---: | ---: | ---: |
+| Original M14 cold | 113.2 [107.7–119.1] | 0.0315 [0.0267–0.0315] | 45.8 [43.0–47.2] | 52.3 [51.2–55.5] |
+| Original M14 warm | 65.3 [63.9–67.9] | 0.0308 [0.0258–0.0315] | 38.2 [36.9–56.6] | 55.4 [52.3–59.7] |
+| Control cold | 111.8 [108.5–114.0] | 0.1456 [0.1456–0.1456] | 43.5 [43.1–45.9] | 57.8 [54.8–58.2] |
+| Control warm | 72.5 [63.6–76.8] | 0.1456 [0.1456–0.1456] | 43.9 [37.5–55.2] | 57.9 [54.0–58.2] |
+| Candidate cold | 111.4 [100.6–116.4] | 0.0019 [0.0019–0.0019] | 44.8 [42.0–56.9] | 60.5 [55.3–64.4] |
+| Candidate warm | 76.6 [69.5–83.2] | 0.0019 [0.0019–0.0019] | 43.3 [37.7–43.7] | 56.3 [55.0–59.2] |
+
+| Build | Requests | Asset body bytes | JS kB / gzip | CSS kB / gzip |
+| --- | ---: | ---: | ---: | ---: |
+| `d73bac5` | 17 | 261,671 | 840.86 / 252.53 | 56.63 / 11.15 |
+| `d5760fa` | 16 | 267,293 | 855.14 / 257.89 | 59.25 / 11.51 |
+| Candidate | 16 | 267,598 | 855.56 / 258.04 | 59.87 / 11.65 |
+
+**M8-10 deferred.** Layout stability improved. Timings overlap and one independent candidate trace had an extra intermediate links state. No consistent startup or transition gain established. Vite still warns about the large JS chunk. Require representative connection and device evidence plus approval before splitting routes.
+
+### M14.3 · Trader journey
+
+- **Navigation and accessibility.** All 1,069 checked focus stops across 21 states passed. The suite covers search and history, ticker pause/resume, chart readouts, lookup, review, removal, ticket handoff, rejection, account menus, period changes, settlement and pagination. Separate reduced-motion checks across six widths verified search, menu bounds, Escape, radio visibility and focus return. Chrome’s accessibility tree exposed estimate column headings and venue names.
+- **Responsive regression M14-2, P3 closed.** At 320px the secondary Leaderboard label pushed search 5px beyond the viewport on Leaderboard and Trader. Tighten only the navigation gaps below 360px. Both URLs now have automated checks. No document overflow in 117 final cases, covering all five Discover categories, three Event pages, Portfolio, Leaderboard, Trader, Deployers and Settings at 320, 390, 720, 960, 1024, 1152, 1280, 1440 and 1920 CSS pixels. Includes 1024×580. The 1152, 960 and 720 widths approximate 125%, 150% and 200% zoom from 1440. Intentional table scrolling stays local. A basic contrast scan of opaque text in main content flagged the disabled Sell control on a fully reserved position. Retain the disabled state. Full WCAG conformance remains unverified.
+- **Discover and Event.** Confirmed the estimate for Buffalo #1488 uses the right headings and values. Inspection stays independent of the Mainnet ticket. Existing tests cover switching teams on automatic Polymarket links, unreliable book visibility, ranking exclusions, missing data, partial fills and ties. Recorded and simulated views cover settled markets, venue-only outcomes, stale books, errors and retries. The separate Testnet handoff requires outcome and side selection, can reuse quantity without a price and restores inspection on return.
+- **Venue links.** Simulated six linked outcomes and twelve links across 320–1440px. Verified three accessible venue names on the Chiefs row. Intercepted a failed review, retry, repeat review and removal. Focus returned to the menu trigger after dismissal and to Compare venues on removal. Retain the note requirement when creating comparable links. Keep repeat review optional-note behavior.
+- **Portfolio and public dashboards.** Verified cancel results, sell flow, ticket and history states, leaderboard search, 30d navigation, Details / Hide, chart keys, Won filter, pagination, deployer sorting and Settings. LB-1 has coverage for historical ID 27434, network-specific labels and neutral fallback. Missing upstream metadata remains a data dependency.
+- **Connection.** Both simulated Rabby and MetaMask providers received only `eth_requestAccounts` and `eth_chainId` on connect. A provider chain change cleared the Event reference while retaining the Testnet order network. Changing account discarded the draft. Disconnect returned to the disconnected state. The order network is fixed to Testnet here. No live chain switch, key approval, trade or backend mutation was performed.
+
+### M14.4 · Release record
+
+Build, strict type check, lint, 378 tests in 53 files, keyboard suite, gallery link verification and `git diff --check` passed. The independent final full capture matched **255/256** at threshold 8. In `shell-feed-error@1440` only the “Largest price gaps” heading moved by one pixel vertically. All 716 differing pixels matched after accounting for that offset in a diagnostic check. Three fresh targeted captures matched without adjustment. The latest set after the targeted rerun passed `npm run screenshots:diff` at **256/256**, with no missing or extra filenames. The raw mismatch remains in the local review artifacts. Rasterization variance may recur.
+
+The original references remain in Git history. The new references cover the approved changes and four wallet states. The fixture scripts share the read-only extension simulation. Portfolio no longer needs a second account key on the nested ticket. The parent now owns the account and network boundary. Shared trading queries, capture data, dependencies and the backend are unchanged.
+
+**Owner sign-off pending.** No reproduced frontend P0/P1 remains in these checks. Keep M9-6/7 open for independent evidence, M8-10 for representative production profiling and the earlier explicitly deferred product choices outside this redesign. No automatic release, merge, PR or branch removal.
+
+#### Manual evidence still useful
+
+- [ ] Ask a trader to compare the same 500 contracts, identify the lowest displayed price and explain when a stale, unreviewed or partial quote cannot justify a winner. Have them distinguish listed venues from linked outcomes.
+- [ ] With a screen reader, navigate from search to the comparison. Verify headings, table headers, changing chart readouts, settlement explanations and dialog focus return. Confirm Testnet review pauses and recovery are announced.
+- [ ] Verify physical desktop zoom and device text settings. Use simulated wallets and stop before sending any order. Keep dedicated mobile product work, search aliases, bulk linking and new depth controls separate.
+
+
+## Original M14 review · December 15, 2026
+
 Owner approved option A for all seven decisions in the [roadmap](ROADMAP_M14.md). Control `4a43674` and the candidate used the same December 4 fixture set, Chicago locale, local production preview and headless Chrome. No recorded responses changed. All wallet, write and exchange responses used for testing were intercepted. No external orders or approvals.
 
 ## Acceptance by workspace

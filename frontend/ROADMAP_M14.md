@@ -106,3 +106,32 @@ No product redesign, new venues, Mainnet execution, live orders, real wallet app
 ## Results
 
 Build, type check, lint, 361 tests and 19 keyboard paths passed. The full visual comparison matched 242 of 246 with exit 1. Three historical references and the intermittent Settings difference are unchanged. The [review](M14_REVIEW.md) includes measured layout stability, the closed-ticket polling result, visual dispositions and the limits of the desktop and narrow checks. No change to execution, query policy or the feed motion decision.
+
+## Closeout M14.1–M14.4
+
+**Status — Implemented · 2026-12-18. Owner sign-off pending.** Control `d5760fa` on `redesign/milestones`, after the page-by-page polish (`8f7944b` through `d5760fa`). The owner approved all seven closeout recommendations (a). The original decision record above is unchanged. M14.4 is the proposed last redesign phase. After sign-off the owner decides on PR, merge and future work.
+
+### Decisions
+
+1. **References.** Review differences grouped by cause with a full file manifest, pixel counts and overlays per group. `event-outcome-picked@1440` and `shell-skip-link@1440` (PF-6), `event-link-note-missing@390` (M11-8) and `settings@390` (M14-1) get individual decisions and must be stable across repeat cold and warm captures first. Add wallet-picker references (open, missing provider) at both widths as listed additions. Hold anything unexplained. Threshold stays 8. Missing and extra files are checked outside the comparator.
+2. **A-7.** If it reproduces, gate only the Portfolio ticket's selected book while its fold is closed, in the component layer (`AccountPage` / `OrderTicket`), without editing `features/trading/queries.ts`. The 15-second review age check still blocks a stale book on reopen. Closing the fold clears an open review.
+3. **Performance.** Measure `d73bac5`, `d5760fa` and the candidate in matched cold and warm runs. Take only measured low-risk presentation gains. Route splitting needs a separate proposal.
+4. **Regressions.** Fix confirmed in-scope workflow and accessibility regressions found during verification. Escalate data, execution or safety findings.
+5. **Responsive.** Desktop, zoom and minimum narrow-screen usability now. Dedicated mobile layouts stay deferred.
+6. **Scope.** Defer search aliases, bulk linking, added order-book controls and broader workflow changes.
+7. **Closure.** M14.4 finishes cleanup, records, full verification, the review gallery and owner sign-off.
+
+### Tasks
+
+- [x] **M14.1** Record the environment. Capture the control at 1440 and 390, check the manifest, group and explain every difference, repeat the held files, add picker references, and return a decision list and gallery.
+- [x] **M14.2** Reproduce A-7 in matched 60-second windows, gate it, test draft, freshness, review invalidation, visibility, account and network changes, then measure bundle, requests, first usable view, layout shift and transitions.
+- [x] **M14.3** Verify the trader journey across every workspace by keyboard, at desktop sizes, zoom and 320/390, with intercepted requests only. Dispose of every failure. Provide a manual checklist for real trader and assistive technology evidence.
+- [x] **M14.4** Remove proven unused code, reconcile the findings, audit, roadmap and review, rerun all checks and publish the final gallery for sign-off.
+
+Boundaries are unchanged from M14: no backend or database writes, live wallet actions, orders, link mutations, fixture recapture, new dependencies or protected-module changes beyond decision 2.
+
+### Closeout results
+
+[Verification and residual risks](M14_REVIEW.md) cover the 256 visual references, the interrupted and repeated checks, the 0 → 12 → 0 selected-book traffic result, Discover layout stability and the 117 responsive checks. The final full visual pass matched 255/256, then 256/256 after repeating the one-pixel heading variation. No threshold change. Build, types, lint, 378 tests and 21 keyboard paths passed.
+
+- [ ] Owner accepts the redesign closeout and the documented evidence gaps. PR, merge and branch decisions remain separate.
