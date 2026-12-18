@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadConfig, writeInstallFile } from './install.mjs'
+import { announceWallets, loadConfig, writeInstallFile } from './install.mjs'
 
 const SESSION = 'cross-focus'
 const CLI_CONFIG = join(dirname(fileURLToPath(import.meta.url)), 'cli.config.json')
@@ -51,6 +51,16 @@ const ticketWallet = `if (!page.url().startsWith(${JSON.stringify(base)})) await
         }));
       });`
 const clearTicketWallet = `await page.evaluate(() => { localStorage.removeItem('cross.fixture.wallet'); localStorage.removeItem('cross.wallet.rdns'); sessionStorage.removeItem('cross.agent.testnet.0x00000000000000000000000000000000c0ffee01'); });`
+
+// Leaderboard is the longest secondary label, including on trader URLs.
+const narrowHeader = `
+  const desktop = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  const searchButton = page.getByRole('button', { name: 'Search markets', exact: true });
+  await searchButton.waitFor();
+  if (!await searchButton.evaluate(el => el.getBoundingClientRect().right <= innerWidth &&
+    document.documentElement.scrollWidth <= innerWidth)) keyboardBad.push('search extends past the 320px viewport');
+  await page.setViewportSize(desktop);`
 
 const PAGES = [
   {
@@ -373,6 +383,23 @@ const PAGES = [
       await page.keyboard.press('Enter');
       await page.waitForTimeout(200);
       await lost('Back');
+      // Reclosing the ticket keeps the draft but invalidates confirmation.
+      // Check for an immediate fetch before the five-second polling interval.
+      const fold = page.locator('#order-ticket > summary');
+      const review = page.getByRole('button', { name: 'Review order' });
+      await review.press('Enter');
+      await page.getByRole('group', { name: 'Confirm order' }).waitFor();
+      await fold.press('Enter');
+      await page.locator('#order-ticket [aria-label="Confirm order"]').waitFor({ state: 'detached', timeout: 3000 });
+      const info = 'https://api.hyperliquid-testnet.xyz/info';
+      const refresh = page.waitForRequest(req => req.url() === info && req.method() === 'POST' &&
+        req.postDataJSON().type === 'l2Book', { timeout: 3000 });
+      await fold.press('Enter');
+      await refresh;
+      if (await page.getByLabel('Contracts').inputValue() !== '100' || await page.getByLabel('Price (0 to 1)').inputValue() !== '0.41')
+        keyboardBad.push('reopening lost the ticket draft');
+      await page.locator('#order-ticket button[aria-disabled=false]').filter({ hasText: 'Review order' }).waitFor({ timeout: 3000 });
+      if (await page.getByRole('group', { name: 'Confirm order' }).count()) keyboardBad.push('reopening restored confirmation');
       await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });`,
     after: clearTicketWallet,
   },
@@ -463,6 +490,7 @@ const PAGES = [
     name: 'leaderboard',
     query: '?view=leaderboard',
     action: `const keyboardBad = [];
+      ${narrowHeader}
       const lost = async (step) => {
         if (await page.evaluate(() => document.activeElement === document.body || document.activeElement === null)) keyboardBad.push('focus fell to <body> after ' + step);
       };
@@ -518,6 +546,7 @@ const PAGES = [
     name: 'trader',
     query: `?trader=${manifest.topTrader}&window=7d`,
     action: `const keyboardBad = [];
+      ${narrowHeader}
       const chart = page.getByRole('img', { name: /^Cumulative realized PnL/ });
       const latest = page.getByText(/^Latest ·/);
       await chart.press('Home');
@@ -576,13 +605,7 @@ const PAGES = [
       await picker.getByRole('link', { name: /Get MetaMask/ }).waitFor();
       // Announce late, like an extension loading after the page. These
       // providers reject every request and never sign anything.
-      await page.evaluate(() => {
-        for (const [rdns, name] of [['app.phantom', 'Phantom'], ['io.metamask', 'MetaMask'], ['io.rabby', 'Rabby']]) {
-          const info = { uuid: rdns, name, rdns, icon: '' };
-          const provider = { request: async () => { throw { code: 4001 }; } };
-          window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: { info, provider } }));
-        }
-      });
+      ${announceWallets}
       const choices = picker.getByRole('button', { name: /^Connect / });
       await choices.first().waitFor();
       if ((await choices.allTextContents()).join(',') !== 'Rabby,MetaMask') keyboardBad.push('unexpected wallet choices');

@@ -111,7 +111,7 @@ function AppHeader({ view, markets, network, wallet, onView, onHome, onSearchSel
           CROSS
         </a>
 
-        <div className="order-3 flex h-10 w-full shrink-0 items-stretch gap-4 xl:gap-6 border-t border-line-soft sm:order-5 lg:order-2 lg:h-auto lg:w-auto lg:border-0">
+        <div className="order-3 flex h-10 w-full shrink-0 items-stretch gap-4 max-[360px]:gap-1 xl:gap-6 border-t border-line-soft sm:order-5 lg:order-2 lg:h-auto lg:w-auto lg:border-0">
           <nav aria-label="Primary" className="flex items-stretch gap-4 max-sm:-ml-2 max-sm:gap-0 xl:gap-6">
             {PRIMARY.map((page) => (
               <NavLink key={page.view} {...page} current={view === page.view} onView={onView} />
