@@ -302,6 +302,16 @@ async function withMadeUpMovement(file) {
   return board
 }
 
+// Announce after page load so the next navigation starts without providers.
+// The synthetic extensions reject all requests, including connection.
+export const announceWallets = `await page.evaluate(() => {
+  for (const [rdns, name] of [['app.phantom', 'Phantom'], ['io.metamask', 'MetaMask'], ['io.rabby', 'Rabby']]) {
+    const info = { uuid: rdns, name, rdns, icon: '' };
+    const provider = { request: async () => { throw { code: 4001 }; } };
+    window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: { info, provider } }));
+  }
+});`
+
 export async function loadConfig() {
   const manifest = JSON.parse(await readFile(join(FIXTURES, 'manifest.json'), 'utf8'))
   const wsBooks = JSON.parse(await readFile(join(FIXTURES, manifest.hyperliquid.wsBooks), 'utf8'))

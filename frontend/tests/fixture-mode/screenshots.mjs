@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadConfig, writeInstallFile } from './install.mjs'
+import { announceWallets, loadConfig, writeInstallFile } from './install.mjs'
 
 const width = arg('width')
 const SESSION = width ? `cross-fixtures-${width}` : 'cross-fixtures'
@@ -426,6 +426,15 @@ const SHOTS = [
     action: searchFor('BTC'),
     viewportOnly: true,
   },
+  ...[true, false].map((installed) => ({
+    name: installed ? 'wallet-picker' : 'wallet-picker-missing',
+    query: '?view=settings',
+    viewportOnly: true,
+    action: `${installed ? announceWallets : ''}
+      await page.locator('main').getByRole('button', { name: 'Connect wallet' }).press('Enter');
+      const picker = page.getByRole('dialog', { name: 'Connect wallet' });
+      await picker.getByRole('${installed ? 'button' : 'link'}', { name: /${installed ? 'Connect' : 'Get'} MetaMask/ }).waitFor();`,
+  })),
   {
     name: 'shell-wallet-menu',
     query: '?view=portfolio',
@@ -719,7 +728,16 @@ const SHOTS = [
     name: 'event-link-note-missing',
     query: `?market=${m.tightSports}`,
     viewportOnly: true,
-    action: `await page.getByRole('button', { name: 'Find on Polymarket' }).click(); await page.waitForTimeout(300); await page.getByLabel('Polymarket market').fill('Atlanta Falcons Detroit Lions'); await page.getByRole('button', { name: 'Look up' }).click(); const pick = page.getByRole('radio', { name: /Atlanta Falcons win/ }); await pick.waitFor(); await pick.check(); await page.waitForTimeout(300); await page.getByRole('button', { name: /^Confirm 1 link/ }).click(); await page.waitForTimeout(300);`,
+    // Wait for the confirmation step to scroll into place before
+    // triggering validation. Assert the error is focused in the sheet.
+    action: `await page.getByRole('button', { name: 'Find on Polymarket' }).click();
+      await page.getByLabel('Polymarket market').fill('Atlanta Falcons Detroit Lions');
+      await page.getByRole('button', { name: 'Look up' }).click();
+      await page.getByRole('radio', { name: /Atlanta Falcons win/ }).check();
+      const confirm = page.getByRole('button', { name: /^Confirm 1 link/ });
+      await confirm.scrollIntoViewIfNeeded();
+      await confirm.click();
+      await page.locator('textarea[aria-invalid=true]:focus').waitFor();`,
   },
   {
     name: 'event-link-refused',
@@ -979,7 +997,17 @@ for (const viewport of VIEWPORTS) {
       await page.goto(${JSON.stringify(url)});
       await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
       ${shot.action ?? ''}
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        // Full-page capture includes offscreen coin marks. Resolve their
+        // recorded images or allow the app's normal fallback to render.
+        if (!${!!shot.viewportOnly}) {
+          await Promise.all([...document.images].filter(img => img.loading === 'lazy').map(img => {
+            img.loading = 'eager';
+            return img.decode().catch(() => {});
+          }));
+        }
+      });
       await page.waitForTimeout(600);
       // An action can scroll the page (a click scrolls its target into
       // view); sticky table headers would then be captured mid-page.
